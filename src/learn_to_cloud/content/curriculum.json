@@ -1,7 +1,7 @@
 {
   "artifact_schema_version": 1,
-  "content_hash": "dec17d9e92269f36eade3fa77d6f6178f82a293d394841f4b82b4df4d81e63fa",
-  "curriculum_version": 33,
+  "content_hash": "2b8fdd6acf6fa71385adbb255305ca0b3498b32e028c3df26ae338139bcff906",
+  "curriculum_version": 34,
   "phases": [
     {
       "completion_summary": "You built a foundation in Linux, networking, programming, cloud computing, and DevOps and created a public learning profile.",
@@ -1027,12 +1027,29 @@
               "lesson_markdown": null,
               "lesson_slug": null,
               "options": [],
-              "order": 1,
+              "order": 2,
               "slug": "phase1-topic4-read-what-is-ssh",
               "tips": [],
               "title": "What is SSH",
               "url": "https://www.cloudflare.com/learning/access-management/what-is-ssh/",
               "uuid": "9279efbf-63ea-41c6-8281-cffdbf39acfb"
+            },
+            {
+              "action": "practice",
+              "checklist": [],
+              "code": null,
+              "description": "Learn how SSH works and follow your provider's recommended workflow to connect to a virtual machine.",
+              "done_when": null,
+              "lesson": "lessons/ssh.md",
+              "lesson_markdown": "SSH lets you administer a remote computer through an encrypted connection.\nIt is a common way to work with cloud virtual machines (VMs) without\naccessing their console directly.\n\n## Why use SSH?\n\nSecure Shell (SSH) protects the connection between your computer and the\nremote VM. It lets you run commands on the VM as an authorized user. This\nis useful for tasks such as checking a service, installing software, or\ndeploying an application.\n\nSSH commonly uses a key pair to verify your identity. The public key is\nconfigured for the VM or your cloud account. The matching private key\nstays on your computer. Never share or upload your private key. Some\nproviders offer other approved methods, such as a browser-based terminal\nor identity-backed access.\n\n## Connect using your provider's workflow\n\nCloud providers can manage SSH access in different ways. Start with the\nprovider's recommended connection instructions for your VM. They tell you\nwhich account, address, key, and connection method to use. Do not assume\nthat a command or key from another VM will work.\n\nFor a VM configured for direct SSH, a command may look like this:\n\n```bash\nssh -i path/to/private-key username@vm-address\n```\n\nReplace each placeholder with the values from your provider. The username\nis the account on the VM. The address is the VM's reachable host name or\nIP address. The `-i` option selects your private key. Your provider may\ninstead give you a command that manages the key or uses a different access\nmethod.\n\nThe first time you connect, SSH may ask you to confirm the VM's host key.\nThis helps you check that you reached the expected VM. Verify its\nfingerprint using your provider's instructions before accepting it. After\nthe connection succeeds, commands run on the remote VM until you enter\n`exit` or close the session.\n\n## Practice a remote session\n\nUse the Azure, AWS, or Google Cloud guide in this topic's further reading.\nFollow its steps for a VM that you are allowed to access. Then:\n\n1. Identify the provider-approved connection method, VM address, and\n   username.\n2. Connect to the VM. Keep private keys and other credentials private.\n3. Run `whoami` and `hostname` to check which account and VM you reached.\n4. Enter `exit` to end the remote session.\n\nIf the connection fails, read the error and check the provider's\ninstructions. A timeout can mean the VM is stopped or its network rules\nblock access. An authentication error can mean you used the wrong account,\nkey, or connection method. Do not weaken network rules or share a key to\nwork around an error.\n\n## Check your understanding\n\nExplain why SSH is useful for remote administration. What does the private\nkey do, and which computer should keep it? Name two details from your\nprovider's instructions that you need before connecting.\n",
+              "lesson_slug": "connect-to-a-vm-with-ssh",
+              "options": [],
+              "order": 1,
+              "slug": "phase1-topic4-practice-connect-to-a-vm-with-ssh",
+              "tips": [],
+              "title": "Connect to a VM with SSH",
+              "url": null,
+              "uuid": "8e707bff-66f2-483b-9d06-addf24f32a39"
             },
             {
               "action": "practice",
@@ -1063,7 +1080,7 @@
                   "url": "https://docs.cloud.google.com/compute/docs/connect/standard-ssh"
                 }
               ],
-              "order": 2,
+              "order": 3,
               "slug": "phase1-topic4-practice-practice-connecting-to-a",
               "tips": [],
               "title": "Practice connecting to a VM",

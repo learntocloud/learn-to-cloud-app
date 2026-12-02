@@ -15,14 +15,22 @@ learning_objectives:
   order: 3
 learning_steps:
 - uuid: 9279efbf-63ea-41c6-8281-cffdbf39acfb
-  order: 1
+  order: 2
   action: 'Read:'
   title: What is SSH
   url: https://www.cloudflare.com/learning/access-management/what-is-ssh/
   description: Learn what SSH is and why it's used for secure remote access.
   slug: phase1-topic4-read-what-is-ssh
+- uuid: 8e707bff-66f2-483b-9d06-addf24f32a39
+  order: 1
+  action: 'Practice:'
+  title: Connect to a VM with SSH
+  lesson: lessons/ssh.md
+  lesson_slug: connect-to-a-vm-with-ssh
+  description: Learn how SSH works and follow your provider's recommended workflow to connect to a virtual machine.
+  slug: phase1-topic4-practice-connect-to-a-vm-with-ssh
 - uuid: 452d2dab-33ba-4c57-959f-c52156e53003
-  order: 2
+  order: 3
   action: 'Practice:'
   description: 'Follow your cloud provider''s guide to connect to a VM via SSH:'
   options:
