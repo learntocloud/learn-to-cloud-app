@@ -1,8 +1,8 @@
 """Lint new Alembic migration SQL with squawk.
 
-Finds migration files that were added (not modified) compared to the
-base branch, generates the SQL each migration would run, and feeds it
-to squawk for safety checks.
+Rejects edits to migrations that already exist on the base branch, then
+finds migration files that were added compared to the base branch,
+generates the SQL each migration would run, and feeds it to squawk.
 
 Usage from the repository root::
 
@@ -10,7 +10,7 @@ Usage from the repository root::
 
 Exit codes:
     0  No new migrations, or all new migrations pass squawk.
-    1  Squawk found issues in one or more migrations.
+    1  A shared migration changed, or squawk found issues.
     2  Script error (bad revision, SQL generation failure, etc.).
 """
 
@@ -29,13 +29,38 @@ from learn_to_cloud.migrations import alembic_config
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _get_new_migration_files(base: str, versions_dir: Path) -> list[Path]:
-    """Return migration files added (not modified) vs the base branch."""
+def _merge_base(base: str) -> str:
+    """Compare against the branch point so newer base commits are not reported."""
+    try:
+        result = subprocess.run(
+            ["git", "merge-base", base, "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=REPO_ROOT,
+        )
+    except subprocess.CalledProcessError as exc:
+        print(f"git merge-base failed: {exc.stderr.strip()}", file=sys.stderr)
+        sys.exit(2)
+    return result.stdout.strip()
+
+
+def _changed_migration_files(
+    base: str, versions_dir: Path, diff_filter: str
+) -> list[str]:
+    """Return migration paths with the given git diff status vs the base."""
     try:
         # Diff the whole tree so git can pair moved files as renames; a
         # pathspec would hide the source path and report moves as additions.
         result = subprocess.run(
-            ["git", "diff", "--name-only", "--diff-filter=A", "--find-renames", base],
+            [
+                "git",
+                "diff",
+                "--name-status",
+                f"--diff-filter={diff_filter}",
+                "--find-renames",
+                base,
+            ],
             capture_output=True,
             text=True,
             check=True,
@@ -45,15 +70,32 @@ def _get_new_migration_files(base: str, versions_dir: Path) -> list[Path]:
         print(f"git diff failed: {exc.stderr.strip()}", file=sys.stderr)
         sys.exit(2)
 
+    paths = [
+        # Renames list "R100<TAB>old<TAB>new"; the old path is the shared one.
+        line.split("\t")[1]
+        for line in result.stdout.strip().splitlines()
+    ]
+    if "A" in diff_filter:
+        # git diff omits untracked files, so a new migration would skip the
+        # lint until it is staged.
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=REPO_ROOT,
+        )
+        paths += untracked.stdout.splitlines()
+
     files = []
-    for line in result.stdout.strip().splitlines():
-        path = REPO_ROOT / line
+    for rel in paths:
+        path = REPO_ROOT / rel
         if (
             path.parent == versions_dir
             and path.suffix == ".py"
             and path.name != "__init__.py"
         ):
-            files.append(path)
+            files.append(str(path.relative_to(REPO_ROOT)))
     return files
 
 
@@ -129,7 +171,19 @@ def main() -> int:
     script_dir = ScriptDirectory.from_config(alembic_config())
     versions_dir = Path(script_dir.versions).resolve()
 
-    new_files = _get_new_migration_files(args.base, versions_dir)
+    base = _merge_base(args.base)
+
+    edited = _changed_migration_files(base, versions_dir, "MDR")
+    if edited:
+        print("Shared migrations are immutable; add a new revision instead of")
+        print("modifying, renaming, or deleting:")
+        for path in edited:
+            print(f"  {path}")
+        return 1
+
+    new_files = [
+        REPO_ROOT / path for path in _changed_migration_files(base, versions_dir, "A")
+    ]
     if not new_files:
         print("No new migration files found. Nothing to lint.")
         return 0

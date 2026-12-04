@@ -57,13 +57,12 @@ Replay the exact saved cookie in a fresh browser context after logout: it must
 be rejected, while an independently issued session remains valid. Sign out
 everywhere must reject both sessions and requires the Account form's CSRF token.
 Database failure is a real failure, not successful revocation or anonymous
-fallback. Sessions expire after seven inactive days or thirty days total.
+fallback.
 Deleting an account invalidates all its sessions; recreating it cannot revive
 old cookies. These are application sessions, not GitHub sessions, and revocation
 does not cancel already-authorized work.
 
-See [Authentication and sessions](../../../docs/authentication.md)
-for the underlying design. Record sanitized routes, statuses, and visible
+Record sanitized routes, statuses, and visible
 outcomes, never cookies, tokens, or user identities.
 
 ## Submission requirements

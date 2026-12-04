@@ -44,9 +44,7 @@ branches. Never force-push `main`, use plain `--force`, or treat an ordinary
 unexpected remote changes rather than bypassing lease protection.
 
 Before each push, require `uv run poe check` to pass for every changed layer
-being published at its final rebased head. Follow
-[Quality Gates](../../../docs/contributing.md#quality-gates) for additional
-checks. Do not use combined `sync` when it would push rebased heads before these
+being published at its final rebased head. Do not use combined `sync` when it would push rebased heads before these
 checks; separate rebase, validation, and publishing.
 
 Review each layer's diff and use the required commit trailers. Ensure each PR

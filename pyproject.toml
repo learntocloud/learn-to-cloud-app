@@ -148,6 +148,10 @@ uv pip install --python "$tmpdir/venv/bin/python" "$wheel"
 "$tmpdir/venv/bin/python" -m learn_to_cloud.runtime_package_check
 """
 
+[tool.poe.tasks.smoke]
+help = "Start the API on a free port and require /health, /ready, and /openapi.json"
+cmd = "python scripts/api_smoke.py"
+
 [tool.poe.tasks.check]
-help = "Run the full quality gate: static checks, package smoke, then tests"
-sequence = ["static", "package-smoke", "test"]
+help = "Run the full quality gate: static checks, package and API smoke, then tests"
+sequence = ["static", "package-smoke", "smoke", "test"]

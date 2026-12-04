@@ -49,6 +49,7 @@ repos:
 
   # Curriculum content: validate authored YAML and regenerate committed
   # artifacts. A regenerated file fails the hook, so drift cannot be committed.
+  # The compiler also rejects content changes without a curriculum_version bump.
   - repo: local
     hooks:
       - id: validate-content
@@ -65,14 +66,26 @@ repos:
         pass_filenames: false
       - id: compile-curriculum
         name: recompile curriculum.json
-        entry: uv run python scripts/compile_curriculum.py
+        entry: uv run python scripts/compile_curriculum.py --base origin/main
         language: system
         files: ^src/learn_to_cloud/
         pass_filenames: false
+  # Branch scope: infra/** and runtime code ship in separate PRs.
+  - repo: local
+    hooks:
+      - id: change-scope
+        name: infra and runtime changes in separate PRs
+        entry: uv run python scripts/check_change_scope.py
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # General file hygiene + check-yaml
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main]
       - id: trailing-whitespace
         exclude: ^(htmlcov/|\.github/workflows/.*\.lock\.yml$|\.github/workflows/agentics-maintenance\.yml$)
       - id: end-of-file-fixer

@@ -31,6 +31,8 @@ from learn_to_cloud import migrations
 
 MIGRATION_DB = "test_alembic_migrations"
 
+pytestmark = pytest.mark.integration
+
 # Re-export built-in tests so pytest discovers them.
 __all__ = [
     "test_upgrade",

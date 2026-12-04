@@ -17,10 +17,8 @@ export PG_USER="$(az ad signed-in-user show --query displayName -o tsv)"
 psql -h "$PG_HOST" -d learntocloud -U "$PG_USER" --set=sslmode=require -P pager=off
 ```
 
-The current learner verification state is in `verification_attempts`, keyed by
-`user_id` and `requirement_uuid`; step progress is in
-`learner_step_completions`, keyed by `user_id` and `step_uuid`. Consult current
-models or migrations before querying other columns.
+Read `src/learn_to_cloud/models.py` for the current tables and keys before you
+query.
 
 Use bounded results and parameter-safe SQL. Never print tokens. For writes,
 show the exact affected rows, explain rollback behavior, and obtain explicit
