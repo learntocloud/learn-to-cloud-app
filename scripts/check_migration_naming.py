@@ -2,7 +2,7 @@
 
 Enforces two invariants for every revision reachable from a current head:
 
-1. Filename / revision id matches ``NNNN_descriptive_slug``.
+1. Revision id matches ``NNNN_descriptive_slug`` and equals the file stem.
 2. If the migration's docstring mentions ``Revises: <id>``, that id must
    match the file's ``down_revision = ...`` value. This catches the stale-
    docstring bug class (e.g. revision 0013 used to claim ``Revises: 0012``
@@ -89,6 +89,12 @@ def main() -> int:
             naming_failures.append(rev.revision)
 
         path = Path(rev.path) if rev.path else None
+        if (
+            path is not None
+            and rev.revision not in _LEGACY_REVISION_IDS
+            and path.stem != rev.revision
+        ):
+            naming_failures.append(f"{rev.revision} (file {path.name})")
         if path is not None:
             complaint = _check_docstring_consistency(path, rev.down_revision)
             if complaint is not None:
@@ -98,7 +104,8 @@ def main() -> int:
     if naming_failures:
         print(
             "Non-conforming revision IDs in active migration chain "
-            f"(expected NNNN_descriptive_slug): {naming_failures}",
+            f"(expected NNNN_descriptive_slug equal to the file stem): "
+            f"{naming_failures}",
             file=sys.stderr,
         )
         exit_code = 1

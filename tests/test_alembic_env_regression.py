@@ -32,6 +32,8 @@ from sqlalchemy import make_url
 _PRODUCTION_ENV_PY = Path(str(files("learn_to_cloud").joinpath("migrations", "env.py")))
 _REGRESSION_DB = "test_alembic_env_regression"
 
+pytestmark = pytest.mark.integration
+
 
 def _base_url():
     return make_url(
