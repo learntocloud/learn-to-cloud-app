@@ -34,13 +34,15 @@ do not enable both mechanisms. Keep browser payload filtering in
 
 ## Page-view history
 
-Log Analytics keeps telemetry for 30 days. The API copies daily page-view
-counts from frontend Application Insights into the `daily_page_views` table,
-so the history stays after Azure deletes the raw telemetry. Each day has one
-total row and the top values by page title, country, and referring site.
+The workspace keeps most tables for 30 days and Application Insights tables
+for 90 days. `AppPageViews` keeps raw page views for 730 days, so new
+breakdowns can be computed later. The API also copies daily page-view counts
+from frontend Application Insights into the `daily_page_views` table, which
+keeps the history after Azure deletes the raw telemetry. Each day has one total
+row and the top values by page title, country, and referring site.
 
 The copy runs every hour in one replica at a time. It re-reads the most recent
-complete days and fills in any missing day inside the retention window. It
+complete days and fills in any missing day from the last 89 days. It
 never stores the current day. Set
 `SITE_TRAFFIC__APPLICATION_INSIGHTS_RESOURCE_ID` to turn it on. The API
 identity needs Monitoring Reader on the frontend resource. A failed copy writes

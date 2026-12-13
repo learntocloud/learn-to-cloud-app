@@ -195,8 +195,9 @@ class SiteTrafficConfig(FrozenConfig):
     refresh_interval_seconds: float = Field(default=3600, gt=0)
     # Late telemetry can still arrive for recent days, so they are re-read.
     refresh_days: int = Field(default=3, ge=1)
-    # Stay inside the 30-day workspace retention so no day is partially purged.
-    backfill_days: int = Field(default=29, ge=1, le=29)
+    # Application Insights tables keep at least 90 days; skip the oldest day,
+    # which may be partially purged.
+    backfill_days: int = Field(default=89, ge=1, le=89)
     query_timeout_seconds: float = Field(default=60, gt=0)
 
     @model_validator(mode="after")

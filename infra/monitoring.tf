@@ -25,7 +25,16 @@ resource "azurerm_application_insights" "frontend" {
   tags                = local.tags
 }
 
-# The API copies daily page-view totals before the 30-day retention removes them.
+# Page views are small (about 0.03 GB a month), so two years of searchable
+# history costs cents. Other Application Insights tables keep the default.
+resource "azurerm_log_analytics_workspace_table" "app_page_views" {
+  workspace_id            = azurerm_log_analytics_workspace.main.id
+  name                    = "AppPageViews"
+  retention_in_days       = 730
+  total_retention_in_days = 730
+}
+
+# The API copies daily page-view totals into Postgres for the community page.
 resource "azurerm_role_assignment" "api_frontend_telemetry_reader" {
   scope                            = azurerm_application_insights.frontend.id
   role_definition_name             = "Monitoring Reader"

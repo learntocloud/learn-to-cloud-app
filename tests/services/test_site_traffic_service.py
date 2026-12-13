@@ -97,7 +97,7 @@ def test_parse_counts_rejects_unexpected_responses(payload):
 @pytest.mark.unit
 def test_site_traffic_config_rejects_values_outside_retention():
     with pytest.raises(ValueError):
-        SiteTrafficConfig(backfill_days=30)
+        SiteTrafficConfig(backfill_days=90)
     with pytest.raises(ValueError):
         SiteTrafficConfig(refresh_days=5, backfill_days=4)
     with pytest.raises(ValueError):

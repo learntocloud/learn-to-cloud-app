@@ -106,3 +106,21 @@ run "api_verification_worker" {
     error_message = "The API identity must be granted read-only access to frontend telemetry."
   }
 }
+
+run "page_view_retention" {
+  command = plan
+
+  plan_options {
+    target = [
+      azurerm_log_analytics_workspace_table.app_page_views,
+    ]
+  }
+
+  assert {
+    condition = (
+      azurerm_log_analytics_workspace_table.app_page_views.name == "AppPageViews" &&
+      azurerm_log_analytics_workspace_table.app_page_views.retention_in_days == 730
+    )
+    error_message = "Raw page views must stay searchable for two years."
+  }
+}

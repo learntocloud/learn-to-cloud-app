@@ -1,6 +1,6 @@
 """Copy daily page-view totals from frontend Application Insights into Postgres.
 
-Log Analytics keeps telemetry for 30 days, so this job keeps the long history.
+Postgres keeps the history after Log Analytics retention deletes raw telemetry.
 """
 
 import asyncio
