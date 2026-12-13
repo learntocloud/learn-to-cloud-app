@@ -72,22 +72,11 @@
 
     .lesson-content {
         @apply mt-14 max-w-reading font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200;
-        counter-reset: lesson-paragraph;
     }
 
     .lesson-content > p,
     .lesson-content li {
         @apply sm:text-justify sm:hyphens-auto;
-    }
-
-    .lesson-content > p {
-        @apply relative;
-        counter-increment: lesson-paragraph;
-    }
-
-    .lesson-content > p::before {
-        @apply absolute -left-12 hidden w-8 text-right font-serif text-base tabular-nums text-gray-400 lg:block dark:text-gray-500;
-        content: counter(lesson-paragraph) ".";
     }
 
     .lesson-content > * + * {
@@ -128,6 +117,14 @@
 
     .lesson-content pre code {
         @apply block;
+    }
+
+    .lesson-content .code-output-label {
+        @apply mb-1 font-mono text-xs uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400;
+    }
+
+    .lesson-content .code-output pre {
+        @apply border-l-2 border-gray-300 bg-transparent py-1 pr-5 pl-5 text-gray-600 dark:border-gray-600 dark:bg-transparent dark:text-gray-400;
     }
 
     pre .copy-btn {

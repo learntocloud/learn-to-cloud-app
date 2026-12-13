@@ -22,7 +22,7 @@ dig example.com
 The output looks noisy at first. It has the same shape every time, so learn
 it once:
 
-```text
+```output
 ; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> example.com
 ;; global options: +cmd
 ;; Got answer:

@@ -20,7 +20,7 @@ print(tasks[-1])
 print(f"Next up: {tasks[1].title()}")
 ```
 
-```text
+```output
 ['renew cert', 'patch servers', 'rotate keys', 'update DNS']
 4
 renew cert
@@ -46,7 +46,7 @@ print(tasks)
 print("rotate keys" in tasks)
 ```
 
-```text
+```output
 ['renew cert', 'patch servers', 'rotate keys']
 ['renew TLS cert', 'patch servers', 'rotate keys']
 True
@@ -67,7 +67,7 @@ print(sorted(tags, reverse=True))
 print(tags)
 ```
 
-```text
+```output
 ['backup', 'dns', 'network', 'urgent']
 ['urgent', 'network', 'dns', 'backup']
 ['network', 'urgent', 'dns', 'backup']
@@ -86,7 +86,7 @@ tasks = ["renew cert", "patch servers", "rotate keys"]
 print(tasks[3])
 ```
 
-```text
+```output
 Traceback (most recent call last):
   File "/home/you/python-practice/lists.py", line 2, in <module>
     print(tasks[3])
@@ -116,7 +116,7 @@ for task in tasks:
 print(f"{len(tasks)} tasks total")
 ```
 
-```text
+```output
 - renew cert
 - patch servers
 - rotate keys
@@ -140,7 +140,7 @@ for task in ["a", "b"]:
 print(task)
 ```
 
-```text
+```output
   File "/home/you/python-practice/loops.py", line 2
     print(task)
     ^^^^^
@@ -166,7 +166,7 @@ for _ in range(2):
     print("retrying")
 ```
 
-```text
+```output
 1
 2
 3
@@ -196,7 +196,7 @@ print(clean)
 print([f"Task {n}" for n in range(1, 4)])
 ```
 
-```text
+```output
 ['renew cert', 'patch servers', 'rotate keys']
 ['renew cert', 'patch servers', 'rotate keys']
 ['Task 1', 'Task 2', 'Task 3']
@@ -220,7 +220,7 @@ line = "dns,network,urgent"
 print(line.split(","))
 ```
 
-```text
+```output
 router -> service -> repository
 ['dns', 'network', 'urgent']
 ```
@@ -243,7 +243,7 @@ print(original)
 print(copy)
 ```
 
-```text
+```output
 ['dns', 'network', 'urgent']
 ['dns', 'network', 'urgent']
 ['dns', 'network', 'urgent', 'backup']
@@ -267,7 +267,7 @@ print(f"{host}:{port}")
 db_address[1] = 5433
 ```
 
-```text
+```output
 localhost
 localhost:5432
 Traceback (most recent call last):

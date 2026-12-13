@@ -102,7 +102,7 @@ git config --list --show-origin
 This lists every setting and the file it came from. Look for lines like
 these:
 
-```text
+```output
 file:/home/yourname/.gitconfig    user.name=Your Name
 file:/home/yourname/.gitconfig    user.email=you@example.com
 file:/home/yourname/.gitconfig    init.defaultbranch=main

@@ -27,7 +27,7 @@ search, and it can use indexes. Compare them:
 SELECT '{"b": 1, "a": 2, "a": 3}'::json AS as_json, '{"b": 1, "a": 2, "a": 3}'::jsonb AS as_jsonb;
 ```
 
-```text
+```output
          as_json          |     as_jsonb
 --------------------------+------------------
  {"b": 1, "a": 2, "a": 3} | {"a": 3, "b": 1}
@@ -44,7 +44,7 @@ PostgreSQL checks that the text is valid JSON:
 SELECT '{"title": "Broken"'::jsonb;
 ```
 
-```text
+```output
 ERROR:  invalid input syntax for type json
 DETAIL:  The input string ended unexpectedly.
 ```
@@ -70,7 +70,7 @@ instead and passes them to the query.
 SELECT data->'title' AS arrow, data->>'title' AS double_arrow FROM notes WHERE id = 'n1';
 ```
 
-```text
+```output
    arrow   | double_arrow
 -----------+--------------
  "Compose" | Compose
@@ -84,7 +84,7 @@ The JSON string keeps its quotes. Use `->>` when you compare with text in a
 SELECT id, data->>'title' AS title FROM notes WHERE data->>'tag' = 'sql';
 ```
 
-```text
+```output
  id | title
 ----+-------
  n2 | JSONB
@@ -111,7 +111,7 @@ A missing key is not an error. It is `NULL`:
 SELECT id, data->>'tag' AS tag FROM notes ORDER BY id;
 ```
 
-```text
+```output
    id    |  tag
 ---------+--------
  n1      | docker
@@ -136,7 +136,7 @@ WHERE id = 'n1'
 RETURNING data;
 ```
 
-```text
+```output
                                               data
 ------------------------------------------------------------------------------------------------
  {"tag": "docker", "body": "Healthchecks gate depends_on", "title": "Compose", "pinned": "yes"}
@@ -156,7 +156,7 @@ When the `WHERE` matches nothing, `RETURNING` gives back no rows:
 UPDATE notes SET data = data || '{"title": "Gone"}'::jsonb WHERE id = 'missing' RETURNING id;
 ```
 
-```text
+```output
  id
 ----
 (0 rows)

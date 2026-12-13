@@ -54,7 +54,7 @@ echo ".env" >> .gitignore
 git check-ignore -v .env
 ```
 
-```text
+```output
 .gitignore:11:.env	.env
 ```
 
@@ -140,7 +140,7 @@ uv run main.py
 
 The model writes new text each time, so your answer will differ:
 
-```text
+```output
 A list is ordered and you can change it after you create it. A tuple is also ordered, but you cannot change it, so it suits fixed groups of values.
 ```
 

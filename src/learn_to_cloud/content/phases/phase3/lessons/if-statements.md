@@ -22,7 +22,7 @@ print("DNS" == "dns")
 print("DNS".lower() == "dns")
 ```
 
-```text
+```output
 True
 False
 False
@@ -62,7 +62,7 @@ print("blocked" not in allowed)
 print("cert" in "renew TLS cert")
 ```
 
-```text
+```output
 False
 True
 False
@@ -92,7 +92,7 @@ else:
     print("ok")
 ```
 
-```text
+```output
 warning: disk is filling up
 ```
 
@@ -114,7 +114,7 @@ print(bool(""), bool("   "), bool("   ".strip()))
 print(bool(0), bool([]), bool(["x"]), bool(None))
 ```
 
-```text
+```output
 False True False
 False False True False
 ```
@@ -145,7 +145,7 @@ if not title.strip():
     print("Title is blank.")
 ```
 
-```text
+```output
 No tasks yet.
 Title is blank.
 ```
@@ -175,7 +175,7 @@ if priority is not None:
     print(f"Priority: {priority}")
 ```
 
-```text
+```output
 Not found
 Looks missing, but 0 is a real priority
 Priority: 0
@@ -210,7 +210,7 @@ label = row.upper() if row else "missing"
 print(label)
 ```
 
-```text
+```output
 missing
 RENEW CERT
 ```
@@ -235,7 +235,7 @@ for value in values:
         print(f"other: {value}")
 ```
 
-```text
+```output
 text: renew cert
 number: 42
 other: None

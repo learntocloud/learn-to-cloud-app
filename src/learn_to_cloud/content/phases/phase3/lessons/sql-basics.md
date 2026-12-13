@@ -101,7 +101,7 @@ INSERT INTO tasks (id, title) VALUES (1, 'Duplicate id');
 INSERT INTO tasks (id, status) VALUES (4, 'todo');
 ```
 
-```text
+```output
 ERROR:  duplicate key value violates unique constraint "tasks_pkey"
 DETAIL:  Key (id)=(1) already exists.
 ERROR:  null value in column "title" of relation "tasks" violates not-null constraint
@@ -115,7 +115,7 @@ Each error names the rule and the bad value. `RETURNING` makes an `INSERT`,
 INSERT INTO tasks (id, title) VALUES (4, 'Read the asyncpg docs') RETURNING id, title, status, due;
 ```
 
-```text
+```output
  id |         title         | status | due
 ----+-----------------------+--------+-----
   4 | Read the asyncpg docs | todo   |
@@ -131,7 +131,7 @@ default.
 SELECT id, title, status FROM tasks WHERE status <> 'done' ORDER BY due;
 ```
 
-```text
+```output
  id |         title          | status
 ----+------------------------+--------
   2 | Write the Compose file | doing
@@ -167,7 +167,7 @@ docker exec -it notes-db-postgres psql -U postgres -d notes
 
 At the `notes=#` prompt, type `\d tasks`:
 
-```text
+```output
                                    Table "public.tasks"
    Column   |           Type           | Collation | Nullable |          Default
 ------------+--------------------------+-----------+----------+---------------------------
@@ -190,7 +190,7 @@ UPDATE tasks SET status = 'done' WHERE id = 2 RETURNING id, title, status;
 DELETE FROM tasks WHERE id = 4 RETURNING id, title;
 ```
 
-```text
+```output
  id |         title          | status
 ----+------------------------+--------
   2 | Write the Compose file | done

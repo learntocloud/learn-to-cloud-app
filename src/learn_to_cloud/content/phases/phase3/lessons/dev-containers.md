@@ -36,7 +36,7 @@ Wait about five seconds. Then ask it who you are:
 docker exec pg-quick psql -U postgres -c 'SELECT current_user, current_database();'
 ```
 
-```text
+```output
  current_user | current_database
 --------------+------------------
  postgres     | postgres
@@ -175,7 +175,7 @@ From an Ubuntu terminal outside VS Code, check the data:
 docker exec notes-db-postgres psql -U postgres -d notes -c 'SELECT id, data FROM notes;'
 ```
 
-```text
+```output
    id    |                         data
 ---------+------------------------------------------------------
  welcome | {"body": "Created by setup.sql", "title": "Welcome"}
@@ -188,7 +188,7 @@ The image runs files in `/docker-entrypoint-initdb.d` only when the data
 volume is empty. Rebuilding the container keeps the volume, so a changed
 `setup.sql` does nothing. `docker logs notes-db-postgres` shows:
 
-```text
+```output
 PostgreSQL Database directory appears to contain a database; Skipping initialization
 ```
 
@@ -212,7 +212,7 @@ name. Open a terminal in VS Code, which now runs inside the dev container:
 getent hosts postgres
 ```
 
-```text
+```output
 172.21.0.2      postgres
 ```
 

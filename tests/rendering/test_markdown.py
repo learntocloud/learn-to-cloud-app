@@ -28,6 +28,16 @@ class TestRenderMd:
         result = render_md("```\ncode\n```")
         assert "<pre>" in result and "<code>" in result
 
+    def test_output_fence_renders_as_labeled_figure(self):
+        result = render_md("```python\nprint(1)\n```\n\n```output\n1 < 2\n```")
+        assert '<code class="language-python">' in result
+        assert (
+            '<figure class="code-output">'
+            '<figcaption class="code-output-label">Output</figcaption>'
+            "<pre><code>1 &lt; 2\n</code></pre></figure>"
+        ) in result
+        assert "language-output" not in result
+
     def test_table(self):
         md = "| a | b |\n|---|---|\n| 1 | 2 |"
         result = render_md(md)

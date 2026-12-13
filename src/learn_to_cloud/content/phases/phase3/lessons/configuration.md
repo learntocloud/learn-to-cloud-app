@@ -34,7 +34,7 @@ uv run python env_demo.py
 
 The last line of the error is:
 
-```text
+```output
 KeyError: 'TASKS_API_KEY'
 ```
 
@@ -44,7 +44,7 @@ Now set both values for one command only:
 TASKS_PAGE_SIZE=50 TASKS_API_KEY=abc123 uv run python env_demo.py
 ```
 
-```text
+```output
 50
 abc123
 ```
@@ -75,7 +75,7 @@ echo ".env" >> .gitignore
 git check-ignore -v .env
 ```
 
-```text
+```output
 .gitignore:11:.env	.env
 ```
 
@@ -172,7 +172,7 @@ print(get_settings() is settings)
 uv run python show.py
 ```
 
-```text
+```output
 app_name='Tasks API' page_size=50 notify_url='https://hooks.example.com/tasks' notify_token=SecretStr('**********')
 51
 **********
@@ -208,7 +208,7 @@ PAGE_SIZE=lots NOTIFY_URL=not-a-url NOTIFY_TOKEN="   " uv run python show.py
 
 The end of the error lists every problem:
 
-```text
+```output
 pydantic_core._pydantic_core.ValidationError: 3 validation errors for Settings
 page_size
   Input should be a valid integer, unable to parse string as an integer [type=int_parsing]
@@ -252,7 +252,7 @@ print(get_settings().page_size)
 uv run python cache.py
 ```
 
-```text
+```output
 50
 50
 99

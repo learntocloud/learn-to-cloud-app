@@ -84,7 +84,7 @@ uv run python -m tasks.service
 uv run python -c "from tasks.service import TaskService; print(TaskService)"
 ```
 
-```text
+```output
 Loading __main__
 t1
 Loading tasks.service
@@ -110,7 +110,7 @@ running the file by path:
 uv run tasks/service.py
 ```
 
-```text
+```output
 Traceback (most recent call last):
   File "/home/you/tasks-app/tasks/service.py", line 1, in <module>
     from tasks.models import Task
@@ -136,7 +136,7 @@ project:
 uv run --with uvicorn uvicorn tasks.service:app
 ```
 
-```text
+```output
 Loading tasks.service
 ERROR:    Error loading ASGI app. Attribute "app" not found in module "tasks.service".
 ```
@@ -173,7 +173,7 @@ print(service.create("Run it again"))
 uv run main.py
 ```
 
-```text
+```output
 Loading tasks.service
 t1
 t2

@@ -85,7 +85,7 @@ In a second terminal, call the route:
 curl -s http://127.0.0.1:8017/tasks
 ```
 
-```text
+```output
 ["Fix the login bug","Write the README"]
 ```
 
@@ -188,7 +188,7 @@ Run it:
 uv run pytest -v
 ```
 
-```text
+```output
 test_main.py::test_list_tasks_uses_fake_store PASSED                     [100%]
 
 ============================== 1 passed in 0.15s ===============================

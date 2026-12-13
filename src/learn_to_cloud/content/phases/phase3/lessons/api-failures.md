@@ -179,7 +179,7 @@ curl -sS -i -X POST localhost:8001/notes/triage \
   -d '{"text": "Renew the TLS certificate before Friday."}'
 ```
 
-```text
+```output
 HTTP/1.1 502 Bad Gateway
 ...
 {"detail":"Model provider request failed"}
@@ -187,7 +187,7 @@ HTTP/1.1 502 Bad Gateway
 
 The server terminal shows your log line, after one silent retry:
 
-```text
+```output
 Triage failed (APIConnectionError, request_id=None)
 ```
 
@@ -364,7 +364,7 @@ last assert checks that no response repeats the note.
 uv run pytest -q
 ```
 
-```text
+```output
 ........                                                                 [100%]
 8 passed in 0.38s
 ```

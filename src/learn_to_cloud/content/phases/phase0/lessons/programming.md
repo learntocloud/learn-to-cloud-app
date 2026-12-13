@@ -54,7 +54,7 @@ print(service)
 `service` is a variable: a name for a value. The text between quotes is a
 string. `print` displays the value. The output is:
 
-```text
+```output
 journal-api
 ```
 
@@ -79,7 +79,7 @@ if healthy < len(services):
 In the terminal, go to the directory that has the file. Run it with
 `python3 services.py` (or `python services.py` on Windows). The output is:
 
-```text
+```output
 Checking 3 services
 - journal-api
 - auth-api
@@ -123,7 +123,7 @@ print(data["requests"])
 Run it with your system's Python command, for example
 `python read_service.py` or `python3 read_service.py`. The output is:
 
-```text
+```output
 journal-api
 128
 ```

@@ -31,7 +31,7 @@ one so your shell finds it. If you skip this, you see
 uv --version
 ```
 
-```text
+```output
 uv 0.13.6
 ```
 
@@ -62,7 +62,7 @@ cd python-practice
 ls -A
 ```
 
-```text
+```output
 .git  .gitignore  .python-version  README.md  main.py  pyproject.toml
 ```
 
@@ -77,7 +77,7 @@ Run the starter file:
 uv run main.py
 ```
 
-```text
+```output
 Using CPython 3.14.4
 Creating virtual environment at: .venv
 Hello from python-practice!
@@ -126,7 +126,7 @@ print(f"Running on Python {sys.version_info.major}.{sys.version_info.minor}")
 uv run hello.py
 ```
 
-```text
+```output
 Hello from my first Python script.
 Running on Python 3.14
 ```
@@ -146,7 +146,7 @@ uv add --dev pytest
 cat pyproject.toml
 ```
 
-```text
+```output
 [project]
 name = "python-practice"
 version = "0.1.0"

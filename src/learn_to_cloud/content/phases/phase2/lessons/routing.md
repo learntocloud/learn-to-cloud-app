@@ -70,7 +70,7 @@ ip route
 
 Expect something like:
 
-```text
+```output
 default via 172.20.144.1 dev eth0
 172.20.144.0/20 dev eth0 proto kernel scope link src 172.20.157.25
 ```

@@ -21,7 +21,7 @@ greet("Ada")
 greet("Grace")
 ```
 
-```text
+```output
 Hello, Ada.
 Hello, Grace.
 ```
@@ -58,7 +58,7 @@ result = log_only("saved")
 print(result)
 ```
 
-```text
+```output
 150.0
 saved
 None
@@ -87,7 +87,7 @@ print(find_task(tasks, "t2"))
 print(find_task(tasks, "t9"))
 ```
 
-```text
+```output
 {'id': 't2', 'title': 'Patch servers'}
 None
 ```
@@ -113,7 +113,7 @@ print(describe("Patch servers", "done"))
 print(describe(status="blocked", title="Rotate keys"))
 ```
 
-```text
+```output
 Renew TLS cert [open]
 Patch servers [done]
 Rotate keys [blocked]
@@ -145,7 +145,7 @@ announce("Renew TLS cert")
 announce("Patch servers", done=True)
 ```
 
-```text
+```output
 6
 Renew TLS cert: open
 Patch servers: done
@@ -171,7 +171,7 @@ print(retry("t1", attempts=3, delay=0.5))
 print(retry("t1", 3))
 ```
 
-```text
+```output
 t1: 3 attempts, 1.0s apart
 t1: 3 attempts, 0.5s apart
 Traceback (most recent call last):
@@ -199,7 +199,7 @@ print(create_task(**data))
 print(create_task(**{**data, "priority": 5}))
 ```
 
-```text
+```output
 {'title': 'Rotate keys', 'status': 'open', 'priority': 1}
 {'title': 'Rotate keys', 'status': 'open', 'priority': 5}
 ```
@@ -237,7 +237,7 @@ by_priority = sorted(tasks, key=lambda task: task["priority"], reverse=True)
 print([task["title"] for task in by_priority])
 ```
 
-```text
+```output
 OK
 Renew Cert
 <function shout at 0xffa7869e7060>

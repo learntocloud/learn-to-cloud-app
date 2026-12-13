@@ -60,7 +60,7 @@ print(tests.tags, docs.tags)
 print(type(tests))
 ```
 
-```text
+```output
 [ ] Write tests (high)
 [x] Read the docs (medium)
 ['python'] []
@@ -125,7 +125,7 @@ empty = TaskBoard("Week 2")
 print(empty.remaining)
 ```
 
-```text
+```output
 ['Write tests', 'Read the docs']
 1
 Ship it
@@ -177,7 +177,7 @@ print(review.tags)
 print(isinstance(review, Task))
 ```
 
-```text
+```output
 [ ] Review notes (medium) every 7 days
 ['habit']
 True

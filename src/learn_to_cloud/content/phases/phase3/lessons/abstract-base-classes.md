@@ -80,7 +80,7 @@ print(isinstance(store, TaskStore))
 TaskStore()
 ```
 
-```text
+```output
 [ ] Write tests (medium)
 True False
 True
@@ -109,7 +109,7 @@ class HalfDoneStore(TaskStore):
 HalfDoneStore()
 ```
 
-```text
+```output
 TypeError: Can't instantiate abstract class HalfDoneStore without an implementation for abstract methods 'delete', 'get'
 ```
 
@@ -142,7 +142,7 @@ store = LooseStore()
 print(store.get())
 ```
 
-```text
+```output
 not a task
 ```
 
@@ -218,7 +218,7 @@ fake_id = fake.create("Read the docs")
 print(fake.finish(fake_id))
 ```
 
-```text
+```output
 True False
 add('t1', 'Read the docs')
 get('t1')
@@ -254,7 +254,7 @@ from collections.abc import Mapping
 print(isinstance({}, Mapping), isinstance([], Mapping))
 ```
 
-```text
+```output
 True False
 ```
 
