@@ -10,6 +10,7 @@ ENV/
 .python_packages/
 
 # Environment files
+.vscode/
 .env
 .env.local
 .env*.local

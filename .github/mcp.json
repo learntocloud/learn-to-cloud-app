@@ -1,17 +1,5 @@
 {
   "mcpServers": {
-    "context7": {
-      "type": "local",
-      "command": "context7-mcp",
-      "args": [],
-      "tools": ["*"]
-    },
-    "tavily": {
-      "type": "local",
-      "command": "tavily-mcp",
-      "args": [],
-      "tools": ["*"]
-    },
     "azure": {
       "type": "local",
       "command": "azmcp",
@@ -21,7 +9,7 @@
     "aspire": {
       "type": "local",
       "command": "aspire",
-      "args": ["agent", "mcp"],
+      "args": ["agent", "mcp", "--dashboard-url", "http://127.0.0.1:18888"],
       "tools": ["*"]
     },
     "playwright": {
