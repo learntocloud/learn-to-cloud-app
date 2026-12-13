@@ -131,23 +131,7 @@ lessons:
   title: Handle API failures
   file: lessons/api-failures.md
   slug: api-failures
-- action: Read
-  title: Read the Journal Starter end to end
-  file: lessons/read-the-starter.md
-  slug: read-the-starter
 - action: Practice
   title: Journal Starter Repository
   url: https://github.com/learntocloud/journal-starter
-  description: Fork the Journal Starter and complete its README chapters in order. The repository contains the implementation instructions, tests, and final local checks.
-  checklist:
-  - Complete each chapter on a feature branch and merge its pull request into your fork's `main` branch.
-  - Follow the [finish guide](https://github.com/learntocloud/journal-starter/blob/main/docs/10-finish.md), including the full test suite, live AI verification, and cloud CLI check.
-  - On your current `main` commit, run **Actions → Verify capstone → Run workflow** (`.github/workflows/verify-capstone.yml`) and wait for **Full capstone verification** to pass.
-  - Submit verification here only after that workflow succeeds. Rerun it if `main` changes before you submit.
-  tips:
-  - type: warning
-    text: A green CI badge is not the capstone check. Do not weaken the supplied workflow or tests, and never commit `.env` files or provider credentials.
-- action: Practice
-  title: Apply the workflow to the Journal API
-  url: https://github.com/learntocloud/journal-starter/blob/main/docs/08-ai-setup.md
-  description: Configure `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` in the Journal Starter's git-ignored `.env` file. Pass the mocked unit tests, then run `uv run python -m scripts.verify_llm` and confirm your live provider returns a valid `AnalysisResponse`.
+  description: Fork the Journal Starter and complete its README chapters in order.

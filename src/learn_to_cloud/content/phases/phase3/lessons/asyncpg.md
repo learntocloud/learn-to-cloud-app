@@ -239,10 +239,31 @@ input into SQL, and `OR '1'='1'` matched every row. This is SQL injection.
 - `create_entry` uses `fetchrow` with `$1` to `$4`, `get_all_entries` uses
   `fetch`, and `delete_all_entries` uses `execute`.
 
+## Stop notes-db
+
+This is the last lesson that uses `notes-db`. Its database uses port 5432 on
+your computer. The Journal Starter's database needs the same port, so stop
+`notes-db` now. Close the `notes-db` VS Code window. Then, in an Ubuntu
+terminal, run:
+
+```bash
+cd ~/notes-db
+docker compose -p notes-db_devcontainer -f .devcontainer/docker-compose.yml down
+```
+
+Do not add `-v`. Your notes stay in the `notes_data` volume. Make sure that
+nothing else uses the port:
+
+```bash
+docker ps --filter publish=5432
+```
+
+The output shows only the header line.
+
 You are done when `connect.py` prints your server version, `notes_db.py`
 creates and renames a note through a pool with `$1` placeholders, you can say
-which method returns `None` for a missing row, and `injection.py` shows why
-f-string SQL is unsafe.
+which method returns `None` for a missing row, `injection.py` shows why
+f-string SQL is unsafe, and `notes-db` is stopped.
 
 Want more detail? The [asyncpg API reference](https://magicstack.github.io/asyncpg/current/api/index.html)
 covers every method used here.
