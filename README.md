@@ -127,6 +127,10 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 Run `uv run poe check` before you open a pull request. `uv run poe --help`
 lists the other development tasks.
 
+Read [Architecture](docs/architecture.md) before you change package
+boundaries or verification. Read [Database migrations](docs/migrations.md)
+before you change the schema.
+
 ## Deployment
 
 CI runs on pull requests. Pushes to `main` that change infrastructure,
