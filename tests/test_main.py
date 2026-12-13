@@ -19,6 +19,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 
 from learn_to_cloud import main as main_module
+from learn_to_cloud.core.config import SiteTrafficConfig
 from learn_to_cloud.curriculum.catalog import CurriculumCatalogError
 from learn_to_cloud.main import (
     app,
@@ -238,3 +239,36 @@ async def test_lifespan_still_closes_clients_when_worker_failed(fake_app):
             await asyncio.sleep(0)
     close.assert_awaited_once()
     dispose.assert_awaited_once()
+
+
+async def test_lifespan_runs_site_traffic_job_only_when_configured(
+    fake_app, test_settings
+):
+    assert not test_settings.site_traffic.enabled
+    async with lifespan(fake_app):
+        assert not hasattr(fake_app.state, "site_traffic_job")
+
+    settings = test_settings.model_copy(
+        update={
+            "site_traffic": SiteTrafficConfig(
+                application_insights_resource_id="/subscriptions/x/appi"
+            )
+        }
+    )
+
+    async def wait_for_shutdown(*_):
+        await asyncio.Event().wait()
+
+    with (
+        patch("learn_to_cloud.main.get_web_settings", return_value=settings),
+        patch(
+            "learn_to_cloud.main.run_site_traffic_job", side_effect=wait_for_shutdown
+        ) as job,
+        patch("learn_to_cloud.main.close_credential", new=AsyncMock()) as close,
+    ):
+        async with lifespan(fake_app):
+            await asyncio.sleep(0)
+            assert not fake_app.state.site_traffic_job.done()
+    job.assert_called_once_with(fake_app.state.session_maker, settings.site_traffic)
+    assert fake_app.state.site_traffic_job.cancelled()
+    close.assert_awaited_once()

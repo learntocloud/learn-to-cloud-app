@@ -25,6 +25,24 @@ resource "azurerm_application_insights" "frontend" {
   tags                = local.tags
 }
 
+# Page views are small (about 0.03 GB a month), so two years of searchable
+# history costs cents. Other Application Insights tables keep the default.
+resource "azurerm_log_analytics_workspace_table" "app_page_views" {
+  workspace_id            = azurerm_log_analytics_workspace.main.id
+  name                    = "AppPageViews"
+  retention_in_days       = 730
+  total_retention_in_days = 730
+}
+
+# The API copies daily page-view totals into Postgres for the community page.
+resource "azurerm_role_assignment" "api_frontend_telemetry_reader" {
+  scope                            = azurerm_application_insights.frontend.id
+  role_definition_name             = "Monitoring Reader"
+  principal_id                     = azurerm_user_assigned_identity.api.principal_id
+  principal_type                   = "ServicePrincipal"
+  skip_service_principal_aad_check = true
+}
+
 resource "azurerm_monitor_action_group" "critical" {
   name                = "ag-ltc-critical-${var.environment}"
   resource_group_name = azurerm_resource_group.main.name

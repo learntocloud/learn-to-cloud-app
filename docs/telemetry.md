@@ -32,6 +32,24 @@ views because SDK history tracking counts its replace/push navigation twice;
 do not enable both mechanisms. Keep browser payload filtering in
 [`frontend-telemetry.js`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/src/learn_to_cloud/static/js/frontend-telemetry.js).
 
+## Page-view history
+
+The workspace keeps most tables for 30 days and Application Insights tables
+for 90 days. `AppPageViews` keeps raw page views for 730 days, so new
+breakdowns can be computed later. The API also copies daily page-view counts
+from frontend Application Insights into the `daily_page_views` table, which
+keeps the history after Azure deletes the raw telemetry. Each day has one total
+row and the top values by page title, country, and referring site.
+
+The copy runs every hour in one replica at a time. It re-reads the most recent
+complete days and fills in any missing day from the last 89 days. It
+never stores the current day. Set
+`SITE_TRAFFIC__APPLICATION_INSIGHTS_RESOURCE_ID` to turn it on. The API
+identity needs Monitoring Reader on the frontend resource. A failed copy writes
+nothing and logs `site_traffic.copy_failed`; the next run tries again. See the
+[`service`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/src/learn_to_cloud/services/site_traffic_service.py)
+for the query.
+
 ## Changing signals
 
 Preserve event names and fields consumed by alerts. Review changes together with
