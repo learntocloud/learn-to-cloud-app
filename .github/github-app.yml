@@ -1,0 +1,20 @@
+scripts:
+  - name: Setup
+    # Link the main checkout's .env, install dependencies, and start the
+    # shared Postgres on 55432 unless a database already listens there.
+    command: |
+      set -eu
+      cd "$COPILOT_WORKSPACE_PATH"
+      main_checkout="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+      if [ ! -e "$main_checkout/.env" ]; then
+        cp .env.example "$main_checkout/.env"
+      fi
+      if [ "$main_checkout" != "$PWD" ]; then
+        ln -sfn "$main_checkout/.env" .env
+      fi
+      uv sync
+      if ! uv run python -c "import socket; socket.create_connection(('127.0.0.1', 55432), 1)" 2>/dev/null; then
+        docker compose -p learn-to-cloud up -d --wait db
+      fi
+    triggers:
+      - session.create
