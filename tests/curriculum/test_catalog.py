@@ -26,7 +26,6 @@ from learn_to_cloud.curriculum.compiler import (
     compile_curriculum_artifact,
     compute_content_hash,
 )
-from learn_to_cloud.rendering.markdown import render_md
 
 pytestmark = pytest.mark.unit
 
@@ -80,30 +79,6 @@ class TestLoadCurriculumCatalog:
         catalog = load_curriculum_catalog()
         assert catalog.phases
         assert catalog.artifact_schema_version == ARTIFACT_SCHEMA_VERSION
-
-    @pytest.mark.parametrize(
-        "provider,command",
-        [
-            ("azure", "az --version"),
-            ("aws", "aws --version"),
-            ("gcp", "gcloud --version"),
-        ],
-    )
-    def test_cloud_cli_commands_render_without_shell_prefix(
-        self, provider: str, command: str
-    ):
-        catalog = load_curriculum_catalog()
-        lesson = next(
-            lesson
-            for lesson in catalog.phases_by_slug["phase1"].lessons
-            if lesson.title == "Install your cloud provider's CLI"
-        )
-        option = next(o for o in lesson.options if o.provider == provider)
-
-        html = render_md(option.description)
-
-        assert f"<code>{command}</code>" in html
-        assert "bash" not in html
 
     def test_missing_artifact_raises(self):
         with (

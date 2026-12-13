@@ -1,33 +1,121 @@
-Git records changes to files in a repository. A commit is a snapshot you can
-inspect later. You will create a small repository, work on a branch, and send
-your commits to GitHub.
+Git tracks every change to your files, so you can see what changed, when, and
+why. In cloud work, almost everything lives in Git: application code,
+infrastructure definitions, pipeline files. You will install Git, tell it who
+you are, then create a small repository, work on a branch, and send your
+commits to GitHub.
 
-Use a terminal on Linux or macOS, or a WSL terminal on Windows. Complete the
-Install Git step first. Run `git --version` to confirm that Git is available.
+## Install Git
+
+On Ubuntu, including Ubuntu on WSL:
+
+```bash
+sudo apt update && sudo apt install git
+```
+
+`apt update` refreshes the list of packages your system knows about.
+`apt install git` installs Git. `sudo` runs both with administrator rights,
+so the terminal asks for your Linux password. Nothing appears as you type it.
+That is normal. Type `y` and press Enter if `apt` asks you to confirm.
+
+On macOS, install Apple's Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+A window opens. Select **Install** and wait. If you already use
+[Homebrew](https://brew.sh), `brew install git` works too.
 
 > [!NOTE]
-> Run the commands in this lesson in a new practice directory, not in an
-> existing project.
+> On Windows, install Git inside WSL with the Ubuntu command above, and run
+> Git from your Ubuntu terminal. That keeps your setup the same as the Linux
+> servers you will work on later.
+
+Check the install:
+
+```bash
+git --version
+```
+
+You should see something like `git version 2.43.0`. Your number may differ,
+and that is fine. If you get `command not found`, run the install again and
+open a new terminal.
+
+## Tell Git who you are
+
+Every commit records a name and an email. Git will not let you commit until
+you set them. Replace the example values with your own:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+`--global` saves these in a file in your home directory. Every repository on
+this computer uses them, unless a repository sets its own.
+
+The email matters more than it looks. GitHub links a commit to your account
+only when the commit email matches a verified email on that account. If it
+does not match, your work does not show up on your profile.
+
+If you do not want your personal email in public history, use your GitHub
+noreply address instead. Find it under **Settings > Emails** on GitHub. It
+ends in `@users.noreply.github.com`.
+
+> [!WARNING]
+> In a public repository, anyone can read the name and email in every
+> commit. Decide which email to use before you make your first commit.
+
+## Set useful defaults
+
+```bash
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"
+```
+
+The first line makes new repositories start on a branch called `main`, which
+is what GitHub uses. The second line makes Git open VS Code when it needs a
+message from you, instead of Vim or nano. `--wait` tells Git to pause until
+you close the editor tab.
+
+The editor setting needs the `code` command, so run `code --version` to check.
+If it is missing on macOS or Linux, open VS Code, press Ctrl+Shift+P
+(Cmd+Shift+P on macOS), and run **Shell Command: Install 'code' command in
+PATH**. On WSL, install the WSL extension in VS Code on Windows, then open a
+new Ubuntu terminal.
+
+Check your settings:
+
+```bash
+git config --list --show-origin
+```
+
+This lists every setting and the file it came from. Look for lines like
+these:
+
+```output
+file:/home/yourname/.gitconfig    user.name=Your Name
+file:/home/yourname/.gitconfig    user.email=you@example.com
+file:/home/yourname/.gitconfig    init.defaultbranch=main
+file:/home/yourname/.gitconfig    core.editor=code --wait
+```
+
+To fix a value, run the same `git config --global` command with the right
+value.
 
 ## Create a repository
 
-```bash
-mkdir git-practice
-cd git-practice
-git init -b main
-```
-
-Git creates a `.git` directory for the repository's history and settings.
-Set your commit identity for this repository. Replace the example values with
-your name and your GitHub email address.
+Run the rest of this lesson in a new practice directory, not in an existing
+project.
 
 ```bash
-git config user.name "Your Name"
-git config user.email "you@example.com"
+mkdir ~/git-practice
+cd ~/git-practice
+git init
 ```
 
-Git stores this identity in each commit. GitHub can associate commits with
-your account when the email matches a verified address on your account.
+Git creates a `.git` directory for the repository's history and settings. The
+repository starts on `main` because of the default you set.
 
 ## Make a commit
 
@@ -112,5 +200,6 @@ appear.
 > Do not put passwords, tokens, or other secrets in this repository. Git
 > history can retain committed content even after you remove it from a file.
 
-You are done when your local `main` contains the merged goal and GitHub shows
-the same file and commits. You can keep this repository for more practice.
+You are done when `git config --list --show-origin` shows your name, email,
+default branch, and editor, your local `main` contains the merged goal, and
+GitHub shows the same file and commits.

@@ -1,4 +1,4 @@
-"""Retired module slugs, kept so old ``/phase/{n}/{module}`` links redirect."""
+"""Retired module and lesson slugs, kept so old phase links redirect."""
 
 RETIRED_MODULE_SLUGS: dict[int, frozenset[str]] = {
     0: frozenset(
@@ -53,5 +53,21 @@ RETIRED_MODULE_SLUGS: dict[int, frozenset[str]] = {
 }
 
 
+# Lessons merged into another lesson, mapped to the lesson that replaced them.
+RETIRED_LESSON_SLUGS: dict[int, dict[str, str]] = {
+    1: {
+        "getting-started-with-the-basics": "practice-terminal-usage",
+        "install-git": "practice-git-fundamentals",
+        "what-is-terraform": "what-is-iac",
+        "terraform-init": "practice-terraform",
+        "terraform-apply": "practice-terraform",
+    },
+}
+
+
 def is_retired_module_slug(phase_order: int, slug: str) -> bool:
     return slug in RETIRED_MODULE_SLUGS.get(phase_order, frozenset())
+
+
+def replacement_lesson_slug(phase_order: int, slug: str) -> str | None:
+    return RETIRED_LESSON_SLUGS.get(phase_order, {}).get(slug)

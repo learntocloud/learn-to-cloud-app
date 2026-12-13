@@ -20,7 +20,7 @@ body:
     attributes:
       label: Page URL
       description: Link to the affected page. Remove private query parameters.
-      placeholder: https://learn2cloud.io/phase/1/install-git
+      placeholder: https://learn2cloud.io/phase/1/practice-git-fundamentals
     validations:
       required: true
   - type: textarea
