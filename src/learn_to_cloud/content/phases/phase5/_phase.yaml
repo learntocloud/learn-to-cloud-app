@@ -195,15 +195,15 @@ lessons:
   - provider: azure
     title: Azure AKS
     url: https://learn.microsoft.com/azure/aks/
-    description: Azure Kubernetes Service — managed Kubernetes on Azure
+    description: "Azure Kubernetes Service: managed Kubernetes on Azure"
   - provider: aws
     title: AWS EKS
     url: https://aws.amazon.com/eks/
-    description: Amazon Elastic Kubernetes Service — managed Kubernetes on AWS
+    description: "Amazon Elastic Kubernetes Service: managed Kubernetes on AWS"
   - provider: gcp
     title: Google GKE
     url: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview
-    description: Google Kubernetes Engine — managed Kubernetes on GCP
+    description: "Google Kubernetes Engine: managed Kubernetes on GCP"
   title: Managed Kubernetes Services
 - action: Practice
   description: 'Follow the quickstart for your cloud provider to provision a managed Kubernetes cluster and deploy your Journal API to it:'
@@ -340,11 +340,11 @@ lessons:
   - provider: azure
     title: Azure MCP Server
     url: https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md
-    description: The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries — all from GitHub Copilot.
+    description: The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries, all from GitHub Copilot.
   - provider: aws
     title: AWS MCP Servers
     url: https://github.com/awslabs/mcp
-    description: AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation — enabling GitHub Copilot to query and manage AWS resources.
+    description: AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation, enabling GitHub Copilot to query and manage AWS resources.
   - provider: gcp
     title: Google Cloud MCP Servers
     url: https://github.com/google/mcp
@@ -354,15 +354,15 @@ lessons:
   description: Install and configure your cloud provider's MCP server in VS Code, then use GitHub Copilot to query the monitoring data from the resources you deployed earlier in this phase.
   options:
   - provider: azure
-    title: Azure MCP — Query App Insights
+    title: "Azure MCP: Query App Insights"
     url: https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md
     description: Install the Azure MCP server, authenticate with your Azure account, and ask Copilot to query App Insights for recent errors, list your resource groups, or run a KQL query against your deployed application.
   - provider: aws
-    title: AWS MCP — Query CloudWatch
+    title: "AWS MCP: Query CloudWatch"
     url: https://github.com/awslabs/mcp
     description: Install the AWS MCP servers, authenticate with your AWS credentials, and ask Copilot to query CloudWatch for recent log events, errors, or metrics from your deployed application.
   - provider: gcp
-    title: GCP MCP — Query Cloud Monitoring
+    title: "GCP MCP: Query Cloud Monitoring"
     url: https://github.com/google/mcp
     description: Install the Google Cloud MCP servers, authenticate with your GCP account, and ask Copilot to query Cloud Monitoring for metrics, logs, or errors from your deployed application.
 - action: Read

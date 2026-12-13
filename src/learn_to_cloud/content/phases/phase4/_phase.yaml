@@ -2,7 +2,7 @@
 uuid: 0308493d-4c94-4ea9-b643-6a7f534bacda
 slug: phase4
 name: Cloud Platform Fundamentals
-description: This phase focuses on cloud platform fundamentals - the core concepts and skills you need to work effectively with cloud services. You'll learn everything from virtual machines and networking to security and application deployment. Through hands-on practice and real-world projects, you'll build the practical experience needed to work with cloud platforms professionally.
+description: Phase 4 moves your Journal API from your laptop to the cloud. You learn compute sizing, budgets, IAM, segmented virtual networks, private PostgreSQL, cloud AI platforms, and public HTTPS hosting on AWS, Azure, or Google Cloud, then deploy the Journal API publicly over HTTPS.
 short_description: 'Deploy on AWS, Azure, or GCP: virtual machines, cloud networking, IAM security, databases, and application hosting.'
 order: 4
 estimated_learning_time:
@@ -19,323 +19,78 @@ prerequisites:
 - A working Journal API
 cost_note: Cloud resources may incur charges. Use free tiers where available and remove resources after each exercise.
 required_for_graduation: true
+hands_on_verification:
+  requirements:
+  - deployed-journal-api
 lessons:
 - action: Read
-  description: Compare VM families, CPU and memory profiles, billing increments, storage, and network costs. Choose a small general-purpose Linux VM suitable for the Journal API.
-  options:
-  - provider: azure
-    title: Azure VM sizes and pricing
-    url: https://learn.microsoft.com/azure/virtual-machines/sizes/overview
-    description: Compare Azure VM size families, then review the pricing calculator before choosing a SKU.
-  - provider: aws
-    title: Amazon EC2 instance types and pricing
-    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
-    description: Compare EC2 instance families and the pricing dimensions that affect your selection.
-  - provider: gcp
-    title: Compute Engine machine families and pricing
-    url: https://docs.cloud.google.com/compute/docs/machine-resource
-    description: Compare Compute Engine machine families and the resources included with each type.
-  title: Choose a right-sized VM
+  title: Cloud compute, VM sizing, and cost basics
+  file: lessons/vm-sizing-and-cost.md
+  slug: vm-sizing-and-cost
 - action: Practice
-  description: Configure a small monthly budget with notifications before creating resources. Use thresholds that give you time to react, such as 50%, 80%, and 100%.
-  options:
-  - provider: azure
-    title: Create Azure budgets
-    url: https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets
-    description: Create a budget and alert recipients in Azure Cost Management.
-  - provider: aws
-    title: Create AWS budgets
-    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html
-    description: Create an AWS Budget and notification thresholds.
-  - provider: gcp
-    title: Create Google Cloud budget alerts
-    url: https://docs.cloud.google.com/billing/docs/how-to/budgets
-    description: Configure a Cloud Billing budget and alert thresholds.
-  title: Create a cloud budget
+  title: Set a cloud budget and alert
+  file: lessons/cloud-budget.md
+  slug: cloud-budget
 - action: Practice
-  title: Estimate the VM's monthly cost
-  description: Use your provider's pricing calculator to estimate one month of compute, disk, public IP, and expected outbound traffic. Save the estimate and note which assumptions affect it most.
-  options:
-  - provider: azure
-    title: Azure Pricing Calculator
-    url: https://azure.microsoft.com/pricing/calculator/
-    description: Estimate Azure infrastructure costs before deployment.
-  - provider: aws
-    title: AWS Pricing Calculator
-    url: https://calculator.aws/#/
-    description: Estimate AWS infrastructure costs before deployment.
-  - provider: gcp
-    title: Google Cloud Pricing Calculator
-    url: https://cloud.google.com/products/calculator
-    description: Estimate Google Cloud infrastructure costs before deployment.
-- action: Practice
-  description: Deploy the VM through your cloud CLI using the size you selected. Record the region, image, size, disk, IP configuration, and tags or labels, then verify the instance is healthy.
-  options:
-  - provider: azure
-    title: Create a Linux VM with Azure CLI
-    url: https://learn.microsoft.com/azure/virtual-machines/linux/quick-create-cli
-    description: Provision and inspect a Linux VM through Azure CLI.
-  - provider: aws
-    title: Launch an EC2 instance with AWS CLI
-    url: https://docs.aws.amazon.com/cli/latest/userguide/cli-services-ec2-instances.html
-    description: Provision and inspect an EC2 instance through AWS CLI.
-  - provider: gcp
-    title: Create a Compute Engine VM with gcloud
-    url: https://docs.cloud.google.com/compute/docs/instances/create-start-instance
-    description: Provision and inspect a Compute Engine instance through gcloud.
-  title: Deploy and inspect the VM through the CLI
-- action: Practice
-  title: Compare estimated and actual spend
-  description: Open your billing dashboard after usage appears. Identify the resources generating charges and compare them with your estimate. Record one change that would reduce cost without breaking the workload.
-- action: Practice
-  title: Delete the VM
-  description: Delete the virtual machine you created and any associated resources (disks, public IPs, security groups). Check your cloud console to confirm nothing is still running. Leaving resources active will incur charges.
+  title: Launch, inspect, and delete a Linux VM with the CLI
+  file: lessons/deploy-vm-cli.md
+  slug: deploy-vm-cli
 - action: Read
-  description: Learn the core IAM primitives, least-privilege policy design, MFA for people, and short-lived credentials for day-to-day access.
-  options:
-  - provider: azure
-    title: Azure RBAC Overview
-    url: https://learn.microsoft.com/azure/role-based-access-control/overview
-    description: Understand Azure RBAC and apply least-privilege role assignments.
-  - provider: aws
-    title: Getting Started with AWS IAM
-    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
-    description: Understand AWS IAM users, groups, policies, roles, and security practices.
-  - provider: gcp
-    title: GCP IAM Overview
-    url: https://docs.cloud.google.com/iam/docs/overview
-    description: Understand Google Cloud IAM roles, policies, and secure usage.
-  title: Learn IAM and least-privilege fundamentals
+  title: IAM fundamentals and least privilege
+  file: lessons/iam-fundamentals.md
+  slug: iam-fundamentals
 - action: Read
-  description: In production, workloads (VMs, containers, functions) need their own identity to access other cloud services. Managed identities and service accounts eliminate the need for storing secrets or rotating access keys manually.
-  options:
-  - provider: azure
-    title: Azure Managed Identities
-    url: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview
-    description: Learn how Azure resources authenticate to services without credentials in code
-  - provider: aws
-    title: IAM Roles for AWS Services
-    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_services.html
-    description: Understand how EC2 instances and Lambda functions assume IAM roles
-  - provider: gcp
-    title: GCP Service Accounts
-    url: https://docs.cloud.google.com/iam/docs/service-account-overview
-    description: Learn how GCP workloads use service accounts for authentication
-  title: Understand managed identities and service accounts
+  title: Workload identities
+  file: lessons/workload-identities.md
+  slug: workload-identities
 - action: Practice
-  description: "Create a storage bucket or container (S3, Azure Blob Storage, or GCS). Upload a test file using your admin account. Then create a new IAM role or user with a policy that grants ONLY read access to that storage service. Sign in or assume that restricted role and verify: (1) you can list and download the file, (2) you CANNOT upload or delete files."
-  title: Create a read-only storage role and test its limits
-- action: Practice
-  title: Delete the storage and test role
-  description: Delete the storage bucket, test files, and IAM role or user you created. Check your cloud console to confirm all resources are removed.
+  title: Create and test a read-only storage role
+  file: lessons/practice-least-privilege.md
+  slug: practice-least-privilege
 - action: Read
-  title: Design the virtual network and subnets
-  description: Learn how your provider represents virtual networks, CIDR ranges, regional boundaries, and subnets. Design one application subnet and one private database subnet with non-overlapping address ranges.
-  options:
-  - provider: azure
-    title: Azure VNet planning and design
-    url: https://learn.microsoft.com/azure/virtual-network/virtual-network-vnet-plan-design-arm
-    description: Plan Azure address spaces, subnets, and service connectivity.
-  - provider: aws
-    title: Amazon VPC and CIDR blocks
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html
-    description: Plan an Amazon VPC, IPv4 CIDR ranges, and subnets.
-  - provider: gcp
-    title: Google Cloud VPC networks and subnets
-    url: https://docs.cloud.google.com/vpc/docs/vpc
-    description: Plan Google Cloud VPC networks, regions, and subnet ranges.
+  title: Virtual networks, CIDRs, and subnets
+  file: lessons/virtual-networks.md
+  slug: virtual-networks
 - action: Read
-  title: Plan routes, internet access, and firewall policy
-  description: Understand route tables, internet access, NAT for private workloads, and stateful firewall rules. Permit only the traffic required by the Journal API architecture and avoid public management ports.
-  options:
-  - provider: azure
-    title: Azure virtual network traffic controls
-    url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
-    description: Understand NSGs, service tags, routes, and outbound connectivity.
-  - provider: aws
-    title: Amazon VPC security groups and route tables
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
-    description: Understand security groups, route tables, internet gateways, and NAT.
-  - provider: gcp
-    title: Google Cloud VPC firewall rules
-    url: https://docs.cloud.google.com/firewall/docs/firewalls
-    description: Understand firewall policy, routes, external IPs, and Cloud NAT.
+  title: Routes, NAT, and cloud firewalls
+  file: lessons/routes-and-firewalls.md
+  slug: routes-and-firewalls
 - action: Read
-  title: Keep the database on a private path
-  description: The database should accept traffic only from the API workload over private addressing. Learn the private endpoint, private IP, or private subnet pattern for your provider before deploying it.
-  options:
-  - provider: azure
-    title: Azure Private Endpoint overview
-    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
-    description: Provide private connectivity to supported Azure services.
-  - provider: aws
-    title: Amazon RDS in a VPC
-    url: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
-    description: Place RDS in private subnets and restrict access with security groups.
-  - provider: gcp
-    title: Cloud SQL private IP
-    url: https://docs.cloud.google.com/sql/docs/postgres/private-ip
-    description: Connect to Cloud SQL through private services access.
+  title: Private database connectivity
+  file: lessons/private-database-paths.md
+  slug: private-database-paths
+- action: Practice
+  title: Build and inspect a segmented network with the CLI
+  file: lessons/build-segmented-network.md
+  slug: build-segmented-network
+- action: Practice
+  title: Connect privately to a VM and verify traffic paths
+  file: lessons/private-vm-access.md
+  slug: private-vm-access
 - action: Read
-  title: Learn provider-native network diagnostics
-  description: Use path analysis to explain why a flow is allowed or denied across routes, gateways, and firewall policy.
-  options:
-  - provider: azure
-    title: Azure Network Watcher IP flow verify
-    url: https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview
-    description: Validate effective NSG decisions for a proposed traffic flow.
-  - provider: aws
-    title: AWS Reachability Analyzer
-    url: https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html
-    description: Analyze network paths across VPC components.
-  - provider: gcp
-    title: Google Cloud Connectivity Tests
-    url: https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview
-    description: Analyze reachability across routes and firewall rules.
-- action: Practice
-  title: Inspect network resources through the CLI
-  description: List virtual networks, subnets, routes, gateways, and firewall rules with your cloud CLI. Filter the output so you can explain each resource's purpose before changing it.
-  options:
-  - provider: azure
-    title: Azure CLI VNet commands
-    url: https://learn.microsoft.com/cli/azure/network/vnet
-    description: Inspect VNets, subnets, peerings, and related resources.
-  - provider: aws
-    title: AWS CLI describe-vpcs
-    url: https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-vpcs.html
-    description: Inspect VPCs and related EC2 networking resources.
-  - provider: gcp
-    title: gcloud compute networks
-    url: https://cloud.google.com/sdk/gcloud/reference/compute/networks
-    description: Inspect VPC networks, subnets, routes, and firewall rules.
-- action: Practice
-  title: Deploy the segmented network
-  description: Create the virtual network, application subnet, private database subnet, route configuration, and least-privilege firewall rules from your design. Do not open SSH or RDP to the internet.
-- action: Practice
-  title: Configure identity-aware VM access
-  description: Deploy a VM without a public management port and connect through your provider's managed access service. Review the IAM permission required to start a session and locate the corresponding audit event.
-  options:
-  - provider: azure
-    title: Connect through Azure Bastion
-    url: https://learn.microsoft.com/azure/bastion/bastion-connect-vm-ssh-linux
-    description: Connect to a private Linux VM through Azure Bastion.
-  - provider: aws
-    title: Connect through AWS Systems Manager Session Manager
-    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-systems-manager-session-manager.html
-    description: Connect to EC2 without inbound ports or SSH keys.
-  - provider: gcp
-    title: Connect through IAP TCP forwarding
-    url: https://docs.cloud.google.com/iap/docs/using-tcp-forwarding
-    description: Connect to a private VM through an IAM-authorized tunnel.
-- action: Practice
-  title: Prove allowed and denied traffic paths
-  description: Use provider diagnostics and connection tests to prove the intended application path works, the database is unreachable from the internet, and public SSH or RDP is blocked. Save the diagnostic results for your capstone design.
-- action: Practice
-  title: Delete the network
-  description: Delete the test VM, managed access resources, virtual network, subnets, gateways, routes, and firewall rules unless you are immediately reusing them for the database topic. Confirm that no billable networking resources remain.
+  title: Managed vs. self-hosted PostgreSQL
+  file: lessons/postgres-options.md
+  slug: postgres-options
 - action: Read
-  description: Review your provider's PostgreSQL options (managed services vs self-hosted on VMs) and choose the model you'll use for this topic.
-  options:
-  - provider: azure
-    title: Azure PostgreSQL Deployment Options Overview
-    url: https://learn.microsoft.com/azure/postgresql/configure-maintain/overview-postgres-choose-server-options
-    description: Review PostgreSQL offerings on Azure and decide between managed and VM-hosted patterns.
-  - provider: aws
-    title: AWS PostgreSQL Deployment Options Overview
-    url: https://aws.amazon.com/rds/postgresql/
-    description: Compare PostgreSQL options on AWS including managed and self-managed approaches.
-  - provider: gcp
-    title: Google Cloud PostgreSQL Deployment Options Overview
-    url: https://docs.cloud.google.com/sql/docs/postgres/introduction
-    description: Understand PostgreSQL options on Google Cloud and choose the right deployment path.
-  title: Compare PostgreSQL deployment options by provider
+  title: Layered PostgreSQL access controls
+  file: lessons/postgres-access-controls.md
+  slug: postgres-access-controls
+- action: Practice
+  title: Deploy and validate the private PostgreSQL tier
+  file: lessons/deploy-private-postgres.md
+  slug: deploy-private-postgres
 - action: Read
-  description: Network isolation and PostgreSQL host authentication work together. Review `pg_hba.conf`, require strong authentication, use an application-specific role, and allow port 5432 only from the API workload.
-  options:
-  - provider: azure
-    title: Azure private database connectivity
-    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
-    description: Understand private endpoints and private address connectivity for Azure services.
-  - provider: aws
-    title: Amazon RDS VPC access control
-    url: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
-    description: Understand private subnet placement and security-group access for PostgreSQL.
-  - provider: gcp
-    title: Cloud SQL private IP
-    url: https://docs.cloud.google.com/sql/docs/postgres/private-ip
-    description: Understand private IP connectivity for PostgreSQL on Google Cloud.
-  title: Design layered PostgreSQL access controls
-  url: https://www.postgresql.org/docs/current/auth-pg-hba-conf.html
+  title: Cloud AI platforms, models, and safety controls
+  file: lessons/cloud-ai-platforms.md
+  slug: cloud-ai-platforms
 - action: Practice
-  description: Deploy PostgreSQL in a private subnet or with private service connectivity. Create the `career_journal` database and a least-privilege application role, run the schema, and validate that the API workload can connect while your local machine and the public internet cannot. This database is the private tier for the Phase 4 capstone.
-  options:
-  - provider: azure
-    title: Azure Network Security Tutorial (subnet + NSG)
-    url: https://learn.microsoft.com/azure/virtual-network/tutorial-filter-network-traffic
-    description: Build the private subnet and NSG pattern for the PostgreSQL tier.
-  - provider: aws
-    title: Amazon VPC with Public and Private Subnets
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html
-    description: Build the private subnet and security-group pattern for the PostgreSQL tier.
-  - provider: gcp
-    title: Create an Instance in a Specific Subnet
-    url: https://docs.cloud.google.com/compute/docs/instances/create-vm-specific-subnet
-    description: Launch the PostgreSQL tier without an external IP and validate private connectivity.
-  title: Deploy and validate the private database tier
-- action: Practice
-  title: Keep or delete the database
-  description: If you are starting the capstone now, retain and document this private database tier. Otherwise, delete it and its associated resources, then reproduce the same design during the capstone.
+  title: Compare models and test AI guardrails
+  file: lessons/test-cloud-ai.md
+  slug: test-cloud-ai
 - action: Read
-  description: Review how your chosen cloud platform exposes models, endpoints, authentication, quotas, and pricing. Keep using the live Phase 3 endpoint unless migration supports your learning goal.
-  options:
-  - provider: azure
-    title: Microsoft Foundry
-    url: https://learn.microsoft.com/azure/foundry/what-is-foundry
-    description: Microsoft's unified platform for building, deploying, and managing AI models
-  - provider: aws
-    title: AWS Bedrock
-    url: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
-    description: Amazon's fully managed service for building generative AI applications
-  - provider: gcp
-    title: GCP Vertex AI
-    url: https://docs.cloud.google.com/vertex-ai/docs/start/introduction-unified-platform
-    description: Google's unified AI platform for building and deploying ML models
-  title: Map your live endpoint to the cloud platform
-- action: Practice
-  description: Use the Journal API sentiment-analysis prompt set against at least two suitable models. Record response quality, latency, input/output cost, quota limits, and whether each model supports your required structured response.
-  options:
-  - provider: azure
-    title: Microsoft Foundry Models
-    url: https://learn.microsoft.com/azure/foundry/concepts/foundry-models-overview
-    description: Compare models and deployment options in the current Foundry portal.
-  - provider: aws
-    title: Amazon Bedrock supported models
-    url: https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html
-    description: Compare supported foundation models and inference features.
-  - provider: gcp
-    title: Vertex AI generative AI models
-    url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models
-    description: Compare models available through Vertex AI.
-  title: Compare models with the Journal API workload
-- action: Practice
-  description: Configure your provider's content filtering or guardrails for the Journal API. Test an allowed request and a request that should be blocked, then document how blocked responses surface to the application.
-  options:
-  - provider: azure
-    title: Microsoft Foundry Guardrails
-    url: https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview
-    description: Configure content filtering and safety guardrails in Microsoft Foundry
-  - provider: aws
-    title: AWS Bedrock Guardrails
-    url: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
-    description: Set up guardrails for responsible AI use in Amazon Bedrock
-  - provider: gcp
-    title: GCP Safety Overview
-    url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/safety-overview
-    description: Understand safety features and content filtering in Vertex AI
-  title: Configure and test safety controls
-- action: Practice
-  title: Define the production AI configuration
-  description: Select the model used by the capstone and document its endpoint type, authentication method, rate and token limits, timeout, retry policy, logging, safety controls, and expected cost. Keep the endpoint available for the capstone; consumption-based and provisioned deployments have different cleanup and billing behavior.
+  title: Run the Journal API over public HTTPS
+  file: lessons/https-and-process-management.md
+  slug: https-and-process-management
 - action: Build
   title: Meet the deployment constraints
   description: Choose the services and deployment tools yourself. A two-tier application and database architecture is sufficient; no frontend is required.
@@ -368,6 +123,3 @@ lessons:
   - Record the services you selected, expected cost, access controls, AI model and safety controls, and evidence that each deployment constraint passed.
   - Identify one limitation you would address before using the system in production.
   - Delete resources you do not need for Phase 5 and check your billing dashboard for unexpected charges.
-hands_on_verification:
-  requirements:
-  - deployed-journal-api
