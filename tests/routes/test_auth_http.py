@@ -99,7 +99,6 @@ _LEGACY_ROUTE_IDENTITIES = {
 }
 _LEGACY_ROUTES = (
     ("/", False, 200),
-    ("/curriculum", False, 200),
     ("/api/user/me", False, 401),
     ("/account", False, 303),
     ("/account", True, 401),
@@ -318,7 +317,7 @@ async def test_htmx_endpoint_auth_failure(client):
 
 
 async def test_browser_pages_follow_login_with_get(client, github):
-    response = await client.get("/dashboard", follow_redirects=True)
+    response = await client.get("/account", follow_redirects=True)
     assert len(response.history) == 2
     first, login = response.history
     assert first.status_code == 303
@@ -333,7 +332,7 @@ async def test_browser_pages_follow_login_with_get(client, github):
 
 async def test_htmx_browser_navigation_returns_401(client, github):
     headers = {"HX-Request": "true", "HX-Boosted": "true"}
-    response = await client.get("/dashboard", headers=headers, follow_redirects=True)
+    response = await client.get("/account", headers=headers, follow_redirects=True)
     assert response.status_code == 401
     assert "location" not in response.headers
     assert response.history == []
@@ -650,7 +649,7 @@ async def test_callback_profile_and_session_contract(
                     database.commit.assert_not_awaited()
             else:
                 assert response.status_code == 302
-                assert response.headers["location"] == "/dashboard"
+                assert response.headers["location"] == "/"
                 database.commit.assert_awaited_once()
                 cookie = client.cookies.get(AUTH_COOKIE_NAME)
                 assert cookie is not None

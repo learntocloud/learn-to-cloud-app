@@ -46,6 +46,7 @@ from learn_to_cloud.routes import (
     users_router,
 )
 from learn_to_cloud.routes.health_routes import get_code_alembic_head
+from learn_to_cloud.services.site_traffic_service import run_site_traffic_job
 from learn_to_cloud.services.verification_grader import close_verification_grader
 from learn_to_cloud.services.verification_worker import run_verification_worker
 
@@ -115,19 +116,35 @@ async def lifespan(app: fastapi.FastAPI):
             ),
             name="verification-worker",
         )
+        if settings.site_traffic.enabled:
+            app.state.site_traffic_job = asyncio.create_task(
+                run_site_traffic_job(app.state.session_maker, settings.site_traffic),
+                name="site-traffic-job",
+            )
         yield
     finally:
-        worker = getattr(app.state, "verification_worker", None)
+        tasks = [
+            task
+            for task in (
+                getattr(app.state, "verification_worker", None),
+                getattr(app.state, "site_traffic_job", None),
+            )
+            if task is not None
+        ]
         try:
-            if worker is not None:
-                worker.cancel()
+            for task in tasks:
+                task.cancel()
+            for task in tasks:
                 with suppress(asyncio.CancelledError):
-                    await worker
+                    await task
         finally:
             await close_verification_grader()
             await close_github_client()
             await dispose_engine(app.state.engine)
-            if app.state.settings.database.use_azure_postgres:
+            if (
+                app.state.settings.database.use_azure_postgres
+                or app.state.settings.site_traffic.enabled
+            ):
                 await close_credential()
 
 

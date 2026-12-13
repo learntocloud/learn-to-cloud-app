@@ -1,6 +1,6 @@
 """SQLAlchemy models for learner accounts and progress."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
@@ -8,6 +8,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -237,3 +238,36 @@ class VerificationAttempt(TimestampMixin, Base):
     validation_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     error_code: Mapped[str | None] = mapped_column(Text, nullable=True)
     terminal_source: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class PageViewDimension(StrEnum):
+    """How a daily page-view count is broken down."""
+
+    TOTAL = "total"
+    PAGE = "page"
+    COUNTRY = "country"
+    REFERRER = "referrer"
+
+
+class DailyPageViews(Base):
+    """Browser page views for one UTC day, overall or for one dimension value."""
+
+    __tablename__ = "daily_page_views"
+    __table_args__ = (
+        CheckConstraint(
+            "dimension IN ('total', 'page', 'country', 'referrer')",
+            name="ck_daily_page_views_dimension",
+        ),
+        CheckConstraint(
+            "dimension <> 'total' OR value = ''",
+            name="ck_daily_page_views_total_value",
+        ),
+        CheckConstraint("page_views >= 0", name="ck_daily_page_views_nonnegative"),
+    )
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    dimension: Mapped[str] = mapped_column(Text, primary_key=True)
+    # An empty value means unknown (country) or no referring site.
+    value: Mapped[str] = mapped_column(Text, primary_key=True)
+    page_views: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

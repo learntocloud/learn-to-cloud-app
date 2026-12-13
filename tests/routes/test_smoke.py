@@ -207,13 +207,26 @@ class TestPublicPageSmoke:
         response = await anon_client.get("/")
         assert response.status_code == 200
 
-    async def test_curriculum_page_renders(self, anon_client: AsyncClient):
-        """GET /curriculum renders the phase hierarchy and progress CTA."""
-        response = await anon_client.get("/curriculum")
-        assert response.status_code == 200
-        assert "The complete cloud curriculum." in response.text
-        assert "Learn in sequence." in response.text
-        assert "Keep your place as you learn." in response.text
+    async def test_home_page_includes_curriculum(self, anon_client: AsyncClient):
+        """GET / renders the curriculum section."""
+        response = await anon_client.get("/")
+        assert 'id="curriculum"' in response.text
+        assert "phases &middot;" in response.text
+
+    @pytest.mark.parametrize(
+        ("path", "location"),
+        [
+            ("/curriculum", "/#curriculum"),
+            ("/verifications", "/#curriculum"),
+            ("/dashboard", "/"),
+        ],
+    )
+    async def test_retired_pages_redirect_home(
+        self, anon_client: AsyncClient, path: str, location: str
+    ):
+        response = await anon_client.get(path, follow_redirects=False)
+        assert response.status_code == 301
+        assert response.headers["location"] == location
 
     @pytest.mark.parametrize("path", ["/faq", "/privacy", "/terms"])
     async def test_public_page_renders(self, anon_client: AsyncClient, path: str):
@@ -235,16 +248,19 @@ class TestPublicPageSmoke:
 class TestAuthPageSmoke:
     """Verify authenticated page templates render without errors."""
 
-    async def test_dashboard_renders(self, auth_client: AsyncClient):
-        """GET /dashboard renders the dashboard template."""
+    async def test_home_renders_progress_for_signed_in_learner(
+        self, auth_client: AsyncClient
+    ):
+        """GET / shows the curriculum index with the learner's progress."""
         with (
             patch(
                 "learn_to_cloud.routes.pages_routes.get_dashboard_data",
                 return_value=_fake_dashboard(),
             ),
         ):
-            response = await auth_client.get("/dashboard")
+            response = await auth_client.get("/")
         assert response.status_code == 200
+        assert "Start:" in response.text
 
     async def test_account_renders(self, auth_client: AsyncClient):
         """GET /account renders the account settings template."""
@@ -321,39 +337,6 @@ class TestAuthPageSmoke:
         ):
             response = await auth_client.get("/phase/1")
         assert response.status_code == 200
-
-    async def test_verifications_page_renders(self, auth_client: AsyncClient):
-        """GET /verifications renders the workspace hub."""
-        phase = SimpleNamespace(
-            phase=SimpleNamespace(order=1, name="Phase 1"),
-            progress=VerificationProgress(
-                requirements_verified=0,
-                requirements_required=1,
-            ),
-            status="not_started",
-            is_locked=False,
-            prerequisite_phase_id=None,
-        )
-        overview = SimpleNamespace(
-            phases=[phase],
-            requirements_verified=0,
-            requirements_required=1,
-            percentage=0.0,
-            is_complete=False,
-            next_phase=phase,
-        )
-
-        with (
-            patch(
-                "learn_to_cloud.routes.pages_routes.get_verifications_overview",
-                return_value=overview,
-            ),
-        ):
-            response = await auth_client.get("/verifications")
-
-        assert response.status_code == 200
-        assert "Verification workspace" in response.text
-        assert 'href="/verifications/phase/1"' in response.text
 
     async def test_phase_verification_page_shows_feedback(
         self, auth_client: AsyncClient
@@ -462,7 +445,7 @@ class TestRedirectSmoke:
 
     @pytest.mark.parametrize(
         "path",
-        ["/dashboard", "/verifications", "/verifications/phase/1"],
+        ["/account", "/verifications/phase/1"],
     )
     async def test_auth_required_redirects_to_login(
         self,
@@ -483,7 +466,9 @@ async def test_lesson_completion_stays_in_sync_with_topic(auth_client: AsyncClie
         for t in catalog.phases_by_slug["phase1"].topics
         if t.slug == "developer-setup"
     )
-    step = next(s for s in topic.learning_steps if s.lesson_markdown)
+    step = next(
+        s for s in topic.learning_steps if s.lesson_slug == "practice-git-fundamentals"
+    )
     completed = set()
 
     def complete(_db, _user_id, _step_uuid):

@@ -1,11 +1,2 @@
-<!-- Topic progress bar - can be swapped out-of-band by HTMX step responses -->
-{% with
-    value=progress.percentage,
-    label=progress.completed ~ '/' ~ progress.total ~ ' steps checked',
-    complete=(progress.completed == progress.total and progress.total > 0),
-    aria_label='Learning steps checked: ' ~ progress.completed ~ ' of ' ~ progress.total,
-    id='topic-progress',
-    oob=true
-%}
-{% include "partials/progress_bar.html" %}
-{% endwith %}
+{# Topic progress text. HTMX step responses swap it out-of-band unless oob is false. #}
+<span id="topic-progress"{% if oob | default(true) %} hx-swap-oob="true"{% endif %}>{{ progress.completed }}/{{ progress.total }} steps checked</span>

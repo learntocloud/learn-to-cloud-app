@@ -205,15 +205,15 @@ const page = {
   async waitForTimeout() {},
   async getAttribute(selector) {
     if (selector.startsWith('a[href^=')) return "/phase/1/test-topic";
-    const dashboard = currentUrl.endsWith("/dashboard");
+    const home = currentUrl.endsWith(":8000/");
     const issue = new URL(scenario === "wrong_repository"
       ? "https://github.com/example/project/issues/new"
       : "https://github.com/learntocloud/learn-to-cloud-app/issues/new");
-    issue.searchParams.set("title", dashboard ? "Dashboard Issue" : "Issue with topic");
-    issue.searchParams.set("template", dashboard
+    issue.searchParams.set("title", home ? "Issue: home" : "Issue with topic");
+    issue.searchParams.set("template", home
       ? "app_problem.yml" : "content_problem.yml");
-    issue.searchParams.set("location", dashboard
-      ? "page=dashboard" : "phase=1, topic=test-topic");
+    issue.searchParams.set("location", home
+      ? "page=home" : "phase=1, topic=test-topic");
     issue.searchParams.set("page-url", currentUrl);
     issue.searchParams.set("diagnostics", scenario === "failed_checks" ? "" : [
       "Reported at: 2026-09-14T12:00:00.000Z",

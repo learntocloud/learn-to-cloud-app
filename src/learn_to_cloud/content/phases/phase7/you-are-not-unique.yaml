@@ -3,13 +3,6 @@ uuid: 021b0faf-9c61-41b9-9f9b-4bb3e978d13e
 slug: you-are-not-unique
 name: Find What Makes You Brilliant
 description: Finishing this curriculum proves you can follow through, but it does not make you stand out. Thousands of people have done the exact same thing. Before you touch your resume, get honest about what you actually did that was your own, and turn that into something real you can talk about.
-learning_objectives:
-- uuid: 009e56b8-c909-4d4f-84d4-51dedd49e8d3
-  text: Get honest about why completing a shared curriculum does not make you stand out.
-  order: 1
-- uuid: 4c38edfa-8cf1-4bda-9067-03b94a57d0b2
-  text: Identify the work that is genuinely your own and build on it.
-  order: 2
 learning_steps:
 - uuid: 60766b3e-acad-4bdb-9657-4855cb1138af
   order: 1

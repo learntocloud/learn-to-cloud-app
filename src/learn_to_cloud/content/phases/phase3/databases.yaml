@@ -3,16 +3,6 @@ uuid: cb7a1da6-95af-429e-8717-5cb0b9751f81
 slug: databases
 name: Databases
 description: We will be using a PostgreSQL database to store our application data. You'll learn SQL fundamentals, run PostgreSQL locally using Docker, and connect to it from Python.
-learning_objectives:
-- uuid: bd7c4812-65f2-4b0c-83cb-0bcd1e492f15
-  text: Apply SQL fundamentals for querying and mutating relational data.
-  order: 1
-- uuid: a8f11146-2998-44ba-8292-33a3129c68cb
-  text: Run and configure PostgreSQL locally for development workflows.
-  order: 2
-- uuid: 986ba0ff-1219-4ed2-bcac-00e1f400e448
-  text: Implement database access patterns in Python with SQLAlchemy.
-  order: 3
 learning_steps:
 - uuid: 869435d0-543e-4977-bffb-e23e0502f99f
   order: 1

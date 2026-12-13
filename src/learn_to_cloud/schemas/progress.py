@@ -83,7 +83,7 @@ class PhaseSummaryData(FrozenModel):
     """Phase summary data for the dashboard (service-layer response model).
 
     Trimmed to exactly what ``dashboard.html`` renders: order, name,
-    and progress. Full phase content (description, objectives,
+    and progress. Full phase content (description,
     capstone, requirements) belongs to the phase detail view, not the
     dashboard list.
     """

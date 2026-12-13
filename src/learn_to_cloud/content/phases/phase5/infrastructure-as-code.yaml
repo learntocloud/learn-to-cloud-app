@@ -3,16 +3,6 @@ uuid: 3965a6b1-f216-47a8-a4f4-66e93d16a5ea
 slug: infrastructure-as-code
 name: Infrastructure as Code (IaC)
 description: Infrastructure as Code (IaC) is a key DevOps practice that allows you to manage and provision infrastructure using code, rather than manual processes like using the console. In this phase, you'll build on Phase 1 fundamentals and execute a complete Terraform workflow for real cloud provisioning.
-learning_objectives:
-- uuid: ec4d1b2c-5e6e-428c-9628-f3ec1fc248f7
-  text: Explain how IaC improves reliability, repeatability, and change control in DevOps workflows.
-  order: 1
-- uuid: cf832a84-8572-4968-a86e-9fca6cd2cd20
-  text: Execute end-to-end Terraform workflows from initialization through teardown.
-  order: 2
-- uuid: 6152f442-6023-4583-999b-4847b80ff6d7
-  text: Provision and manage cloud resources safely using provider-specific declarative configuration.
-  order: 3
 learning_steps:
 - uuid: a161c925-c3cc-4e30-9e90-1ef07d8a8d45
   order: 1

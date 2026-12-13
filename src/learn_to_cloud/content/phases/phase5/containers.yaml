@@ -3,16 +3,6 @@ uuid: fc28fe36-e319-44f2-a3aa-d8bbb1621db5
 slug: containers
 name: Containerization
 description: Containerization is a modern approach to deploying and managing applications across various environments. It allows you to package software, tools, and their dependencies into lightweight, portable units called containers. Key benefits include consistency across environments, efficient resource utilization, simplified deployment, and isolation between applications.
-learning_objectives:
-- uuid: 73870957-eb0f-4062-83eb-780854c74e20
-  text: Explain containerization benefits and differences from traditional virtualization.
-  order: 1
-- uuid: 19c66e8f-1105-46e1-bb14-791a1d9ef6e0
-  text: Build container images and distribute them through registry workflows.
-  order: 2
-- uuid: b4535664-bd6a-4753-9ddc-843bd4fc54a9
-  text: Apply container practices directly to your Journal API project lifecycle.
-  order: 3
 learning_steps:
 - uuid: 1ab0f304-8648-4ce0-8338-a936bdd4c69a
   order: 1

@@ -1,0 +1,130 @@
+Environment variables are named values a program reads when it starts. Cloud
+tools, containers, and apps all get their settings this way, including API
+keys. Once you understand how they flow from your shell to a program, a lot
+of "it works on my machine" problems stop being mysterious.
+
+Use an Ubuntu terminal, native or in WSL.
+
+## See what is already set
+
+Your shell starts with dozens of variables. Look at a few:
+
+```bash
+env | head
+printenv HOME
+echo "$HOME"
+echo "$USER $SHELL"
+```
+
+`env` prints every environment variable as `NAME=value`. `printenv NAME`
+prints one. In the shell, a `$` before a name swaps in its value. Names are
+uppercase by convention. In the CTF, a flag can hide in a variable, so
+`env` is worth a look.
+
+## Shell variables and environment variables
+
+This is the part that confuses people. A shell variable lives only in your
+current shell. An environment variable is copied to every program that shell
+starts. `export` is the difference.
+
+```bash
+GREETING=hello
+echo "$GREETING"
+bash -c 'echo "child sees: $GREETING"'
+export GREETING
+bash -c 'echo "child sees: $GREETING"'
+```
+
+No spaces around `=`. The first `bash -c` starts a child shell, and it sees
+nothing. After `export`, it prints `hello`. You can do both at once with
+`export GREETING=hello`.
+
+If a program cannot see a variable you set, check whether you exported it.
+That is the fix more often than not.
+
+Remove a variable with `unset`:
+
+```bash
+unset GREETING
+echo "value: $GREETING"
+```
+
+## How the shell finds commands
+
+When you type `ls`, the shell does not search your whole disk. It checks
+each directory in `PATH`, in order, and runs the first match.
+
+```bash
+echo "$PATH" | tr ':' '\n'
+which ls
+```
+
+`tr` swaps each colon for a newline, so you get one directory per line.
+`which` shows the exact file that runs. Now make a home for your own tools
+and put it first:
+
+```bash
+mkdir -p ~/bin
+printf '#!/bin/sh\necho "hello from my tool"\n' > ~/bin/mytool
+chmod +x ~/bin/mytool
+export PATH="$HOME/bin:$PATH"
+mytool
+which mytool
+```
+
+Always keep `$PATH` in the new value. If you leave it out, even `ls` stops
+working in that terminal. Close it and open a new one to recover.
+
+## Make it stick
+
+Everything so far disappears when you close the terminal. To keep a setting,
+add it to `~/.bashrc`, which Bash reads every time it opens.
+
+```bash
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Use `>>` to append. A single `>` would wipe the file. `source` reruns it in
+your current shell, so you do not need a new terminal.
+
+> [!TIP]
+> Ubuntu's default `~/.profile` already adds `~/bin` to `PATH` at login if
+> the directory exists. Check with `grep bin ~/.profile`.
+
+One more variable you will meet: `PS1` sets your prompt.
+
+```bash
+PS1='\u@\h:\w\$ '
+```
+
+`\u` is your user, `\h` the host, and `\w` the current directory. That
+change only lasts for this session. Customizing your prompt is fun, but you
+can skip it for now.
+
+## Keep secrets in .env files
+
+Most apps read settings from a `.env` file, one `NAME=value` per line. You
+will see this pattern in every Learn to Cloud project.
+
+```bash
+mkdir -p ~/env-practice
+cd ~/env-practice
+printf 'APP_MODE=dev\nAPI_KEY=replace-me\n' > .env
+set -a
+source .env
+set +a
+printenv APP_MODE
+echo ".env" >> .gitignore
+```
+
+`set -a` exports every variable set until `set +a`. The `.gitignore` line
+tells Git never to track the file.
+
+> [!WARNING]
+> Never commit a `.env` file or a real key. Bots scan public repositories
+> for leaked keys within minutes. Commit a `.env.example` with placeholder
+> values instead.
+
+You are done when `mytool` runs from any directory in a new terminal, and you
+can explain why a child shell only sees exported variables.

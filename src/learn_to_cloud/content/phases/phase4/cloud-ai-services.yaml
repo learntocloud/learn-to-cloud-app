@@ -3,16 +3,6 @@ uuid: 7ca1401a-0e78-4fcb-8665-aeba544555d1
 slug: cloud-ai-services
 name: Operating Cloud AI Services
 description: Build on the live LLM endpoint from Phase 3. You'll map it to your chosen cloud platform, compare models with the Journal API workload, configure safety controls, and add the operational settings needed for a reliable deployment.
-learning_objectives:
-- uuid: 94fb0b7b-880c-4e19-a592-cbc30fdd993f
-  text: Map the Phase 3 Responses API workflow to the model and endpoint options on your cloud platform.
-  order: 1
-- uuid: c3eece64-dce6-4fcd-978c-bb7c3d0e0a79
-  text: Evaluate safety and guardrail features for responsible AI application design.
-  order: 2
-- uuid: abde4fdd-af46-4e6a-afc9-a805cb0d10dc
-  text: Evaluate model quality, latency, cost, reliability, and safety for the Journal API.
-  order: 3
 learning_steps:
 - uuid: 0244b5d1-5de4-4efb-92e6-b0a8e7478121
   order: 1

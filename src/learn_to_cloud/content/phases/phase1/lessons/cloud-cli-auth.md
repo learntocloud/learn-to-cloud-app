@@ -1,0 +1,107 @@
+Your cloud CLI is installed, but it does not know who you are yet. Before it
+can create or read anything, it needs credentials. Every cloud command you run
+from here on depends on getting this step right.
+
+Use the section for your provider. You can ignore the other two.
+
+## What credentials are
+
+A credential proves who you are to the provider. Once the provider knows who
+you are, it checks what you are allowed to do. Those are two separate
+questions: identity and permission.
+
+Most CLIs open a browser so you can sign in. The CLI then saves a token in your
+home directory, so you do not have to sign in for every command.
+
+| Provider | Where the CLI keeps credentials |
+| --- | --- |
+| Azure | `~/.azure/` |
+| AWS | `~/.aws/config`, `~/.aws/credentials`, `~/.aws/sso/cache/` |
+| Google Cloud | `~/.config/gcloud/` |
+
+Anyone who can read these files can act as you. Treat them like passwords.
+
+Least privilege means an identity gets only the permissions its task needs.
+It matters more than it sounds. Many cloud security problems start with an
+identity that could do far more than it needed to. For daily practice, do not use
+the root account or a global administrator role.
+
+## Azure
+
+```bash
+az login
+```
+
+The CLI opens a browser for you to sign in. In WSL, a browser does not always
+open. If that happens, run `az login --use-device-code` and follow the printed
+steps. After sign-in, the CLI may ask you to pick a subscription.
+
+```bash
+az account show
+az account list --output table
+az account set --subscription "SUBSCRIPTION-NAME-OR-ID"
+az account show --output table
+```
+
+`az account show` prints the active subscription and the signed-in user.
+`az account set` changes which subscription later commands use. Replace the
+example value with a name or ID from the list. Check this before you create
+anything. Building in the wrong subscription is an easy mistake to make.
+
+## AWS
+
+Use IAM Identity Center if you can. It gives you short-lived credentials that
+expire on their own. You or your account administrator must enable it first
+and give you a start URL and a permission set.
+
+```bash
+aws configure sso
+```
+
+The command asks for a session name, your start URL, and your Region. It opens
+a browser for you to approve access. Then you pick an account and a role, and
+name the profile, for example `practice`. Now check who the CLI acts as:
+
+```bash
+aws sts get-caller-identity --profile practice
+```
+
+The output shows the account number and the ARN of the role you assumed. When
+the session expires, run `aws sso login --profile practice`. To skip the
+`--profile` flag in your current shell, run `export AWS_PROFILE=practice`.
+
+You will also see `aws configure` with an access key ID and secret access key.
+It works, but those keys never expire until someone deletes them. A leaked key
+stays useful to an attacker until you notice. If you must use one, create it
+for an IAM user with limited permissions, never for the root user, and rotate
+it.
+
+## Google Cloud
+
+```bash
+gcloud auth login
+gcloud projects list
+gcloud config set project PROJECT-ID
+gcloud config list
+```
+
+`gcloud auth login` opens a browser for you to sign in. If no browser opens,
+add `--no-launch-browser`. `gcloud config set project` picks the project that
+later commands use. Replace `PROJECT-ID` with an ID from the list.
+`gcloud config list` shows the active account and project.
+
+> [!NOTE]
+> `gcloud auth application-default login` creates a separate set of
+> credentials for code and tools such as Terraform. The `gcloud` CLI does not
+> use them. You can skip it for now and run it when a tool asks for it.
+
+## Keep credentials out of Git
+
+> [!WARNING]
+> Never commit `~/.aws`, `~/.azure`, `~/.config/gcloud`, or any file copied
+> from them. Never paste keys or tokens into code, chat, or issues. If a
+> credential leaks, revoke it in the provider console right away.
+
+You are done when the identity command for your provider (`az account show`,
+`aws sts get-caller-identity`, or `gcloud config list`) shows your user and
+the account, subscription, or project you plan to use for practice.

@@ -10,6 +10,7 @@ Static-file cache-busting is handled via a context processor that injects
 
 import hashlib
 from pathlib import Path
+from typing import Any, cast
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
@@ -17,6 +18,7 @@ from fastapi.templating import Jinja2Templates
 from learn_to_cloud.core.config import get_web_settings
 from learn_to_cloud.core.session_cookies import csrf_token
 from learn_to_cloud.rendering.markdown import render_md
+from learn_to_cloud.rendering.page_content import COMMUNITY_LINKS, DISCUSSIONS_URL
 
 _templates_dir = Path(__file__).resolve().parent.parent / "templates"
 _static_dir = Path(__file__).resolve().parent.parent / "static"
@@ -76,3 +78,6 @@ templates = Jinja2Templates(
     context_processors=[_static_url_context, _frontend_telemetry_context],
 )
 templates.env.filters["md"] = render_md
+template_globals = cast("dict[str, Any]", templates.env.globals)
+template_globals["community_links"] = COMMUNITY_LINKS
+template_globals["discussions_url"] = DISCUSSIONS_URL

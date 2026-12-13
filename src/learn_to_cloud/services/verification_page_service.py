@@ -8,7 +8,6 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from learn_to_cloud.curriculum.reads import get_curriculum_overview
 from learn_to_cloud.models import SubmissionType
 from learn_to_cloud.rendering.feedback import (
     FeedbackTaskContext,
@@ -23,17 +22,11 @@ from learn_to_cloud.rendering.requirement_cards import (
 from learn_to_cloud.repositories.verification_attempt_repository import (
     VerificationAttemptRepository,
 )
-from learn_to_cloud.schemas.curriculum import Phase, PhaseOverview
-from learn_to_cloud.schemas.progress import PhaseProgress, VerificationProgress
+from learn_to_cloud.schemas.curriculum import Phase
+from learn_to_cloud.schemas.progress import PhaseProgress
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
-from learn_to_cloud.services.progress_service import (
-    fetch_phase_progress,
-    fetch_user_progress,
-)
-from learn_to_cloud.services.requirements import (
-    get_prerequisite_phase,
-    is_phase_verification_locked,
-)
+from learn_to_cloud.services.progress_service import fetch_phase_progress
+from learn_to_cloud.services.requirements import is_phase_verification_locked
 from learn_to_cloud.services.submissions_service import (
     feedback_context_from_json,
     get_phase_submission_context,
@@ -50,55 +43,6 @@ _HISTORY_STATUS = {
     "server_error": ("Verification incomplete", "warning"),
     "cancelled": ("Cancelled", "warning"),
 }
-
-
-@dataclass(frozen=True, slots=True)
-class VerificationPhaseSummary:
-    """One phase row in the verification hub."""
-
-    phase: PhaseOverview
-    progress: VerificationProgress
-    is_locked: bool
-    prerequisite_phase_id: int | None
-
-    @property
-    def status(self) -> str:
-        if self.is_locked:
-            return "locked"
-        if self.progress.is_complete:
-            return "complete"
-        if self.progress.requirements_verified > 0:
-            return "in_progress"
-        return "not_started"
-
-
-@dataclass(frozen=True, slots=True)
-class VerificationsOverview:
-    """Aggregate progress and phase rows for the verification hub."""
-
-    phases: list[VerificationPhaseSummary]
-    requirements_verified: int
-    requirements_required: int
-    next_phase: VerificationPhaseSummary | None
-
-    @property
-    def percentage(self) -> float:
-        if self.requirements_required == 0:
-            return 0.0
-        return round(
-            min(
-                100.0,
-                (self.requirements_verified / self.requirements_required) * 100,
-            ),
-            1,
-        )
-
-    @property
-    def is_complete(self) -> bool:
-        return (
-            self.requirements_required > 0
-            and self.requirements_verified >= self.requirements_required
-        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,62 +96,6 @@ class PhaseVerificationWorkspace:
     verification_locked: bool
     prerequisite_phase_id: int | None
     history: VerificationHistoryPage
-
-
-async def get_verifications_overview(
-    db: AsyncSession,
-    user_id: int,
-) -> VerificationsOverview:
-    """Build verification progress without loading attempt details."""
-    phases = get_curriculum_overview()
-    user_progress = await fetch_user_progress(db, user_id, phase_overview=phases)
-
-    summaries: list[VerificationPhaseSummary] = []
-    for phase in phases:
-        phase_progress = user_progress.phases.get(phase.order)
-        if (
-            phase_progress is None
-            or phase_progress.verification.requirements_required == 0
-        ):
-            continue
-
-        prerequisite_phase_id = get_prerequisite_phase(phase.order)
-        prerequisite_progress = (
-            user_progress.phases.get(prerequisite_phase_id)
-            if prerequisite_phase_id is not None
-            else None
-        )
-        is_locked = (
-            prerequisite_progress is not None
-            and not prerequisite_progress.verification.is_complete
-        )
-        summaries.append(
-            VerificationPhaseSummary(
-                phase=phase,
-                progress=phase_progress.verification,
-                is_locked=is_locked,
-                prerequisite_phase_id=prerequisite_phase_id if is_locked else None,
-            )
-        )
-
-    next_phase = next(
-        (
-            summary
-            for summary in summaries
-            if not summary.is_locked and not summary.progress.is_complete
-        ),
-        None,
-    )
-    return VerificationsOverview(
-        phases=summaries,
-        requirements_verified=sum(
-            summary.progress.requirements_verified for summary in summaries
-        ),
-        requirements_required=sum(
-            summary.progress.requirements_required for summary in summaries
-        ),
-        next_phase=next_phase,
-    )
 
 
 async def get_phase_verification_workspace(

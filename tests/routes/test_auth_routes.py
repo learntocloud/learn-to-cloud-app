@@ -111,7 +111,7 @@ class TestCallbackRoute:
     """Tests for GET /auth/callback."""
 
     async def test_callback_creates_session_on_success(self):
-        """Successful OAuth callback sets session and redirects to /dashboard."""
+        """Successful OAuth callback sets session and redirects home."""
         request = _mock_request(session={})
         mock_github = MagicMock()
 
@@ -147,10 +147,10 @@ class TestCallbackRoute:
         assert request.session == {}
         assert AUTH_COOKIE_NAME in result.headers["set-cookie"]
 
-        # Should redirect to /dashboard
+        # Should redirect home
         assert isinstance(result, RedirectResponse)
         assert result.status_code == 302
-        assert result.headers["location"] == "/dashboard"
+        assert result.headers["location"] == "/"
 
         # User creation should have been called with the scoped DB session
         mock_get_or_create.assert_awaited_once_with(

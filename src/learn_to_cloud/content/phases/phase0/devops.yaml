@@ -3,16 +3,6 @@ uuid: 54461c96-70f9-4ef4-8d68-8a93941c904e
 slug: devops
 name: What is DevOps
 description: DevOps combines development and operations practices to improve software delivery. It's a key methodology in cloud engineering.
-learning_objectives:
-- uuid: 2a8a6633-5b79-44c7-8f2d-c630c9665466
-  text: Understand what DevOps is and why it improves software delivery and reliability.
-  order: 1
-- uuid: e877812b-b03f-472a-a017-f2b646de5447
-  text: Identify core DevOps building blocks including version control, IaC, CI/CD, observability, containers, and Kubernetes.
-  order: 2
-- uuid: fe1c1c58-f4ad-43f6-9d70-95a5805a4c8b
-  text: Explain how these practices and tools fit together in modern cloud engineering workflows.
-  order: 3
 learning_steps:
 - uuid: 08c9ce40-c2d9-480d-991f-dca11e3f8683
   order: 1

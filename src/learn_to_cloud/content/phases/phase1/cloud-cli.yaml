@@ -2,22 +2,12 @@
 uuid: 6b9b665a-fc4c-4037-8d74-12cc6741711f
 slug: cloud-cli
 name: Cloud CLI
-description: Learn to interact with cloud platforms through the command line. The CLI is essential for automation and scripting.
-learning_objectives:
-- uuid: 948decfc-494b-44e6-a266-713af819abd0
-  text: Install the CLI for your chosen cloud provider and verify it works locally.
-  order: 1
-- uuid: 7754d73f-9b3b-46e8-be44-f3e1c668ba16
-  text: Configure authentication securely for command-line access to cloud resources.
-  order: 2
-- uuid: 19cad967-2d96-486d-bc1d-9c71da5008e4
-  text: Build baseline CLI fluency needed for upcoming labs and automation tasks.
-  order: 3
+description: "The console is fine for exploring. The CLI is how you automate. Pick one provider and set up its CLI."
 learning_steps:
 - uuid: 583da302-6fac-450c-a881-5ecf6e9fcb91
   order: 1
   action: 'Practice:'
-  description: 'Choose and install the CLI for your preferred cloud platform:'
+  description: "Pick one provider and install its CLI. You do not need all three:"
   options:
   - provider: azure
     title: Install the Azure CLI
@@ -36,7 +26,7 @@ learning_steps:
 - uuid: 3a9e7fe9-4ba8-4ea3-b9e3-af8ba62a3e7f
   order: 2
   action: 'Practice:'
-  description: 'Run a simple command to verify your CLI is working correctly:'
+  description: "Check that the CLI runs before you go further:"
   options:
   - provider: azure
     title: Verify Azure CLI
@@ -61,25 +51,8 @@ learning_steps:
 - uuid: 6c8ee969-af99-4bdc-b75d-989c751aa71c
   order: 3
   action: 'Practice:'
-  description: 'Set up your credentials to authenticate with your cloud provider:'
-  options:
-  - provider: azure
-    title: Authenticate Azure CLI
-    url: https://learn.microsoft.com/cli/azure/authenticate-azure-cli
-    description: 'Run this command in your terminal:
-
-      `az login`'
-  - provider: aws
-    title: Authenticate AWS CLI
-    url: https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html
-    description: 'Run this command in your terminal:
-
-      `aws configure`'
-  - provider: gcp
-    title: Authenticate Google Cloud CLI
-    url: https://docs.cloud.google.com/sdk/docs/authorizing
-    description: 'Run this command in your terminal:
-
-      `gcloud auth login`'
+  lesson: lessons/cloud-cli-auth.md
+  lesson_slug: configure-authentication
+  description: "Sign in, confirm which account the CLI is using, and keep your credentials out of Git."
   title: Configure authentication
   slug: phase1-topic2-practice-configure-authentication

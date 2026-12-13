@@ -14,19 +14,16 @@ from learn_to_cloud.repositories.verification_attempt_repository import (
 from learn_to_cloud.schemas.curriculum import (
     Phase,
     PhaseHandsOnVerificationOverview,
-    PhaseOverview,
 )
 from learn_to_cloud.schemas.progress import (
     LearningProgress,
     PhaseProgress,
-    UserProgress,
     VerificationProgress,
 )
 from learn_to_cloud.schemas.verification import PhaseSubmissionContext
 from learn_to_cloud.services.verification_page_service import (
     VerificationAttemptHistoryItem,
     get_phase_verification_workspace,
-    get_verifications_overview,
 )
 from tests.support.requirement_factories import (
     career_reflection_requirement,
@@ -88,14 +85,6 @@ def test_other_history_outcomes_keep_their_message(outcome, label):
     assert item.display_message == "Saved outcome message."
 
 
-def _phase_overview(order: int) -> PhaseOverview:
-    return PhaseOverview(
-        order=order,
-        name=f"Phase {order}",
-        slug=f"phase{order}",
-    )
-
-
 def _phase_progress(
     *,
     verified: int,
@@ -108,67 +97,6 @@ def _phase_progress(
             requirements_required=required,
         ),
     )
-
-
-@pytest.mark.unit
-async def test_overview_builds_progress_gating_and_next_phase():
-    phases = tuple(_phase_overview(order) for order in (2, 3, 4, 5))
-    user_progress = UserProgress(
-        phases={
-            2: _phase_progress(verified=0, required=0),
-            3: _phase_progress(verified=1, required=1),
-            4: _phase_progress(verified=1, required=2),
-            5: _phase_progress(verified=0, required=1),
-        },
-        total_phases=4,
-    )
-
-    with (
-        patch(
-            "learn_to_cloud.services.verification_page_service.get_curriculum_overview",
-            return_value=phases,
-        ),
-        patch(
-            "learn_to_cloud.services.verification_page_service.fetch_user_progress",
-            new=AsyncMock(return_value=user_progress),
-        ),
-    ):
-        result = await get_verifications_overview(AsyncMock(), user_id=42)
-
-    assert [item.phase.order for item in result.phases] == [3, 4, 5]
-    assert result.requirements_verified == 2
-    assert result.requirements_required == 4
-    assert result.percentage == 50.0
-    assert result.next_phase is result.phases[1]
-    assert result.phases[1].status == "in_progress"
-    assert result.phases[2].is_locked is True
-    assert result.phases[2].prerequisite_phase_id == 4
-    assert result.phases[2].status == "locked"
-
-
-@pytest.mark.unit
-async def test_overview_has_no_next_phase_when_everything_is_verified():
-    phases = (_phase_overview(3),)
-    user_progress = UserProgress(
-        phases={3: _phase_progress(verified=1, required=1)},
-        total_phases=1,
-    )
-
-    with (
-        patch(
-            "learn_to_cloud.services.verification_page_service.get_curriculum_overview",
-            return_value=phases,
-        ),
-        patch(
-            "learn_to_cloud.services.verification_page_service.fetch_user_progress",
-            new=AsyncMock(return_value=user_progress),
-        ),
-    ):
-        result = await get_verifications_overview(AsyncMock(), user_id=42)
-
-    assert result.next_phase is None
-    assert result.is_complete is True
-    assert result.percentage == 100.0
 
 
 @pytest.mark.unit

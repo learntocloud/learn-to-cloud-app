@@ -3,16 +3,6 @@ uuid: 04cc6d93-f344-4228-9911-ce190354d4e0
 slug: cloud-computing
 name: What is Cloud Computing
 description: Cloud computing is the foundation of modern infrastructure. Learn about IaaS, PaaS, SaaS, and different service models.
-learning_objectives:
-- uuid: 6affa270-c865-4e23-bcc1-3ff2e1b0a86c
-  text: Define cloud computing and differentiate IaaS, PaaS, and SaaS models.
-  order: 1
-- uuid: 472b4880-c6ab-45ed-8c3b-3beeff1abba6
-  text: Identify AWS, Azure, and GCP as major cloud providers and understand their shared fundamentals.
-  order: 2
-- uuid: b1e5cccb-6d87-4c32-832d-53f6a3d42772
-  text: Choose a primary cloud provider while keeping concepts transferable across platforms.
-  order: 3
 learning_steps:
 - uuid: b8844b05-617c-47a0-b055-ca69cec7b19b
   order: 1

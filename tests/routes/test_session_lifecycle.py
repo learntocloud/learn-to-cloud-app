@@ -319,12 +319,9 @@ async def test_touch_once_reuses_account_and_skips_static_health(
                 "/account-only",
                 "/optional-reuse",
                 "/",
-                "/curriculum",
                 "/phase/1",
                 f"/phase/1/{phase.topics[0].slug}",
-                "/verifications",
                 "/verifications/phase/1",
-                "/dashboard",
                 "/community",
                 "/htmx/verification/attempts/status?attempt_id=00000000-0000-0000-0000-000000000001",
                 "/faq",
@@ -468,7 +465,7 @@ async def test_no_connection_held_during_route_or_provider_work(
                 assert (await client.get("/remote")).status_code == 200
                 response = await client.get("/auth/callback")
                 assert response.status_code == 302
-                assert response.headers["location"] == "/dashboard"
+                assert response.headers["location"] == "/"
         github.get.assert_awaited_once_with("user", token=oauth_token)
         assert checkouts > 0
         assert active == 0
@@ -696,7 +693,7 @@ async def test_real_authlib_parallel_states_and_expired_wrong_callbacks(
             response = await client.get(
                 "/auth/callback", params={"state": states[1], "code": "test"}
             )
-            assert response.headers["location"] == "/dashboard"
+            assert response.headers["location"] == "/"
             assert client.cookies.get(AUTH_COOKIE_NAME) != old
             exchange.assert_awaited_once()
 

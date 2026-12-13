@@ -3,16 +3,6 @@ uuid: 16f07808-1272-48e1-874b-6271e5efd51b
 slug: monitoring-incident-response
 name: Monitoring & Incident Response
 description: Set up logging and alerts so you know when something goes wrong, and have a basic plan for what to do when it does.
-learning_objectives:
-- uuid: f27b1a64-990b-4446-8d60-097ef6dee345
-  text: Configure monitoring and audit logging needed for cloud security visibility.
-  order: 1
-- uuid: 552ecf9c-f00b-4ab8-9787-63d190c50dd4
-  text: Implement targeted alerts for critical security-relevant events.
-  order: 2
-- uuid: 1958f8a4-4964-4b39-9acb-1614553eb93c
-  text: Create an actionable incident response baseline for common compromise scenarios.
-  order: 3
 learning_steps:
 - uuid: 43f1641a-9837-4502-a771-825b409ac904
   order: 1

@@ -1,30 +1,5 @@
 {
   "$defs": {
-    "LearningObjective": {
-      "description": "A learning objective for a topic.",
-      "properties": {
-        "order": {
-          "title": "Order",
-          "type": "integer"
-        },
-        "text": {
-          "title": "Text",
-          "type": "string"
-        },
-        "uuid": {
-          "format": "uuid",
-          "title": "Uuid",
-          "type": "string"
-        }
-      },
-      "required": [
-        "uuid",
-        "text",
-        "order"
-      ],
-      "title": "LearningObjective",
-      "type": "object"
-    },
     "LearningStep": {
       "allOf": [
         {
@@ -309,13 +284,6 @@
     "description": {
       "title": "Description",
       "type": "string"
-    },
-    "learning_objectives": {
-      "items": {
-        "$ref": "#/$defs/LearningObjective"
-      },
-      "title": "Learning Objectives",
-      "type": "array"
     },
     "learning_steps": {
       "items": {

@@ -127,7 +127,7 @@ uv run python scripts/dogfood_session.py
 
 Set the returned cookie on the browser **context** with
 `context.add_cookies([...])`, using the returned name, value, domain, and path.
-Do not set the cookie from page JavaScript. Then navigate to `/dashboard` and
+Do not set the cookie from page JavaScript. Then navigate to `/` and
 confirm you are signed in.
 
 If session generation or authentication fails, record it as a defect with the

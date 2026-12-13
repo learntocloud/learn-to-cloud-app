@@ -2,94 +2,61 @@
 uuid: 90328c27-63fd-4eec-b187-fb7109a4225c
 slug: protocols
 name: Ports and Protocols
-description: Learn how applications communicate over networks through ports and protocols. Understand TCP vs UDP, common port numbers, and how firewalls control traffic flow.
-learning_objectives:
-- uuid: c9fb08ef-462a-4f82-bf9e-104533ffa493
-  text: Differentiate TCP and UDP behavior and identify appropriate use cases.
-  order: 1
-- uuid: 416553fa-5204-4696-90b4-0f9efe73fba4
-  text: Identify common ports and explain how firewall rules control network traffic.
-  order: 2
-- uuid: 381d9dcf-49be-4137-bc1d-7fa14a41648d
-  text: Analyze active connections and listening services with practical host-level tools.
-  order: 3
+description: "Addresses get data to a machine. Ports and protocols get it to the right program. Firewalls decide whether it gets there at all."
 learning_steps:
 - uuid: a65b223b-f2f2-4b17-a73b-f537ef714f96
   order: 1
-  action: 'Watch:'
+  action: 'Read:'
   title: TCP and UDP Explained
-  url: https://www.youtube.com/watch?v=uwoD5YsGACg
-  description: Understand the difference between TCP (connection-oriented, reliable) and UDP (connectionless, fast). Know when to use each protocol.
+  lesson: lessons/tcp-and-udp.md
+  lesson_slug: tcp-and-udp
+  description: "Reliable or fast. Why the internet needs both, and which one your traffic uses."
   slug: phase2-topic2-watch-tcp-and-udp-explained
 - uuid: 14b373f4-f7f0-4006-804e-20a10f0892d4
   order: 2
-  action: 'Watch:'
+  action: 'Read:'
   title: TCP Three-Way Handshake
-  url: https://www.youtube.com/watch?v=xMtP5ZB3wSk
-  description: Understand SYN, SYN-ACK, ACK and how TCP connections are established. This knowledge is crucial for troubleshooting connection issues.
+  lesson: lessons/tcp-handshake.md
+  lesson_slug: tcp-handshake
+  description: "How a TCP connection starts and ends, and what timeouts, refusals, and resets tell you."
   slug: phase2-topic2-watch-tcp-three-way-handshake
 - uuid: 35a8eb0f-3406-49d5-89a7-49cb32cbc70c
   order: 3
   action: 'Read:'
   title: Common Port Numbers
-  url: https://www.cloudflare.com/learning/network-layer/what-is-a-computer-port/
-  description: Every service you run uses a port. Some services have well-known, commonly used ports—read this overview to understand the most important ones.
+  lesson: lessons/ports.md
+  lesson_slug: common-port-numbers
+  description: "The ports you will see every week as a cloud engineer, and what runs on them."
   slug: phase2-topic2-read-common-port-numbers
 - uuid: 574ee75d-60a2-4085-ba29-d3ff9d6ba813
   order: 4
-  action: 'Watch:'
+  action: 'Read:'
   title: How Firewalls Work
-  url: https://www.youtube.com/watch?v=kDEX1HXybrU
-  description: Understand how firewalls filter traffic based on IP, port, and protocol. Learn about stateful vs stateless firewalls.
+  lesson: lessons/firewalls.md
+  lesson_slug: how-firewalls-work
+  description: "How firewalls decide what gets through, and why stateful matters."
   slug: phase2-topic2-watch-how-firewalls-work
 - uuid: 6ca28aaa-c88c-4989-95f3-2e8b063715b6
   order: 5
-  action: 'Watch:'
+  action: 'Read:'
   title: How Load Balancers Work
-  url: https://www.youtube.com/watch?v=sCR3SAVdyCc
-  description: 'Understand how load balancers distribute traffic across multiple servers: health checks, round-robin vs least-connections, and Layer 4 vs Layer 7 balancing. Load balancers are essential for high availability and scaling.'
+  lesson: lessons/load-balancers.md
+  lesson_slug: how-load-balancers-work
+  description: "How one address can spread traffic across many servers and route around the broken ones."
   slug: phase2-topic2-watch-how-load-balancers-work
 - uuid: 9613348d-847f-4c27-aa21-53229c98c74e
   order: 6
   action: 'Read:'
   title: Cloud Security Groups
-  description: Preview how cloud providers implement firewalls as security groups. Understand inbound vs outbound rules and the concept of least privilege.
-  options:
-  - provider: aws
-    title: AWS Security Groups
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html
-    description: Virtual firewall rules for EC2 instances in a VPC
-  - provider: azure
-    title: Azure Network Security Groups
-    url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
-    description: Filter network traffic with inbound and outbound security rules
-  - provider: gcp
-    title: GCP VPC Firewall Rules
-    url: https://docs.cloud.google.com/firewall/docs/firewalls
-    description: Ingress and egress firewall rules for VPC networks
+  lesson: lessons/security-groups.md
+  lesson_slug: cloud-security-groups
+  description: "How AWS, Azure, and Google Cloud put firewalls in front of your resources, and how to keep the rules tight."
   slug: phase2-topic2-read-cloud-security-groups
 - uuid: 5ea4e8b8-c405-44ec-b0d6-f01b43a0ab73
   order: 7
   action: 'Practice:'
   title: View Active Connections
-  description: Use ss -lntup as your primary command to see listening ports and owning processes. If you're on Windows, run these commands inside WSL. Use netstat only as a fallback on older systems. You may need sudo to see process names/PIDs for services owned by other users.
-  code: '# Primary (modern)
-
-    ss -lntup
-
-    sudo ss -lntup
-
-
-    # Optional (process-oriented view)
-
-    lsof -i -P -n | grep LISTEN
-
-    sudo lsof -i -P -n | grep LISTEN
-
-
-    # Fallback (older systems)
-
-    netstat -tulpn
-
-    sudo netstat -tulpn'
+  lesson: lessons/active-connections.md
+  lesson_slug: view-active-connections
+  description: "Find what is listening on your machine, which process owns it, and who it will accept."
   slug: phase2-topic2-practice-view-active-connections

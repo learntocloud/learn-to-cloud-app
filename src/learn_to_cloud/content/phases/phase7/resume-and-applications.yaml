@@ -3,13 +3,6 @@ uuid: 2587efd9-e847-4fc9-84a9-e002a7ea0d81
 slug: resume-and-applications
 name: Resume & Applications
 description: Research the roles you actually want, then tailor your resume to match them and close the obvious skill gaps.
-learning_objectives:
-- uuid: 0fd19471-a03c-41c7-85ee-1e99777865e6
-  text: Research the roles you want and the skills they actually ask for.
-  order: 1
-- uuid: 2c916e32-917f-4ad7-a4ae-361df666fc82
-  text: Tailor your resume to the specific roles you're applying for.
-  order: 2
 learning_steps:
 - uuid: 54424b10-748a-4a44-9890-93216576ff81
   order: 1

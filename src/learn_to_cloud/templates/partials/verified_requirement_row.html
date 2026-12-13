@@ -1,6 +1,5 @@
 {# "Already verified" requirement summary with optional expandable feedback
-   explaining why it passed. Shared by the locked and unlocked branches of
-   pages/phase.html so there's exactly one verified-row markup.
+   explaining why it passed.
 
    Keeps the evidence of the grade visible (#701): what the requirement asked
    for, which value was graded, and when. Without it a passed requirement
@@ -12,50 +11,28 @@
 #}
 <div id="requirement-{{ card.requirement.slug }}" data-verification-state="passed" class="verification-passed" tabindex="-1">
     <div class="py-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="flex min-w-0 items-start gap-3">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300">
-                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path class="verification-checkmark" pathLength="1" stroke-linecap="round" stroke-linejoin="round" d="m5 10 3 3 7-7"/>
-                    </svg>
-                </span>
-                <div class="min-w-0">
-                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ card.requirement.name }}</p>
-                    <p class="mt-1 text-xs text-green-900 dark:text-green-100">Verified</p>
-                </div>
-            </div>
-            {% if card.submission and card.submission.validated_at %}
-            <span class="text-xs text-gray-500 dark:text-gray-400">
-                Verified {{ card.submission.validated_at.strftime('%b %d, %Y') }}
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p class="min-w-0 text-base text-gray-800 dark:text-gray-200">
+                {{ card.requirement.name }}
+                {% if card.graded_url %}
+                <span aria-hidden="true" class="text-gray-400">&middot;</span>
+                <a href="{{ card.graded_url }}" target="_blank" rel="noopener noreferrer" class="quiet-link break-all text-sm">{{ card.graded_label }}<span class="sr-only"> (view repository)</span></a>
+                {% endif %}
+            </p>
+            <span class="shrink-0 font-mono text-xs text-gray-500 dark:text-gray-400">
+                Verified{% if card.submission and card.submission.validated_at %} {{ card.submission.validated_at.strftime('%b %d, %Y') }}{% endif %}
+                <span aria-hidden="true">&middot;</span>
+                <a
+                    href="https://github.com/learntocloud/learn-to-cloud-app/issues/new?{{ {'template': 'app_problem.yml', 'location': 'requirement=' ~ card.requirement.slug} | urlencode }}"
+                    data-report-issue
+                    data-issue-title="Verification result looks wrong: {{ card.requirement.name }}"
+                    data-issue-context="requirement={{ card.requirement.slug }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hx-boost="false"
+                    class="hover:text-gray-950 hover:underline dark:hover:text-gray-50"
+                >Report<span class="sr-only"> a problem with this result</span></a>
             </span>
-            {% endif %}
-        </div>
-
-        <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 sm:pl-10">
-            {% if card.graded_url %}
-            <a
-                href="{{ card.graded_url }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-link min-w-0 gap-2 break-all"
-            >
-                <svg class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 5.5h5l1.5 2h6.5v7.5h-13z"/>
-                </svg>
-                {{ card.graded_label }}
-                <span class="sr-only">— View repository</span>
-            </a>
-            {% endif %}
-            <a
-                href="https://github.com/learntocloud/learn-to-cloud-app/issues/new?{{ {'template': 'app_problem.yml', 'location': 'requirement=' ~ card.requirement.slug} | urlencode }}"
-                data-report-issue
-                data-issue-title="Verification result looks wrong: {{ card.requirement.name }}"
-                data-issue-context="requirement={{ card.requirement.slug }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                hx-boost="false"
-                class="inline-flex min-h-11 items-center text-xs text-gray-500 underline underline-offset-4 hover:text-gray-800 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-400 dark:hover:text-gray-200 dark:focus-visible:outline-gray-300"
-            >Report a problem</a>
         </div>
 
         {% if card.feedback_tasks %}

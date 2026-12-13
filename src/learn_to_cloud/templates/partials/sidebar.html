@@ -1,0 +1,61 @@
+{% if topic is defined and topic and phase_id is defined %}
+{% set issue_context = "phase=" ~ phase_id ~ ", topic=" ~ topic.slug ~ ((", step=" ~ step.uuid) if step is defined and step else "") %}
+{% set issue_title = "Issue with " ~ ((step.title) if step is defined and step else topic.name) %}
+{% set issue_template = "content_problem.yml" %}
+{% elif phase is defined and phase %}
+{% set issue_context = "phase=" ~ phase.order %}
+{% set issue_title = "Issue with " ~ phase.name %}
+{% set issue_template = "content_problem.yml" %}
+{% else %}
+{% set issue_context = "page=" ~ (sidebar_page | default("home")) %}
+{% set issue_title = "Issue: Learn to Cloud" %}
+{% set issue_template = "app_problem.yml" %}
+{% endif %}
+{% set row = "flex min-h-9 items-center gap-3 text-sm text-gray-700 hover:text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50" %}
+{% set icon = "flex h-4 w-4 shrink-0 items-center justify-center text-gray-400 dark:text-gray-500 [&>svg]:h-4 [&>svg]:w-4" %}
+<aside class="mt-16 border-t border-gray-200 pt-8 dark:border-gray-700 lg:mt-0 lg:border-0 {{ sidebar_offset | default('lg:pt-0') }}" aria-label="Help and community">
+    <h2 class="text-sm font-medium text-gray-950 dark:text-gray-50">Get help</h2>
+    <ul class="mt-3">
+        <li>
+            <a href="{{ discussions_url }}" target="_blank" rel="noopener noreferrer" class="{{ row }}">
+                <span class="{{ icon }}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/></svg></span>
+                Ask a question
+            </a>
+        </li>
+        <li>
+            <a href="https://github.com/learntocloud/learn-to-cloud-app/issues/new?{{ {'template': issue_template, 'location': issue_context} | urlencode }}"
+               data-report-issue data-issue-title="{{ issue_title }}" data-issue-context="{{ issue_context }}"
+               target="_blank" rel="noopener noreferrer" hx-boost="false" class="{{ row }}">
+                <span class="{{ icon }}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg></span>
+                Report a problem
+            </a>
+        </li>
+        <li>
+            <a href="/faq" class="{{ row }}">
+                <span class="{{ icon }}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/></svg></span>
+                FAQ
+            </a>
+        </li>
+    </ul>
+
+    <h2 class="mt-8 text-sm font-medium text-gray-950 dark:text-gray-50">Community</h2>
+    <ul class="mt-3">
+        {% for link in community_links if link.url != discussions_url %}
+        <li>
+            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="{{ row }}">
+                <span class="{{ icon }}" aria-hidden="true">{{ link.icon | safe }}</span>
+                {{ link.label }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="mt-10 hidden border-t border-gray-200 pt-6 text-xs leading-6 text-gray-500 dark:border-gray-700 dark:text-gray-400 lg:block">
+        <nav class="flex flex-wrap gap-x-4" aria-label="Footer">
+            {% for url, label in [('/privacy', 'Privacy'), ('/terms', 'Terms')] %}
+            <a href="{{ url }}" class="hover:text-gray-950 dark:hover:text-gray-50">{{ label }}</a>
+            {% endfor %}
+        </nav>
+        <p class="mt-2">&copy; {{ now.year }} Learn to Cloud</p>
+    </div>
+</aside>

@@ -2,28 +2,18 @@
 uuid: 4a4cc769-c479-48c4-a852-3c01b19b6d88
 slug: troubleshooting-lab
 name: 'Capstone: Network Troubleshooting Lab'
-description: Put your networking knowledge to the test! Diagnose and fix connectivity issues in a broken environment using the tools you've learned. The curriculum may not have covered everything you need — that's intentional. Researching what you don't know is part of the job.
-learning_objectives:
-- uuid: fcd0e23f-53c2-4d44-b180-df1f6e5547e6
-  text: Diagnose broken network behavior using structured troubleshooting methods.
-  order: 1
-- uuid: 23947eca-ba5c-4523-b112-cac85c3bebff
-  text: Apply targeted fixes for DNS, routing, firewall, and service connectivity issues.
-  order: 2
-- uuid: c2c6646c-e8e5-4b7e-9a13-f9b599e1cdd9
-  text: Validate restored connectivity and communicate the troubleshooting process clearly.
-  order: 3
+description: "Time to fix a broken network. You will diagnose and repair a cloud environment with the tools from this phase. Some problems need things the lessons did not cover. That is on purpose. Researching what you do not know is part of the job."
 learning_steps:
 - uuid: b3d0dea2-8e88-40f5-86ad-654b96a257b0
   order: 1
   action: 'Practice:'
   title: Networking Lab Repository
   url: https://github.com/learntocloud/networking-lab
-  description: 'The repository README has everything you need: setup instructions, lab scenarios, and troubleshooting exercises. Follow the instructions there to complete the lab.'
+  description: "Everything you need is in the README: setup, scenarios, and hints. Deploy the lab and work through it."
   slug: phase2-topic4-practice-networking-lab-repository
 - uuid: 17b368e6-eb5d-493e-ac11-e489b0ebd609
   order: 2
   action: 'Reflect:'
   title: Share Your Progress
-  description: When you've completed the networking lab, share your experience on LinkedIn or the Learn to Cloud community to celebrate your progress and help others.
+  description: "When you finish, share it on LinkedIn or in the Learn to Cloud community. It is worth celebrating, and it shows the next learner it can be done."
   slug: phase2-topic4-reflect-share-your-progress

@@ -3,19 +3,6 @@ uuid: dc870ba9-0c1a-4174-9beb-e3bd917608a1
 slug: vms-compute
 name: Compute & Cost Foundations
 description: Choose, deploy, and operate a right-sized virtual machine without losing sight of cost. You'll estimate spend, configure a budget, deploy through your cloud CLI, and compare the estimate with actual usage.
-learning_objectives:
-- uuid: 8485c9ca-5d6b-409a-8528-6964c9d7ec37
-  text: Compare virtual machine families, sizes, pricing dimensions, and workload tradeoffs.
-  order: 1
-- uuid: 81ea5bd1-7c3d-4daa-a32c-b11d79e4df3a
-  text: Estimate deployment cost and configure a budget before provisioning resources.
-  order: 2
-- uuid: 45f4c56e-8f9f-40fb-a728-f56df40485eb
-  text: Deploy and verify a right-sized virtual machine through the cloud CLI.
-  order: 3
-- uuid: c356df1b-722a-44fc-af2f-cff6990a63e7
-  text: Review actual charges and clean up resources to prevent avoidable spend.
-  order: 4
 learning_steps:
 - uuid: c56ed215-c0d5-47af-841f-bcc9c2382d60
   order: 1

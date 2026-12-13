@@ -3,16 +3,6 @@ uuid: 9974bac3-6879-4373-80bc-044693360a06
 slug: linux
 name: What is Linux
 description: Linux is the backbone of all cloud environments. Understanding what it is and why it matters is essential for cloud engineering.
-learning_objectives:
-- uuid: 5ad3a05b-9291-46f6-b8e4-f34608c12426
-  text: Understand the history and importance of Linux.
-  order: 1
-- uuid: 23ca265d-7fa3-4359-9fd8-999e2f296f02
-  text: Get hands-on with the most basic Linux commands.
-  order: 2
-- uuid: 02f8f94b-8088-45ee-9655-838245c65f41
-  text: Understand what the most popular Linux distros are.
-  order: 3
 learning_steps:
 - uuid: caeceed5-8f73-49fb-8d7b-9fa1a8230dbf
   order: 1
