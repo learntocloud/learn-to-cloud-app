@@ -144,7 +144,7 @@ def test_github_api_host_is_owned_by_the_github_clients():
     assert {
         str(path.relative_to(_SRC))
         for path in _python_files(_SRC)
-        if "api.github.com" in path.read_text()
+        if re.search(r"api\.github\.com", path.read_text())
     } <= allowed
 
 
