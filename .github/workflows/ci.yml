@@ -49,25 +49,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      # Static checks, generated-artifact drift, package smoke, and tests
-      # (including migration head, upgrade, and model/DDL sync).
+      # Static checks, generated-artifact drift, curriculum_version and
+      # migration immutability against origin/main, package smoke, API smoke,
+      # and tests (including migration head, upgrade, and model/DDL sync).
       - name: Quality gate
         run: uv run poe check
-
-      # Needs git history, so it runs only in CI. Runs after the gate because it
-      # rewrites curriculum.json, which would hide drift from the gate's hooks.
-      - name: Check curriculum_version against the base commit
-        env:
-          PRIOR_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          previous="$RUNNER_TEMP/previous-curriculum.json"
-          if git show "${PRIOR_SHA}:src/learn_to_cloud/content/curriculum.json" > "$previous" 2>/dev/null; then
-            uv run python scripts/compile_curriculum.py --previous-artifact "$previous"
-          else
-            echo "No prior curriculum.json at ${PRIOR_SHA:-<none>}; skipping version check."
-          fi
-
 
   terraform:
     runs-on: ubuntu-latest

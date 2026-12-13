@@ -97,8 +97,8 @@ does not prove runtime-role access.
 
 ## Running Migrations Locally
 
-Start the local database and install dependencies using
-[Contributing](contributing.md), then run:
+Start the local database and install dependencies using the
+[README](../README.md), then run:
 
 ```bash
 uv run alembic upgrade head
@@ -125,8 +125,8 @@ uv run python scripts/lint_migration_sql.py
 uv run pytest tests/test_migration_chain.py
 ```
 
-The SQL lint checks migrations added relative to `origin/main`; it does not
-review modified historical migrations. Its exclusions and rationale live in
+The SQL lint compares against `origin/main`. It rejects modified, renamed, or
+deleted migrations and runs squawk on added ones. Its exclusions and rationale live in
 [`.squawk.toml`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/.squawk.toml).
 A clean lint result is not approval of every operation.
 
@@ -136,7 +136,7 @@ representative data and runtime-role coverage for your change while it rolls
 out; remove revision-specific tests once production is past that revision.
 Rehearse `upgrade head`, `downgrade -1`, and `upgrade head` again on a disposable
 database when the downgrade is supported. Run the full
-[quality gate](contributing.md#quality-gates) before pushing.
+quality gate (`uv run poe check`) before pushing.
 
 ## Recovery
 

@@ -2,8 +2,7 @@
 
 The API serves HTML and JSON and runs background verification. PostgreSQL owns
 accounts, sessions, and learner state; the packaged curriculum catalog owns
-content. See [Curriculum architecture](curriculum.md),
-[Authentication and sessions](authentication.md), and [Telemetry](telemetry.md).
+content.
 
 ## Where changes belong
 

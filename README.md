@@ -25,7 +25,7 @@ A web application for tracking your progress through the [Learn to Cloud](https:
 | **CI/CD** | GitHub Actions |
 
 GitHub login establishes revocable, PostgreSQL-backed sessions. See
-[Authentication and sessions](docs/authentication.md)
+Authentication and sessions
 for route dependencies, login redirects, expiry, and logout guarantees.
 
 ## Quick Start
@@ -45,8 +45,8 @@ to that distribution.
 - Node.js 20+ for the full test suite (not required just to start the API)
 
 `uv` installs the required Python 3.13 runtime. Frontend, verification,
-infrastructure, and agent workflows need additional optional tools documented
-in the [Contributing Guide](docs/contributing.md#tooling-by-workflow).
+infrastructure, and agent workflows need additional optional tools. The hooks
+in `.pre-commit-config.yaml` show which tool each check runs.
 
 #### Local Development
 
@@ -124,8 +124,14 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 
 ## Contributing
 
-Start with the [Contributing Guide](docs/contributing.md) for setup, quality
-gates, and links to focused development guides.
+Run `uv run poe check` before you open a pull request. `uv run poe --help`
+lists the other development tasks.
+
+Read [Architecture](docs/architecture.md) before you change package
+boundaries or verification. Read [Database migrations](docs/migrations.md)
+before you change the schema.
+Read [Telemetry](docs/telemetry.md) before you change logs, metrics, or
+alerts.
 
 ## Deployment
 

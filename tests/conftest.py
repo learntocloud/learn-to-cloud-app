@@ -202,6 +202,23 @@ def _quote_table_name(name: str) -> str:
     return ".".join(f'"{part}"' for part in name.split("."))
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Mark tests that use the shared database integration and the rest unit."""
+    misplaced = []
+    for item in items:
+        markers = {m.name for m in item.iter_markers()} & {"unit", "integration"}
+        uses_db = "test_engine" in getattr(item, "fixturenames", ())
+        if not markers:
+            item.add_marker(pytest.mark.integration if uses_db else pytest.mark.unit)
+        elif markers == {"unit"} and uses_db:
+            misplaced.append(item.nodeid)
+    if misplaced:
+        raise pytest.UsageError(
+            "Tests marked unit use the database; mark them integration so "
+            "cleanup runs:\n" + "\n".join(misplaced)
+        )
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def cleanup_database(
     request: pytest.FixtureRequest,

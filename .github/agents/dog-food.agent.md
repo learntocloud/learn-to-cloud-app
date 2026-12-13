@@ -235,8 +235,8 @@ worthless anywhere else.
    something other than what the user asked you to test, report that and do not
    try to force it.
 4. Submit, then poll the card until it reaches success or failure. Allow the
-   configured queue and execution limits plus one polling interval (defaults:
-   600 + 180 + 5 seconds). If you stop observing earlier, report the attempt as
+   configured queue and execution limits (`VerificationWorkerConfig`) plus one
+   polling interval. If you stop observing earlier, report the attempt as
    still pending, not a product timeout.
 5. Capture the final visible status and message, plus log evidence on any
    failure or timeout. Inspect `verification.attempt.started`,

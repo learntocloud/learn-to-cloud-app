@@ -1,7 +1,5 @@
 # Maintainer Guide
 
-For everyday development, start with [Contributing](contributing.md).
-
 ## Azure and Terraform
 
 Infrastructure work needs Azure CLI, GitHub CLI, and the Terraform version
@@ -33,8 +31,8 @@ skill rather than maintaining a second command reference here.
 
 Install only the integrations you use, as configured in
 [`.mcp.json`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/.mcp.json).
-Browser QA uses a separate Playwright Python installation; follow
-[Testing](testing.md#dog-food-agent-ai-powered-qa), not MCP browser setup.
+Browser QA uses a separate Playwright Python installation, not MCP browser
+setup.
 
 ## Issue triage
 
@@ -62,5 +60,5 @@ Priority suggestions without comments or assignments.
 
 ## Documentation
 
-Keep the [index](index.md) current and preserve section anchors used by alert
-descriptions, workflows, and agent instructions.
+Preserve section anchors used by alert descriptions, workflows, and agent
+instructions.

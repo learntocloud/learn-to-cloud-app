@@ -20,6 +20,5 @@ firewall cleanup rules from `query-prod-db`.
 6. Re-query after commit and report the deleted and remaining counts.
 
 Progress is derived from `verification_attempts`; no counter requires updating.
-Do not use the retired `submissions` or `verification_jobs` tables. Do not
-broaden a requirement-scoped reset to all attempts. If the schema, username, or
+Do not broaden a requirement-scoped reset to all attempts. If the schema, username, or
 slug cannot be resolved unambiguously, stop without deleting.
