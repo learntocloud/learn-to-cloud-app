@@ -25,6 +25,15 @@ resource "azurerm_application_insights" "frontend" {
   tags                = local.tags
 }
 
+# The API copies daily page-view totals before the 30-day retention removes them.
+resource "azurerm_role_assignment" "api_frontend_telemetry_reader" {
+  scope                            = azurerm_application_insights.frontend.id
+  role_definition_name             = "Monitoring Reader"
+  principal_id                     = azurerm_user_assigned_identity.api.principal_id
+  principal_type                   = "ServicePrincipal"
+  skip_service_principal_aad_check = true
+}
+
 resource "azurerm_monitor_action_group" "critical" {
   name                = "ag-ltc-critical-${var.environment}"
   resource_group_name = azurerm_resource_group.main.name

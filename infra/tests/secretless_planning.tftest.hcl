@@ -92,4 +92,17 @@ run "api_verification_worker" {
     condition     = azurerm_role_assignment.api_foundry.role_definition_name == "Foundry User"
     error_message = "The API identity must be granted Foundry User."
   }
+
+  assert {
+    condition = contains(
+      [for setting in azurerm_container_app.api_v5.template[0].container[0].env : setting.name],
+      "SITE_TRAFFIC__APPLICATION_INSIGHTS_RESOURCE_ID",
+    )
+    error_message = "The API must copy page views from frontend Application Insights."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.api_frontend_telemetry_reader.role_definition_name == "Monitoring Reader"
+    error_message = "The API identity must be granted read-only access to frontend telemetry."
+  }
 }

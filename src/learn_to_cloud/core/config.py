@@ -188,6 +188,31 @@ class FrontendTelemetryConfig(FrozenConfig):
     sampling_percentage: float = Field(default=100.0, ge=0.0, le=100.0)
 
 
+class SiteTrafficConfig(FrozenConfig):
+    """Daily page-view history copied from frontend Application Insights."""
+
+    application_insights_resource_id: str = ""
+    refresh_interval_seconds: float = Field(default=3600, gt=0)
+    # Late telemetry can still arrive for recent days, so they are re-read.
+    refresh_days: int = Field(default=3, ge=1)
+    # Stay inside the 30-day workspace retention so no day is partially purged.
+    backfill_days: int = Field(default=29, ge=1, le=29)
+    query_timeout_seconds: float = Field(default=60, gt=0)
+
+    @model_validator(mode="after")
+    def _validate_window(self) -> Self:
+        if self.refresh_days > self.backfill_days:
+            raise ValueError("Site traffic refresh_days must not exceed backfill_days.")
+        resource_id = self.application_insights_resource_id
+        if resource_id and not resource_id.lower().startswith("/subscriptions/"):
+            raise ValueError("Site traffic resource ID must be an Azure resource ID.")
+        return self
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.application_insights_resource_id)
+
+
 class WebSecurityConfig(FrozenConfig):
     """Web security and documentation toggles."""
 
@@ -225,6 +250,7 @@ class WebSettings(BaseSettings):
     session: SessionConfig = SessionConfig()
     cors: CorsConfig = CorsConfig()
     frontend_telemetry: FrontendTelemetryConfig = FrontendTelemetryConfig()
+    site_traffic: SiteTrafficConfig = SiteTrafficConfig()
     verification_worker: VerificationWorkerConfig = VerificationWorkerConfig()
     web_security: WebSecurityConfig = WebSecurityConfig()
     startup_timeout: int = 60

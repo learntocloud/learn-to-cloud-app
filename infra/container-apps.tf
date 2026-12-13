@@ -163,6 +163,11 @@ resource "azurerm_container_app" "api_v5" {
         value = azurerm_application_insights.frontend.connection_string
       }
 
+      env {
+        name  = "SITE_TRAFFIC__APPLICATION_INSIGHTS_RESOURCE_ID"
+        value = azurerm_application_insights.frontend.id
+      }
+
       # Stable HTTP semantic conventions give auto-instrumented spans error.type.
       env {
         name  = "OTEL_SEMCONV_STABILITY_OPT_IN"
@@ -219,6 +224,7 @@ resource "azurerm_container_app" "api_v5" {
     azurerm_role_assignment.api_acr_pull,
     azurerm_role_assignment.api_key_vault_secrets_user,
     azurerm_role_assignment.api_foundry,
+    azurerm_role_assignment.api_frontend_telemetry_reader,
     azurerm_postgresql_flexible_server_database.main,
   ]
 }
