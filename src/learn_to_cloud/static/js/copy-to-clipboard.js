@@ -45,6 +45,7 @@ document.addEventListener('alpine:init', () => {
         init() {
             this.$el.querySelectorAll('pre').forEach((pre) => {
                 if (pre.querySelector('.copy-btn')) return;
+                if (pre.closest('.code-output')) return;
                 pre.style.position = 'relative';
                 const btn = document.createElement('button');
                 btn.type = 'button';

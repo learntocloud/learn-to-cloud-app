@@ -1596,7 +1596,6 @@
     &:where(.dark, .dark *) {
       color: var(--color-gray-200);
     }
-    counter-reset: lesson-paragraph;
   }
   @media (width >= 40rem) {
     .lesson-content > p, .lesson-content li {
@@ -1604,30 +1603,6 @@
       -webkit-hyphens: auto;
       hyphens: auto;
     }
-  }
-  .lesson-content > p {
-    position: relative;
-    counter-increment: lesson-paragraph;
-  }
-  .lesson-content > p::before {
-    position: absolute;
-    left: calc(var(--spacing) * -12);
-    display: none;
-    width: calc(var(--spacing) * 8);
-    text-align: right;
-    font-family: var(--font-serif);
-    font-size: var(--text-base);
-    line-height: var(--tw-leading, var(--text-base--line-height));
-    color: var(--color-gray-400);
-    --tw-numeric-spacing: tabular-nums;
-    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
-    @media (width >= 64rem) {
-      display: block;
-    }
-    &:where(.dark, .dark *) {
-      color: var(--color-gray-500);
-    }
-    content: counter(lesson-paragraph) ".";
   }
   .lesson-content > * + * {
     margin-top: calc(var(--spacing) * 5);
@@ -1758,6 +1733,38 @@
   }
   .lesson-content pre code {
     display: block;
+  }
+  .lesson-content .code-output-label {
+    margin-bottom: var(--spacing);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+    --tw-tracking: 0.08em;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-500);
+    text-transform: uppercase;
+    &:where(.dark, .dark *) {
+      color: var(--color-gray-400);
+    }
+  }
+  .lesson-content .code-output pre {
+    border-left-style: var(--tw-border-style);
+    border-left-width: 2px;
+    border-color: var(--color-gray-300);
+    background-color: transparent;
+    padding-block: var(--spacing);
+    padding-right: calc(var(--spacing) * 5);
+    padding-left: calc(var(--spacing) * 5);
+    color: var(--color-gray-600);
+    &:where(.dark, .dark *) {
+      border-color: var(--color-gray-600);
+    }
+    &:where(.dark, .dark *) {
+      background-color: transparent;
+    }
+    &:where(.dark, .dark *) {
+      color: var(--color-gray-400);
+    }
   }
   pre .copy-btn {
     font-family: var(--font-mono);

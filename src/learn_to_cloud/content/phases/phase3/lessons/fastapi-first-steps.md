@@ -51,7 +51,7 @@ route table. There is one decorator for each HTTP method: `@app.post`,
 uv run uvicorn main:app --reload
 ```
 
-```text
+```output
 INFO:     Will watch for changes in these directories: ['/home/you/notes-api']
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 INFO:     Started reloader process [319274] using StatReload
@@ -67,7 +67,7 @@ server each time you save a file. Leave it running and open a second terminal:
 curl -i http://127.0.0.1:8000/
 ```
 
-```text
+```output
 HTTP/1.1 200 OK
 date: Sun, 13 Dec 2026 18:13:48 GMT
 server: uvicorn
@@ -157,7 +157,7 @@ The annotation is also a rule:
 curl -i http://127.0.0.1:8000/notes/two
 ```
 
-```text
+```output
 HTTP/1.1 422 Unprocessable Content
 date: Sun, 13 Dec 2026 18:13:59 GMT
 server: uvicorn
@@ -192,7 +192,7 @@ def create_note(title: str):
 curl -i -X POST "http://127.0.0.1:8000/notes?title=Learn%20APIRouter"
 ```
 
-```text
+```output
 HTTP/1.1 201 Created
 date: Sun, 13 Dec 2026 18:14:07 GMT
 server: uvicorn

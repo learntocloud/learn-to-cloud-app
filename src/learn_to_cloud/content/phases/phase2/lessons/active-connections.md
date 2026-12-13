@@ -26,7 +26,7 @@ I remember it as "lint up." You will type it a lot.
 
 A line looks like this:
 
-```text
+```output
 Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
 tcp   LISTEN 0      4096   0.0.0.0:22          0.0.0.0:*         users:(("sshd",pid=812,fd=3))
 ```

@@ -33,7 +33,7 @@ print(add_task(todo, 42))
 print(todo)
 ```
 
-```text
+```output
 1
 2
 ['Write tests', 42]
@@ -72,7 +72,7 @@ else:
     print(title.upper())
 ```
 
-```text
+```output
 No task t9
 ```
 
@@ -103,7 +103,7 @@ print(label("Read the docs"))
 print(label("Fix bug", "urgent"))
 ```
 
-```text
+```output
 [high] Write tests
 [medium] Read the docs
 [urgent] Fix bug
@@ -133,7 +133,7 @@ def rename(task_id: str, title: Title) -> str:
 print(rename("t1", ""))
 ```
 
-```text
+```output
 t1 is now ''
 ```
 
@@ -171,7 +171,7 @@ print(title.upper())
 uv run pyright careless.py
 ```
 
-```text
+```output
 /home/you/tasks-app/careless.py
   /home/you/tasks-app/careless.py:5:13 - error: "upper" is not a known attribute of "None" (reportOptionalMemberAccess)
 1 error, 0 warnings, 0 informations

@@ -65,7 +65,7 @@ store.remove(99)
 uv run python run.py
 ```
 
-```text
+```output
 Task 99 does not exist; nothing to remove
 ```
 
@@ -114,7 +114,7 @@ store.remove(99)
 uv run python run.py
 ```
 
-```text
+```output
 DEBUG    tasks.store | Saving task 1 (33 characters)
 INFO     tasks.store | Saved task 1
 INFO     tasks.store | Removed task 1
@@ -157,7 +157,7 @@ logging.getLogger("billing").debug("Hidden: billing inherits INFO from the root"
 uv run python tree.py
 ```
 
-```text
+```output
 DEBUG    tasks.store | Saving task 1 (14 characters)
 INFO     tasks.store | Saved task 1
 ```
@@ -215,7 +215,7 @@ def test_add_logs_id_but_not_title(caplog):
 uv run pytest -q test_store.py
 ```
 
-```text
+```output
 .                                                                        [100%]
 1 passed in 0.00s
 ```
@@ -266,7 +266,7 @@ import_task(4, "call Dr. Lee at 555-0100")
 uv run python failure.py
 ```
 
-```text
+```output
 ERROR    tasks.importer | Unsafe: import failed for task 4
 Traceback (most recent call last):
   File "/home/you/tasks-di/failure.py", line 14, in import_task

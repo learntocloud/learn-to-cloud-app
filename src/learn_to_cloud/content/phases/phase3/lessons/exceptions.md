@@ -19,7 +19,7 @@ def priority_of(task: dict[str, str]) -> str:
 print(priority_of({"title": "Write tests"}))
 ```
 
-```text
+```output
 Traceback (most recent call last):
   File "/home/you/tasks-app/crash.py", line 5, in <module>
     print(priority_of({"title": "Write tests"}))
@@ -70,7 +70,7 @@ parse_task('{"title": "Write tests",}')
 parse_task('{"name": "Write tests"}')
 ```
 
-```text
+```output
 Parsed 'Write tests'
 Done.
 Not JSON: Illegal trailing comma before end of object: line 1 column 24 (char 23)
@@ -144,7 +144,7 @@ except InvalidTaskError:
 load_task("{oops")
 ```
 
-```text
+```output
 {'title': 'Ship it'}
 Rejected: Task needs a title
 Rejected: Task text is not valid JSON
@@ -205,7 +205,7 @@ except InvalidTaskError as error:
     print(f"Import failed: {error}")
 ```
 
-```text
+```output
 Lock taken
 Lock released
 1

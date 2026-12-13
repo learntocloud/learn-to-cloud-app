@@ -91,7 +91,7 @@ curl --json '{"title": "  Pydantic models  ", "content": "Fields with no default
   http://127.0.0.1:8000/notes
 ```
 
-```text
+```output
 {"id":1,"title":"Pydantic models","content":"Fields with no default are required.","tag":"fastapi","priority":3}
 ```
 
@@ -129,7 +129,7 @@ For rules on one field, use `Field()`:
 curl -w '\n%{http_code}\n' --json '{"title": "   "}' http://127.0.0.1:8000/notes
 ```
 
-```text
+```output
 {"detail":[{"type":"string_too_short","loc":["body","title"],"msg":"String should have at least 1 character","input":"   ","ctx":{"min_length":1}},{"type":"missing","loc":["body","content"],"msg":"Field required","input":{"title":"   "}}]}
 422
 ```
@@ -147,7 +147,7 @@ curl -s --json '{"title": 42, "content": "x", "priority": "5"}' \
   http://127.0.0.1:8000/notes | python3 -m json.tool
 ```
 
-```json
+```output
 {
     "detail": [
         {
@@ -197,7 +197,7 @@ value against `Note` and sends only the fields `Note` declares:
 curl http://127.0.0.1:8000/notes/1
 ```
 
-```text
+```output
 {"id":1,"title":"Pydantic models","content":"Fields with no default are required.","tag":"fastapi","priority":3}
 ```
 
@@ -239,7 +239,7 @@ stored.update(patch.model_dump(exclude_unset=True))
 print(stored)
 ```
 
-```text
+```output
 {'title': None, 'content': None, 'tag': 'urgent'}
 {'tag': 'urgent'}
 {'id': 1, 'title': 'Pydantic models', 'content': 'Fields...', 'tag': 'urgent'}

@@ -25,7 +25,7 @@ print(f"Status: {task['status']}")
 print(task["owner"])
 ```
 
-```text
+```output
 {'title': 'Renew TLS cert', 'status': 'open', 'priority': 2}
 3
 Renew TLS cert
@@ -56,7 +56,7 @@ print(task.get("owner", "unassigned"))
 print("owner" in task)
 ```
 
-```text
+```output
 None
 unassigned
 False
@@ -79,7 +79,7 @@ del task["priority"]
 print(task)
 ```
 
-```text
+```output
 {'title': 'Renew TLS cert', 'status': 'done', 'id': 't1'}
 ```
 
@@ -93,7 +93,7 @@ print(tasks.pop("t9", None))
 print(tasks)
 ```
 
-```text
+```output
 Renew TLS cert
 None
 {'t2': 'Patch servers'}
@@ -117,7 +117,7 @@ print(list(task.keys()))
 print(list(task.values()))
 ```
 
-```text
+```output
 title: Renew TLS cert
 status: open
 priority: 2
@@ -146,7 +146,7 @@ for task in tasks:
 print(tasks[0]["tags"][-1])
 ```
 
-```text
+```output
 t1: Renew TLS cert
 t2: Patch servers
 urgent
@@ -168,7 +168,7 @@ print(merged)
 print(current)
 ```
 
-```text
+```output
 {'title': 'Renew TLS cert', 'status': 'done'}
 {'title': 'Renew TLS cert', 'status': 'open'}
 ```
@@ -199,7 +199,7 @@ print(sorted(unique))
 print([title.upper() for title in titles if "cert" in title])
 ```
 
-```text
+```output
 {'status': 'done', 'title': 'Renew cert'}
 2
 ['patch servers', 'renew cert']
@@ -226,7 +226,7 @@ print(any(task["status"] == "done" for task in tasks))
 print(", ".join(task["id"] for task in tasks))
 ```
 
-```text
+```output
 False
 True
 t1, t2
@@ -260,7 +260,7 @@ print(data)
 print(data["title"], type(data))
 ```
 
-```text
+```output
 {"title": "Renew TLS cert", "done": false, "owner": null, "tags": ["tls"]}
 <class 'str'>
 {'title': 'Patch servers', 'done': True}

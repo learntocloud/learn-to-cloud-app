@@ -59,7 +59,7 @@ asyncio.run(main())
 uv run --env-file .env connect.py
 ```
 
-```text
+```output
 PostgreSQL 15.20 (Debian 15.20-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 ```
 
@@ -71,7 +71,7 @@ even if the query fails. Now point it at `localhost`:
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/notes uv run connect.py
 ```
 
-```text
+```output
 OSError: Multiple exceptions: [Errno 111] Connect call failed ('::1', 5432, 0, 0), [Errno 111] Connect call failed ('127.0.0.1', 5432)
 ```
 
@@ -154,7 +154,7 @@ asyncio.run(main())
 uv run --env-file .env notes_db.py
 ```
 
-```text
+```output
 {'id': 'py-1', 'title': 'From Python', 'updated_at': datetime.datetime(2026, 12, 13, 18, 20, 47, 837404, tzinfo=datetime.timezone.utc)}
 {'id': 'py-1', 'title': 'Renamed from Python', 'updated_at': datetime.datetime(2026, 12, 13, 18, 20, 47, 841571, tzinfo=datetime.timezone.utc)}
 None
@@ -179,7 +179,7 @@ asyncpg sends and returns `jsonb` as a JSON string by default. That is why
 the code calls `json.dumps` before a query and `json.loads` on the result. A
 dictionary is refused:
 
-```text
+```output
 asyncpg.exceptions.DataError: invalid input for query argument $2: {'title': 'a'} (expected str, got dict)
 ```
 
@@ -216,7 +216,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-```text
+```output
 f-string: 3 rows
 placeholder: 0 rows
 ```

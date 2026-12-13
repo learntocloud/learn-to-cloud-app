@@ -148,7 +148,7 @@ uv run triage.py "The TLS certificate on the shop site expires on Friday. Renew 
 
 Your title and tags will differ:
 
-```text
+```output
 {
   "priority": "high",
   "title": "Renew the TLS certificate",
@@ -191,7 +191,7 @@ Keep Pydantic validation even with strict mode. It is your last check. If the
 model returned `{"priority": "urgent", "title": "Fix the deploy"}`, you would
 see this:
 
-```text
+```output
 pydantic_core._pydantic_core.ValidationError: 2 validation errors for NoteTriage
 priority
   Input should be 'low', 'medium' or 'high' [type=literal_error, input_value='urgent', input_type=str]

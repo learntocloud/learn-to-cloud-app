@@ -82,7 +82,7 @@ time (for i in 1 2 3 4 5; do curl -s -o /dev/null http://127.0.0.1:8061/slow/thr
 
 The `real` lines:
 
-```text
+```output
 real    0m1.010s
 real    0m5.013s
 real    0m1.017s
@@ -126,7 +126,7 @@ with pytest.raises(ValueError):
     int("42")
 ```
 
-```text
+```output
 still running
 Traceback (most recent call last):
   ...
@@ -189,7 +189,7 @@ if __name__ == "__main__":
 uv run python store.py
 ```
 
-```text
+```output
 demo: opened
 inside the block, open = True
 demo: closed (error: None)
@@ -255,7 +255,7 @@ async def store_status(request: Request):
 Run `uv run uvicorn main:app`, call `curl http://127.0.0.1:8000/store`, then
 press `Ctrl+C`:
 
-```text
+```output
 INFO:     Waiting for application startup.
 notes-api: opened
 INFO:     Application startup complete.

@@ -92,7 +92,7 @@ curl -s -o /dev/null \
 
 Each number is seconds since the start, so they add up as you go:
 
-```text
+```output
 dns:0.002418 connect:0.022145 tls:0.048301 total:2.072695
 ```
 

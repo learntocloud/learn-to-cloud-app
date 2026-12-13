@@ -12,50 +12,52 @@ chapters walk you through each one.
 The starter's own setup chapter, `docs/02-project-setup.md`, has every click.
 The short version:
 
-1. On GitHub, fork `learntocloud/journal-starter`. In your fork's **Actions**
-   tab, enable workflows if GitHub asks.
-2. Clone your fork on your host machine and open it in VS Code:
+On GitHub, fork `learntocloud/journal-starter`. In your fork's **Actions**
+tab, enable workflows if GitHub asks.
 
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/journal-starter.git
-   cd journal-starter
-   code .
-   ```
+Clone your fork on your host machine and open it in VS Code:
 
-3. Copy the sample settings, and check that Git ignores the copy:
+```bash
+git clone https://github.com/YOUR_USERNAME/journal-starter.git
+cd journal-starter
+code .
+```
 
-   ```bash
-   cp .env-sample .env
-   git check-ignore .env
-   ```
+Copy the sample settings, and check that Git ignores the copy:
 
-   ```text
-   .env
-   ```
+```bash
+cp .env-sample .env
+git check-ignore .env
+```
 
-4. Stop the `notes-db` practice stack from PostgreSQL with Docker, Compose,
-   and Dev Containers. Its database publishes host port 5432, and the
-   starter's database needs the same port. Close the `notes-db` VS Code
-   window, then run this on your host:
+```output
+.env
+```
 
-   ```bash
-   cd ~/notes-db
-   docker compose -p notes-db_devcontainer -f .devcontainer/docker-compose.yml down
-   ```
+Stop the `notes-db` practice stack from PostgreSQL with Docker, Compose, and
+Dev Containers. Its database publishes host port 5432, and the starter's
+database needs the same port. Close the `notes-db` VS Code window, then run
+this on your host:
 
-   Do not add `-v`. Without it, `down` removes the containers and keeps the
-   `notes_data` volume, so your practice notes are still there the next time
-   you open that project. Check that nothing else holds the port:
+```bash
+cd ~/notes-db
+docker compose -p notes-db_devcontainer -f .devcontainer/docker-compose.yml down
+```
 
-   ```bash
-   docker ps --filter publish=5432
-   ```
+Do not add `-v`. Without it, `down` removes the containers and keeps the
+`notes_data` volume, so your practice notes are still there the next time you
+open that project. Check that nothing else holds the port:
 
-   The output shows only the header line.
-5. Open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) and
-   select **Dev Containers: Reopen in Container**. The first build takes a few
-   minutes. When it is done, the bottom-left corner shows
-   **Dev Container: Journal Starter**.
+```bash
+docker ps --filter publish=5432
+```
+
+The output shows only the header line.
+
+Open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) and
+select **Dev Containers: Reopen in Container**. The first build takes a few
+minutes. When it is done, the bottom-left corner shows
+**Dev Container: Journal Starter**.
 
 Open a terminal in VS Code. It now runs inside the container. Install the
 dependencies:
@@ -110,7 +112,7 @@ uv run pytest -m 'not exercise'
 
 The last line looks like this. Your time will differ:
 
-```text
+```output
 262 passed, 118 deselected in 23.03s
 ```
 
@@ -120,7 +122,7 @@ Every one of those must keep passing while you work. Now run everything:
 uv run pytest
 ```
 
-```text
+```output
 99 failed, 281 passed in 31.15s
 ```
 
@@ -134,7 +136,7 @@ uv run pytest tests/test_api.py::TestGetSingleEntry --tb=line
 
 Among the output, you see these lines:
 
-```text
+```output
 E   assert 501 == 200
      +  where 501 = <Response [501 Not Implemented]>.status_code
 E   assert 501 == 404

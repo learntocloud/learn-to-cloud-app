@@ -35,6 +35,22 @@ _ADMONITION_P_RE = re.compile(
 )
 
 
+_OUTPUT_FENCE_RE = re.compile(
+    r'<pre><code class="language-output">(.*?)</code></pre>', re.DOTALL
+)
+
+
+def _process_output_blocks(html: str) -> str:
+    """Wrap ```output fences in a labeled figure so readers do not copy them."""
+    return _OUTPUT_FENCE_RE.sub(
+        r'<figure class="code-output">'
+        r'<figcaption class="code-output-label">Output</figcaption>'
+        r"<pre><code>\1</code></pre>"
+        r"</figure>",
+        html,
+    )
+
+
 def _p_to_callout(match: re.Match) -> str:
     """Convert a single <p>[!TYPE] ...</p> into a callout div."""
     admonition_type = match.group(1).upper()
@@ -88,6 +104,8 @@ def render_md(text: str | None) -> str:
     ``> [!NOTE] Note text``
     ``> [!HINT] Hint text``
 
+    Fences tagged ``output`` render as a labeled figure with no copy button.
+
     Returns empty string if falsy input. Results are memoized across
     the process lifetime keyed by raw input.
     """
@@ -96,4 +114,5 @@ def render_md(text: str | None) -> str:
     _md.reset()
     html = _md.convert(text)
     html = _process_admonitions(html)
+    html = _process_output_blocks(html)
     return html

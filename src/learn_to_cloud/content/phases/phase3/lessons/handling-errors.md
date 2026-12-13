@@ -113,7 +113,7 @@ reload emptied the in-memory `notes` dict, so no notes exist yet. Ask for one:
 curl -i http://127.0.0.1:8000/notes/42
 ```
 
-```text
+```output
 HTTP/1.1 404 Not Found
 date: Sun, 13 Dec 2026 18:16:33 GMT
 server: uvicorn
@@ -147,7 +147,7 @@ for q in slow busy broken; do
 done
 ```
 
-```text
+```output
 {"detail":"Search timed out"} 504
 {"detail":"Search is busy"} 503
 {"detail":"Search failed"} 502
@@ -176,7 +176,7 @@ stays a `500`.
 
 Look at the server terminal. Each failure left one line:
 
-```text
+```output
 Search failed (error_type=SearchTimeoutError)
 INFO:     127.0.0.1:40508 - "GET /search?q=slow HTTP/1.1" 504 Gateway Timeout
 Search failed (error_type=SearchRateLimitError)

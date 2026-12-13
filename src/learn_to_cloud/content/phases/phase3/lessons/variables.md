@@ -23,7 +23,7 @@ port = 8080
 print(port)
 ```
 
-```text
+```output
 tasks-api
 8000
 8080
@@ -62,7 +62,7 @@ print(raw.strip().startswith("renew"))
 print(len(raw.strip()))
 ```
 
-```text
+```output
 renew the TLS cert
 Renew the tls cert
 urgent
@@ -97,7 +97,7 @@ print(f"{title.capitalize()} [{status}]")
 print(f"Title length: {len(title)}")
 ```
 
-```text
+```output
 Renew the tls cert [open]
 Title length: 18
 ```
@@ -121,7 +121,7 @@ print("-" * 20)
 print(len("a" * 300))
 ```
 
-```text
+```output
 
 SELECT * FROM tasks
 WHERE status = 'open'
@@ -149,7 +149,7 @@ print(8 / 2)
 print(0.1 + 0.2)
 ```
 
-```text
+```output
 9 5 14 49
 3.5
 3
@@ -181,7 +181,7 @@ print(type(port), type(int(port)))
 print("Tasks: " + 3)
 ```
 
-```text
+```output
 5433
 42 tasks
 60.0
