@@ -22,6 +22,6 @@ def build_next_link(
     if has_verification:
         return {
             "name": f"Phase {phase.order} verification",
-            "url": f"/verifications/phase/{phase.order}",
+            "url": f"/phase/{phase.order}/verification",
         }
     return {"name": phase.name, "url": f"/phase/{phase.order}"}

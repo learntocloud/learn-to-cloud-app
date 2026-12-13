@@ -20,6 +20,7 @@ prerequisites:
 cost_note: Free. The Linux CTF and supporting tools do not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
+  file: lessons/verification.md
   requirements:
   - linux-ctfs-fork
   - linux-ctfs-token
@@ -114,6 +115,3 @@ lessons:
   title: Compressing and Archiving
   file: lessons/archives.md
   slug: compressing-and-archiving
-- action: Practice
-  title: Deploy the Linux CTF lab and solve the challenges
-  url: https://github.com/learntocloud/linux-ctfs

@@ -401,7 +401,7 @@ class TestAuthPageSmoke:
                 return_value=workspace,
             ),
         ):
-            response = await auth_client.get("/verifications/phase/1")
+            response = await auth_client.get("/phase/1/verification")
 
         assert response.status_code == 200
         assert "Review summary" in response.text
@@ -441,7 +441,7 @@ class TestRedirectSmoke:
 
     @pytest.mark.parametrize(
         "path",
-        ["/account", "/verifications/phase/1"],
+        ["/account", "/phase/1/verification"],
     )
     async def test_auth_required_redirects_to_login(
         self,

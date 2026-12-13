@@ -228,7 +228,7 @@ worthless anywhere else.
    requirement invalidates the result, and hand-editing the database is outside
    this agent's remit.
 
-2. Navigate to `/verifications/phase/{N}` and find the requirement card.
+2. Navigate to `/phase/{N}/verification` and find the requirement card.
 3. Enter the value: a minted token for Phases 1 and 2, the deployed API URL for
    Phase 4, a written answer for `career-reflection`, or the prefilled value for
    auto-derived submissions. If a prefilled field is read-only and holds

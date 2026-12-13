@@ -183,7 +183,7 @@ async def verifications_page() -> RedirectResponse:
 
 
 @router.get(
-    "/verifications/phase/{phase_id:int}",
+    "/phase/{phase_id:int}/verification",
     response_class=HTMLResponse,
     summary="Phase verification",
 )
@@ -226,6 +226,8 @@ async def phase_verification_page(
             verification_locked=workspace.verification_locked,
             prerequisite_phase_id=workspace.prerequisite_phase_id,
             history=workspace.history,
+            lesson_number=len(phase.lessons) + 1,
+            total_lessons=len(phase.lessons) + 1,
             next_phase=next_phase,
             next_phase_start_url=next_phase_start_url,
             phase_transition_id=phase_transition_id,
@@ -281,6 +283,7 @@ async def lesson_page(
             status_code=404,
         )
 
+    has_verification = _has_verification(phase)
     return templates.TemplateResponse(
         request,
         "pages/lesson.html",
@@ -289,10 +292,9 @@ async def lesson_page(
             phase=phase,
             lesson=phase.lessons[index],
             lesson_number=index + 1,
+            total_lessons=len(phase.lessons) + (1 if has_verification else 0),
             phase_id=phase_id,
-            next_link=build_next_link(
-                phase, index, has_verification=_has_verification(phase)
-            ),
+            next_link=build_next_link(phase, index, has_verification=has_verification),
         ),
     )
 

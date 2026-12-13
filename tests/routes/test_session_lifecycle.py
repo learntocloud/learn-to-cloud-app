@@ -324,7 +324,7 @@ async def test_touch_once_reuses_account_and_skips_static_health(
                 "/",
                 "/phase/1",
                 f"/phase/1/{lesson_slug}",
-                "/verifications/phase/1",
+                "/phase/1/verification",
                 "/analytics",
                 "/htmx/verification/attempts/status?attempt_id=00000000-0000-0000-0000-000000000001",
                 "/faq",

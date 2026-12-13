@@ -19,6 +19,7 @@ prerequisites:
 cost_note: Free. The networking lab runs locally and does not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
+  file: lessons/verification.md
   requirements:
   - networking-lab-fork
   - networking-lab-token
@@ -110,6 +111,3 @@ lessons:
   title: Inspect Network Traffic
   file: lessons/browser-devtools.md
   slug: inspect-network-traffic
-- action: Practice
-  title: Deploy the networking lab and solve the scenarios
-  url: https://github.com/learntocloud/networking-lab

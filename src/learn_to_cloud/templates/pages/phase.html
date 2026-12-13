@@ -21,7 +21,7 @@
     <div class="phase-description mt-6 max-w-2xl text-base leading-7 text-gray-700 dark:text-gray-300 [&>p]:m-0">{{ phase.description | md | safe }}</div>
 </header>
 
-{% if phase.lessons %}
+{% if phase.lessons or has_verification %}
 <section class="mt-12" aria-labelledby="lessons-heading">
     <h2 id="lessons-heading" class="section-title">Lessons</h2>
     <div class="mt-4">
@@ -29,22 +29,27 @@
         {% set lesson_number = loop.index %}
         {% include "partials/lesson_item.html" %}
         {% endfor %}
+        {% if has_verification %}
+        {% set verification = phase_progress.verification %}
+        {% set verification_number = (phase.lessons | length) + 1 %}
+        <section id="verification-section" class="py-1 scroll-mt-8" aria-label="Verification">
+            <div class="flex items-baseline gap-1">
+                <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ verification_number }}.</span>
+                <div class="min-w-0 flex-1 py-2">
+                    <div class="flex flex-wrap items-baseline justify-between gap-4">
+                        <a href="/phase/{{ phase.order }}/verification" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50">Verification</a>
+                        <span class="shrink-0 font-mono text-xs {% if verification.is_complete %}text-green-700 dark:text-green-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
+                            {% if verification.is_complete %}Complete{% else %}{{ verification.requirements_verified }}/{{ verification.requirements_required }} verified{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
     </div>
 </section>
-{% elif not has_verification %}
+{% else %}
 <p class="mt-12 text-sm leading-6 text-gray-600 dark:text-gray-300">Lessons for this phase are being prepared.</p>
-{% endif %}
-
-{% if has_verification %}
-{% set verification = phase_progress.verification %}
-<section id="verification-section" class="mt-12 scroll-mt-8" aria-label="Verification">
-    <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-        <span class="section-title min-w-0 flex-1 break-words underline-offset-4 group-hover:underline">Verification</span>
-        <span class="shrink-0 font-mono text-xs {% if verification.is_complete %}text-green-700 dark:text-green-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
-            {% if verification.is_complete %}Complete{% else %}{{ verification.requirements_verified }}/{{ verification.requirements_required }} verified{% endif %}
-        </span>
-    </a>
-</section>
 {% endif %}
 
 {% if phase_progress and phase_progress.status == 'completed' %}

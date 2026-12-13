@@ -149,12 +149,20 @@ def _provider_sort_key(option: ProviderOption) -> tuple[int, str]:
 class PhaseHandsOnVerificationOverview(FrozenModel):
     """High-level hands-on verification overview for a phase (public summary)."""
 
+    file: str | None = None
+    markdown: str | None = None
     # Raw slug list from ``_phase.yaml`` (each resolves to
     # ``phase<N>/requirements/<slug>.yaml``). Preserved alongside the
     # resolved ``requirements`` list so cross-file validators can detect
     # a count mismatch (a slug whose file failed to load).
     requirement_slugs: list[str] = Field(default_factory=list)
     requirements: list[HandsOnRequirement] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_file(self) -> Self:
+        if bool(self.file) != bool(self.markdown):
+            raise ValueError("A verification file must have non-empty Markdown")
+        return self
 
 
 class TimeEstimate(FrozenModel):

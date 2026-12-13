@@ -2,7 +2,7 @@
 uuid: 4fb2871c-ba79-4de7-933c-76bad9639f8e
 slug: phase6
 name: Securing Your Cloud Applications
-description: You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end—it's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.
+description: You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end. It's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.
 short_description: Secure your Journal API with IAM, secrets management, network controls, monitoring, and incident response. Make it production-ready.
 order: 6
 estimated_learning_time:
@@ -73,7 +73,7 @@ lessons:
   description: Phase 5 ended with deleting your cloud resources. Run your Terraform configuration and delivery pipeline again to redeploy the Journal API. Confirm that the API responds, the latest pipeline run on `main` is green, and you have admin access to your cloud account.
 - action: Read
   title: Web Application Firewall (WAF)
-  description: A WAF sits in front of your API and filters malicious HTTP requests — SQL injection, cross-site scripting, and other OWASP Top 10 attacks — before they reach your application code.
+  description: A WAF sits in front of your API and filters malicious HTTP requests, such as SQL injection, cross-site scripting, and other OWASP Top 10 attacks, before they reach your application code.
   options:
   - provider: aws
     title: AWS WAF Overview
@@ -94,7 +94,7 @@ lessons:
   - provider: aws
     title: AWS Shield
     url: https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
-    description: AWS Shield Standard is automatic and free — Shield Advanced adds detection and response support
+    description: AWS Shield Standard is automatic and free; Shield Advanced adds detection and response support
   - provider: azure
     title: Azure DDoS Protection
     url: https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview
@@ -105,7 +105,7 @@ lessons:
     description: Adaptive Protection and DDoS mitigations in Cloud Armor
 - action: Read
   title: Network security best practices by provider
-  description: Review the network security recommendations for your provider. Focus on what applies to your Journal API — particularly controlling inbound and outbound traffic and encrypting data in transit.
+  description: Review the network security recommendations for your provider. Focus on what applies to your Journal API, particularly controlling inbound and outbound traffic and encrypting data in transit.
   options:
   - provider: aws
     title: AWS VPC Security Best Practices
@@ -175,35 +175,35 @@ lessons:
   title: Create a dedicated service account for your Journal API
   description: Stop using your personal credentials. Create a service account (or managed identity) with **only** the permissions your API needs.
   checklist:
-  - "**Create the identity** — A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API"
-  - "**Scope permissions** — Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights"
-  - "**Assign to your VM or container** — Attach the identity so your app authenticates automatically without storing credentials"
-  - "**Remove personal credentials** — Delete any personal access keys or passwords from your `.env` and VM"
+  - "**Create the identity:** A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API"
+  - "**Scope permissions:** Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights"
+  - "**Assign to your VM or container:** Attach the identity so your app authenticates automatically without storing credentials"
+  - "**Remove personal credentials:** Delete any personal access keys or passwords from your `.env` and VM"
 - action: Practice
   title: Move secrets to a cloud secrets manager
   description: Move your database password, LLM API key, and any other secrets out of `.env` files and into a managed secrets service.
   checklist:
-  - "**Create the vault** — Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager"
-  - "**Store each secret** — `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens"
+  - "**Create the vault:** Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager"
+  - "**Store each secret:** `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens"
   - "**Grant your service account** (from Step 1) read-only access to the vault"
   - "**Update your app** to retrieve secrets from the vault at startup instead of reading `.env`"
   - "**Delete the `.env` file** from your VM"
 - action: Practice
   title: Verify your database is in a private subnet
-  description: Confirm your database is **not** accessible from the public internet — it should only accept connections from your API server's subnet.
+  description: Confirm your database is **not** accessible from the public internet. It should only accept connections from your API server's subnet.
   checklist:
-  - "**Check firewall rules** — Only allow inbound on port 5432 from the API subnet's CIDR range"
-  - "**Check public IP** — Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)"
-  - "**Test from outside** — Attempt to connect from your local machine — it should fail"
-  - "**Test from inside** — Connect from your API VM — it should succeed"
+  - "**Check firewall rules:** Only allow inbound on port 5432 from the API subnet's CIDR range"
+  - "**Check public IP:** Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)"
+  - "**Test from outside:** Attempt to connect from your local machine. It should fail"
+  - "**Test from inside:** Connect from your API VM. It should succeed"
 - action: Practice
   title: Configure HTTPS for all API traffic
   description: Ensure your API **only** accepts HTTPS connections. No plaintext HTTP traffic should reach your application.
   checklist:
-  - "**Verify TLS** — `curl -v https://yourdomain/entries` shows a valid certificate"
-  - "**Block HTTP** — Either redirect HTTP→HTTPS in your reverse proxy, or remove port 80 from your security group entirely"
-  - "**Test plaintext** — `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect"
-  - "**Send HSTS** — Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
+  - "**Verify TLS:** `curl -v https://yourdomain/entries` shows a valid certificate"
+  - "**Block HTTP:** Either redirect HTTP→HTTPS in your reverse proxy, or remove port 80 from your security group entirely"
+  - "**Test plaintext:** `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect"
+  - "**Send HSTS:** Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
   tips:
   - type: note
     text: >-
@@ -227,9 +227,9 @@ lessons:
     url: https://docs.cloud.google.com/logging/docs/audit
     description: Audit logging for Google Cloud services and APIs
   checklist:
-  - "**Enable the service** — CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)"
-  - "**Verify events** — Perform an action (e.g., restart your VM) and confirm it appears in the logs"
-  - "**Set retention** — Ensure logs are retained for at least 90 days"
+  - "**Enable the service:** CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)"
+  - "**Verify events:** Perform an action (e.g., restart your VM) and confirm it appears in the logs"
+  - "**Set retention:** Ensure logs are retained for at least 90 days"
   tips:
   - type: tip
     text: Most cloud platforms enable some audit logging by default, but you may need to configure a storage destination or enable additional log categories.
@@ -250,9 +250,9 @@ lessons:
     url: https://docs.cloud.google.com/monitoring/alerts
     description: Create alerting policies for metrics, logs, and uptime checks
   checklist:
-  - "**Choose an event** — e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access"
+  - "**Choose an event:** e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access"
   - "**Create the alert rule** in your cloud monitoring service"
-  - "**Configure a notification channel** — email, Slack, or webhook"
+  - "**Configure a notification channel:** email, Slack, or webhook"
   - "**Trigger a test event** and verify you receive the alert"
 - action: Practice
   title: Enable security scanning on your repository
@@ -266,7 +266,7 @@ lessons:
   - "**Review findings**: triage any critical or high severity [code scanning alerts](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)"
 - action: Practice
   title: Clean up your cloud resources
-  description: You've finished the hands-on cloud work — delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)
+  description: You've finished the hands-on cloud work. Delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)
   checklist:
   - VMs, disks, and public IPs
   - Virtual networks, subnets, and security groups

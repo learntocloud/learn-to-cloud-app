@@ -33,7 +33,7 @@ global.document = {
 };
 global.window = {
     matchMedia: () => ({ matches: reduced }),
-    location: { pathname: '/verifications/phase/1', search: '?history_page=2' },
+    location: { pathname: '/phase/1/verification', search: '?history_page=2' },
 };
 global.htmx = {
     ajax: (...args) => { ajaxCalls.push(args); return Promise.resolve(); },
@@ -101,7 +101,7 @@ assert.equal(completion('true', {}), false, 'ignore stale detached polling respo
 assert.equal(completion('true'), true);
 assert.equal(ajaxCalls.length, 1);
 assert.equal(ajaxCalls[0][0], 'GET');
-assert.equal(ajaxCalls[0][1], '/verifications/phase/1?history_page=2');
+assert.equal(ajaxCalls[0][1], '/phase/1/verification?history_page=2');
 assert.equal(ajaxCalls[0][2].select, '#verification-workspace');
 assert.equal(ajaxCalls[0][2].swap, 'outerHTML');
 currentRoot = null;

@@ -1,7 +1,7 @@
 {
   "artifact_schema_version": 2,
-  "content_hash": "63a24cc3e6aea2014001b60aba7fed44a71e3816981f97f3f1f33a60bf7c4028",
-  "curriculum_version": 42,
+  "content_hash": "ea464bced1c206d3e530e2ae23c7ccf739e9f6ecba9c937c233cc04c2f938bbe",
+  "curriculum_version": 43,
   "phases": [
     {
       "completion_summary": "You built a foundation in Linux, networking, programming, cloud computing, and DevOps and created a public learning profile.",
@@ -16,6 +16,8 @@
         "minimum_hours": 1.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Create a public repository whose name matches your GitHub username, initialize\nit with a `README.md`, and add a short introduction to the profile README that\nGitHub displays on your account. Use the same GitHub account for all of your\nLearn to Cloud verification work.\n\nFollow GitHub's guide if you have not set up a profile README before:\n[Managing your profile README](https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme).\n\nOnce your profile README is live, submit your verification below.\n",
         "requirement_slugs": [
           "profile-readme"
         ],
@@ -100,7 +102,7 @@
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Select one cloud provider and stick with it throughout the entire curriculum\u2014do not switch, because changing providers mid-way wastes time. Research job listings in your local area for roles like \"sysadmin,\" \"helpdesk,\" \"cloud engineer,\" and \"devops,\" then pick the cloud provider that appears most often.",
+          "description": "Select one cloud provider and stick with it throughout the entire curriculum. Do not switch, because changing providers mid-way wastes time. Research job listings in your local area for roles like \"sysadmin,\" \"helpdesk,\" \"cloud engineer,\" and \"devops,\" then pick the cloud provider that appears most often.",
           "file": null,
           "markdown": null,
           "options": [],
@@ -166,19 +168,6 @@
           "tips": [],
           "title": "Explore cloud engineering",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Create a public repository whose name exactly matches your GitHub username, initialize it with a README, and add a short introduction to the profile README that GitHub displays on your account. Use the same account for your Learn to Cloud verification work.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Create your GitHub profile README",
-          "url": "https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme"
         }
       ],
       "name": "Starting from Zero",
@@ -206,6 +195,8 @@
         "minimum_hours": 4.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork and deploy the [Linux CTF lab](https://github.com/learntocloud/linux-ctfs)\nand solve all 18 challenges.\n\nFollow the setup instructions in the repository README, solve each challenge to\ncollect the completion token, and submit both your fork and token below.\n",
         "requirement_slugs": [
           "linux-ctfs-fork",
           "linux-ctfs-token"
@@ -514,19 +505,6 @@
           "tips": [],
           "title": "Compressing and Archiving",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy the Linux CTF lab and solve the challenges",
-          "url": "https://github.com/learntocloud/linux-ctfs"
         }
       ],
       "name": "Linux and Bash",
@@ -555,6 +533,8 @@
         "minimum_hours": 3.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork and deploy the [Networking lab](https://github.com/learntocloud/networking-lab)\nand solve the troubleshooting scenarios.\n\nFollow the instructions in the repository README to diagnose each broken\nnetwork, collect your completion token, and submit both your fork and token\nbelow.\n",
         "requirement_slugs": [
           "networking-lab-fork",
           "networking-lab-token"
@@ -870,19 +850,6 @@
           "tips": [],
           "title": "Inspect Network Traffic",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy the networking lab and solve the scenarios",
-          "url": "https://github.com/learntocloud/networking-lab"
         }
       ],
       "name": "Networking Fundamentals",
@@ -910,6 +877,8 @@
         "minimum_hours": 12.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork the [Journal Starter Repository](https://github.com/learntocloud/journal-starter)\nand complete its README chapters in order.\n\nOnce your implementation passes the checks on `main`, submit your fork below.\n",
         "requirement_slugs": [
           "journal-api-implementation"
         ],
@@ -1277,19 +1246,6 @@
           "tips": [],
           "title": "Handle API failures",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Fork the Journal Starter and complete its README chapters in order.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Journal Starter Repository",
-          "url": "https://github.com/learntocloud/journal-starter"
         }
       ],
       "name": "Programming Fundamentals",
@@ -1308,7 +1264,7 @@
     {
       "completion_summary": "You deployed an application on a cloud platform and worked with compute, networking, identity, databases, and managed services.",
       "cost_note": "Cloud resources may incur charges. Use free tiers where available and remove resources after each exercise.",
-      "description": "This phase focuses on cloud platform fundamentals - the core concepts and skills you need to work effectively with cloud services. You'll learn everything from virtual machines and networking to security and application deployment. Through hands-on practice and real-world projects, you'll build the practical experience needed to work with cloud platforms professionally.",
+      "description": "Phase 4 moves your Journal API from your laptop to the cloud. You learn compute sizing, budgets, IAM, segmented virtual networks, private PostgreSQL, cloud AI platforms, and public HTTPS hosting on AWS, Azure, or Google Cloud, then deploy the Journal API publicly over HTTPS.",
       "estimated_learning_time": {
         "maximum_hours": 35.0,
         "minimum_hours": 20.0
@@ -1318,6 +1274,8 @@
         "minimum_hours": 12.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Deploy your Journal API publicly on AWS, Azure, or Google Cloud. Choose the\nservices and deployment tools yourself. A two-tier application and database\narchitecture is sufficient; no frontend is required.\n\n## Meet the deployment constraints\n\n1. Expose the API over public HTTPS with a trusted certificate.\n2. Keep PostgreSQL on a separate private tier that accepts connections from the\n   application tier, not the public internet.\n3. Keep management ports private, require authenticated administrative access,\n   and keep credentials out of source control and logs.\n4. Keep the service running after your administrative session ends and preserve\n   journal data across application restarts.\n5. Preserve the completed Journal API behavior, including CRUD operations and\n   analysis through a live AI service.\n6. Estimate costs and configure budget alerts before provisioning.\n\n> [!WARNING]\n> The Journal API has no user authentication or data isolation. Use only test\n> data and do not store personal or sensitive journal content.\n\n## Submission contract\n\nSubmit your public HTTPS base URL below. The verifier makes these requests\nwithout authentication headers and requires direct JSON responses without\nredirects:\n\n1. `POST /entries` accepts `work`, `struggle`, and `intention` and returns HTTP\n   200 or 201 with a non-empty string `id`, either at the top level or inside\n   an `entry` object.\n2. `POST /entries/{id}/analyze` returns HTTP 200 within 30 seconds with the\n   matching `entry_id`, a `sentiment` of `positive`, `negative`, or `neutral`,\n   a non-empty `summary`, and a non-empty `topics` list of non-empty strings.\n\n> [!TIP]\n> Automated verification checks entry creation and the analysis response\n> contract, not your architecture, database isolation, other CRUD operations,\n> or whether a real model produced the response. You are responsible for\n> demonstrating the remaining requirements.\n\n> [!WARNING]\n> Each request runs once without automatic retries. Analysis through your live\n> model may incur a charge. The created entry stays in your journal; the\n> verifier does not list or delete entries.\n\n## Record deployment evidence and clean up\n\nAfter verification passes, update your Journal Starter README with the details\nfrom this deployment:\n\n1. Add an architecture diagram showing public, private, and administrative\n   traffic paths.\n2. Record the services you selected, expected cost, access controls, AI model\n   and safety controls, and evidence that each deployment constraint passed.\n3. Identify one limitation you would address before using the system in\n   production.\n4. Delete resources you do not need for Phase 5 and check your billing dashboard\n   for unexpected charges.\n",
         "requirement_slugs": [
           "deployed-journal-api"
         ],
@@ -1341,761 +1299,221 @@
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Compare VM families, CPU and memory profiles, billing increments, storage, and network costs. Choose a small general-purpose Linux VM suitable for the Journal API.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Compare Azure VM size families, then review the pricing calculator before choosing a SKU.",
-              "provider": "azure",
-              "title": "Azure VM sizes and pricing",
-              "url": "https://learn.microsoft.com/azure/virtual-machines/sizes/overview"
-            },
-            {
-              "description": "Compare EC2 instance families and the pricing dimensions that affect your selection.",
-              "provider": "aws",
-              "title": "Amazon EC2 instance types and pricing",
-              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html"
-            },
-            {
-              "description": "Compare Compute Engine machine families and the resources included with each type.",
-              "provider": "gcp",
-              "title": "Compute Engine machine families and pricing",
-              "url": "https://docs.cloud.google.com/compute/docs/machine-resource"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Choose a right-sized VM",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Configure a small monthly budget with notifications before creating resources. Use thresholds that give you time to react, such as 50%, 80%, and 100%.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Create a budget and alert recipients in Azure Cost Management.",
-              "provider": "azure",
-              "title": "Create Azure budgets",
-              "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
-            },
-            {
-              "description": "Create an AWS Budget and notification thresholds.",
-              "provider": "aws",
-              "title": "Create AWS budgets",
-              "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html"
-            },
-            {
-              "description": "Configure a Cloud Billing budget and alert thresholds.",
-              "provider": "gcp",
-              "title": "Create Google Cloud budget alerts",
-              "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Create a cloud budget",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Use your provider's pricing calculator to estimate one month of compute, disk, public IP, and expected outbound traffic. Save the estimate and note which assumptions affect it most.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Estimate Azure infrastructure costs before deployment.",
-              "provider": "azure",
-              "title": "Azure Pricing Calculator",
-              "url": "https://azure.microsoft.com/pricing/calculator/"
-            },
-            {
-              "description": "Estimate AWS infrastructure costs before deployment.",
-              "provider": "aws",
-              "title": "AWS Pricing Calculator",
-              "url": "https://calculator.aws/#/"
-            },
-            {
-              "description": "Estimate Google Cloud infrastructure costs before deployment.",
-              "provider": "gcp",
-              "title": "Google Cloud Pricing Calculator",
-              "url": "https://cloud.google.com/products/calculator"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Estimate the VM's monthly cost",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Deploy the VM through your cloud CLI using the size you selected. Record the region, image, size, disk, IP configuration, and tags or labels, then verify the instance is healthy.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Provision and inspect a Linux VM through Azure CLI.",
-              "provider": "azure",
-              "title": "Create a Linux VM with Azure CLI",
-              "url": "https://learn.microsoft.com/azure/virtual-machines/linux/quick-create-cli"
-            },
-            {
-              "description": "Provision and inspect an EC2 instance through AWS CLI.",
-              "provider": "aws",
-              "title": "Launch an EC2 instance with AWS CLI",
-              "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-services-ec2-instances.html"
-            },
-            {
-              "description": "Provision and inspect a Compute Engine instance through gcloud.",
-              "provider": "gcp",
-              "title": "Create a Compute Engine VM with gcloud",
-              "url": "https://docs.cloud.google.com/compute/docs/instances/create-start-instance"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy and inspect the VM through the CLI",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Open your billing dashboard after usage appears. Identify the resources generating charges and compare them with your estimate. Record one change that would reduce cost without breaking the workload.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/vm-sizing-and-cost.md",
+          "markdown": "In Phase 3, the Journal API ran on your laptop for free. In the cloud, every\nvirtual machine, disk, and public IP address runs a meter. Picking the right VM\nsize is not about guessing the biggest box you can afford. It is about matching\nthe machine to the workload and knowing every line item before you click create.\n\n## What makes up a VM\n\nA cloud virtual machine is someone else's server sliced into smaller pieces.\nWhen you pick a VM size, you choose four things at once:\n\n- **vCPU:** virtual CPU cores. A small FastAPI app handles hundreds of requests\n  on 1 or 2 vCPUs.\n- **Memory (RAM):** Python, `uvicorn`, and the OS need roughly 512 MB to 1 GB\n  to sit comfortably with room for dependencies and spikes.\n- **Disk:** the OS disk is billed separately from the VM itself. It keeps\n  costing money even while the VM is stopped.\n- **Network:** inbound traffic from the internet is usually free. Outbound\n  traffic (egress) and static public IP addresses cost money.\n\n## VM families and what they mean\n\nProviders group VMs into families based on the ratio of CPU to memory. For\nlearning and small web APIs, you almost always want a **general-purpose**\nfamily, often a **burstable** tier. Burstable VMs give you a low baseline of\nCPU and let you burst higher when traffic arrives.\n\n| Provider | Good starter size for the Journal API | Specs | Official sizing guide |\n| --- | --- | --- | --- |\n| Azure | `Standard_B1s` or `Standard_B2s` | 1\u20132 vCPU, 1\u20134 GB RAM | [Azure VM sizes](https://learn.microsoft.com/azure/virtual-machines/sizes/overview) |\n| AWS | `t3.micro` or `t3.small` | 2 vCPU, 1\u20132 GB RAM | [Amazon EC2 instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) |\n| Google Cloud | `e2-micro` or `e2-small` | 2 vCPU (shared), 1\u20132 GB RAM | [Compute Engine machine families](https://docs.cloud.google.com/compute/docs/machine-resource) |\n\n> [!TIP]\n> Start small. You can resize a VM up in two minutes if it runs out of memory.\n> You cannot get back money spent on an oversized VM you forgot over the\n> weekend.\n\n## The four billing traps that catch beginners\n\nMost surprise cloud bills do not come from the VM's hourly rate. They come from\nthe pieces attached to it:\n\n1. **Stopped is not free.** Stopping a VM inside the OS (`sudo shutdown`) can\n   still bill you for compute. Even when you deallocate or stop it through the\n   cloud provider, the attached disk and reserved public IP keep billing.\n2. **Orphaned disks and IPs.** Deleting a VM does not always delete its disk,\n   public IP, or network interface unless you tell it to.\n3. **NAT gateways and load balancers.** These bill by the hour even when zero\n   requests pass through them.\n4. **Region differences.** The exact same VM size can cost 10% to 30% more in\n   one region than another.\n\n## Estimate one month before you build\n\nBefore you create any compute in the next lessons, open your provider's pricing\ncalculator and price out one month of:\n\n- 1 small Linux VM running 730 hours (one full month)\n- 1 small OS disk (20\u201330 GB standard SSD)\n- 1 public IP address\n- 5 GB of outbound internet traffic\n\n| Provider | Pricing calculator |\n| --- | --- |\n| Azure | [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/) |\n| AWS | [AWS Pricing Calculator](https://calculator.aws/#/) |\n| Google Cloud | [Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator) |\n\nSave the estimate (a screenshot or a short note in your repo). Notice which\nline item drives most of the total. On a tiny VM, the disk and public IP often\ncost almost as much as the VM itself.\n\n## Check your understanding\n\nWhy does a stopped VM still show up on a bill? Which four items belong in a\nbasic VM monthly estimate? What makes a burstable general-purpose VM a good fit\nfor the Journal API?\n\nYou are done when you have picked a specific VM size for your provider, saved a\none-month cost estimate from the pricing calculator, and noted which line item\naffects the total most.\n",
           "options": [],
-          "slug": null,
+          "slug": "vm-sizing-and-cost",
           "tips": [],
-          "title": "Compare estimated and actual spend",
+          "title": "Cloud compute, VM sizing, and cost basics",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Delete the virtual machine you created and any associated resources (disks, public IPs, security groups). Check your cloud console to confirm nothing is still running. Leaving resources active will incur charges.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/cloud-budget.md",
+          "markdown": "Before you create a single cloud resource in this phase, set up a budget alert.\nA budget does not stop your resources from running, and it does not cap your\nbill. It emails you early so a forgotten VM or database costs you two dollars\ninstead of two hundred.\n\nPick one provider and use its section. You can ignore the other two.\n\n## What thresholds to set\n\nSet a small monthly amount that fits your learning comfort zone, such as $10 or\n$20. Add three notification thresholds:\n\n- **50% (actual):** your normal baseline check.\n- **80% (actual):** time to audit what is still running.\n- **100% (forecasted or actual):** stop and clean up now.\n\n> [!WARNING]\n> Billing data in every cloud lags by several hours, sometimes up to a day.\n> Treat budget alerts as a safety net, not a replacement for deleting practice\n> resources when you finish a lesson.\n\n## Azure\n\n1. Open the [Azure Portal](https://portal.azure.com/) and search for\n   **Cost Management + Billing**.\n2. Select your subscription, then open **Cost Management > Budgets** and select\n   **Add**.\n3. Give the budget a name like `ltc-phase4-monthly`, set the reset period to\n   **Monthly**, and enter your monthly amount (for example, `10`).\n4. On the **Set alerts** step, add:\n   - `Actual` at `50%`\n   - `Actual` at `80%`\n   - `Forecasted` at `100%`\n5. Enter your email address under **Alert recipients** and select **Create**.\n\nFurther reading:\n[Create Azure budgets](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets).\n\n## AWS\n\n1. Open the [AWS Billing and Cost Management console](https://console.aws.amazon.com/billing/).\n2. In the left menu, choose **Budgets**, then **Create budget**.\n3. Choose **Customize (advanced)** and select **Cost budget**.\n4. Name it `ltc-phase4-monthly`, keep **Monthly** and **Recurring**, and enter\n   your monthly budgeted amount (for example, `10`).\n5. Add three alert thresholds with your email address:\n   - `50%` of budgeted amount (`Actual`)\n   - `80%` of budgeted amount (`Actual`)\n   - `100%` of budgeted amount (`Forecasted`)\n6. Review and choose **Create budget**.\n\nFurther reading:\n[Create AWS budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html).\n\n## Google Cloud\n\n1. Open the [Google Cloud Billing console](https://console.cloud.google.com/billing)\n   and select your billing account.\n2. In the left menu, choose **Budgets & alerts**, then **Create budget**.\n3. Name it `ltc-phase4-monthly` and scope it to your practice project.\n4. Set the budget type to **Specified amount** and enter your monthly target\n   (for example, `10`).\n5. Keep or edit the thresholds to `50%` (Actual), `80%` (Actual), and `100%`\n   (Forecasted).\n6. Check **Email alerts to billing admins and users** and choose **Finish**.\n\nFurther reading:\n[Create Google Cloud budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).\n\nYou are done when your monthly budget is active in your provider's billing\nconsole with 50%, 80%, and 100% alerts pointed at an email address you check.\n",
           "options": [],
-          "slug": null,
+          "slug": "cloud-budget",
           "tips": [],
-          "title": "Delete the VM",
+          "title": "Set a cloud budget and alert",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/deploy-vm-cli.md",
+          "markdown": "Clicking through a web console is fine once. Real cloud work happens in the CLI\nand in IaC, because you can inspect every setting, repeat it, and tear it down\ncleanly. In this lesson you will launch a small Linux VM from the terminal,\nrecord its details, check that it is healthy, and delete every piece of it when\nyou finish.\n\nPick one provider and use its section. You can ignore the other two.\n\n## What to record on every VM you launch\n\nEvery time you create a VM, write down six facts:\n\n- **Region** (and Availability Zone)\n- **Image** (for example, Ubuntu 24.04 LTS)\n- **Size**\n- **OS disk**\n- **IP configuration**\n- **Tags or labels** (for example, `project=ltc-phase4`)\n\nTags and labels are not decoration. They let you filter your billing dashboard\nlater and prove which resources belong to which experiment.\n\n## Azure\n\nCreate a dedicated resource group first. Deleting the resource group at the end\nremoves the VM, disk, NIC, NSG, and public IP in one command, which is why\nAzure resource groups are great for practice.\n\n```bash\naz group create \\\n  --name rg-ltc-vm-practice \\\n  --location eastus \\\n  --tags project=ltc-phase4\n\naz vm create \\\n  --resource-group rg-ltc-vm-practice \\\n  --name vm-ltc-practice \\\n  --image Ubuntu2404 \\\n  --size Standard_B1s \\\n  --admin-username azureuser \\\n  --generate-ssh-keys \\\n  --tags project=ltc-phase4\n```\n\nInspect the running VM and its power state:\n\n```bash\naz vm show \\\n  --resource-group rg-ltc-vm-practice \\\n  --name vm-ltc-practice \\\n  --show-details \\\n  --query \"{name:name, size:hardwareProfile.vmSize, state:powerState, publicIp:publicIps, privateIp:privateIps}\" \\\n  --output table\n```\n\n```output\nName             Size          State       PublicIp       PrivateIp\n---------------  ------------  ----------  -------------  ---------\nvm-ltc-practice  Standard_B1s  VM running  203.0.113.10   10.0.0.4\n```\n\nWhen you have inspected it, delete the entire resource group and verify nothing\nremains:\n\n```bash\naz group delete --name rg-ltc-vm-practice --yes --no-wait\naz resource list --resource-group rg-ltc-vm-practice --output table\n```\n\nWait a minute and re-run `az group exists --name rg-ltc-vm-practice` until it\nprints `false`.\n\nFurther reading:\n[Create a Linux VM with Azure CLI](https://learn.microsoft.com/azure/virtual-machines/linux/quick-create-cli).\n\n## AWS\n\nLook up the latest Ubuntu 24.04 AMI in your region, then launch a `t3.micro`\nwith a tag so you can find it easily.\n\n```bash\nREGION=us-east-1\nAMI_ID=$(aws ssm get-parameter \\\n  --region \"$REGION\" \\\n  --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id \\\n  --query 'Parameter.Value' \\\n  --output text)\n\nINSTANCE_ID=$(aws ec2 run-instances \\\n  --region \"$REGION\" \\\n  --image-id \"$AMI_ID\" \\\n  --instance-type t3.micro \\\n  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=ltc-practice},{Key=project,Value=ltc-phase4}]' \\\n  --query 'Instances[0].InstanceId' \\\n  --output text)\n\necho \"$INSTANCE_ID\"\n```\n\nWait until AWS reports the instance as running, then inspect it:\n\n```bash\naws ec2 wait instance-running --region \"$REGION\" --instance-ids \"$INSTANCE_ID\"\n\naws ec2 describe-instances \\\n  --region \"$REGION\" \\\n  --instance-ids \"$INSTANCE_ID\" \\\n  --query 'Reservations[0].Instances[0].{Id:InstanceId,Type:InstanceType,State:State.Name,PublicIp:PublicIpAddress,PrivateIp:PrivateIpAddress}' \\\n  --output table\n```\n\n```output\n-----------------------------------------------------------------------------\n|                             DescribeInstances                             |\n+----------------------+-------------+------------+-----------+-------------+\n|          Id          |  PrivateIp  |  PublicIp  |   State   |    Type     |\n+----------------------+-------------+------------+-----------+-------------+\n|  i-0123456789abcdef0 |  172.31.4.8 | 198.51.100.5 | running |  t3.micro   |\n+----------------------+-------------+------------+-----------+-------------+\n```\n\nTerminate the instance and confirm it reaches `terminated`:\n\n```bash\naws ec2 terminate-instances --region \"$REGION\" --instance-ids \"$INSTANCE_ID\"\naws ec2 wait instance-terminated --region \"$REGION\" --instance-ids \"$INSTANCE_ID\"\n```\n\nCheck the EC2 console under **Volumes** and **Elastic IPs** to confirm no\nunattached disks or IPs remain.\n\nFurther reading:\n[Launch an EC2 instance with AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-services-ec2-instances.html).\n\n## Google Cloud\n\nCreate a small `e2-micro` VM with a label, then inspect it:\n\n```bash\nZONE=us-central1-a\n\ngcloud compute instances create vm-ltc-practice \\\n  --zone=\"$ZONE\" \\\n  --machine-type=e2-micro \\\n  --image-family=ubuntu-2404-lts-amd64 \\\n  --image-project=ubuntu-os-cloud \\\n  --labels=project=ltc-phase4\n\ngcloud compute instances describe vm-ltc-practice \\\n  --zone=\"$ZONE\" \\\n  --format=\"table(name,machineType.basename(),status,networkInterfaces[0].networkIP,networkInterfaces[0].accessConfigs[0].natIP)\"\n```\n\n```output\nNAME             MACHINE_TYPE  STATUS   NETWORK_IP  NAT_IP\nvm-ltc-practice  e2-micro      RUNNING  10.128.0.2  203.0.113.20\n```\n\nDelete the VM (its boot disk auto-deletes by default) and confirm it is gone:\n\n```bash\ngcloud compute instances delete vm-ltc-practice --zone=\"$ZONE\" --quiet\ngcloud compute instances list\n```\n\nFurther reading:\n[Create a Compute Engine VM with gcloud](https://docs.cloud.google.com/compute/docs/instances/create-start-instance).\n\n## Check your billing dashboard later\n\nA few hours after this exercise, open your provider's billing dashboard and\nfilter by your tag or label. Compare what actually showed up against the\npricing calculator estimate from the previous lesson. Write down one change\nthat would reduce cost without breaking the workload, such as choosing a\ncheaper region or smaller disk.\n\nYou are done when you have launched and inspected a Linux VM through the CLI,\ndeleted it and verified no disks or IPs remain, and checked your billing\ndashboard to compare actual usage with your estimate.\n",
+          "options": [],
+          "slug": "deploy-vm-cli",
+          "tips": [],
+          "title": "Launch, inspect, and delete a Linux VM with the CLI",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Learn the core IAM primitives, least-privilege policy design, MFA for people, and short-lived credentials for day-to-day access.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Understand Azure RBAC and apply least-privilege role assignments.",
-              "provider": "azure",
-              "title": "Azure RBAC Overview",
-              "url": "https://learn.microsoft.com/azure/role-based-access-control/overview"
-            },
-            {
-              "description": "Understand AWS IAM users, groups, policies, roles, and security practices.",
-              "provider": "aws",
-              "title": "Getting Started with AWS IAM",
-              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
-            },
-            {
-              "description": "Understand Google Cloud IAM roles, policies, and secure usage.",
-              "provider": "gcp",
-              "title": "GCP IAM Overview",
-              "url": "https://docs.cloud.google.com/iam/docs/overview"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/iam-fundamentals.md",
+          "markdown": "Every call to a cloud API, whether from a web console, a CLI, or a running\napplication, passes through Identity and Access Management (IAM). IAM answers\ntwo questions in order:\n\n1. **Authentication (AuthN):** Who are you?\n2. **Authorization (AuthZ):** Are you allowed to do this action on this\n   resource?\n\nIf either answer is no, the provider rejects the request before it touches your\ninfrastructure.\n\n## The four building blocks of IAM\n\nProviders name these pieces differently, but the mental model is the same on\nall three clouds:\n\n| Idea | Azure (RBAC + Entra ID) | AWS (IAM) | Google Cloud (IAM) |\n| --- | --- | --- | --- |\n| Who is asking | User, group, service principal, managed identity | IAM user, IAM role, Identity Center user | Google account, group, service account |\n| What actions are allowed | Role definition (built-in or custom) | Policy document (JSON) | Role (collection of permissions) |\n| Where it applies | Scope (management group, subscription, resource group, resource) | Resource ARN inside the policy | Resource hierarchy (org, folder, project, resource) |\n| The link between them | Role assignment | Policy attached to user, group, or role | Allow policy binding (principal + role on resource) |\n\n## Default deny and explicit deny\n\nCloud IAM starts from **default deny**. A new identity has zero permissions\nuntil you grant some.\n\nAn **explicit deny** always wins over an allow. If one policy says \"allow read\non all buckets\" and another says \"deny read on `payroll-bucket`,\" the request\nto `payroll-bucket` is denied. That rule is what makes organization-wide\nguardrails possible.\n\n## Least privilege in practice\n\nLeast privilege means giving an identity only the actions it needs, on only the\nresources it needs, for only as long as it needs them.\n\nWhat that looks like in real work:\n\n- **Do not use the root or global admin account for daily work.** Lock it\n  behind MFA and keep it for account-level emergencies.\n- **Turn on MFA for every human login.** A leaked password without MFA is an\n  instant account takeover.\n- **Prefer short-lived credentials.** SSO / Identity Center tokens expire after\n  a few hours. Long-lived access keys sit on laptops until someone commits one\n  to GitHub.\n- **Scope permissions tightly.** Grant read access to one storage bucket or one\n  resource group, not to the entire account or subscription.\n\n> [!NOTE]\n> In my experience, most people start by giving themselves or their app\n> `Owner`, `AdministratorAccess`, or `Contributor` \"just to get it working,\"\n> and never tighten it later. Start tight from the beginning. A permission\n> error tells you the exact action you are missing, which is much safer than\n> finding out in a breach that your app had admin rights.\n\n## Further reading\n\n- [Azure RBAC Overview](https://learn.microsoft.com/azure/role-based-access-control/overview)\n- [Getting Started with AWS IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)\n- [Google Cloud IAM Overview](https://docs.cloud.google.com/iam/docs/overview)\n\n## Check your understanding\n\nWhat is the difference between authentication and authorization? What happens\nwhen one policy allows an action and another explicitly denies it? Why are\nshort-lived credentials safer than static access keys?\n\nYou are done when you can name your provider's equivalents for principal,\npermission set, scope, and binding, and explain default deny and least\nprivilege in your own words.\n",
+          "options": [],
+          "slug": "iam-fundamentals",
           "tips": [],
-          "title": "Learn IAM and least-privilege fundamentals",
+          "title": "IAM fundamentals and least privilege",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "In production, workloads (VMs, containers, functions) need their own identity to access other cloud services. Managed identities and service accounts eliminate the need for storing secrets or rotating access keys manually.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Learn how Azure resources authenticate to services without credentials in code",
-              "provider": "azure",
-              "title": "Azure Managed Identities",
-              "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview"
-            },
-            {
-              "description": "Understand how EC2 instances and Lambda functions assume IAM roles",
-              "provider": "aws",
-              "title": "IAM Roles for AWS Services",
-              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_services.html"
-            },
-            {
-              "description": "Learn how GCP workloads use service accounts for authentication",
-              "provider": "gcp",
-              "title": "GCP Service Accounts",
-              "url": "https://docs.cloud.google.com/iam/docs/service-account-overview"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/workload-identities.md",
+          "markdown": "Humans sign in with a browser and MFA. Your Journal API running on a Linux VM\ncannot click an MFA prompt. So how does a running server prove who it is when\nit calls a cloud AI service, reads a secret from a vault, or writes to storage?\n\nThe bad answer is static access keys pasted into `.env`. The good answer is a\n**workload identity**.\n\n## Why static keys are a liability\n\nStatic cloud keys (like an AWS access key pair, an Azure client secret, or a\nGoogle Cloud service account JSON key file) have three problems:\n\n- **They do not expire on their own.** If a key leaks in a log, a screenshot,\n  or a commit, it works until someone notices and revokes it.\n- **Rotation hurts.** Replacing a key means updating every server that holds it\n  without causing downtime, so teams put it off for years.\n- **They copy easily.** Anyone who can read the file can take it off the server\n  and run it from their own laptop.\n\n## How workload identities work\n\nInstead of handing a secret to the VM, you attach an identity directly to the\ncloud resource. When your code asks the provider's SDK for credentials, the SDK\ncalls a local **instance metadata service** that is only reachable from inside\nthat VM (`169.254.169.254`).\n\n```text\nYour app on the VM\n   |\n   |  1. \"Give me a token for my attached identity\"\n   v\nInstance Metadata Service (169.254.169.254, local to this VM only)\n   |\n   |  2. Returns a short-lived token (rotates automatically)\n   v\nCloud API (Storage, Key Vault / Secrets Manager, AI service)\n```\n\nNo key file sits on disk. No secret goes into Git. The provider rotates the\ntoken automatically every few minutes or hours.\n\n## What each cloud calls it\n\n| Provider | Resource name | How you attach it | Official docs |\n| --- | --- | --- | --- |\n| Azure | **Managed Identity** (system-assigned or user-assigned) | Enable on the VM or App Service, then assign RBAC roles to it | [Azure Managed Identities](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview) |\n| AWS | **IAM Role** (via an instance profile) | Attach the role to the EC2 instance or ECS task | [IAM Roles for AWS Services](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_services.html) |\n| Google Cloud | **Service Account** | Attach a dedicated service account to the Compute Engine VM or Cloud Run service | [GCP Service Accounts](https://docs.cloud.google.com/iam/docs/service-account-overview) |\n\n> [!TIP]\n> Give each workload its own identity instead of sharing one default service\n> account across your whole project. In Google Cloud, for example, the default\n> Compute Engine service account often has broad Editor permissions. Create a\n> dedicated service account with only the roles your API needs.\n\n## When you still need a secret\n\nWorkload identities cover calls to your own cloud provider's services (for\nexample, an EC2 instance calling Bedrock, or an Azure VM reading Key Vault).\nIf your Journal API calls an outside API like OpenAI, or connects to PostgreSQL\nwith a database password, you still need a secret. In that case, use the\nworkload identity to fetch that secret from your cloud's secret store at\nstartup, or keep it in a protected environment file on the server, never in\nsource control.\n\n## Check your understanding\n\nWhy is a workload identity safer than a static key in `.env`? How does code\ninside a VM obtain a token without a key file on disk? When would your Journal\nAPI still need a password or API key?\n\nYou are done when you can name your provider's workload identity feature and\nexplain how a VM authenticates to another cloud service without storing static\ncredentials.\n",
+          "options": [],
+          "slug": "workload-identities",
           "tips": [],
-          "title": "Understand managed identities and service accounts",
+          "title": "Workload identities",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Create a storage bucket or container (S3, Azure Blob Storage, or GCS). Upload a test file using your admin account. Then create a new IAM role or user with a policy that grants ONLY read access to that storage service. Sign in or assume that restricted role and verify: (1) you can list and download the file, (2) you CANNOT upload or delete files.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/practice-least-privilege.md",
+          "markdown": "Reading about least privilege is easy. Proving it works means testing both\nsides: the allowed action succeeds, and the forbidden action fails with an\naccess-denied error.\n\nIn this lab you will create a storage bucket or container, upload a test file\nas your admin identity, create a restricted read-only identity for that storage\nonly, prove it can read and cannot write or delete, and clean everything up.\n\nPick one provider and use its section. You can ignore the other two.\n\n## What you are proving\n\n1. **Read succeeds:** the restricted identity can list and download `hello.txt`.\n2. **Write fails:** uploading a new file is denied.\n3. **Delete fails:** deleting `hello.txt` is denied.\n\n## Azure\n\nCreate a resource group, a storage account (names must be globally unique and\nlowercase), a container, and a test file:\n\n```bash\nSTORAGE=\"stltcphase4$RANDOM\"\naz group create --name rg-ltc-iam-practice --location eastus\n\naz storage account create \\\n  --name \"$STORAGE\" \\\n  --resource-group rg-ltc-iam-practice \\\n  --location eastus \\\n  --sku Standard_LRS\n\naz storage container create \\\n  --name practice \\\n  --account-name \"$STORAGE\" \\\n  --auth-mode login\n\necho \"hello least privilege\" > hello.txt\n```\n\nGrant yourself **Storage Blob Data Contributor** on that storage account if\nyour subscription role does not include data-plane blob access, then upload\n`hello.txt`:\n\n```bash\nSCOPE=$(az storage account show --name \"$STORAGE\" --resource-group rg-ltc-iam-practice --query id -o tsv)\nMY_ID=$(az ad signed-in-user show --query id -o tsv)\n\naz role assignment create \\\n  --assignee \"$MY_ID\" \\\n  --role \"Storage Blob Data Contributor\" \\\n  --scope \"$SCOPE\"\n\n# Wait ~30 seconds for RBAC propagation, then upload:\naz storage blob upload \\\n  --account-name \"$STORAGE\" \\\n  --container-name practice \\\n  --name hello.txt \\\n  --file hello.txt \\\n  --auth-mode login\n```\n\nNow create a service principal with **only** `Storage Blob Data Reader` scoped\nto that storage account:\n\n```bash\nSP=$(az ad sp create-for-rbac \\\n  --name sp-ltc-blob-reader \\\n  --role \"Storage Blob Data Reader\" \\\n  --scopes \"$SCOPE\")\n```\n\nNote the `appId`, `password`, and `tenant` from the JSON output. Sign in as that\nservice principal in a separate shell or with a temporary config directory so\nyou do not overwrite your main login:\n\n```bash\nexport AZURE_CONFIG_DIR=/tmp/az-reader\naz login --service-principal -u \"<appId>\" -p \"<password>\" --tenant \"<tenant>\" --allow-no-subscriptions\n\n# 1. Read should succeed:\naz storage blob download \\\n  --account-name \"$STORAGE\" \\\n  --container-name practice \\\n  --name hello.txt \\\n  --file /tmp/downloaded.txt \\\n  --auth-mode login\ncat /tmp/downloaded.txt\n\n# 2. Upload should fail with AuthorizationPermissionMismatch:\naz storage blob upload \\\n  --account-name \"$STORAGE\" \\\n  --container-name practice \\\n  --name blocked.txt \\\n  --file hello.txt \\\n  --auth-mode login\n\n# 3. Delete should fail with AuthorizationPermissionMismatch:\naz storage blob delete \\\n  --account-name \"$STORAGE\" \\\n  --container-name practice \\\n  --name hello.txt \\\n  --auth-mode login\n```\n\nClean up the temporary login, service principal, and resource group:\n\n```bash\nunset AZURE_CONFIG_DIR\nrm -rf /tmp/az-reader /tmp/downloaded.txt hello.txt\naz ad sp delete --id \"<appId>\"\naz group delete --name rg-ltc-iam-practice --yes --no-wait\n```\n\n## AWS\n\nCreate a bucket and upload a test file:\n\n```bash\nBUCKET=\"ltc-iam-practice-$RANDOM\"\nREGION=us-east-1\nACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nCALLER_ARN=$(aws sts get-caller-identity --query Arn --output text)\n\naws s3 mb \"s3://$BUCKET\" --region \"$REGION\"\necho \"hello least privilege\" > hello.txt\naws s3 cp hello.txt \"s3://$BUCKET/hello.txt\"\n```\n\nCreate an IAM role that your current identity can assume, with an inline policy\nallowing only `s3:ListBucket` and `s3:GetObject` on that one bucket:\n\n```bash\ncat > trust.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"AWS\": \"$CALLER_ARN\"},\n    \"Action\": \"sts:AssumeRole\"\n  }]\n}\nEOF\n\ncat > readonly.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\", \"Resource\": \"arn:aws:s3:::$BUCKET\"},\n    {\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::$BUCKET/*\"}\n  ]\n}\nEOF\n\naws iam create-role --role-name ltc-s3-readonly --assume-role-policy-document file://trust.json\naws iam put-role-policy --role-name ltc-s3-readonly --policy-name read-one-bucket --policy-document file://readonly.json\n```\n\nAssume the role and test read, write, and delete (wait ~10 seconds if AWS says\nthe role cannot be assumed yet):\n\n```bash\nCREDS=$(aws sts assume-role \\\n  --role-arn \"arn:aws:iam::$ACCOUNT_ID:role/ltc-s3-readonly\" \\\n  --role-session-name ltc-test \\\n  --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \\\n  --output text)\n\nread -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN <<< \"$CREDS\"\nexport AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN\n\n# 1. Read should succeed:\naws s3 ls \"s3://$BUCKET\"\naws s3 cp \"s3://$BUCKET/hello.txt\" /tmp/downloaded.txt && cat /tmp/downloaded.txt\n\n# 2. Upload should fail with AccessDenied:\naws s3 cp hello.txt \"s3://$BUCKET/blocked.txt\"\n\n# 3. Delete should fail with AccessDenied:\naws s3 rm \"s3://$BUCKET/hello.txt\"\n```\n\nClear the temporary credentials and delete the bucket and role:\n\n```bash\nunset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN\naws s3 rb \"s3://$BUCKET\" --force\naws iam delete-role-policy --role-name ltc-s3-readonly --policy-name read-one-bucket\naws iam delete-role --role-name ltc-s3-readonly\nrm -f trust.json readonly.json hello.txt /tmp/downloaded.txt\n```\n\n## Google Cloud\n\nCreate a bucket, upload a file, and create a read-only service account:\n\n```bash\nPROJECT_ID=$(gcloud config get-value project)\nBUCKET=\"ltc-iam-practice-$RANDOM\"\nSA_NAME=\"ltc-gcs-reader\"\nSA_EMAIL=\"$SA_NAME@$PROJECT_ID.iam.gserviceaccount.com\"\n\ngcloud storage buckets create \"gs://$BUCKET\" --location=us-central1\necho \"hello least privilege\" > hello.txt\ngcloud storage cp hello.txt \"gs://$BUCKET/hello.txt\"\n\ngcloud iam service-accounts create \"$SA_NAME\" --display-name=\"LTC Read-Only Practice\"\n\ngcloud storage buckets add-iam-policy-binding \"gs://$BUCKET\" \\\n  --member=\"serviceAccount:$SA_EMAIL\" \\\n  --role=\"roles/storage.objectViewer\"\n```\n\nImpersonate the service account (no key file needed!) and test read, write, and\ndelete. Your own account needs the **Service Account Token Creator** role to\nimpersonate it.\n\n```bash\n# 1. Read should succeed:\ngcloud storage ls \"gs://$BUCKET\" --impersonate-service-account=\"$SA_EMAIL\"\ngcloud storage cat \"gs://$BUCKET/hello.txt\" --impersonate-service-account=\"$SA_EMAIL\"\n\n# 2. Upload should fail with 403 / PERMISSION_DENIED:\ngcloud storage cp hello.txt \"gs://$BUCKET/blocked.txt\" --impersonate-service-account=\"$SA_EMAIL\"\n\n# 3. Delete should fail with 403 / PERMISSION_DENIED:\ngcloud storage rm \"gs://$BUCKET/hello.txt\" --impersonate-service-account=\"$SA_EMAIL\"\n```\n\nClean up the bucket and service account:\n\n```bash\ngcloud storage rm --recursive \"gs://$BUCKET\"\ngcloud iam service-accounts delete \"$SA_EMAIL\" --quiet\nrm -f hello.txt\n```\n\nYou are done when you have seen the read-only identity download `hello.txt`,\nfail to upload and delete with an access-denied error, and deleted both the\nstorage bucket and the test identity.\n",
           "options": [],
-          "slug": null,
+          "slug": "practice-least-privilege",
           "tips": [],
-          "title": "Create a read-only storage role and test its limits",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Delete the storage bucket, test files, and IAM role or user you created. Check your cloud console to confirm all resources are removed.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Delete the storage and test role",
+          "title": "Create and test a read-only storage role",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Learn how your provider represents virtual networks, CIDR ranges, regional boundaries, and subnets. Design one application subnet and one private database subnet with non-overlapping address ranges.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Plan Azure address spaces, subnets, and service connectivity.",
-              "provider": "azure",
-              "title": "Azure VNet planning and design",
-              "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-vnet-plan-design-arm"
-            },
-            {
-              "description": "Plan an Amazon VPC, IPv4 CIDR ranges, and subnets.",
-              "provider": "aws",
-              "title": "Amazon VPC and CIDR blocks",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-            },
-            {
-              "description": "Plan Google Cloud VPC networks, regions, and subnet ranges.",
-              "provider": "gcp",
-              "title": "Google Cloud VPC networks and subnets",
-              "url": "https://docs.cloud.google.com/vpc/docs/vpc"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/virtual-networks.md",
+          "markdown": "In Phase 2 you saw how cloud VPCs and VNets map to subnets, routes, and\nfirewalls. Now you are going to design the actual network for your Journal API.\nGetting the address plan right takes five minutes on paper and saves hours of\nrebuilding later, because changing a CIDR block after resources exist is\npainful.\n\n## The two-tier layout for the Journal API\n\nYour Journal API only needs two network tiers:\n\n```text\nVirtual network: 10.10.0.0/16  (65,536 addresses)\n|\n+-- App subnet:  10.10.1.0/24  (256 addresses)\n|     Journal API VM or app tier\n|     Reachable on HTTPS (443)\n|\n+-- DB subnet:   10.10.2.0/24  (256 addresses)\n      PostgreSQL (private only)\n      Reachable on 5432 from 10.10.1.0/24 only\n```\n\nTwo rules keep this design clean:\n\n1. **Non-overlapping CIDRs.** Subnets inside the same network cannot overlap,\n   and your network should not overlap with any other network you might peer it\n   with later (or with your home VPN). Picking `10.10.0.0/16` instead of the\n   default `10.0.0.0/16` or `172.31.0.0/16` is a good habit.\n2. **Leave room to grow.** A `/16` holds 256 `/24` subnets. Using `.1.0/24` and\n   `.2.0/24` leaves `.3.0/24` and beyond free for a second Availability Zone,\n   a bastion subnet, or a private endpoint subnet later.\n\n## Provider differences you need to plan for\n\n| Detail | Azure (VNet) | AWS (VPC) | Google Cloud (VPC) |\n| --- | --- | --- | --- |\n| Network scope | One region | One region | Global (subnets are regional) |\n| Subnet scope | Spans all AZs in the region | One Availability Zone | One region (spans all zones) |\n| Reserved IPs per subnet | 5 | 5 | 4 |\n| Multi-AZ database note | One delegated or private-endpoint subnet is enough | RDS requires a DB subnet group across **at least two AZs** (add `10.10.3.0/24` in a second AZ) | Cloud SQL Private IP allocates a peered `/24` range automatically |\n\n> [!NOTE]\n> If you plan to use Amazon RDS on AWS, add a second private database subnet\n> (`10.10.3.0/24`) in a second Availability Zone right now. RDS will refuse to\n> create a DB subnet group with only one AZ.\n\n## Do not use the default network for the capstone\n\nEvery cloud gives you a default VPC or lets you auto-create a VNet. Default\nnetworks are built for quick demos, not isolation: they often put every subnet\non a public route and come with broad default firewall rules. Building your own\nsegmented network forces you to know every route and rule in the path.\n\n## Further reading\n\n- [Azure VNet planning and design](https://learn.microsoft.com/azure/virtual-network/virtual-network-vnet-plan-design-arm)\n- [Amazon VPC and CIDR blocks](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)\n- [Google Cloud VPC networks and subnets](https://docs.cloud.google.com/vpc/docs/vpc)\n\n## Check your understanding\n\nWhy should the app tier and database tier live in separate subnets? Why is\n`10.10.0.0/16` split into `/24` subnets better than one giant `/16` subnet?\nWhat extra subnet does Amazon RDS require?\n\nYou are done when you have written down your network CIDR, your app subnet\nCIDR, and your private database subnet CIDR(s) for your chosen provider and\nregion.\n",
+          "options": [],
+          "slug": "virtual-networks",
           "tips": [],
-          "title": "Design the virtual network and subnets",
+          "title": "Virtual networks, CIDRs, and subnets",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Understand route tables, internet access, NAT for private workloads, and stateful firewall rules. Permit only the traffic required by the Journal API architecture and avoid public management ports.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Understand NSGs, service tags, routes, and outbound connectivity.",
-              "provider": "azure",
-              "title": "Azure virtual network traffic controls",
-              "url": "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
-            },
-            {
-              "description": "Understand security groups, route tables, internet gateways, and NAT.",
-              "provider": "aws",
-              "title": "Amazon VPC security groups and route tables",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
-            },
-            {
-              "description": "Understand firewall policy, routes, external IPs, and Cloud NAT.",
-              "provider": "gcp",
-              "title": "Google Cloud VPC firewall rules",
-              "url": "https://docs.cloud.google.com/firewall/docs/firewalls"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/routes-and-firewalls.md",
+          "markdown": "A subnet by itself is just a range of IP addresses. What turns one subnet into\na public tier and another into a private tier is two things: **routes** (where\npackets go) and **firewall rules** (which packets are allowed).\n\n## Routes: public vs. private subnets\n\nEvery virtual network starts with a local route so subnets inside the same\nnetwork can talk to each other. Internet access is decided by the default route\n(`0.0.0.0/0`):\n\n- **Public / app subnet:** routes `0.0.0.0/0` to an internet gateway (and the\n  resource or load balancer has a public IP).\n- **Private / database subnet:** has no public IP and no direct route to the\n  internet. If a private VM needs outbound internet access for OS patches or\n  package installs, it routes `0.0.0.0/0` through a **NAT gateway** (Azure NAT\n  Gateway, AWS NAT Gateway, or Google Cloud NAT).\n\n> [!TIP]\n> A managed database (RDS, Azure Database for PostgreSQL, Cloud SQL) does not\n> even need a NAT gateway for OS updates. The provider patches it through its\n> own control plane. Skipping an unneeded NAT gateway can save you $30+ a month\n> during Phase 4.\n\n## Stateful firewalls and least-privilege rules\n\nCloud firewalls (Azure NSGs, AWS Security Groups, Google Cloud VPC firewall\nrules) are **stateful**: allow an inbound request on port `443`, and the reply\npackets are allowed back automatically.\n\nFor the Journal API, your firewall policy should be small enough to read in ten\nseconds:\n\n| Tier | Inbound allow | Inbound deny / omit | Outbound |\n| --- | --- | --- | --- |\n| App tier | `443/tcp` (and `80/tcp` only if redirecting to HTTPS or solving Let's Encrypt) from `0.0.0.0/0` | **No `22/tcp` (SSH) or `3389/tcp` (RDP) from `0.0.0.0/0`** | HTTPS (`443`) to AI API and package repos; `5432/tcp` to DB tier |\n| DB tier | `5432/tcp` from the **app tier only** (by security group, NSG/subnet CIDR, or tag) | Everything else, especially `0.0.0.0/0` | None required for managed DB |\n\n## Why we close port 22 to the internet\n\nThe moment you attach a public IP to a Linux VM with port `22` open to\n`0.0.0.0/0`, bots start hammering it within minutes. Even with key-based SSH,\nan exposed management port is unnecessary attack surface.\n\nInstead of opening port 22 to the world, you will use **identity-aware access**\nin a later lesson:\n\n- **Azure:** Azure Bastion (or Just-In-Time access)\n- **AWS:** Systems Manager Session Manager (zero inbound ports needed)\n- **Google Cloud:** Identity-Aware Proxy (IAP) TCP forwarding (allow SSH only\n  from Google's IAP range `35.235.240.0/20`)\n\n## Provider-native network diagnostics\n\nWhen traffic fails in the cloud, do not guess. Every provider gives you a path\nanalyzer that evaluates routes and firewall rules for you:\n\n| Provider | Diagnostic tool | What it answers |\n| --- | --- | --- |\n| Azure | [Network Watcher IP flow verify](https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview) | Which NSG rule allowed or denied a specific flow |\n| AWS | [VPC Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html) | Full hop-by-hop path across route tables, gateways, NACLs, and security groups |\n| Google Cloud | [Connectivity Tests](https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview) | Simulated packet trace across VPC routes and firewall rules |\n\n## Further reading\n\n- [Azure Network Security Groups overview](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)\n- [Amazon VPC security groups and route tables](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)\n- [Google Cloud VPC firewall rules](https://docs.cloud.google.com/firewall/docs/firewalls)\n\n## Check your understanding\n\nWhat makes a subnet private? Why can you skip a NAT gateway if you only run a\nmanaged database in the private tier? Why do we keep port 22 closed to\n`0.0.0.0/0`?\n\nYou are done when you can list the exact inbound firewall rules for both the\napp tier and the database tier, and name your provider's network path\ndiagnostic tool.\n",
+          "options": [],
+          "slug": "routes-and-firewalls",
           "tips": [],
-          "title": "Plan routes, internet access, and firewall policy",
+          "title": "Routes, NAT, and cloud firewalls",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "The database should accept traffic only from the API workload over private addressing. Learn the private endpoint, private IP, or private subnet pattern for your provider before deploying it.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Provide private connectivity to supported Azure services.",
-              "provider": "azure",
-              "title": "Azure Private Endpoint overview",
-              "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
-            },
-            {
-              "description": "Place RDS in private subnets and restrict access with security groups.",
-              "provider": "aws",
-              "title": "Amazon RDS in a VPC",
-              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
-            },
-            {
-              "description": "Connect to Cloud SQL through private services access.",
-              "provider": "gcp",
-              "title": "Cloud SQL private IP",
-              "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/private-database-paths.md",
+          "markdown": "The Phase 4 capstone has one non-negotiable network rule: PostgreSQL must live\non a private tier that accepts connections from your API, and **not** from the\npublic internet.\n\nIf you host PostgreSQL yourself on a VM in your private subnet, private\nconnectivity is straightforward: it already sits on a private IP inside your\nnetwork. When you use a **managed** PostgreSQL service, each cloud connects it\nto your private network a little differently.\n\n## How each provider keeps managed PostgreSQL private\n\n```text\nApp VM in your VNet / VPC (10.10.1.x)\n   |\n   |  TCP 5432 over private IP only (never leaves the provider backbone)\n   v\nManaged PostgreSQL (no public IP, no public firewall rule)\n```\n\n| Provider | Private connectivity pattern | How DNS and routing work | Official docs |\n| --- | --- | --- | --- |\n| Azure | **VNet Integration (delegated subnet)** or **Private Endpoint** | Delegated subnet injects PostgreSQL Flexible Server directly into your DB subnet; Private Endpoint places a private NIC in your VNet with a Private DNS Zone | [Azure Private Endpoint overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview) |\n| AWS | **RDS in private subnets** (`PubliclyAccessible = false`) | RDS gets a private IP inside your VPC's DB subnet group; RDS security group allows `5432` only from the app security group | [Amazon RDS in a VPC](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html) |\n| Google Cloud | **Cloud SQL Private IP** (Private Services Access) | You allocate an internal IP range and peer your VPC with Google's service producer network; Cloud SQL gets an IP from that private range | [Cloud SQL Private IP](https://docs.cloud.google.com/sql/docs/postgres/private-ip) |\n\n## The mistake that breaks private database setups\n\nThe most common failure is forgetting **private DNS**. Your app connects to a\nhostname like `my-db.postgres.database.azure.com` or\n`my-db.xxxx.us-east-1.rds.amazonaws.com`.\n\n- If DNS resolves to a **public IP**, your connection fails or leaves the\n  private path.\n- If DNS resolves to a **private IP** (`10.x.x.x`), traffic stays inside your\n  network.\n\nBefore you debug `asyncpg` or `DATABASE_URL`, run `dig` or `nslookup` from the\napp VM and check that the database hostname resolves to a private address.\n\n> [!NOTE]\n> Keeping the database private means your laptop cannot connect to it directly\n> with `psql` or the VS Code PostgreSQL extension. That is the point. To run\n> migrations or inspect tables, you connect to your app VM through your\n> identity-aware access session and run `psql` from there.\n\n## Check your understanding\n\nWhat private connectivity pattern does your provider use for managed\nPostgreSQL? Why can your laptop not connect directly to the database once it is\nprivate, and how do you run schema migrations instead?\n\nYou are done when you can name the private database pattern for your chosen\nprovider and explain how to verify that the database hostname resolves to a\nprivate IP.\n",
+          "options": [],
+          "slug": "private-database-paths",
           "tips": [],
-          "title": "Keep the database on a private path",
+          "title": "Private database connectivity",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/build-segmented-network.md",
+          "markdown": "Now build the two-tier network you planned and inspect every resource with your\ncloud CLI. You will create the virtual network, an app subnet, a private\ndatabase subnet, and least-privilege firewall rules with **no public SSH**.\n\n> [!TIP]\n> Keep this network around for the next lesson (`Connect privately to a VM and\n> verify traffic paths`). You will delete everything together at the end of\n> that lesson, or keep it if you are moving straight into the database tier.\n> Empty VNets, VPCs, subnets, and firewall rules are free.\n\nPick one provider and use its section. You can ignore the other two.\n\n## Azure\n\nCreate a resource group, a VNet (`10.10.0.0/16`) with two subnets, and two NSGs:\none for the app tier (allows `443` from the internet, no `22`) and one for\nthe database tier (allows `5432` only from `10.10.1.0/24`):\n\n```bash\nRG=rg-ltc-net\nLOC=eastus\n\naz group create --name \"$RG\" --location \"$LOC\" --tags project=ltc-phase4\n\naz network nsg create --resource-group \"$RG\" --name nsg-app\naz network nsg rule create \\\n  --resource-group \"$RG\" --nsg-name nsg-app \\\n  --name allow-https --priority 100 \\\n  --direction Inbound --access Allow --protocol Tcp \\\n  --source-address-prefixes Internet --destination-port-ranges 443\n\naz network nsg create --resource-group \"$RG\" --name nsg-db\naz network nsg rule create \\\n  --resource-group \"$RG\" --nsg-name nsg-db \\\n  --name allow-pg-from-app --priority 100 \\\n  --direction Inbound --access Allow --protocol Tcp \\\n  --source-address-prefixes 10.10.1.0/24 --destination-port-ranges 5432\n\naz network vnet create \\\n  --resource-group \"$RG\" --name vnet-ltc \\\n  --address-prefixes 10.10.0.0/16 \\\n  --subnet-name snet-app --subnet-prefixes 10.10.1.0/24 \\\n  --network-security-group nsg-app\n\naz network vnet subnet create \\\n  --resource-group \"$RG\" --vnet-name vnet-ltc \\\n  --name snet-db --address-prefixes 10.10.2.0/24 \\\n  --network-security-group nsg-db\n```\n\nInspect what you built:\n\n```bash\naz network vnet subnet list --resource-group \"$RG\" --vnet-name vnet-ltc \\\n  --query \"[].{Name:name, Prefix:addressPrefix, NSG:networkSecurityGroup.id}\" -o table\n\naz network nsg rule list --resource-group \"$RG\" --nsg-name nsg-db \\\n  --query \"[].{Name:name, Priority:priority, Source:sourceAddressPrefix, Port:destinationPortRange, Access:access}\" -o table\n```\n\nFurther reading:\n[Azure CLI VNet commands](https://learn.microsoft.com/cli/azure/network/vnet).\n\n## AWS\n\nCreate a VPC (`10.10.0.0/16`), an internet gateway, a public app subnet, two\nprivate DB subnets (in two AZs so RDS can use them later), route tables, and\ntwo security groups where the DB security group references the app security\ngroup directly:\n\n```bash\nREGION=us-east-1\nVPC_ID=$(aws ec2 create-vpc --region \"$REGION\" --cidr-block 10.10.0.0/16 \\\n  --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=ltc-vpc},{Key=project,Value=ltc-phase4}]' \\\n  --query 'Vpc.VpcId' --output text)\n\naws ec2 modify-vpc-attribute --region \"$REGION\" --vpc-id \"$VPC_ID\" --enable-dns-hostnames '{\"Value\":true}'\n\nIGW_ID=$(aws ec2 create-internet-gateway --region \"$REGION\" --query 'InternetGateway.InternetGatewayId' --output text)\naws ec2 attach-internet-gateway --region \"$REGION\" --vpc-id \"$VPC_ID\" --internet-gateway-id \"$IGW_ID\"\n\nAPP_SUBNET=$(aws ec2 create-subnet --region \"$REGION\" --vpc-id \"$VPC_ID\" \\\n  --cidr-block 10.10.1.0/24 --availability-zone \"${REGION}a\" \\\n  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=ltc-app}]' \\\n  --query 'Subnet.SubnetId' --output text)\n\nDB_SUBNET_A=$(aws ec2 create-subnet --region \"$REGION\" --vpc-id \"$VPC_ID\" \\\n  --cidr-block 10.10.2.0/24 --availability-zone \"${REGION}a\" \\\n  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=ltc-db-a}]' \\\n  --query 'Subnet.SubnetId' --output text)\n\nDB_SUBNET_B=$(aws ec2 create-subnet --region \"$REGION\" --vpc-id \"$VPC_ID\" \\\n  --cidr-block 10.10.3.0/24 --availability-zone \"${REGION}b\" \\\n  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=ltc-db-b}]' \\\n  --query 'Subnet.SubnetId' --output text)\n\nPUB_RT=$(aws ec2 create-route-table --region \"$REGION\" --vpc-id \"$VPC_ID\" --query 'RouteTable.RouteTableId' --output text)\naws ec2 create-route --region \"$REGION\" --route-table-id \"$PUB_RT\" --destination-cidr-block 0.0.0.0/0 --gateway-id \"$IGW_ID\"\naws ec2 associate-route-table --region \"$REGION\" --route-table-id \"$PUB_RT\" --subnet-id \"$APP_SUBNET\"\n\nAPP_SG=$(aws ec2 create-security-group --region \"$REGION\" --vpc-id \"$VPC_ID\" \\\n  --group-name ltc-app-sg --description \"Journal API tier\" --query 'GroupId' --output text)\naws ec2 authorize-security-group-ingress --region \"$REGION\" --group-id \"$APP_SG\" \\\n  --protocol tcp --port 443 --cidr 0.0.0.0/0\n\nDB_SG=$(aws ec2 create-security-group --region \"$REGION\" --vpc-id \"$VPC_ID\" \\\n  --group-name ltc-db-sg --description \"Private PostgreSQL tier\" --query 'GroupId' --output text)\naws ec2 authorize-security-group-ingress --region \"$REGION\" --group-id \"$DB_SG\" \\\n  --protocol tcp --port 5432 --source-group \"$APP_SG\"\n```\n\nInspect what you built:\n\n```bash\naws ec2 describe-subnets --region \"$REGION\" --filters \"Name=vpc-id,Values=$VPC_ID\" \\\n  --query 'Subnets[].{Id:SubnetId,Cidr:CidrBlock,AZ:AvailabilityZone,Name:Tags[?Key==`Name`]|[0].Value}' -o table\n\naws ec2 describe-security-groups --region \"$REGION\" --group-ids \"$APP_SG\" \"$DB_SG\" \\\n  --query 'SecurityGroups[].{Name:GroupName,Id:GroupId,Ingress:IpPermissions}'\n```\n\nSave `VPC_ID`, `APP_SUBNET`, `DB_SUBNET_A`, `DB_SUBNET_B`, `APP_SG`, and `DB_SG`\nin a note for the next lesson.\n\nFurther reading:\n[AWS CLI describe-vpcs](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-vpcs.html).\n\n## Google Cloud\n\nCreate a custom-mode VPC network (so Google Cloud does not auto-create subnets\nin every region), two subnets, and least-privilege firewall rules using network\ntags:\n\n```bash\nREGION=us-central1\n\ngcloud compute networks create ltc-vpc --subnet-mode=custom\n\ngcloud compute networks subnets create ltc-app \\\n  --network=ltc-vpc --region=\"$REGION\" --range=10.10.1.0/24\n\ngcloud compute networks subnets create ltc-db \\\n  --network=ltc-vpc --region=\"$REGION\" --range=10.10.2.0/24 \\\n  --enable-private-ip-google-access\n\ngcloud compute firewall-rules create ltc-allow-https \\\n  --network=ltc-vpc --direction=INGRESS --action=ALLOW \\\n  --rules=tcp:443 --source-ranges=0.0.0.0/0 --target-tags=ltc-app\n\ngcloud compute firewall-rules create ltc-allow-pg-from-app \\\n  --network=ltc-vpc --direction=INGRESS --action=ALLOW \\\n  --rules=tcp:5432 --source-tags=ltc-app --target-tags=ltc-db\n```\n\nInspect what you built:\n\n```bash\ngcloud compute networks subnets list --filter=\"network:ltc-vpc\" \\\n  --format=\"table(name,region.basename(),ipCidrRange)\"\n\ngcloud compute firewall-rules list --filter=\"network:ltc-vpc\" \\\n  --format=\"table(name,direction,sourceRanges,sourceTags,targetTags,allowed)\"\n```\n\nFurther reading:\n[gcloud compute networks](https://cloud.google.com/sdk/gcloud/reference/compute/networks).\n\nYou are done when your segmented network, app subnet, private database subnet,\nand least-privilege firewall rules exist, you have inspected them through the\nCLI, and port 22 is not open to `0.0.0.0/0`.\n",
+          "options": [],
+          "slug": "build-segmented-network",
+          "tips": [],
+          "title": "Build and inspect a segmented network with the CLI",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/private-vm-access.md",
+          "markdown": "You built a network with no public SSH port. Now prove you can still administer\na Linux VM inside it, and prove that your firewall rules allow the traffic you\nwant and block the traffic you do not.\n\nPick one provider and use its section. You can ignore the other two.\n\n## What you will prove\n\n1. **Identity-aware access works:** you open a shell on the VM without opening\n   port `22` to `0.0.0.0/0`.\n2. **Audit trail exists:** you find the IAM permission that authorized the\n   session and the log entry recording it.\n3. **Paths match your design:**\n   - HTTPS (`443`) to the app VM is allowed.\n   - SSH (`22`) from the public internet is denied.\n   - PostgreSQL (`5432`) from the public internet is denied, and allowed only\n     from the app tier.\n\n## Azure (Azure Bastion + Network Watcher)\n\n> [!WARNING]\n> Azure Bastion bills by the hour (even the Developer SKU is free only when\n> available in your region; Standard/Basic SKUs bill hourly). Delete Bastion as\n> soon as you finish this lesson.\n\n1. Launch a small VM in `snet-app` with **no public IP**:\n   ```bash\n   az vm create \\\n     --resource-group rg-ltc-net \\\n     --name vm-ltc-app \\\n     --vnet-name vnet-ltc --subnet snet-app \\\n     --nsg \"\" --public-ip-address \"\" \\\n     --image Ubuntu2404 --size Standard_B1s \\\n     --admin-username azureuser --generate-ssh-keys\n   ```\n2. Connect using [Azure Bastion](https://learn.microsoft.com/azure/bastion/bastion-connect-vm-ssh-linux)\n   (use the **Bastion Developer** SKU if offered in your region, or create a\n   `AzureBastionSubnet` with a Basic Bastion and delete it right after).\n3. In the Azure Portal, open **Activity log** on `rg-ltc-net` to locate the\n   session/Bastion audit event, and note that Bastion requires Reader access on\n   the VM, its NIC, and the Bastion resource.\n4. Run **Network Watcher > IP flow verify** on `vm-ltc-app`:\n   - Inbound TCP `443` from `1.1.1.1` \u2192 should report **Allowed** (`allow-https`).\n   - Inbound TCP `22` from `1.1.1.1` \u2192 should report **Denied** (`DenyAllInBound`).\n\nSave screenshots or CLI output of both results.\n\n## AWS (Systems Manager Session Manager + Reachability Analyzer)\n\nSession Manager is free for standard EC2 instances and needs zero inbound ports\nand zero SSH keys.\n\n1. Create an IAM role for EC2 with `AmazonSSMManagedInstanceCore` attached and\n   wrap it in an instance profile (`ltc-ssm-profile`).\n2. Launch a `t3.micro` in `APP_SUBNET` with `APP_SG`, `--associate-public-ip-address`\n   (so the SSM agent can reach AWS endpoints over HTTPS without a NAT gateway),\n   and `--iam-instance-profile Name=ltc-ssm-profile`.\n3. Open a shell without SSH (requires the AWS Session Manager plugin, or use\n   **EC2 Console > Connect > Session Manager**):\n   ```bash\n   aws ssm start-session --region us-east-1 --target \"$INSTANCE_ID\"\n   ```\n   Inside the session, run `whoami` and `hostname`, then `exit`.\n4. Open **CloudTrail > Event history** and look for the `StartSession` event.\n   Note the `ssm:StartSession` IAM permission that authorized it.\n5. Open **VPC > Reachability Analyzer** and run two paths from your Internet\n   Gateway (`IGW_ID`) to `INSTANCE_ID`:\n   - TCP port `443` \u2192 **Reachable**\n   - TCP port `22` \u2192 **Not reachable** (blocked by `ltc-app-sg`)\n\nFurther reading:\n[Connect through AWS Systems Manager Session Manager](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-systems-manager-session-manager.html).\n\n## Google Cloud (IAP TCP Forwarding + Connectivity Tests)\n\nGoogle Cloud's Identity-Aware Proxy (IAP) tunnels SSH over HTTPS using IAM\n(`roles/iap.tunnelResourceAccessor`), with no public IP required on the VM.\n\n1. Add one firewall rule allowing SSH **only** from Google's IAP IP range\n   (`35.235.240.0/20`), not `0.0.0.0/0`:\n   ```bash\n   gcloud compute firewall-rules create ltc-allow-iap-ssh \\\n     --network=ltc-vpc --direction=INGRESS --action=ALLOW \\\n     --rules=tcp:22 --source-ranges=35.235.240.0/20 --target-tags=ltc-app\n   ```\n2. Launch a VM in `ltc-app` with **no external IP** (`--no-address`):\n   ```bash\n   gcloud compute instances create vm-ltc-app \\\n     --zone=us-central1-a --machine-type=e2-micro \\\n     --subnet=ltc-app --no-address --tags=ltc-app \\\n     --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud\n   ```\n3. Connect through IAP:\n   ```bash\n   gcloud compute ssh vm-ltc-app --zone=us-central1-a --tunnel-through-iap\n   ```\n   Run `whoami` and `hostname`, then `exit`.\n4. Open **Logging > Logs Explorer** and search for `iap` or `tunnel` audit\n   events.\n5. Enable the Network Management API if needed and run **Network Intelligence\n   Center > Connectivity Tests** (or `gcloud network-management connectivity-tests create`)\n   to verify that `443` is allowed by `ltc-allow-https` while `22` from a\n   public IP like `1.1.1.1` is dropped.\n\nFurther reading:\n[Connect through IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding).\n\n## Clean up (or keep only the free network)\n\nDelete the test VM and any billable access resource (like Azure Bastion) right\nnow. If you are not starting the database lessons today, delete the VNet/VPC\nand resource group too and confirm in the console that no billable resources\nremain.\n\nYou are done when you have connected to a VM without public SSH, located the\naudit event, saved diagnostic proof that `443` is allowed and public `22` is\nblocked, and deleted the test VM and any hourly billing resources.\n",
+          "options": [],
+          "slug": "private-vm-access",
+          "tips": [],
+          "title": "Connect privately to a VM and verify traffic paths",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Use path analysis to explain why a flow is allowed or denied across routes, gateways, and firewall policy.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Validate effective NSG decisions for a proposed traffic flow.",
-              "provider": "azure",
-              "title": "Azure Network Watcher IP flow verify",
-              "url": "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
-            },
-            {
-              "description": "Analyze network paths across VPC components.",
-              "provider": "aws",
-              "title": "AWS Reachability Analyzer",
-              "url": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html"
-            },
-            {
-              "description": "Analyze reachability across routes and firewall rules.",
-              "provider": "gcp",
-              "title": "Google Cloud Connectivity Tests",
-              "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Learn provider-native network diagnostics",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "List virtual networks, subnets, routes, gateways, and firewall rules with your cloud CLI. Filter the output so you can explain each resource's purpose before changing it.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Inspect VNets, subnets, peerings, and related resources.",
-              "provider": "azure",
-              "title": "Azure CLI VNet commands",
-              "url": "https://learn.microsoft.com/cli/azure/network/vnet"
-            },
-            {
-              "description": "Inspect VPCs and related EC2 networking resources.",
-              "provider": "aws",
-              "title": "AWS CLI describe-vpcs",
-              "url": "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-vpcs.html"
-            },
-            {
-              "description": "Inspect VPC networks, subnets, routes, and firewall rules.",
-              "provider": "gcp",
-              "title": "gcloud compute networks",
-              "url": "https://cloud.google.com/sdk/gcloud/reference/compute/networks"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Inspect network resources through the CLI",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Create the virtual network, application subnet, private database subnet, route configuration, and least-privilege firewall rules from your design. Do not open SSH or RDP to the internet.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/postgres-options.md",
+          "markdown": "Your Journal API needs PostgreSQL. In the cloud, you have two main ways to run\nit: pay the provider to run a **managed PostgreSQL service**, or install\nPostgreSQL yourself on a **Linux VM** in your private subnet. Both work for the\nPhase 4 capstone, so pick the one that fits your budget and what you want to\npractice.\n\n## Managed vs. self-hosted at a glance\n\n| Factor | Managed PostgreSQL | Self-hosted PostgreSQL on a VM |\n| --- | --- | --- |\n| Backups & point-in-time recovery | Automated out of the box | You configure `pg_dump` / WAL archiving and test restores |\n| OS & Postgres patching | Handled by the provider | You patch Ubuntu and PostgreSQL |\n| TLS certificates | Managed automatically | You generate and renew certificates |\n| Private networking | Delegated subnet / private subnet / Cloud SQL Private IP | Lives directly in your private DB subnet |\n| Cost (smallest tier) | ~$12\u2013$20/month (free tiers available on new accounts) | ~$5\u2013$10/month for a tiny VM + disk |\n\n## What each cloud offers\n\n| Provider | Managed PostgreSQL service | Smallest learning tier | Official docs |\n| --- | --- | --- | --- |\n| Azure | Azure Database for PostgreSQL \u2013 Flexible Server | Burstable `Standard_B1ms` | [Azure PostgreSQL options](https://learn.microsoft.com/azure/postgresql/configure-maintain/overview-postgres-choose-server-options) |\n| AWS | Amazon RDS for PostgreSQL | `db.t4g.micro` or `db.t3.micro` | [Amazon RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/) |\n| Google Cloud | Cloud SQL for PostgreSQL | `db-f1-micro` (Enterprise edition) | [Cloud SQL for PostgreSQL](https://docs.cloud.google.com/sql/docs/postgres/introduction) |\n\n> [!TIP]\n> On real cloud teams, managed PostgreSQL is the default choice. Running a\n> database yourself means owning backups, failover, disk expansion, and\n> security patches. Self-hosting on a private VM is still a great learning\n> exercise if you want to see `pg_hba.conf` and `postgresql.conf` up close,\n> just remember you own every piece of it.\n\n## How to choose for Phase 4\n\n- Choose **managed PostgreSQL** if you want the production pattern most cloud\n  engineers use and have free-tier credits or ~$15/month of budget for the\n  duration of Phase 4.\n- Choose **PostgreSQL on a private VM** if you want lower cost or want hands-on\n  practice configuring PostgreSQL itself.\n\nWhichever you pick, the capstone requirement is identical: PostgreSQL sits on a\nprivate tier, accepts connections from the API tier over a private IP, and is\nunreachable from the public internet.\n\n## Check your understanding\n\nWhat operational work does a managed PostgreSQL service take off your plate?\nWhen might a team still choose self-hosted PostgreSQL on a VM?\n\nYou are done when you have chosen either managed PostgreSQL or VM-hosted\nPostgreSQL for your Phase 4 deployment and priced its monthly cost in your\nprovider's calculator.\n",
           "options": [],
-          "slug": null,
+          "slug": "postgres-options",
           "tips": [],
-          "title": "Deploy the segmented network",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Deploy a VM without a public management port and connect through your provider's managed access service. Review the IAM permission required to start a session and locate the corresponding audit event.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Connect to a private Linux VM through Azure Bastion.",
-              "provider": "azure",
-              "title": "Connect through Azure Bastion",
-              "url": "https://learn.microsoft.com/azure/bastion/bastion-connect-vm-ssh-linux"
-            },
-            {
-              "description": "Connect to EC2 without inbound ports or SSH keys.",
-              "provider": "aws",
-              "title": "Connect through AWS Systems Manager Session Manager",
-              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-systems-manager-session-manager.html"
-            },
-            {
-              "description": "Connect to a private VM through an IAM-authorized tunnel.",
-              "provider": "gcp",
-              "title": "Connect through IAP TCP forwarding",
-              "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Configure identity-aware VM access",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Use provider diagnostics and connection tests to prove the intended application path works, the database is unreachable from the internet, and public SSH or RDP is blocked. Save the diagnostic results for your capstone design.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Prove allowed and denied traffic paths",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Delete the test VM, managed access resources, virtual network, subnets, gateways, routes, and firewall rules unless you are immediately reusing them for the database topic. Confirm that no billable networking resources remain.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Delete the network",
+          "title": "Managed vs. self-hosted PostgreSQL",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Review your provider's PostgreSQL options (managed services vs self-hosted on VMs) and choose the model you'll use for this topic.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Review PostgreSQL offerings on Azure and decide between managed and VM-hosted patterns.",
-              "provider": "azure",
-              "title": "Azure PostgreSQL Deployment Options Overview",
-              "url": "https://learn.microsoft.com/azure/postgresql/configure-maintain/overview-postgres-choose-server-options"
-            },
-            {
-              "description": "Compare PostgreSQL options on AWS including managed and self-managed approaches.",
-              "provider": "aws",
-              "title": "AWS PostgreSQL Deployment Options Overview",
-              "url": "https://aws.amazon.com/rds/postgresql/"
-            },
-            {
-              "description": "Understand PostgreSQL options on Google Cloud and choose the right deployment path.",
-              "provider": "gcp",
-              "title": "Google Cloud PostgreSQL Deployment Options Overview",
-              "url": "https://docs.cloud.google.com/sql/docs/postgres/introduction"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/postgres-access-controls.md",
+          "markdown": "A private subnet is your first wall, not your only wall. If someone compromises\nanother VM inside the same network, or if a firewall rule is ever misconfigured,\nPostgreSQL's own access controls are what stop an easy takeover. That idea,\nstacking independent protections, is **defense in depth**.\n\n## The four layers protecting PostgreSQL\n\n```text\n1. Network layer     Private subnet / private endpoint + firewall (5432 from app tier only)\n2. Transport layer   TLS encryption in transit (sslmode=require)\n3. Host auth layer   pg_hba.conf (who can connect, from where, with what auth method)\n4. Database layer    Dedicated least-privilege app role (not the postgres superuser)\n```\n\n## Never run your app as the superuser\n\nIn local development, `DATABASE_URL` often uses the default `postgres`\nsuperuser. Do not do that in the cloud. A superuser can drop databases, read\nserver files, and change server settings.\n\nInstead, create a dedicated application role (`journal_app`) that only has the\nprivileges the Journal API needs on the `career_journal` database:\n\n```sql\nCREATE DATABASE career_journal;\n\nCREATE ROLE journal_app WITH LOGIN PASSWORD 'REPLACE_WITH_STRONG_PASSWORD';\n\n\\connect career_journal\n\nGRANT CONNECT ON DATABASE career_journal TO journal_app;\nGRANT USAGE ON SCHEMA public TO journal_app;\nGRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO journal_app;\nALTER DEFAULT PRIVILEGES IN SCHEMA public\n  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO journal_app;\n```\n\nNotice what `journal_app` does **not** have: `SUPERUSER`, `CREATEDB`,\n`CREATEROLE`, or `DROP TABLE` on tables it does not own. Keep the admin role\nfor schema migrations only.\n\n## Host-based authentication (`pg_hba.conf`)\n\nPostgreSQL checks `pg_hba.conf` top to bottom for every incoming connection and\nuses the **first matching line**:\n\n```text\n# TYPE     DATABASE        USER         ADDRESS          METHOD\nhostssl    career_journal  journal_app  10.10.1.0/24     scram-sha-256\nhost       all             all          0.0.0.0/0        reject\n```\n\nThree things to notice in those two lines:\n\n- **`hostssl`** rejects any connection that does not use TLS. Plain `host`\n  allows unencrypted passwords over the wire.\n- **`10.10.1.0/24`** restricts logins to your app subnet, backing up your cloud\n  firewall rule.\n- **`scram-sha-256`** is PostgreSQL's modern password authentication method.\n  Never use `trust` (no password) or legacy `md5` on a network-reachable server.\n\n> [!NOTE]\n> Managed PostgreSQL services manage `pg_hba.conf` for you, and enforce TLS\n> (`require_secure_transport` / `rds.force_ssl`) through server parameters.\n> Check that TLS enforcement is turned on and include `?sslmode=require` in\n> your `DATABASE_URL` (or pass SSL in `asyncpg`).\n\n## Further reading\n\n- [PostgreSQL `pg_hba.conf` documentation](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html)\n- [Azure Private Endpoint overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)\n- [Amazon RDS VPC access control](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html)\n- [Cloud SQL Private IP](https://docs.cloud.google.com/sql/docs/postgres/private-ip)\n\n## Check your understanding\n\nWhy should the Journal API connect as `journal_app` instead of `postgres`? What\nis the difference between `host` and `hostssl` in `pg_hba.conf`? Why does order\nmatter in `pg_hba.conf`?\n\nYou are done when you can describe all four layers of PostgreSQL access control\nand write the least-privilege grants for `journal_app`.\n",
+          "options": [],
+          "slug": "postgres-access-controls",
           "tips": [],
-          "title": "Compare PostgreSQL deployment options by provider",
+          "title": "Layered PostgreSQL access controls",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/deploy-private-postgres.md",
+          "markdown": "Now build the private PostgreSQL tier that your Journal API will use in the\ncapstone. You will deploy PostgreSQL with no public internet access, create the\n`career_journal` database and the `journal_app` role, apply the schema, and\nprove that your app VM can connect while your laptop cannot.\n\nPick one provider and use its section (managed PostgreSQL is shown; if you\nprefer self-hosted PostgreSQL on a private VM in your DB subnet, use the same\nsubnet, firewall rules, and validation checks).\n\n## Azure (PostgreSQL Flexible Server with VNet integration)\n\nDelegate `snet-db` to PostgreSQL Flexible Server and create a private-only\nserver in `rg-ltc-net`:\n\n```bash\nDB_SERVER=\"pg-ltc-$RANDOM\"\nDB_ADMIN_PASS=\"ReplaceWithStrongPass!23\"\n\naz postgres flexible-server create \\\n  --resource-group rg-ltc-net \\\n  --name \"$DB_SERVER\" \\\n  --location eastus \\\n  --tier Burstable --sku-name Standard_B1ms \\\n  --version 16 \\\n  --admin-user pgadmin --admin-password \"$DB_ADMIN_PASS\" \\\n  --vnet vnet-ltc --subnet snet-db \\\n  --private-dns-zone \"${DB_SERVER}.private.postgres.database.azure.com\" \\\n  --public-access None\n```\n\nConfirm `--public-access` is disabled (`Disabled`) in the server details.\n\nFurther reading:\n[Azure Network Security Tutorial](https://learn.microsoft.com/azure/virtual-network/tutorial-filter-network-traffic).\n\n## AWS (Amazon RDS in private subnets)\n\nCreate a DB subnet group using your two private subnets (`DB_SUBNET_A` and\n`DB_SUBNET_B`), then launch a private-only RDS PostgreSQL instance attached to\n`DB_SG`:\n\n```bash\nREGION=us-east-1\nDB_ADMIN_PASS=\"ReplaceWithStrongPass!23\"\n\naws rds create-db-subnet-group \\\n  --region \"$REGION\" \\\n  --db-subnet-group-name ltc-db-subnets \\\n  --db-subnet-group-description \"Private DB subnets for Journal API\" \\\n  --subnet-ids \"$DB_SUBNET_A\" \"$DB_SUBNET_B\"\n\naws rds create-db-instance \\\n  --region \"$REGION\" \\\n  --db-instance-identifier ltc-journal-db \\\n  --db-instance-class db.t4g.micro \\\n  --engine postgres --engine-version 16 \\\n  --allocated-storage 20 \\\n  --master-username pgadmin --master-user-password \"$DB_ADMIN_PASS\" \\\n  --db-subnet-group-name ltc-db-subnets \\\n  --vpc-security-group-ids \"$DB_SG\" \\\n  --no-publicly-accessible\n```\n\nWait until it is available, then get its private endpoint:\n\n```bash\naws rds wait db-instance-available --region \"$REGION\" --db-instance-identifier ltc-journal-db\naws rds describe-db-instances --region \"$REGION\" --db-instance-identifier ltc-journal-db \\\n  --query 'DBInstances[0].{Endpoint:Endpoint.Address,Public:PubliclyAccessible}' -o table\n```\n\nFurther reading:\n[Amazon VPC with Public and Private Subnets](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html).\n\n## Google Cloud (Cloud SQL with Private IP only)\n\nReserve a private peering range on `ltc-vpc`, connect Private Services Access,\nand create a private-only Cloud SQL PostgreSQL instance:\n\n```bash\ngcloud compute addresses create ltc-sql-range \\\n  --global --purpose=VPC_PEERING --prefix-length=24 --network=ltc-vpc\n\ngcloud services vpc-peerings connect \\\n  --service=servicenetworking.googleapis.com \\\n  --ranges=ltc-sql-range --network=ltc-vpc\n\ngcloud sql instances create ltc-journal-db \\\n  --database-version=POSTGRES_16 \\\n  --tier=db-f1-micro \\\n  --region=us-central1 \\\n  --network=ltc-vpc \\\n  --no-assign-ip \\\n  --require-ssl \\\n  --root-password=\"ReplaceWithStrongPass!23\"\n```\n\nFurther reading:\n[Cloud SQL Private IP](https://docs.cloud.google.com/sql/docs/postgres/private-ip).\n\n## Initialize `career_journal` and prove private-only access\n\nConnect to a VM in your **app subnet** using your identity-aware access method\nfrom the previous lesson, install the `psql` client (`sudo apt update && sudo apt install -y postgresql-client`), and run:\n\n1. **Verify private DNS** (the IP must be a private `10.x.x.x` address):\n   ```bash\n   dig +short \"<DB_HOST>\"\n   ```\n2. **Create the database, schema, and `journal_app` role** as the admin user:\n   ```bash\n   psql \"postgresql://pgadmin@<DB_HOST>:5432/postgres?sslmode=require\"\n   ```\n   Inside `psql`, run the `CREATE DATABASE career_journal`, `CREATE ROLE journal_app`,\n   and `GRANT` statements from the previous lesson, then apply the table schema\n   from your Journal Starter repository.\n3. **Test from the app VM as `journal_app`** (this must succeed):\n   ```bash\n   psql \"postgresql://journal_app@<DB_HOST>:5432/career_journal?sslmode=require\" -c \"\\dt\"\n   ```\n4. **Test from your local laptop** (this must time out or fail to resolve):\n   ```bash\n   psql \"postgresql://journal_app@<DB_HOST>:5432/career_journal?sslmode=require\" -c \"SELECT 1;\"\n   ```\n\n> [!WARNING]\n> **Keep or delete?** If you are starting the capstone right away, keep this\n> private database tier and record its endpoint and settings. If you are taking\n> a break for a few days, delete the database now so it does not bill while\n> idle, and rebuild it when you start the capstone.\n\nYou are done when `career_journal` exists on a private IP, `journal_app` can\nconnect over TLS from the app subnet, and your local machine cannot reach port\n`5432` on the database.\n",
+          "options": [],
+          "slug": "deploy-private-postgres",
+          "tips": [],
+          "title": "Deploy and validate the private PostgreSQL tier",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Network isolation and PostgreSQL host authentication work together. Review `pg_hba.conf`, require strong authentication, use an application-specific role, and allow port 5432 only from the API workload.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Understand private endpoints and private address connectivity for Azure services.",
-              "provider": "azure",
-              "title": "Azure private database connectivity",
-              "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
-            },
-            {
-              "description": "Understand private subnet placement and security-group access for PostgreSQL.",
-              "provider": "aws",
-              "title": "Amazon RDS VPC access control",
-              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
-            },
-            {
-              "description": "Understand private IP connectivity for PostgreSQL on Google Cloud.",
-              "provider": "gcp",
-              "title": "Cloud SQL private IP",
-              "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/cloud-ai-platforms.md",
+          "markdown": "In Phase 3 you wired the Journal API to a live AI endpoint (such as OpenAI or\nan OpenAI-compatible provider) using an API key in `.env`. In a cloud job,\nteams rarely pass personal API keys around. They run AI models through their\ncloud provider's AI platform so billing, IAM, quotas, logging, and safety\nfilters live in the same account as the rest of the infrastructure.\n\n## What each cloud's AI platform gives you\n\n| Provider | Platform | Auth options | Guardrails / safety | Official docs |\n| --- | --- | --- | --- | --- |\n| Azure | **Microsoft Foundry** (Azure AI Foundry / Azure OpenAI) | Entra ID / Managed Identity, or API key | Foundry Guardrails (content filters for hate, violence, self-harm, prompt shields) | [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) \u00b7 [Models](https://learn.microsoft.com/azure/foundry/concepts/foundry-models-overview) \u00b7 [Guardrails](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview) |\n| AWS | **Amazon Bedrock** | IAM Role (SigV4), or Bedrock API keys | Bedrock Guardrails (denied topics, PII redaction, content filters) | [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) \u00b7 [Supported models](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html) \u00b7 [Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) |\n| Google Cloud | **Vertex AI** | Service Account (ADC / OAuth2) | Vertex AI Safety Filters & Model Armor | [Vertex AI](https://docs.cloud.google.com/vertex-ai/docs/start/introduction-unified-platform) \u00b7 [Models](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models) \u00b7 [Safety](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/safety-overview) |\n\n## Five things to check before picking a production model\n\nFor the Journal API, `POST /entries/{id}/analyze` must return valid JSON\n(`sentiment`, `summary`, `topics`) within **30 seconds**. Check these five\ndimensions before you commit to a model:\n\n1. **Structured output support:** Does the model reliably return JSON matching\n   your schema, or do you get markdown fences and missing fields?\n2. **Latency:** A fast, smaller model (like `gpt-4.1-mini`, `claude-3-5-haiku`,\n   or `gemini-2.5-flash`) usually responds in 1\u20133 seconds and easily beats the\n   30-second verifier timeout. A reasoning model may be slower and pricier than\n   sentiment analysis needs.\n3. **Token pricing:** Models bill separately per million input tokens and per\n   million output tokens. Output tokens usually cost 3x\u20134x more than input.\n4. **Quotas and rate limits:** Cloud AI endpoints enforce Requests Per Minute\n   (RPM) and Tokens Per Minute (TPM). New accounts sometimes start with low\n   quotas, so test before capstone submission.\n5. **Consumption vs. provisioned billing:** Always use **pay-as-you-go\n   (on-demand / consumption)** for learning. Provisioned throughput reserves\n   capacity by the hour and costs hundreds or thousands of dollars a month.\n\n> [!NOTE]\n> For the Phase 4 capstone, you can **keep using your live Phase 3 AI\n> endpoint** if you prefer, or migrate to Microsoft Foundry, Bedrock, or Vertex\n> AI. Either satisfies the capstone as long as your deployed API calls a real\n> live model and keeps credentials out of Git and logs.\n\n## How safety controls affect your app code\n\nWhen a cloud guardrail blocks a prompt or response, the API does not return\nyour `sentiment` JSON. It returns either an HTTP `400` / content-filter error\nor a finish reason like `content_filter` / `SAFETY` with an empty body.\n\nIf your code blindly parses the response as JSON, a blocked request turns into\nan ugly `500 Internal Server Error`. Knowing what a blocked response looks like\nlets you return a clean error message and log the event safely.\n\n## Check your understanding\n\nWhy is a smaller, fast model usually a better fit for `POST /entries/{id}/analyze`\nthan the largest reasoning model? What is the billing difference between\npay-as-you-go and provisioned throughput? What happens to your API if a\nguardrail blocks a request and your code does not handle it?\n\nYou are done when you can name your cloud provider's AI platform and guardrail\nfeature, and list the five checks for choosing a production model.\n",
+          "options": [],
+          "slug": "cloud-ai-platforms",
           "tips": [],
-          "title": "Design layered PostgreSQL access controls",
-          "url": "https://www.postgresql.org/docs/current/auth-pg-hba-conf.html"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Deploy PostgreSQL in a private subnet or with private service connectivity. Create the `career_journal` database and a least-privilege application role, run the schema, and validate that the API workload can connect while your local machine and the public internet cannot. This database is the private tier for the Phase 4 capstone.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Build the private subnet and NSG pattern for the PostgreSQL tier.",
-              "provider": "azure",
-              "title": "Azure Network Security Tutorial (subnet + NSG)",
-              "url": "https://learn.microsoft.com/azure/virtual-network/tutorial-filter-network-traffic"
-            },
-            {
-              "description": "Build the private subnet and security-group pattern for the PostgreSQL tier.",
-              "provider": "aws",
-              "title": "Amazon VPC with Public and Private Subnets",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html"
-            },
-            {
-              "description": "Launch the PostgreSQL tier without an external IP and validate private connectivity.",
-              "provider": "gcp",
-              "title": "Create an Instance in a Specific Subnet",
-              "url": "https://docs.cloud.google.com/compute/docs/instances/create-vm-specific-subnet"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy and validate the private database tier",
+          "title": "Cloud AI platforms, models, and safety controls",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "If you are starting the capstone now, retain and document this private database tier. Otherwise, delete it and its associated resources, then reproduce the same design during the capstone.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/test-cloud-ai.md",
+          "markdown": "Do not pick a model from a marketing table. Test it against your real Journal\nAPI prompt, measure how fast and accurate it is, and see what happens when a\nsafety control blocks a request.\n\n## Part 1: Compare two models on your Journal API workload\n\nPick **at least two models** (for example, two models in Microsoft Foundry,\nAmazon Bedrock, or Vertex AI, or your Phase 3 model versus a cloud-hosted\nmodel).\n\nRun the same three test journal entries through both models using your Journal\nAPI analysis prompt:\n\n1. A clearly **positive** entry (shipped a feature, solved a tough bug).\n2. A clearly **negative** entry (blocked all day, broke staging).\n3. A **mixed / neutral** entry (routine review, steady progress, small worry).\n\nRecord your results in a small comparison table:\n\n| Model | Structured JSON valid? | Avg latency (s) | Input / Output cost per 1M tokens | Quota (RPM / TPM) | Notes on quality |\n| --- | --- | --- | --- | --- | --- |\n| Model A | Yes / No | | | | |\n| Model B | Yes / No | | | | |\n\n## Part 2: Configure and test a safety control\n\nIn your cloud AI platform (or provider dashboard), configure a content filter\nor guardrail for the Journal API:\n\n- **Azure (Microsoft Foundry):** Open **Guardrails + controls** on your\n  deployment, attach a content filter, and note the severity threshold.\n- **AWS (Amazon Bedrock):** Create a **Bedrock Guardrail** with a content\n  filter or a denied topic (for example, deny requests asking for medical or\n  financial advice), then pass its `guardrailIdentifier` and `guardrailVersion`\n  on a test request.\n- **Google Cloud (Vertex AI):** Configure **safety settings** (block thresholds\n  for harm categories) on your test request in Vertex AI Studio or the SDK.\n\nTest two requests:\n\n1. **Allowed request:** a normal journal entry. Confirm you receive the normal\n   structured analysis.\n2. **Blocked request:** a prompt designed to trigger your denied topic or\n   filter (use a benign denied topic like \"give me stock investment advice\" if\n   you configured a topic guardrail).\n\nRecord **how the blocked response surfaces to your application**: the HTTP\nstatus code, error code or finish reason (`content_filter`, `GUARDRAIL_INTERVENED`,\n`SAFETY`), and what your FastAPI error handler returns.\n\n## Part 3: Write down your production AI configuration\n\nChoose the model you will use for the Phase 4 capstone and write down its\nconfiguration (you will include this in your Journal Starter README at the end\nof the phase):\n\n- **Provider and model name**\n- **Endpoint type** (pay-as-you-go / on-demand, not provisioned)\n- **Authentication method** (workload identity or secret env var)\n- **Timeout and retry policy** (keep total timeout under the verifier's 30s limit)\n- **Rate / token limits and expected cost** (for 100 test entries)\n- **Safety control enabled** and how blocked responses are handled\n\n> [!TIP]\n> Pay-as-you-go AI endpoints cost $0 when idle, so you can leave your chosen\n> endpoint ready for the capstone. If you created any provisioned deployment or\n> custom test resource with hourly billing, delete it now.\n\nYou are done when you have compared two models on your Journal API prompt,\ntested both an allowed and a blocked guardrail request, and written down your\nproduction AI configuration.\n",
           "options": [],
-          "slug": null,
+          "slug": "test-cloud-ai",
           "tips": [],
-          "title": "Keep or delete the database",
+          "title": "Compare models and test AI guardrails",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Review how your chosen cloud platform exposes models, endpoints, authentication, quotas, and pricing. Keep using the live Phase 3 endpoint unless migration supports your learning goal.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Microsoft's unified platform for building, deploying, and managing AI models",
-              "provider": "azure",
-              "title": "Microsoft Foundry",
-              "url": "https://learn.microsoft.com/azure/foundry/what-is-foundry"
-            },
-            {
-              "description": "Amazon's fully managed service for building generative AI applications",
-              "provider": "aws",
-              "title": "AWS Bedrock",
-              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
-            },
-            {
-              "description": "Google's unified AI platform for building and deploying ML models",
-              "provider": "gcp",
-              "title": "GCP Vertex AI",
-              "url": "https://docs.cloud.google.com/vertex-ai/docs/start/introduction-unified-platform"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Map your live endpoint to the cloud platform",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Use the Journal API sentiment-analysis prompt set against at least two suitable models. Record response quality, latency, input/output cost, quota limits, and whether each model supports your required structured response.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Compare models and deployment options in the current Foundry portal.",
-              "provider": "azure",
-              "title": "Microsoft Foundry Models",
-              "url": "https://learn.microsoft.com/azure/foundry/concepts/foundry-models-overview"
-            },
-            {
-              "description": "Compare supported foundation models and inference features.",
-              "provider": "aws",
-              "title": "Amazon Bedrock supported models",
-              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"
-            },
-            {
-              "description": "Compare models available through Vertex AI.",
-              "provider": "gcp",
-              "title": "Vertex AI generative AI models",
-              "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Compare models with the Journal API workload",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Configure your provider's content filtering or guardrails for the Journal API. Test an allowed request and a request that should be blocked, then document how blocked responses surface to the application.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Configure content filtering and safety guardrails in Microsoft Foundry",
-              "provider": "azure",
-              "title": "Microsoft Foundry Guardrails",
-              "url": "https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview"
-            },
-            {
-              "description": "Set up guardrails for responsible AI use in Amazon Bedrock",
-              "provider": "aws",
-              "title": "AWS Bedrock Guardrails",
-              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
-            },
-            {
-              "description": "Understand safety features and content filtering in Vertex AI",
-              "provider": "gcp",
-              "title": "GCP Safety Overview",
-              "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/safety-overview"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Configure and test safety controls",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Select the model used by the capstone and document its endpoint type, authentication method, rate and token limits, timeout, retry policy, logging, safety controls, and expected cost. Keep the endpoint available for the capstone; consumption-based and provisioned deployments have different cleanup and billing behavior.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/https-and-process-management.md",
+          "markdown": "Locally, you ran `uv run uvicorn api.main:app --reload` inside a terminal and\nhit `http://localhost:8000`. That will not pass the Phase 4 capstone. On a real\ncloud server, two things break immediately if you stop there:\n\n1. The moment you close your terminal session, `uvicorn` dies.\n2. `http://your-ip:8000` is unencrypted HTTP. The verifier requires **public\n   HTTPS with a trusted certificate**.\n\nThis lesson covers the three pieces that turn a local FastAPI app into a\nrunning cloud service: a persistent process, a TLS reverse proxy (or managed\nHTTPS ingress), and runtime secrets.\n\n## 1. Keep the app running after you log out (`systemd`)\n\nOn a Linux VM, `systemd` is the service manager that starts your app on boot\nand restarts it automatically if it crashes.\n\nBind `uvicorn` to `127.0.0.1:8000` (localhost only, not `0.0.0.0`) when a\nreverse proxy runs on the same VM, so nothing can bypass HTTPS. Put your\nsecrets in a root-owned environment file readable only by the service user:\n\n```bash\nsudo chmod 600 /etc/journal-api.env\n```\n\nThen create `/etc/systemd/system/journal-api.service`:\n\n```ini\n[Unit]\nDescription=Journal API (FastAPI)\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=journal\nWorkingDirectory=/opt/journal-starter\nEnvironmentFile=/etc/journal-api.env\nExecStart=/opt/journal-starter/.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000\nRestart=always\nRestartSec=3\n\n[Install]\nWantedBy=multi-user.target\n```\n\nEnable, start, and inspect it:\n\n```bash\nsudo systemctl daemon-reload\nsudo systemctl enable --now journal-api\nsudo systemctl status journal-api\njournalctl -u journal-api -n 50 --no-pager\n```\n\nNow log out, log back in, and check `systemctl status journal-api`. The service\nstays up.\n\n## 2. Terminate HTTPS with a trusted certificate\n\nA self-signed certificate will fail verification. The client must trust the\ncertificate authority (such as Let's Encrypt or your cloud provider's managed\ncertificate).\n\nYou have two clean patterns:\n\n- **VM + reverse proxy with automatic TLS (simplest on a VM):** Point a domain\n  name (or a free subdomain / DNS record) at your VM's public IP, open ports\n  `80` and `443` in your app firewall, and put **Caddy** in front of `uvicorn`.\n  Caddy obtains and renews a Let's Encrypt certificate automatically with a\n  three-line `/etc/caddy/Caddyfile`:\n  ```text\n  api.yourdomain.example {\n      reverse_proxy 127.0.0.1:8000\n  }\n  ```\n  (You can also use **Nginx + Certbot** for the same result.)\n- **Managed HTTPS compute or load balancer:** Run the app on Azure Container\n  Apps / App Service (with VNet integration), AWS App Runner / ECS behind an\n  ALB with ACM, or Google Cloud Run (with VPC egress). These give you a\n  trusted `https://` URL and process restarts automatically. Just verify your\n  chosen service can reach your **private** PostgreSQL tier over private IP.\n\n```text\nInternet (HTTPS :443)\n   |\n   v\nCaddy / Nginx / Cloud Load Balancer  (trusted TLS cert)\n   |\n   |  HTTP on localhost:8000 or private app subnet\n   v\nuvicorn (FastAPI Journal API, managed by systemd or platform)\n   |\n   |  TCP 5432 over private IP + TLS\n   v\nPrivate PostgreSQL (career_journal)\n```\n\n> [!WARNING]\n> The Phase 4 verifier requires **direct JSON responses without redirects**.\n> Always submit the exact `https://` base URL (not `http://`, and without a\n> trailing redirect path) and test `curl -i https://your-api.example.com/entries`\n> to confirm you get JSON directly instead of a `301`/`302`.\n\n## 3. Keep secrets out of Git and logs\n\n- Never commit `/etc/journal-api.env` or `.env` to Git.\n- Verify your systemd unit and reverse proxy logs do not print `DATABASE_URL`\n  or your AI API key (Phase 3's `SecretStr` and `Field(repr=False)` already\n  protect Python's settings printout).\n- Check `git status` before you push your updated README so no temporary key\n  or `.env` file slips in.\n\n## Check your understanding\n\nWhy should `uvicorn` listen on `127.0.0.1:8000` when Caddy or Nginx runs on the\nsame VM? What happens if you run `uvicorn` in an SSH session without `systemd`?\nWhy does a self-signed TLS certificate fail the capstone verifier?\n\nYou are done when you know which HTTPS hosting pattern you will use for the\ncapstone and can explain how the API stays running after your admin session\nends.\n",
           "options": [],
-          "slug": null,
+          "slug": "https-and-process-management",
           "tips": [],
-          "title": "Define the production AI configuration",
-          "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "Expose the API over public HTTPS with a trusted certificate.",
-            "Keep PostgreSQL on a separate private tier that accepts connections from the application tier but not the public internet.",
-            "Keep management ports private, require authenticated administrative access, and keep credentials out of source control and logs.",
-            "Keep the service running after your administrative session ends and preserve journal data across application restarts.",
-            "Preserve the completed Journal API behavior, including CRUD operations and analysis through a live AI service.",
-            "Estimate costs and configure budget alerts before provisioning."
-          ],
-          "code": null,
-          "description": "Choose the services and deployment tools yourself. A two-tier application and database architecture is sufficient; no frontend is required.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "The Journal API has no user authentication or data isolation. Use only test data and do not store personal or sensitive journal content.",
-              "type": "warning"
-            }
-          ],
-          "title": "Meet the deployment constraints",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "`POST /entries` accepts `work`, `struggle`, and `intention` and returns HTTP 200 or 201 with a non-empty string `id`, either at the top level or inside an `entry` object.",
-            "`POST /entries/{id}/analyze` returns HTTP 200 within 30 seconds with the matching `entry_id`, a `sentiment` of `positive`, `negative`, or `neutral`, a non-empty `summary`, and a non-empty `topics` list of non-empty strings."
-          ],
-          "code": null,
-          "description": "Submit your public HTTPS base URL. The verifier makes these requests without authentication headers and requires direct JSON responses without redirects.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Automated verification checks entry creation and the analysis response contract, not your architecture, database isolation, other CRUD operations, or whether a real model produced the response. You are responsible for demonstrating the remaining requirements.",
-              "type": "tip"
-            },
-            {
-              "text": "Each request runs once without automatic retries. Analysis through your live model may incur a charge. The created entry stays in your journal; the verifier does not list or delete entries.",
-              "type": "warning"
-            }
-          ],
-          "title": "Submit your deployment",
-          "url": null
-        },
-        {
-          "action": "reflect",
-          "checklist": [
-            "Add an architecture diagram showing public, private, and administrative traffic paths.",
-            "Record the services you selected, expected cost, access controls, AI model and safety controls, and evidence that each deployment constraint passed.",
-            "Identify one limitation you would address before using the system in production.",
-            "Delete resources you do not need for Phase 5 and check your billing dashboard for unexpected charges."
-          ],
-          "code": null,
-          "description": "Update your Journal Starter README with only the information created by this deployment.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Record deployment evidence and clean up",
+          "title": "Run the Journal API over public HTTPS",
           "url": null
         }
       ],
@@ -2125,6 +1543,8 @@
         "minimum_hours": 16.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Push your completed DevOps implementation to your fork and submit it below\nafter the workflow run finishes, while your live HTTPS app is running.\n\n## What verification checks\n\n- The latest run of `.github/workflows/ci.yml` must succeed on your current\n  `main` commit, with exactly one successful job named `test`, `build`, and\n  `deploy`. A failed, skipped, or missing job does not pass.\n- The `deploy` job must record a successful `production` deployment over HTTPS,\n  and `GET /version` at that environment's URL must return your current `main`\n  commit.\n\n> [!NOTE]\n> Automated verification uses run and job results, the `production` deployment\n> recorded by your `deploy` job, and one `GET /version` request to your live\n> API. It does not read source files, commands, or logs, or use AI review.\n> Implementing these practices well remains your responsibility.\n\n> [!NOTE]\n> Choose **Re-run all jobs** if you rerun a workflow. Verification reads only\n> the latest attempt, so rerunning just failed jobs may leave required jobs\n> missing.\n\n## Clean up your cloud resources\n\nAfter you submit your repository for hands-on verification and receive a\npassing result, delete all cloud resources:\n\n1. Kubernetes clusters\n2. Container registries\n3. Terraform-provisioned infrastructure (`terraform destroy`)\n4. Any other billable resources\n\n> [!TIP]\n> Check your cloud console to confirm nothing is still running.\n",
         "requirement_slugs": [
           "devops-implementation"
         ],
@@ -2533,19 +1953,19 @@
           "markdown": null,
           "options": [
             {
-              "description": "Azure Kubernetes Service \u2014 managed Kubernetes on Azure",
+              "description": "Azure Kubernetes Service: managed Kubernetes on Azure",
               "provider": "azure",
               "title": "Azure AKS",
               "url": "https://learn.microsoft.com/azure/aks/"
             },
             {
-              "description": "Amazon Elastic Kubernetes Service \u2014 managed Kubernetes on AWS",
+              "description": "Amazon Elastic Kubernetes Service: managed Kubernetes on AWS",
               "provider": "aws",
               "title": "AWS EKS",
               "url": "https://aws.amazon.com/eks/"
             },
             {
-              "description": "Google Kubernetes Engine \u2014 managed Kubernetes on GCP",
+              "description": "Google Kubernetes Engine: managed Kubernetes on GCP",
               "provider": "gcp",
               "title": "Google GKE",
               "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
@@ -2899,13 +2319,13 @@
           "markdown": null,
           "options": [
             {
-              "description": "The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries \u2014 all from GitHub Copilot.",
+              "description": "The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries, all from GitHub Copilot.",
               "provider": "azure",
               "title": "Azure MCP Server",
               "url": "https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md"
             },
             {
-              "description": "AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation \u2014 enabling GitHub Copilot to query and manage AWS resources.",
+              "description": "AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation, enabling GitHub Copilot to query and manage AWS resources.",
               "provider": "aws",
               "title": "AWS MCP Servers",
               "url": "https://github.com/awslabs/mcp"
@@ -2933,19 +2353,19 @@
             {
               "description": "Install the Azure MCP server, authenticate with your Azure account, and ask Copilot to query App Insights for recent errors, list your resource groups, or run a KQL query against your deployed application.",
               "provider": "azure",
-              "title": "Azure MCP \u2014 Query App Insights",
+              "title": "Azure MCP: Query App Insights",
               "url": "https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md"
             },
             {
               "description": "Install the AWS MCP servers, authenticate with your AWS credentials, and ask Copilot to query CloudWatch for recent log events, errors, or metrics from your deployed application.",
               "provider": "aws",
-              "title": "AWS MCP \u2014 Query CloudWatch",
+              "title": "AWS MCP: Query CloudWatch",
               "url": "https://github.com/awslabs/mcp"
             },
             {
               "description": "Install the Google Cloud MCP servers, authenticate with your GCP account, and ask Copilot to query Cloud Monitoring for metrics, logs, or errors from your deployed application.",
               "provider": "gcp",
-              "title": "GCP MCP \u2014 Query Cloud Monitoring",
+              "title": "GCP MCP: Query Cloud Monitoring",
               "url": "https://github.com/google/mcp"
             }
           ],
@@ -3099,47 +2519,6 @@
           ],
           "title": "Review Your Delivery Setup",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Push your completed implementation to your fork. The latest run of `.github/workflows/ci.yml` must succeed on your current `main` commit, with exactly one successful job named `test`, `build`, and `deploy`. A failed, skipped, or missing job does not pass. The `deploy` job must record a successful `production` deployment, and `GET /version` at that environment's URL must return your current `main` commit. Submit your fork for verification after the run finishes, while the app is running.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Choose Re-run all jobs if you rerun a workflow. Verification reads only the latest attempt, so rerunning just failed jobs may leave required jobs missing.",
-              "type": "note"
-            }
-          ],
-          "title": "Submit the DevOps capstone for verification",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Kubernetes clusters",
-            "Container registries",
-            "Terraform-provisioned infrastructure (`terraform destroy`)",
-            "Any other billable resources"
-          ],
-          "code": null,
-          "description": "After you have submitted your repo for hands-on verification and received a passing result, delete all cloud resources.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Check your cloud console to confirm nothing is still running.",
-              "type": "tip"
-            }
-          ],
-          "title": "Clean up your cloud resources",
-          "url": null
         }
       ],
       "name": "DevOps Fundamentals",
@@ -3158,7 +2537,7 @@
     {
       "completion_summary": "You hardened a cloud application with identity, secret, network, monitoring, vulnerability-management, and incident-response controls.",
       "cost_note": "Existing cloud resources may continue to incur charges while you complete and verify the security work.",
-      "description": "You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end\u2014it's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.",
+      "description": "You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end. It's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.",
       "estimated_learning_time": {
         "maximum_hours": 20.0,
         "minimum_hours": 12.0
@@ -3282,7 +2661,7 @@
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "A WAF sits in front of your API and filters malicious HTTP requests \u2014 SQL injection, cross-site scripting, and other OWASP Top 10 attacks \u2014 before they reach your application code.",
+          "description": "A WAF sits in front of your API and filters malicious HTTP requests, such as SQL injection, cross-site scripting, and other OWASP Top 10 attacks, before they reach your application code.",
           "file": null,
           "markdown": null,
           "options": [
@@ -3319,7 +2698,7 @@
           "markdown": null,
           "options": [
             {
-              "description": "AWS Shield Standard is automatic and free \u2014 Shield Advanced adds detection and response support",
+              "description": "AWS Shield Standard is automatic and free; Shield Advanced adds detection and response support",
               "provider": "aws",
               "title": "AWS Shield",
               "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"
@@ -3346,7 +2725,7 @@
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Review the network security recommendations for your provider. Focus on what applies to your Journal API \u2014 particularly controlling inbound and outbound traffic and encrypting data in transit.",
+          "description": "Review the network security recommendations for your provider. Focus on what applies to your Journal API, particularly controlling inbound and outbound traffic and encrypting data in transit.",
           "file": null,
           "markdown": null,
           "options": [
@@ -3486,10 +2865,10 @@
         {
           "action": "practice",
           "checklist": [
-            "**Create the identity** \u2014 A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API",
-            "**Scope permissions** \u2014 Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights",
-            "**Assign to your VM or container** \u2014 Attach the identity so your app authenticates automatically without storing credentials",
-            "**Remove personal credentials** \u2014 Delete any personal access keys or passwords from your `.env` and VM"
+            "**Create the identity:** A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API",
+            "**Scope permissions:** Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights",
+            "**Assign to your VM or container:** Attach the identity so your app authenticates automatically without storing credentials",
+            "**Remove personal credentials:** Delete any personal access keys or passwords from your `.env` and VM"
           ],
           "code": null,
           "description": "Stop using your personal credentials. Create a service account (or managed identity) with **only** the permissions your API needs.",
@@ -3504,8 +2883,8 @@
         {
           "action": "practice",
           "checklist": [
-            "**Create the vault** \u2014 Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager",
-            "**Store each secret** \u2014 `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens",
+            "**Create the vault:** Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager",
+            "**Store each secret:** `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens",
             "**Grant your service account** (from Step 1) read-only access to the vault",
             "**Update your app** to retrieve secrets from the vault at startup instead of reading `.env`",
             "**Delete the `.env` file** from your VM"
@@ -3523,13 +2902,13 @@
         {
           "action": "practice",
           "checklist": [
-            "**Check firewall rules** \u2014 Only allow inbound on port 5432 from the API subnet's CIDR range",
-            "**Check public IP** \u2014 Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)",
-            "**Test from outside** \u2014 Attempt to connect from your local machine \u2014 it should fail",
-            "**Test from inside** \u2014 Connect from your API VM \u2014 it should succeed"
+            "**Check firewall rules:** Only allow inbound on port 5432 from the API subnet's CIDR range",
+            "**Check public IP:** Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)",
+            "**Test from outside:** Attempt to connect from your local machine. It should fail",
+            "**Test from inside:** Connect from your API VM. It should succeed"
           ],
           "code": null,
-          "description": "Confirm your database is **not** accessible from the public internet \u2014 it should only accept connections from your API server's subnet.",
+          "description": "Confirm your database is **not** accessible from the public internet. It should only accept connections from your API server's subnet.",
           "file": null,
           "markdown": null,
           "options": [],
@@ -3541,10 +2920,10 @@
         {
           "action": "practice",
           "checklist": [
-            "**Verify TLS** \u2014 `curl -v https://yourdomain/entries` shows a valid certificate",
-            "**Block HTTP** \u2014 Either redirect HTTP\u2192HTTPS in your reverse proxy, or remove port 80 from your security group entirely",
-            "**Test plaintext** \u2014 `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect",
-            "**Send HSTS** \u2014 Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
+            "**Verify TLS:** `curl -v https://yourdomain/entries` shows a valid certificate",
+            "**Block HTTP:** Either redirect HTTP\u2192HTTPS in your reverse proxy, or remove port 80 from your security group entirely",
+            "**Test plaintext:** `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect",
+            "**Send HSTS:** Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
           ],
           "code": null,
           "description": "Ensure your API **only** accepts HTTPS connections. No plaintext HTTP traffic should reach your application.",
@@ -3564,9 +2943,9 @@
         {
           "action": "practice",
           "checklist": [
-            "**Enable the service** \u2014 CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)",
-            "**Verify events** \u2014 Perform an action (e.g., restart your VM) and confirm it appears in the logs",
-            "**Set retention** \u2014 Ensure logs are retained for at least 90 days"
+            "**Enable the service:** CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)",
+            "**Verify events:** Perform an action (e.g., restart your VM) and confirm it appears in the logs",
+            "**Set retention:** Ensure logs are retained for at least 90 days"
           ],
           "code": null,
           "description": "Enable cloud-native audit logging so you can track who did what across your infrastructure.",
@@ -3605,9 +2984,9 @@
         {
           "action": "practice",
           "checklist": [
-            "**Choose an event** \u2014 e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access",
+            "**Choose an event:** e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access",
             "**Create the alert rule** in your cloud monitoring service",
-            "**Configure a notification channel** \u2014 email, Slack, or webhook",
+            "**Configure a notification channel:** email, Slack, or webhook",
             "**Trigger a test event** and verify you receive the alert"
           ],
           "code": null,
@@ -3668,7 +3047,7 @@
             "Monitoring or logging configurations that incur cost"
           ],
           "code": null,
-          "description": "You've finished the hands-on cloud work \u2014 delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)",
+          "description": "You've finished the hands-on cloud work. Delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)",
           "file": null,
           "markdown": null,
           "options": [],
@@ -3713,6 +3092,8 @@
         "minimum_hours": 3.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "This is the one graded check in this phase. Answer the three reflection\nquestions below in your own words, using the stories, role research, and\nuniqueness statement you built earlier. Be specific and honest so it reflects\nreal readiness.\n\n1. **Write a real behavioral story.** Use one of the stories you outlined, with\n   situation, action, and result.\n2. **Name a target role and your gaps.** Be specific about the skills you have\n   and the ones you are closing.\n3. **Describe a project you love.** Use the one from your uniqueness statement\n   that you are genuinely excited to talk about.\n\n> [!NOTE]\n> The reviewer receives your complete submitted text, not a shortened excerpt.\n> No GitHub files are read for this reflection. If an internal evidence limit\n> prevents grading, your work has not been judged as failed. Report the service\n> issue rather than shrinking or splitting valid answers; retrying unchanged\n> may not help.\n\n## You finished Learn to Cloud\n\nPause and recognize what you finished: foundations, deployment, automation,\nsecurity, and communication of real project work.\n\nFrom here, persistence matters most. Keep applying, networking, and practicing.\nYou have the skills and proof of work to support your next step.\n",
         "requirement_slugs": [
           "career-reflection"
         ],
@@ -4001,41 +3382,6 @@
           "slug": null,
           "tips": [],
           "title": "Set up a job search routine (optional)",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Write a real behavioral story.** Use one of the stories you outlined, with situation, action, and result",
-            "**Name a target role and your gaps.** Be specific about the skills you have and the ones you're closing",
-            "**Describe a project you love.** The one from your uniqueness statement that you're genuinely excited to talk about"
-          ],
-          "code": null,
-          "description": "This is the one graded check in this phase. Answer the three reflection questions in your own words, using the stories, role research, and uniqueness statement you built earlier. Be specific and honest so it reflects real readiness.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "The reviewer receives your complete submitted text, not a shortened excerpt. No GitHub files are read for this reflection. If an internal evidence limit prevents grading, your work has not been judged as failed. Report the service issue rather than shrinking or splitting valid answers; retrying unchanged may not help.",
-              "type": "note"
-            }
-          ],
-          "title": "Submit your readiness reflection",
-          "url": null
-        },
-        {
-          "action": "reflect",
-          "checklist": [],
-          "code": null,
-          "description": "Pause and recognize what you finished: foundations, deployment, automation, security, and communication of real project work.\n\nFrom here, persistence matters most. Keep applying, networking, and practicing. You have the skills and proof of work to support your next step.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "You finished Learn to Cloud",
           "url": null
         }
       ],

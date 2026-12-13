@@ -38,7 +38,7 @@ class TestBuildNextLink:
     def test_last_lesson_goes_to_verification_when_available(self):
         assert build_next_link(_phase(), 2, has_verification=True) == {
             "name": "Phase 1 verification",
-            "url": "/verifications/phase/1",
+            "url": "/phase/1/verification",
         }
 
     def test_last_lesson_returns_to_phase_without_verification(self):

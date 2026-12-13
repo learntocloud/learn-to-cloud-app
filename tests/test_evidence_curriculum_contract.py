@@ -26,7 +26,9 @@ def _requirement(catalog, slug):
 
 
 def _lessons_text(catalog, phase_slug):
-    return catalog.phases_by_slug[phase_slug].model_dump_json(include={"lessons"})
+    return catalog.phases_by_slug[phase_slug].model_dump_json(
+        include={"lessons", "hands_on_verification"}
+    )
 
 
 def test_devops_run_and_job_contract_is_published() -> None:
@@ -61,10 +63,10 @@ def test_capstone_workflow_and_starter_link_are_published() -> None:
     assert "`main` branch" in journal.description
     assert "canonical" not in journal.description
     assert "evidence limit" not in journal.description
-    assert any(
-        lesson.url == "https://github.com/learntocloud/journal-starter"
-        for lesson in catalog.phases_by_slug["phase3"].lessons
-    )
+    phase3_hov = catalog.phases_by_slug["phase3"].hands_on_verification
+    assert phase3_hov is not None
+    assert phase3_hov.markdown is not None
+    assert "https://github.com/learntocloud/journal-starter" in phase3_hov.markdown
 
 
 def test_complete_text_boundaries_are_published() -> None:
