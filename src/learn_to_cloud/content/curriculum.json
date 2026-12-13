@@ -1,7 +1,7 @@
 {
   "artifact_schema_version": 2,
-  "content_hash": "ea464bced1c206d3e530e2ae23c7ccf739e9f6ecba9c937c233cc04c2f938bbe",
-  "curriculum_version": 43,
+  "content_hash": "142101fe0f29dd9c59898a52bf67ab120e02ab3cc7046681e966a9559ba40f39",
+  "curriculum_version": 44,
   "phases": [
     {
       "completion_summary": "You built a foundation in Linux, networking, programming, cloud computing, and DevOps and created a public learning profile.",
@@ -1531,9 +1531,9 @@
       "uuid": "0308493d-4c94-4ea9-b643-6a7f534bacda"
     },
     {
-      "completion_summary": "You containerized, automated, provisioned, deployed, and instrumented your application using modern DevOps practices.",
+      "completion_summary": "You automated delivery of the Journal API and traced requests through the running service.",
       "cost_note": "Cloud and container resources may incur charges. Follow cleanup steps when exercises are complete.",
-      "description": "This phase covers DevOps fundamentals - the practices and tools that enable teams to deliver software faster and more reliably. You'll learn containerization, CI/CD pipelines, Infrastructure as Code, container orchestration, and how to instrument your application with OpenTelemetry for cloud-native monitoring.",
+      "description": "In Phase 4, you got your Journal API running in the cloud. Now you fix a bug. How much of that deployment do you have to do all over again? We will use a small package tracking API to work through a release, break a few things, and figure out what went wrong. Then you will automate releases for your Journal API.",
       "estimated_learning_time": {
         "maximum_hours": 40.0,
         "minimum_hours": 24.0
@@ -1544,7 +1544,7 @@
       },
       "hands_on_verification": {
         "file": "lessons/verification.md",
-        "markdown": "Push your completed DevOps implementation to your fork and submit it below\nafter the workflow run finishes, while your live HTTPS app is running.\n\n## What verification checks\n\n- The latest run of `.github/workflows/ci.yml` must succeed on your current\n  `main` commit, with exactly one successful job named `test`, `build`, and\n  `deploy`. A failed, skipped, or missing job does not pass.\n- The `deploy` job must record a successful `production` deployment over HTTPS,\n  and `GET /version` at that environment's URL must return your current `main`\n  commit.\n\n> [!NOTE]\n> Automated verification uses run and job results, the `production` deployment\n> recorded by your `deploy` job, and one `GET /version` request to your live\n> API. It does not read source files, commands, or logs, or use AI review.\n> Implementing these practices well remains your responsibility.\n\n> [!NOTE]\n> Choose **Re-run all jobs** if you rerun a workflow. Verification reads only\n> the latest attempt, so rerunning just failed jobs may leave required jobs\n> missing.\n\n## Clean up your cloud resources\n\nAfter you submit your repository for hands-on verification and receive a\npassing result, delete all cloud resources:\n\n1. Kubernetes clusters\n2. Container registries\n3. Terraform-provisioned infrastructure (`terraform destroy`)\n4. Any other billable resources\n\n> [!TIP]\n> Check your cloud console to confirm nothing is still running.\n",
+        "markdown": "In Phase 4, you gave us a URL and we used it to create a journal\nentry. You could give us that same URL today and the API might\nstill work perfectly. How would we know if it was running the code\nyou pushed this morning?\n\nThat is the question behind this project. Go back to your fork of\n[Journal Starter](https://github.com/learntocloud/journal-starter).\nUse what you learned with the parcel API to release a change to\nyour Journal API with a push to `main`.\n\n## Build the release\n\n1. Package the Journal API in a Docker image. Install the locked\n   dependencies. Keep credentials out of the image. Run the API on\n   port `8000`. Test it locally.\n2. Use Terraform to create a container registry, a managed Kubernetes\n   cluster, and a private managed PostgreSQL database. Protect the\n   state. Initialize the database schema. Allow the cluster to pull\n   the image and the API to reach the database.\n3. Write a Deployment and a Service. Configure health probes. Supply\n   settings at runtime. Expose the API through an Ingress with a\n   trusted TLS certificate.\n4. Extend `.github/workflows/ci.yml`. Keep the starter checks.\n   Use short-lived cloud access. Make a failed rollout fail the job.\n5. Instrument the API with OpenTelemetry. Add a custom span and a\n   metric. Follow one request from a trace to its logs. Check the\n   results in your cloud dashboard. Set an alert for a problem\n   that affects users.\n\n> [!WARNING]\n> The starter has no user authentication. Use test data only.\n> Restrict access to the journal and AI routes. Only `GET /version`\n> needs public access for Phase 5 verification.\n\n## Follow one commit\n\nWe need to follow the same commit through three jobs. Use the job\nnames below for both the ID and the display name. Do not use\nmatrix suffixes.\n\n| Job | Depends on | What it must do |\n| --- | --- | --- |\n| `test` | | Run lint checks and tests with PostgreSQL. |\n| `build` | `needs: test` | Publish an image tagged with the full commit SHA. |\n| `deploy` | `needs: build` | Deploy that image to Kubernetes. Wait for the rollout to finish. |\n\nSet the `deploy` job's environment name to `production`. Set its\n`url` to your public HTTPS API base URL. GitHub uses this environment\nto record the deployment.\n\nAdd `GET /version` to your API. Have it report the commit you built\nthe image from. If you ask GitHub for the latest commit instead,\nyou can get the right answer from an old Pod. That is exactly\nthe problem we want to catch.\n\nRequest `GET /version` at your production URL. Compare the response\nwith the current `main` commit.\n\n```output\n{\"commit\": \"<full commit SHA>\"}\n```\n\nIn your README, explain how to deploy the app. Include the steps\nyou would take to investigate a failed release.\n\nOne detail that is easy to miss: if you commit the README after\nyou check `/version`, you now have a new commit on `main`. Wait\nfor that release to finish. Submit your fork below while the app\nis running.\n\n## What verification checks\n\n- The latest run of `.github/workflows/ci.yml` must succeed on your current\n  `main` commit, with exactly one successful job named `test`, `build`, and\n  `deploy`. A failed, skipped, or missing job does not pass.\n- The `deploy` job must record a successful `production` deployment over HTTPS,\n  and `GET /version` at that environment's URL must return your current `main`\n  commit.\n\n> [!NOTE]\n> Automated verification uses run and job results, the `production` deployment\n> recorded by your `deploy` job, and one `GET /version` request to your live\n> API. It does not read source files, commands, or logs, or use AI review.\n> Implementing these practices well remains your responsibility.\n\n> [!NOTE]\n> Choose **Re-run all jobs** if you rerun a workflow. Verification reads only\n> the latest attempt, so rerunning just failed jobs may leave required jobs\n> missing.\n\n## Clean up your cloud resources\n\nAfter verification passes, remove the Ingress and any Services that\ncreated load balancers. Review `terraform plan -destroy` in your\nproject directory. Run `terraform destroy` for the project resources.\nCheck the console for leftover clusters, registries, databases,\ndisks, public IPs, and monitoring charges.\n",
         "requirement_slugs": [
           "devops-implementation"
         ],
@@ -1567,109 +1567,51 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/images-and-containers.md",
+          "markdown": "Think back to the first time you opened the Journal Starter in VS Code.\nYou opened the Dev Container and Python was already there. So was `uv`.\nYou could get right to work on the API.\n\nThat was a decision someone made for you. Now you get to make a similar\ndecision for the person who has to run your app. What do they actually\nneed?\n\n## What goes into an image?\n\nI like to start with the command I use to run the app. For our FastAPI\napp, Uvicorn needs to import the Python code. That gives us a pretty\nshort list: Python, the packages the app uses, the code itself, and\nthe command to start Uvicorn.\n\nWe can put all of that in a Docker **image**. Git and the test suite\nwere useful while we wrote the app. Uvicorn has no use for either.\n\nA **container** is an instance of an image. Start two containers from\none image and you get two separate processes. Each gets its own writable\nlayer on top of the same read-only image.\n\n```text\nContainer A                     Container B\nUvicorn process                 Uvicorn process\nWritable files for A            Writable files for B\n         |                              |\n         +------- Same image -----------+\n             App code and packages\n             Python and Linux files\n```\n\nWhat happens if A writes an entry to a file? B cannot see it. Stop A\nand start it again, and the file is still there. Remove A and that\nwritable layer goes away. This is one reason your Journal API stores\nentries in PostgreSQL outside the API container.\n\n## How is this different from a VM?\n\nIn Phase 4, you chose an operating system when you created a VM. Each\nVM boots its own kernel. Linux containers share the kernel of the Linux\nmachine that runs them. On a Mac, Docker Desktop runs a Linux VM for you.\n\nYou still need to pay attention to the processor. An image you build on\nan Arm laptop might not run on an x86 cloud VM. Docker calls those two\nplatforms `linux/arm64` and `linux/amd64`.\n\n## See the difference\n\nStart Docker. Open a terminal on your computer, outside the Dev Container.\nOn Windows, use Ubuntu on WSL with Docker Desktop integration enabled.\n\n```bash\ndocker run --rm python:3.14-slim python --version\ndocker image ls python\ndocker ps -a --filter ancestor=python:3.14-slim\n```\n\nDocker downloads the image if you do not have it. Python prints its\nversion and exits. `--rm` removes that container. The image stays on\nyour computer. Run the first command again. Docker can reuse the image.\n\nThere is a reason we ran `python --version` instead of a web server.\nPython had one thing to do. It printed the version and exited. Docker\ndid exactly what we asked it to do, even though `docker ps` has\nnothing to show us now.\n\n## Go deeper\n\n- [What is containerization?](https://github.com/resources/articles/containerization)\n- [Containerization vs. virtualization](https://kodekloud.com/blog/virtualization-vs-containerization/)\n- [What is Docker?](https://youtu.be/3c-iBn73dDE)\n",
           "options": [],
-          "slug": null,
+          "slug": "images-and-containers",
           "tips": [],
-          "title": "What is Containerization?",
-          "url": "https://github.com/resources/articles/containerization"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Containerization vs Virtualization",
-          "url": "https://kodekloud.com/blog/virtualization-vs-containerization/"
-        },
-        {
-          "action": "watch",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "What is Docker?",
-          "url": "https://youtu.be/3c-iBn73dDE"
-        },
-        {
-          "action": "explore",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "What is a Container Registry?",
-          "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": "FROM python:3.11-slim\n\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n\nEXPOSE 8000\n\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
-          "description": "Write a Dockerfile for your Journal API. Use the sample below as a reference:",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Write a Dockerfile for your Journal API",
+          "title": "Docker images and containers",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Build the Docker image from your Dockerfile and run it locally. Test that your Journal API works correctly inside the container.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/dockerfile.md",
+          "markdown": "We already have a perfectly good API from Phase 3. So why are we\nbuilding another one?\n\nSay you put the Journal API in a container and it exits immediately.\nDid you leave a file out of the image? Can the app reach PostgreSQL?\nDid you forget one of the AI settings?\n\nI want to take a few of those questions off the table while we learn\nDocker. So our practice API answers one question, \"Where is my package?\"\nIt knows about exactly one package. We can keep that in a Python\ndictionary.\n\n## Create the practice app\n\nUse a new directory. Keep this project separate from your Journal\nStarter fork.\n\n```bash\nmkdir ~/parcel-api\ncd ~/parcel-api\ngit init -b main\nuv init --bare --python 3.14\nuv add fastapi uvicorn\n```\n\nSave this as `main.py`:\n\n```python\nimport os\n\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nparcels = {101: \"in transit\"}\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"depot\": os.getenv(\"DEPOT\", \"local\")}\n\n\n@app.get(\"/parcels/{number}\")\ndef track(number: int):\n    if number not in parcels:\n        raise HTTPException(status_code=404, detail=\"Parcel not found\")\n    return {\"status\": parcels[number]}\n```\n\n`/health` tells you which depot answered. Leave `DEPOT` unset for now.\nThe tracking route returns `200` for package `101` and `404` for a\nnumber it does not know.\n\n## Decide what Docker needs\n\nCreate a file named `Dockerfile` next to `main.py`. It has no extension.\n\n```dockerfile\nFROM python:3.14-slim\nCOPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /bin/uv\nWORKDIR /app\nCOPY pyproject.toml uv.lock ./\nRUN uv sync --locked --no-dev --no-install-project\nCOPY main.py ./\nUSER 10001\nEXPOSE 8000\nCMD [\"/app/.venv/bin/uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n| Instruction | What it does here |\n| --- | --- |\n| `FROM` | Starts with the Python image from the last lesson. |\n| `COPY --from` | Copies the `uv` executable from another image. |\n| `WORKDIR` | Sets `/app` as the working directory. |\n| `COPY` | Copies selected files from your computer. |\n| `RUN` | Installs the locked dependencies while Docker builds the image. |\n| `USER` | Runs the app as a non-root user. |\n| `EXPOSE` | Documents the port. It does not publish it. |\n| `CMD` | Starts Uvicorn when you run a container. |\n\nIt would be simpler to copy all three files at once. But think about\nhow often you edit `main.py` compared to how often you add a dependency.\nIf we copy `main.py` first, even a typo fix can make Docker run\n`uv sync` again. Let's see what happens with the order we chose.\n\n## Build the image twice\n\nCreate `.dockerignore` with these lines:\n\n```text\n.git\n.venv\n.env*\n**/__pycache__\ninfra/\nk8s/\n```\n\nThe dot at the end of the next command makes the current directory\nthe **build context**. Docker can copy files from that directory.\n`.dockerignore` excludes your local environment and the infrastructure\nfiles you will create later. Never put credentials in a Dockerfile.\n\n```bash\ndocker build -t parcel-api:v1 .\n```\n\nAdd a blank line at the end of `main.py`. Save it. Run the build again.\nLook for `CACHED` next to the dependency step. Docker should copy the\nchanged `main.py` again.\n\nIf `docker image ls parcel-api` shows `v1`, go ahead to the next\nlesson. We have an image, but we still have no idea if the app starts.\n\n## If Docker cannot download the packages\n\nWe ran into this while testing the lesson in WSL. `uv add` worked\nin the terminal. The Docker build failed with `HandshakeFailure`\nwhen `uv` tried to download the same packages.\n\nThe difference was where `uv` ran. The build runs inside Docker,\nwhich can have different network and proxy settings from your\nterminal. Check those settings first. Keep certificate checks on.\n\nOn Linux or WSL, you can give Docker a local copy of the locked\npackages. Use Python 3.14 on the same processor architecture as\nthe image. Run these commands from `~/parcel-api`:\n\n```bash\ncache=$(mktemp -d)\nUV_CACHE_DIR=\"$cache\" uv sync --locked --no-dev --no-install-project --reinstall\n```\n\nMake a copy of `Dockerfile` named `Dockerfile.local`. In the copy,\nreplace the `RUN` line with this one:\n\n```dockerfile\nRUN --mount=type=bind,from=uvcache,target=/root/.cache/uv,rw uv sync --locked --no-dev --no-install-project\n```\n\n```bash\ndocker build --build-context uvcache=\"$cache\" -f Dockerfile.local -t parcel-api:v1 .\n```\n\nDocker mounts the cache only for that build step. Keep the original\n`Dockerfile` for GitHub Actions. Delete the temporary cache directory\nand `Dockerfile.local` after the exercise.\n",
           "options": [],
-          "slug": null,
+          "slug": "dockerfile",
           "tips": [],
-          "title": "Build and run your container locally",
+          "title": "Write a Dockerfile for a FastAPI app",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Tag your image and push it to a container registry. Follow the guide for your cloud provider:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Push images to Azure Container Registry",
-              "provider": "azure",
-              "title": "Azure Container Registry",
-              "url": "https://learn.microsoft.com/training/modules/deploy-use-azure-container-registry/"
-            },
-            {
-              "description": "Push images to Amazon Elastic Container Registry",
-              "provider": "aws",
-              "title": "AWS ECR",
-              "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html"
-            },
-            {
-              "description": "Push images to Google Container Registry",
-              "provider": "gcp",
-              "title": "Google Container Registry",
-              "url": "https://www.youtube.com/watch?v=D1_FC6pGutQ"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/run-a-container.md",
+          "markdown": "There is a line in our Dockerfile that is easy to misread:\n`EXPOSE 8000`. You might expect to start the container and open\n`http://localhost:8000` in your browser.\n\nTry to do that with two copies of the app. Which one should answer?\n\n## Publish a port\n\nStart the image you just built:\n\n```bash\ndocker run -d --name north -e DEPOT=north \\\n  -p 127.0.0.1:8080:8000 parcel-api:v1\ndocker ps --filter name=north\ndocker logs north\n```\n\n`-d` runs the container in the background. `-e` sets an environment\nvariable for this container. Look for `Application startup complete`\nin the logs.\n\nRead the port mapping from left to right:\n\n```text\n127.0.0.1:8080     ->     8000\nyour computer             Uvicorn inside the container\n```\n\nUvicorn listens on `0.0.0.0` inside the container so it can receive\ntraffic from Docker. Docker publishes the port on `127.0.0.1` so only\nyour computer can reach it.\n\n```bash\ncurl -sS http://127.0.0.1:8080/health\n```\n\n```output\n{\"depot\":\"north\"}\n```\n\n## Start a second copy\n\n```bash\ndocker run -d --name south -e DEPOT=south \\\n  -p 127.0.0.1:8081:8000 parcel-api:v1\n```\n\nWait for startup. Request `/health` on port `8081`. You should see\n`south`. Both copies use port `8000` inside their own containers.\nOnly the ports on your computer have to differ.\n\n## Find the problem\n\n```bash\ncurl -i http://127.0.0.1:8080/parcels/999\ndocker logs north\ndocker stop north\ncurl -i http://127.0.0.1:8080/parcels/101\n```\n\nIf you told me both requests failed, I would ask what you saw in\nthe terminal. That detail changes where I start looking.\n\nThe first request returns `404`. Find the matching request in the logs.\nFastAPI got the request just fine. We asked for a package that does\nnot exist. The second request never made it to FastAPI.\n\n| What you see | What to check first |\n| --- | --- |\n| Docker says the port is already in use. | Check the host port in `docker ps`. |\n| The container disappears from `docker ps`. | Use `docker ps -a`. Read `docker logs north` for the startup error. |\n| The API returns `404`. | Check the route and the package number. |\n\nRemove the two practice containers. Keep the image.\n\n```bash\ndocker rm north\ndocker stop south\ndocker rm south\n```\n\nWe got two different answers from `/health` without changing a line of\nPython. Keep that in mind when you decide where to put the database\naddress for your Journal API. Should changing databases require a build?\n\n## Go deeper\n\n- [Troubleshoot the Docker daemon](https://docs.docker.com/engine/daemon/troubleshoot/)\n",
+          "options": [],
+          "slug": "run-a-container",
           "tips": [],
-          "title": "Push your image to a container registry",
+          "title": "Run and troubleshoot a container",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/container-registries.md",
+          "markdown": "So far we have done everything on one computer. That hides a small\ndetail. When you tell Docker to run `parcel-api:v1`, it already has\nthe image because you built it there.\n\nWhat happens when you run that same command on a brand new VM?\n\nA **registry** stores images. You push an image to a repository in the\nregistry. Another machine pulls it. You already used a registry when\nDocker downloaded `python:3.14-slim` from Docker Hub.\n\n## Read an image name\n\n```text\nregistry.example.com/shipping/parcel-api:v1\n|------------------| |-----------------| |--|\nregistry host        repository          tag\n```\n\nA **tag** is a name. You can point `v1` at a different image unless\nthe registry prevents it. A **digest** identifies content. If the\ncontent changes, the digest changes.\n\n## Push to a registry on your computer\n\nRun a temporary registry on localhost. This exercise does not need a\ncloud account.\n\n```bash\ndocker run -d --name parcel-registry -p 127.0.0.1:5001:5000 registry:3\ndocker tag parcel-api:v1 localhost:5001/parcel-api:v1\ndocker image ls --filter reference='*parcel-api*'\n```\n\nCompare the image IDs. `docker tag` gives the same image a second\nname. It does not build a new one.\n\n```bash\ndocker push localhost:5001/parcel-api:v1\n```\n\nCopy the `sha256:` digest from the last line. Remove the registry\nname from your local list. Pull it again.\n\n```bash\ndocker image rm localhost:5001/parcel-api:v1\ndocker pull localhost:5001/parcel-api:v1\n```\n\nCompare the digest with the one you saved. Docker can reuse layers\nthat it already has. It still asks the registry what `v1` means.\n\n## If Docker cannot connect to the registry\n\nHere is another issue we ran into in WSL. `docker push` could not\nconnect to the registry. But `curl -fsS http://127.0.0.1:5001/v2/`\nreturned `{}` from the same terminal.\n\nSo was the registry running? Yes. `curl` could reach it. The part\nthat took some digging was that the Docker daemon does the push.\nOn Docker Desktop, the daemon runs in a VM. Its `localhost` can\npoint to a different machine than yours.\n\nYou can use [crane](https://github.com/google/go-containerregistry/tree/main/cmd/crane)\nfrom your terminal instead. Save the two image archives outside\nyour Git repository:\n\n```bash\nlab=$(mktemp -d)\ndocker image save -o \"$lab/parcel.tar\" parcel-api:v1\ncrane push \"$lab/parcel.tar\" 127.0.0.1:5001/parcel-api:v1\ncrane digest 127.0.0.1:5001/parcel-api:v1\ncrane pull 127.0.0.1:5001/parcel-api:v1 \"$lab/pulled.tar\"\ncrane digest --tarball \"$lab/pulled.tar\"\n```\n\nCompare the two digests. Delete both archives when you finish.\n\n## Remove the temporary registry\n\n```bash\ndocker image rm localhost:5001/parcel-api:v1\ndocker stop parcel-registry\ndocker rm -v parcel-registry\n```\n\nKeep `parcel-api:v1` for the Kubernetes exercises.\n\n## Use your cloud registry\n\nYour cloud cluster cannot reach your laptop at `localhost`. Create a\nprivate practice repository with your provider. Check storage costs first.\n\n| Provider | Service | Example image name |\n| --- | --- | --- |\n| Azure | Azure Container Registry | `myregistry.azurecr.io/parcel-api:v1` |\n| AWS | Elastic Container Registry (ECR) | `123456789012.dkr.ecr.us-east-1.amazonaws.com/parcel-api:v1` |\n| Google Cloud | Artifact Registry | `us-central1-docker.pkg.dev/my-project/shipping/parcel-api:v1` |\n\nUse your provider's CLI to sign Docker in. Replace the example host\nand repository below with yours. Leave the tag off `IMAGE`.\n\n```bash\nIMAGE=registry.example.com/shipping/parcel-api\ndocker tag parcel-api:v1 \"$IMAGE:v1\"\ndocker push \"$IMAGE:v1\"\n```\n\nFind `v1` in the cloud console. Save the full image name for the\nmanaged cluster lesson. You can delete the practice repository now if\nyou prefer to recreate it for that lesson.\n\n## What did the push change?\n\nThe registry now has a copy of your image. How many running\ncontainers did that update?\n\nNone. You could push ten more versions tonight and the app on your\nVM would still run the one you started this morning. We need a\nseparate step to release a change.\n\n## Go deeper\n\n- [What is a registry?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/)\n- [Azure Container Registry](https://learn.microsoft.com/training/modules/deploy-use-azure-container-registry/)\n- [Push an image to Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html)\n- [Push and pull with Artifact Registry](https://cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling)\n- [Older Google Container Registry walkthrough](https://www.youtube.com/watch?v=D1_FC6pGutQ). Use Artifact Registry for new projects.\n",
+          "options": [],
+          "slug": "container-registries",
+          "tips": [],
+          "title": "Push and pull images with a container registry",
           "url": null
         },
         {
@@ -1677,180 +1619,38 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/ci-and-cd.md",
+          "markdown": "We have a bit of a problem with the way we tested the parcel API.\nYou know that package `101` returned `in transit` because you saw\nit in your terminal. The next person who changes the route has to\nknow to try `101`. They also have to know what the answer should be.\n\nThat is a lot to leave up to memory for an app with two routes.\n\n## Test the changes together\n\nIn Phase 3, you used `pytest` to write down what you expected the\napp to do. We can do the same thing for package `101`. Now we have\nto remember to run the test.\n\nWith **continuous integration (CI)**, you merge small changes into\na shared branch often. You set up automated checks so everyone gets\nthe same feedback, even if they forget to run `pytest` locally.\n\nRun the checks on each pull request. Run them again after the merge.\nThe code on `main` can change while your pull request is open.\n\n## What does CD stand for?\n\nIt depends on who decides when to release the change.\n\n```text\nContinuous delivery\nTest -> Build -> Publish image -> Wait for approval -> Deploy\n\nContinuous deployment\nTest -> Build -> Publish image -> Deploy\n```\n\nWith **continuous delivery**, you keep a tested version ready to release.\nYou can wait until the warehouse closes before you approve the release.\nWith **continuous deployment**, the release starts as soon as the checks\npass. Both approaches need a way to tell if the release worked.\n\n## Follow one change\n\nSuppose the latest commit on `main` starts with `abc123`. Which of\nthese tells you that customers see the new delivery date?\n\n| Evidence | What you know |\n| --- | --- |\n| The tests passed. | The code passed the checks you wrote. |\n| The registry has an image tagged `abc123`. | Someone published an image with that tag. |\n| The deployment finished. | The deployment steps reported success. |\n| The public API reports the new commit and returns a delivery date. | Your request reached the new code and the feature worked for that request. |\n\nIn a real release, record the full Git commit ID and the image digest.\nThe commit identifies the source. The digest identifies the image you\nreleased. Two builds of the same commit can use different base images.\n\n## Find this in the Journal Starter\n\nOpen `.github/workflows/ci.yml` in your fork. Find the events under\n`on`. Which checks run on a pull request? Which run on a push to\n`main`? Find the step that prepares PostgreSQL before the tests run.\n\nNow look for the step that updates your running Journal API. If you\nhave never added one, you will not find it. That explains how you\ncan have a passing workflow and still be running last week's code.\n\n## Go deeper\n\n- [Continuous integration, delivery, and deployment](https://www.jetbrains.com/teamcity/ci-cd-guide/continuous-integration-vs-delivery-vs-deployment/)\n",
           "options": [],
-          "slug": null,
+          "slug": "ci-and-cd",
           "tips": [],
-          "title": "Docker Troubleshooting",
-          "url": "https://docs.docker.com/engine/daemon/troubleshoot/"
+          "title": "Continuous integration, delivery, and deployment",
+          "url": null
         },
         {
-          "action": "read",
+          "action": "practice",
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/github-actions.md",
+          "markdown": "There are two things I want to know before I merge a change to the\nparcel API. Can I still track package `101`? What happens if I type\nin a package number that does not exist?\n\nLet's turn those two questions into tests. Then we will give GitHub\nthe instructions to run them in a **workflow**.\n\n## Start with a test you can run locally\n\n```bash\ncd ~/parcel-api\nuv add --dev pytest httpx2\n```\n\nSave this as `test_main.py`:\n\n```python\nfrom fastapi.testclient import TestClient\n\nfrom main import app\n\nclient = TestClient(app)\n\n\ndef test_known_parcel():\n    response = client.get(\"/parcels/101\")\n    assert response.status_code == 200\n    assert response.json() == {\"status\": \"in transit\"}\n\n\ndef test_unknown_parcel():\n    assert client.get(\"/parcels/999\").status_code == 404\n```\n\nRun `uv run pytest -q`. Both tests should pass. `TestClient` sends\nrequests to the app in the same Python process. You do not need to\nstart Uvicorn.\n\n## Give GitHub the same instructions\n\nCreate `.github/workflows` in your practice project. Save this as\n`.github/workflows/checks.yml`:\n\n```yaml\nname: Parcel checks\non:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.4.2\n      - run: uv python install 3.14\n      - run: uv sync --locked\n      - run: uv run pytest -q\n```\n\n`on` lists the events that start the workflow. `checks` is a **job**.\nThe **runner** is the Ubuntu machine that runs the job. Each **step**\nuses an existing action (`uses`) or runs a command (`run`).\n\nThink about what was already on your computer when you ran `pytest`.\nYou had the code, `uv`, Python, and the packages from `uv.lock`.\nOn a new runner, we have to account for each of those.\n\n`actions/checkout` gets the code. `setup-uv` installs `uv`. The\nlast three steps prepare Python, install the dependencies, and run\nthe same tests you just ran.\n\n## Read the first run\n\nCreate an empty GitHub repository named `parcel-api`. Do not add a\nREADME. Add `.venv/`, `.env*`, `__pycache__/`, and `.pytest_cache/` to\nyour local `.gitignore`. Use one line per entry.\n\nReplace `YOUR_USERNAME` below. Check the staged files before you commit.\n\n```bash\ngit add .gitignore .dockerignore Dockerfile pyproject.toml uv.lock main.py test_main.py .github/workflows/checks.yml\ngit diff --cached --stat\ngit commit -m \"Run parcel tracking tests on GitHub\"\ngit remote add origin https://github.com/YOUR_USERNAME/parcel-api.git\ngit push -u origin main\n```\n\nOpen **Actions** in the repository. Select **Parcel checks**. Open\n`checks`. Expand the last step. Compare its output with your local run.\n\nBoth tests should pass. I also like to check what happens when one\nfails. Otherwise we know GitHub can run the tests, but we have no\nidea if a failure stops the release. Let's break one on purpose.\n\n## Go deeper\n\n- [Understand GitHub Actions](https://docs.github.com/actions/get-started/understand-github-actions)\n",
           "options": [],
-          "slug": null,
+          "slug": "github-actions",
           "tips": [],
-          "title": "Understand CI/CD",
-          "url": "https://www.jetbrains.com/teamcity/ci-cd-guide/continuous-integration-vs-delivery-vs-deployment/"
+          "title": "Run tests with GitHub Actions",
+          "url": null
         },
         {
-          "action": "read",
+          "action": "practice",
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/build-after-tests.md",
+          "markdown": "Look at the order of the steps in `checks`. It would make very\nlittle sense to run `pytest` before we install the dependencies.\nGitHub runs those steps in the order we wrote them.\n\nJobs work differently. You can put `package` at the very bottom of\nthe file and GitHub can still start it alongside `checks`. We need\nto tell GitHub that the build depends on the tests. That is what\n`needs` does.\n\n## Add a second job\n\nOpen `~/parcel-api/.github/workflows/checks.yml`. Add this block at\nthe end. Line up `package` with `checks` under `jobs`.\n\n```yaml\n  package:\n    needs: checks\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Build the image\n        run: docker build -t \"parcel-api:$GITHUB_SHA\" .\n      - name: Check the app import\n        run: docker run --rm \"parcel-api:$GITHUB_SHA\" /app/.venv/bin/python -c \"from main import app\"\n```\n\n`package` gets a new runner. That is why it checks out the code again.\nThe last step replaces the image's default command for one run. If you\nforgot to copy `main.py`, the import fails even if the tests passed\non the first runner.\n\n`GITHUB_SHA` identifies the commit for the event. For a pull request,\nit usually identifies a test merge commit. On a push to `main`, it\nidentifies the commit that the push put at the tip of `main`.\n\n## Watch a job skip\n\nCreate a practice branch:\n\n```bash\ncd ~/parcel-api\ngit switch -c check-package\n```\n\nIn `test_main.py`, change the expected status from `in transit` to\n`delivered`. Leave the app alone.\n\n```bash\ngit add .github/workflows/checks.yml test_main.py\ngit commit -m \"Check that a failed test stops the build\"\ngit push -u origin check-package\n```\n\nOpen a pull request into `main`. Open the run in **Actions**. Find\nthe assertion that failed. `package` should say **Skipped**.\n\nThis is the result we wanted. If `package` also failed, open its\nlogs. A build that ran and failed is a very different problem from\na build that never started.\n\nChange the expected status back to `in transit`. Commit the fix.\nPush it to the same branch. Wait for both jobs to pass. Merge the\npull request. Switch back to `main` locally. Run `git pull --ff-only`.\n\n## Where did the image go?\n\nWhen the runner goes away, its local image goes with it. A later job\nneeds a way to get that image. In a release workflow, sign in to the\nregistry after the tests pass. Push the image from the job that built\nit. Deploy that same image instead of building it again.\n\nKeep publishing separate from pull request checks. For example, this\ncondition limits a step to pushes to `main`:\n\n```yaml\nif: github.event_name == 'push' && github.ref == 'refs/heads/main'\n```\n\nGo back to the two runs on your pull request. All we changed\nbetween them was the expected status in a test. That was enough\nto decide whether GitHub built an image.\n",
           "options": [],
-          "slug": null,
+          "slug": "build-after-tests",
           "tips": [],
-          "title": "Learn about GitHub Actions",
-          "url": "https://docs.github.com/actions/get-started/understand-github-actions"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "The Journal Starter already includes `.github/workflows/ci.yml`. Review its triggers, jobs, service container, and test commands so you understand how it validates pushes and pull requests. Use this existing workflow as the foundation for the Docker image build and deployment steps that follow; do not create a separate CI workflow.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Review the existing GitHub Actions workflow",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Extend `.github/workflows/ci.yml` rather than replacing its tests. Name the existing test job `test` and add a `build` job that depends on it with `needs: test`. Build your Docker image and publish it to your container registry with a commit-specific tag. Use exact job IDs and matching display names (`name: test` and `name: build`). Keep registry credentials out of source control. In the capstone, you will add a `deploy` job with `needs: build` to deploy that image to Kubernetes and confirm rollout.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Add Docker image build and push to your workflow",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Push a commit and verify that your workflow runs successfully in the GitHub Actions tab. Fix any issues until you have a green build.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Verify a successful workflow run",
-          "url": null
-        },
-        {
-          "action": "watch",
-          "checklist": [],
-          "code": null,
-          "description": "Choose one cloud tutorial and follow the full workflow:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Video walkthrough of Terraform with Azure",
-              "provider": "azure",
-              "title": "Azure Terraform Example",
-              "url": "https://youtu.be/HdMB2YCtVr4"
-            },
-            {
-              "description": "Video walkthrough of Terraform with AWS",
-              "provider": "aws",
-              "title": "AWS Terraform Example",
-              "url": "https://youtu.be/P4A62b1dkJE"
-            },
-            {
-              "description": "Video walkthrough of Terraform with GCP",
-              "provider": "gcp",
-              "title": "GCP Terraform Example",
-              "url": "https://youtu.be/VCayKl82Lt8"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Watch a cloud-specific Terraform tutorial",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Use the provider docs for your selected cloud to confirm resource arguments and defaults:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Terraform provider for Microsoft Azure",
-              "provider": "azure",
-              "title": "Azure Provider",
-              "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs"
-            },
-            {
-              "description": "Terraform provider for Amazon Web Services",
-              "provider": "aws",
-              "title": "AWS Provider",
-              "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs"
-            },
-            {
-              "description": "Terraform provider for Google Cloud Platform",
-              "provider": "gcp",
-              "title": "GCP Provider",
-              "url": "https://registry.terraform.io/providers/hashicorp/google/latest/docs"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Cloud-Specific Providers",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Write a Terraform configuration file that creates a virtual machine on your cloud provider with a security group allowing SSH access.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Write a Terraform config to create a VM",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Initialize Terraform with `terraform init`, preview your changes with `terraform plan`, then create the resources with `terraform apply`. Verify the resources exist in your cloud console.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Run terraform init, plan, and apply",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Run `terraform destroy` to remove all resources you created, and verify cleanup in your cloud console.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Clean up with terraform destroy",
+          "title": "Build an image after the tests pass",
           "url": null
         },
         {
@@ -1858,199 +1658,12 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/deployment-environments.md",
+          "markdown": "When you pushed the parcel image to your cloud registry, you signed\nin with your cloud CLI. That works well when you are sitting at\nyour computer. Who signs in when a merge starts the workflow?\n\nYou could give GitHub a copy of your own cloud credentials. But now\na job that needs to push one image can do everything you can do\nin that account.\n\n## Give the job its own identity\n\nIn Phase 4, you gave a VM a workload identity. A GitHub Actions job\ncan also use a short-lived identity. The protocol is **OpenID Connect\n(OIDC)**.\n\n1. The job requests an identity token from GitHub.\n2. Your cloud provider checks who issued the token and which repository\n   and branch or environment the job came from.\n3. If those details match your trust rules, the provider gives the job\n   temporary access.\n\nIn the workflow, `id-token: write` lets the job request a token. It\ndoes not give the job permission to change your cloud resources.\nThe cloud role determines what the job can do.\n\n| Who needs access? | What do they need? |\n| --- | --- |\n| Pull request checks | Read the code. Run tests without cloud access. |\n| Job that publishes an image | Push to one image repository. |\n| Job that releases the app | Update the app in the target cluster. |\n| Cluster nodes | Pull the image. |\n\nOn Azure, look for a federated identity credential. On AWS, look for\nan IAM role with a GitHub OIDC trust policy. On Google Cloud, look for\nWorkload Identity Federation.\n\n## Record where a release went\n\nA GitHub **environment** names a deployment target. You can use\n`staging` to try a change before customers get it. Put these fields\non the job that deploys to that environment:\n\n```yaml\nenvironment:\n  name: staging\n  url: https://staging.example.com\n```\n\nGitHub records the deployment against the commit. The URL gives you\na link to the app. It does not create a server or configure HTTPS.\n\nSet deployment branch rules in **Settings > Environments**. If the\njob uses an environment, check the subject in your cloud trust rule.\nGitHub's default OIDC subject for that job names the environment\ninstead of the branch.\n\n## Trace a failed release\n\nThe publish job succeeded. The cluster reports `ImagePullBackOff`.\nYou find the correct image in the registry. Which identity needs\nyour attention?\n\nStart with the identity that pulls the image on the cluster. Giving\nthe publish job more access will not help the cluster download it.\n\nThis is why I start with the operation that failed. \"The registry\ndenied access\" leaves out two useful details. Who asked for access?\nWere they trying to push an image or pull one?\n",
           "options": [],
-          "slug": null,
+          "slug": "deployment-environments",
           "tips": [],
-          "title": "Terraform Best Practices",
-          "url": "https://www.terraform-best-practices.com/"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Kubernetes Overview",
-          "url": "https://kubernetes.io/docs/concepts/overview/"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Kubernetes Components",
-          "url": "https://kubernetes.io/docs/concepts/overview/components/"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Install Minikube or Kind on your local machine to run a local Kubernetes cluster for development. Verify your cluster is running with `kubectl cluster-info`.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Set up a local Kubernetes cluster",
-          "url": "https://minikube.sigs.k8s.io/docs/start/"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": "# View cluster information\nkubectl cluster-info\n\n# List all nodes in the cluster\nkubectl get nodes\n\n# Deploy an application\nkubectl apply -f deployment.yaml\n\n# View running pods\nkubectl get pods\n\n# View logs of a pod\nkubectl logs <pod-name>\n\n# Delete a resource\nkubectl delete -f deployment.yaml",
-          "description": "Now that you have a cluster running, familiarize yourself with these essential kubectl commands:",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Essential kubectl commands",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: journal-api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: journal-api\n  template:\n    metadata:\n      labels:\n        app: journal-api\n    spec:\n      containers:\n      - name: journal-api\n        image: your-registry/journal-api:latest\n        ports:\n        - containerPort: 8000",
-          "description": "Create a Kubernetes deployment YAML file for your Journal API and apply it with `kubectl apply -f deployment.yaml`. Verify pods are running with `kubectl get pods`. Use this sample as a starting point:",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy your Journal API locally",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Expose your deployment with `kubectl expose deployment journal-api --type=NodePort --port=8000` and access the application in your browser using the NodePort.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Expose your deployment and access it in a browser",
-          "url": null
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": "Most cloud providers offer managed Kubernetes services that handle control plane management for you:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Azure Kubernetes Service: managed Kubernetes on Azure",
-              "provider": "azure",
-              "title": "Azure AKS",
-              "url": "https://learn.microsoft.com/azure/aks/"
-            },
-            {
-              "description": "Amazon Elastic Kubernetes Service: managed Kubernetes on AWS",
-              "provider": "aws",
-              "title": "AWS EKS",
-              "url": "https://aws.amazon.com/eks/"
-            },
-            {
-              "description": "Google Kubernetes Engine: managed Kubernetes on GCP",
-              "provider": "gcp",
-              "title": "Google GKE",
-              "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Managed Kubernetes Services",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Follow the quickstart for your cloud provider to provision a managed Kubernetes cluster and deploy your Journal API to it:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Provision and validate an AKS cluster from the command line.",
-              "provider": "azure",
-              "title": "Quickstart - Deploy an AKS cluster",
-              "url": "https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli"
-            },
-            {
-              "description": "Launch your first Amazon EKS cluster and verify node health.",
-              "provider": "aws",
-              "title": "Create an EKS cluster - getting started",
-              "url": "https://docs.aws.amazon.com/eks/latest/userguide/getting-started-console.html"
-            },
-            {
-              "description": "Create and validate a Google Kubernetes Engine cluster quickly.",
-              "provider": "gcp",
-              "title": "Deploy a GKE cluster",
-              "url": "https://docs.cloud.google.com/kubernetes-engine/docs/learn/cymbal-books/lp1/containerize"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy to a managed Kubernetes cluster",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Delete the cluster and its associated resources now. Managed clusters cost money while they run, and the capstone creates a new cluster with Terraform.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Delete the managed cluster",
-          "url": null
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": "Start with your provider's monitoring platform and understand how logs, metrics, traces, dashboards, and alerts are organized.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Learn Azure's monitoring architecture, signals, and core capabilities.",
-              "provider": "azure",
-              "title": "Azure Monitor Overview",
-              "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview"
-            },
-            {
-              "description": "Review AWS monitoring fundamentals for metrics, logs, alarms, and dashboards.",
-              "provider": "aws",
-              "title": "Amazon CloudWatch Overview",
-              "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
-            },
-            {
-              "description": "Understand how Cloud Monitoring collects and visualizes service telemetry.",
-              "provider": "gcp",
-              "title": "Google Cloud Monitoring Overview",
-              "url": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Learn your provider's monitoring platform",
+          "title": "Deployment environments and cloud access",
           "url": null
         },
         {
@@ -2058,204 +1671,38 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/terraform-dependencies.md",
+          "markdown": "In Phase 1, we used Terraform to create one file. There was not much\nof a decision to make about what to create first.\n\nNow think back to the VM you deployed in Phase 4. At some point you\nhad to tell your cloud provider which subnet to put it in. To create\nthat subnet, you needed a network. You probably worked through those\nsteps in order without giving it much thought.\n\nHow do we give Terraform that same information?\n\n## Read a resource address\n\nTerraform uses a **provider** to talk to a cloud API. The provider\ndefines the resource types you can use. Here is a subnet in AWS:\n\n```hcl\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = aws_vpc.lab.id\n  cidr_block = \"10.40.1.0/24\"\n}\n```\n\n`aws_subnet` is the resource type. `app` is the name you gave this\nsubnet in Terraform. Together they form the address `aws_subnet.app`.\nThat address does not have to match a name in your cloud console.\n\nLook at `aws_vpc.lab.id`. AWS assigns an ID when it creates the VPC.\nTerraform needs that ID to create the subnet. This reference tells\nTerraform to wait for the VPC.\n\n## Follow the references\n\nImagine you add a second subnet for PostgreSQL. Both subnets refer\nto the same VPC.\n\n```text\n               aws_vpc.lab\n               /         \\\n              v           v\n     aws_subnet.app    aws_subnet.db\n```\n\nTerraform can create both subnets at the same time. It cannot create\neither one before the VPC. When you destroy the network, Terraform\nremoves both subnets first.\n\nMoving the VPC block below the subnet block does not change that\norder. Neither does moving it into another `.tf` file in the same\ndirectory. Terraform reads the references to find the dependencies.\n\n## Use a reference instead of a copy\n\n| Provider | Parent network | Reference in the subnet |\n| --- | --- | --- |\n| Azure | Virtual network | `azurerm_virtual_network.lab.name` |\n| AWS | VPC | `aws_vpc.lab.id` |\n| Google Cloud | VPC network | `google_compute_network.lab.id` |\n\nIf you type a network name directly into the subnet block, Terraform\nonly sees a string. It cannot tell that another resource in the same\nconfiguration must create that network first.\n\n## What does `(known after apply)` mean?\n\nYou will see this quite a bit when you read a plan. Take the AWS\nexample. We know exactly which VPC we want the subnet in. We even\nhave a name for it in our code. What we don't have is the ID that\nAWS will assign it.\n\nTerraform knows enough to plan the work. It can wait for AWS to\ngive it the ID.\n\n## Go deeper\n\n- [Azure walkthrough](https://youtu.be/HdMB2YCtVr4) and [AzureRM provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)\n- [AWS walkthrough](https://youtu.be/P4A62b1dkJE) and [AWS provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)\n- [Google Cloud walkthrough](https://youtu.be/VCayKl82Lt8) and [Google provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs)\n",
           "options": [],
-          "slug": null,
+          "slug": "terraform-dependencies",
           "tips": [],
-          "title": "Monitoring vs Observability",
-          "url": "https://www.ibm.com/think/topics/observability-vs-monitoring"
+          "title": "Terraform providers and resource dependencies",
+          "url": null
         },
         {
-          "action": "read",
+          "action": "practice",
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/terraform-network.md",
+          "markdown": "If we wanted to practice creating a network, we could use the same\nCLI commands we used in Phase 4. What I want you to practice here\nis reading a plan before you let Terraform change anything.\n\nWe are going to create one network with one empty subnet. That is\nsmall enough to account for every addition in the plan. It also\ngives us a subnet we can delete later without taking down the\nJournal API.\n\nKeep this lab separate from the network that hosts your Journal API.\n\n```bash\ncd ~/parcel-api\nmkdir infra\ncd infra\n```\n\nCreate `.gitignore` in the `infra` directory with these lines:\n\n```text\n.terraform/\n*.tfstate*\n*.tfplan\n*.tfvars\n```\n\nCheck your cloud account and budget. Pick **one** provider below.\nSave that provider's configuration as `main.tf` in `infra`.\n\n## Azure\n\nRun `az account show`. Check the subscription name. Set\n`ARM_SUBSCRIPTION_ID` in the same terminal:\n\n```bash\nexport ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)\n```\n\n```hcl\nterraform {\n  required_providers {\n    azurerm = { source = \"hashicorp/azurerm\", version = \"~> 4.0\" }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"lab\" {\n  name     = \"parcel-lab\"\n  location = \"eastus\"\n}\n\nresource \"azurerm_virtual_network\" \"lab\" {\n  name                = \"parcel-net\"\n  location            = azurerm_resource_group.lab.location\n  resource_group_name = azurerm_resource_group.lab.name\n  address_space       = [\"10.40.0.0/16\"]\n}\n\nresource \"azurerm_subnet\" \"app\" {\n  name                 = \"parcel-app\"\n  resource_group_name  = azurerm_resource_group.lab.name\n  virtual_network_name = azurerm_virtual_network.lab.name\n  address_prefixes     = [\"10.40.1.0/24\"]\n}\n```\n\n## AWS\n\nRun `aws sts get-caller-identity`. Check the account ID. Change the\nregion below if you use a different region for your labs.\n\n```hcl\nterraform {\n  required_providers {\n    aws = { source = \"hashicorp/aws\", version = \"~> 6.0\" }\n  }\n}\n\nprovider \"aws\" {\n  region = \"us-east-1\"\n}\n\nresource \"aws_vpc\" \"lab\" {\n  cidr_block = \"10.40.0.0/16\"\n  tags       = { Name = \"parcel-net\" }\n}\n\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = aws_vpc.lab.id\n  cidr_block = \"10.40.1.0/24\"\n  tags       = { Name = \"parcel-app\" }\n}\n```\n\n## Google Cloud\n\nRun `gcloud config get-value project`. Replace `YOUR_PROJECT_ID`\nwith your lab project ID. Use `gcloud auth application-default login`\nto sign in for Terraform.\n\n```hcl\nterraform {\n  required_providers {\n    google = { source = \"hashicorp/google\", version = \"~> 7.0\" }\n  }\n}\n\nprovider \"google\" {\n  project = \"YOUR_PROJECT_ID\"\n  region  = \"us-central1\"\n}\n\nresource \"google_compute_network\" \"lab\" {\n  name                    = \"parcel-net\"\n  auto_create_subnetworks = false\n}\n\nresource \"google_compute_subnetwork\" \"app\" {\n  name          = \"parcel-app\"\n  network       = google_compute_network.lab.id\n  ip_cidr_range = \"10.40.1.0/24\"\n}\n```\n\nGoogle Cloud assigns the IP range to the regional subnet. The VPC\nitself has no CIDR range.\n\n## Review the plan\n\n```bash\nterraform init\nterraform fmt\nterraform validate\nterraform plan -out=network.tfplan\n```\n\nStart at the bottom of the plan. On AWS and Google Cloud, you should\nsee two additions. Azure has a third. Can you find it?\n\nThe Azure configuration also creates a resource group. That accounts\nfor all three. Now find `parcel-app` in the plan. Check that its\nrange is `10.40.1.0/24`. Stop if the plan changes or deletes an\nexisting resource.\n\n> [!IMPORTANT]\n> `terraform apply network.tfplan` applies the saved plan without\n> another approval prompt. Read the plan first.\n\n```bash\nterraform apply network.tfplan\nterraform state list\n```\n\nFind `parcel-app` in the console. Confirm that it belongs to\n`parcel-net`. Compare its address range with `main.tf`.\n\n## Extend the lab\n\nHow much would you need to add to put your Phase 4 VM in this subnet?\nTry writing the configuration for a small Linux VM. Reference the\nsubnet from the VM or its network interface. Keep SSH private.\n\nRun `terraform plan`. Look for the subnet ID you just created.\nI would stop at the plan here. We can check the reference without\npaying for a VM.\n\nRemove the extra VM configuration before the next lesson. Keep the\nempty subnet for the drift exercise. If you stop here, review\n`terraform plan -destroy` first. Run `terraform destroy` to clean up.\n",
           "options": [],
-          "slug": null,
+          "slug": "terraform-network",
           "tips": [],
-          "title": "What is OpenTelemetry?",
-          "url": "https://opentelemetry.io/docs/what-is-opentelemetry/"
+          "title": "Provision a private network with Terraform",
+          "url": null
         },
         {
-          "action": "read",
+          "action": "practice",
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/terraform-state.md",
+          "markdown": "Say you finish the lab for the day. You open the cloud console, see\nan empty subnet, and delete it. The next morning you run\n`terraform state list` and there it is. Did the deletion fail?\n\nThis is why we left `parcel-app` empty. We can try it.\n\n## Compare three records\n\n```bash\ncd ~/parcel-api/infra\nterraform state list\nterraform plan\n```\n\nExpect no changes. Pick the subnet address from the list. Run\n`terraform state show` with that address. For example, on AWS:\n\n```bash\nterraform state show aws_subnet.app\n```\n\nFind the subnet ID. Compare it with the ID in your cloud console.\n\n| Where you look | What you learn |\n| --- | --- |\n| `main.tf` | Which subnet you want. |\n| Terraform state | Which cloud object Terraform last associated with that address. |\n| Cloud console | Which subnet exists now. |\n\n## Create drift\n\n**Drift** is a change outside Terraform that makes the actual\ninfrastructure differ from what Terraform expects.\n\n1. Confirm that `parcel-app` is empty. Check the ID again.\n2. Delete only that lab subnet in the cloud console.\n3. Run `terraform state list`. The address should still appear.\n4. Run `terraform plan`. Look for `+` next to the subnet.\n\nBoth commands gave you useful information. They just answered\ndifferent questions.\n\n`terraform state list` told you what Terraform had on record.\n`terraform plan` checked with the cloud provider. The subnet was\ngone, but you still had a block in `main.tf` asking for one.\nSo Terraform offered to put it back.\n\nRun `terraform apply`. Approve only the expected addition. Check the\nsubnet again. The Terraform address stays the same. Your provider\nmay assign a new ID.\n\n## What if two people run Terraform?\n\nImagine you both start with the same state file on your own laptops.\nYou add a database. Your teammate adds a cluster. Neither file has a\ncomplete record of the infrastructure.\n\nFor a shared project, use a **remote backend**. A backend stores state.\nChoose one that supports locking. A lock stops two runs from writing\nthe same state at the same time.\n\n- Azure: Store state in Azure Blob Storage. The backend uses a blob lease.\n- AWS: Use an S3 backend with state locking enabled.\n- Google Cloud: Use a Cloud Storage backend with state locking.\n\nRestrict access to the state. Enable encryption and version history.\nState and saved plans can contain passwords even if Terraform hides\nthem in the terminal. Keep both out of Git. Commit `.terraform.lock.hcl`.\nThat file records provider versions. It does not lock the state.\n\n## Clean up\n\n```bash\nterraform plan -destroy\nterraform destroy\nterraform state list\n```\n\nReview each deletion before you approve. Check that the lab network\nis gone from the console. Delete `network.tfplan` from your computer.\nKeep the configuration for the release check later in this phase.\n\nNow imagine doing the opposite. You delete the state file and\nleave the network alone. Your cloud provider never got a request\nto delete anything. If that network had a billable resource in it,\nyou would still be paying for it.\n\n## Go deeper\n\n- [Terraform best practices](https://www.terraform-best-practices.com/)\n",
           "options": [],
-          "slug": null,
+          "slug": "terraform-state",
           "tips": [],
-          "title": "OpenTelemetry Concepts: Signals",
-          "url": "https://opentelemetry.io/docs/concepts/signals/"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "OpenTelemetry Python SDK",
-          "url": "https://opentelemetry.io/docs/languages/python/"
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Aspire Dashboard",
-          "url": "https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview"
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Install packages: `opentelemetry-api`, `opentelemetry-sdk`, `opentelemetry-instrumentation-fastapi`",
-            "Configure a `TracerProvider` with a `Resource` that identifies your service name",
-            "Configure a `MeterProvider` for custom metrics",
-            "Call `FastAPIInstrumentor.instrument_app(app)` to auto-instrument routes",
-            "Add at least one custom span (e.g., around a database call) using `tracer.start_as_current_span()`",
-            "Add at least one custom metric (e.g., a counter for journal entries created)",
-            "Connect your Python logger to the OTel log pipeline so structured logs are correlated with traces"
-          ],
-          "code": null,
-          "description": "Add OpenTelemetry instrumentation to your Journal API. Install the core packages and the FastAPI auto-instrumentation library, then configure tracing, metrics, and log correlation. You should be able to see traces for incoming HTTP requests and custom spans for key operations.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Instrument Your FastAPI App with OpenTelemetry",
-          "url": "https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/fastapi/fastapi.html"
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Run the standalone dashboard: `docker run --rm -it -p 18888:18888 -p 4317:18889 -p 4318:18890 -d --name aspire-dashboard mcr.microsoft.com/dotnet/aspire-dashboard:latest`",
-            "Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` for your local app",
-            "Start the Journal API and send requests to several routes, including at least one route that returns an error",
-            "Open `http://localhost:18888` and confirm requests appear as traces",
-            "Confirm logs include trace context and that your custom metric appears in the dashboard"
-          ],
-          "code": null,
-          "description": "Run Aspire Dashboard locally, point your Journal API at its OTLP endpoint, and confirm your instrumentation works before sending telemetry to your cloud provider.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Verify Telemetry Locally with Aspire Dashboard",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Connect your OpenTelemetry pipeline to your cloud provider's monitoring backend so logs, traces, and metrics are visible in the cloud console. Follow the guide for your provider:",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Install `azure-monitor-opentelemetry` and configure it with your Application Insights connection string. Traces, metrics, and logs will appear in the Azure portal under Application Insights.",
-              "provider": "azure",
-              "title": "Azure Monitor OpenTelemetry (Python)",
-              "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable?tabs=python"
-            },
-            {
-              "description": "Use the AWS Distro for OpenTelemetry (ADOT) to export traces to AWS X-Ray and metrics to CloudWatch. Install the `opentelemetry-exporter-otlp` package and configure the ADOT Collector as your OTLP endpoint.",
-              "provider": "aws",
-              "title": "AWS Distro for OpenTelemetry (Python)",
-              "url": "https://aws-otel.github.io/docs/getting-started/x-ray"
-            },
-            {
-              "description": "Install `opentelemetry-exporter-gcp-trace` and `opentelemetry-exporter-gcp-monitoring` to export traces to Cloud Trace and metrics to Cloud Monitoring.",
-              "provider": "gcp",
-              "title": "Google Cloud OpenTelemetry (Python)",
-              "url": "https://cloud.google.com/trace/docs/setup/python-ot"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Export Telemetry to Your Cloud Provider",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Confirm traces are visible (Azure: Application Insights \u2192 Transaction search, AWS: X-Ray \u2192 Traces, GCP: Cloud Trace \u2192 Trace list)",
-            "Confirm metrics are visible (Azure: Application Insights \u2192 Metrics, AWS: CloudWatch \u2192 Metrics, GCP: Cloud Monitoring \u2192 Metrics Explorer)",
-            "Confirm logs are correlated with trace IDs (Azure: Application Insights \u2192 Logs, AWS: CloudWatch Logs, GCP: Cloud Logging)"
-          ],
-          "code": null,
-          "description": "After instrumenting your app and configuring the exporter, send a few requests to your Journal API and verify the telemetry appears in your cloud console:",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Verify Telemetry in Your Cloud Console",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Find failed requests from the last hour",
-            "Show request count by route or endpoint",
-            "Show slow requests or p95 request duration",
-            "Find recent exceptions",
-            "Correlate one log entry with the trace/request that produced it"
-          ],
-          "code": null,
-          "description": "Use your provider's query tool to investigate real application behavior. For Azure, write KQL in Log Analytics or Application Insights Logs. For AWS, use CloudWatch Logs Insights. For GCP, use Logs Explorer and Metrics Explorer.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Query Your Telemetry",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Add request count",
-            "Add error count or error rate",
-            "Add average or p95 latency",
-            "Add recent exceptions or failed requests",
-            "Create one alert for repeated 5xx responses, high latency, or another user-impacting symptom"
-          ],
-          "code": null,
-          "description": "Create a small production-style dashboard and one actionable alert from your telemetry. Keep it simple and focused on signals an on-call engineer would actually use.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Build a Dashboard and Alert",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Trigger or find a small issue in your telemetry and write a short note explaining what happened, how you detected it, which query or dashboard helped, and what alert would catch it next time.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Write a Short Incident Note",
+          "title": "Find drift and protect Terraform state",
           "url": null
         },
         {
@@ -2263,115 +1710,64 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/kubernetes-clusters.md",
+          "markdown": "Remember `north` and `south`? We ran two copies of the parcel API\non one computer. When we stopped `north`, `south` kept running.\nFor that exercise, two `docker run` commands worked just fine.\n\nNow suppose we need to keep two copies running across ten machines.\nOne of the machines goes down at 2 a.m. Someone has to notice,\nfind another machine with room, and start a replacement.\n\nThat is the part of the job I would rather give to Kubernetes.\n\n## Who does what in a cluster?\n\nA Kubernetes **cluster** has a control plane and worker machines\ncalled **nodes**. The control plane decides where to run your app.\nThe nodes run it.\n\n```text\nkubectl -> Kubernetes API\n                |\n          Control plane\n           /         \\\n          v           v\n       Node 1       Node 2\n        Pod A        Pod B\n```\n\nYou send a request to the API with `kubectl`. The **scheduler** picks\na node for each new Pod. An agent on that node, the **kubelet**, works\nwith the container runtime to start the containers.\n\n## What is a Pod?\n\nA **Pod** is the smallest unit Kubernetes schedules. A Pod can run\nseveral containers. They share a network address. Two containers in\nthe same Pod cannot both listen on the same address and port.\n\nFor the parcel API, put one container in each Pod. Each Pod gets\nits own IP address. Both copies can listen on port `8000`.\n\n## Describe the result you want\n\nYou want two copies of the API. Write that number in a **Deployment**.\nKubernetes controllers compare the number you requested with the\nnumber of Pods that exist. If one Pod disappears, a controller\ncreates a replacement. This process is called **reconciliation**.\n\nThe replacement can have a new IP address. The app that calls your\nAPI needs a stable address. You will give it one with a **Service**.\n\n## What happens if the node goes down?\n\nLook at the diagram again. It has two nodes. The cluster we are\nabout to create on your computer has one.\n\nWe can delete a Pod and watch Kubernetes replace it. But if we\nshut down the only node, where would the replacement go?\n\nTwo replicas are useful for practicing a rollout. They still\ndepend on the same machine.\n\n## Go deeper\n\n- [Kubernetes overview](https://kubernetes.io/docs/concepts/overview/)\n- [Kubernetes components](https://kubernetes.io/docs/concepts/overview/components/)\n",
           "options": [],
-          "slug": null,
+          "slug": "kubernetes-clusters",
           "tips": [],
-          "title": "What is MCP (Model Context Protocol)?",
-          "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+          "title": "Kubernetes clusters, nodes, and Pods",
+          "url": null
         },
         {
-          "action": "read",
+          "action": "practice",
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/kubernetes-deployments.md",
+          "markdown": "If I delete one of two Pods, how many Pods do I have left?\n\nThe answer depends on when you check. In this exercise, pay\nattention to the names of the Pods. If you only look at the\ncount, you might miss the whole thing.\n\n## Start a local cluster\n\nInstall [Minikube](https://minikube.sigs.k8s.io/docs/start/) and\n`kubectl`. Start Docker. Run these commands on the computer where\nyou built `parcel-api:v1`:\n\n```bash\ncd ~/parcel-api\nminikube start -p parcel-lab --driver=docker\nkubectl config current-context\nkubectl cluster-info\nkubectl get nodes\n```\n\nYour **context** tells `kubectl` which cluster to use. Check that\nthe context is `parcel-lab`. Wait for the node to show `Ready`.\n\nThere is a small detail here that is easy to miss. You built\n`parcel-api:v1` on your computer. Minikube runs on that same\ncomputer, but its node has its own set of images. We need to\ngive it a copy:\n\n```bash\nminikube -p parcel-lab image load parcel-api:v1\n```\n\n## Write a Deployment\n\nA **manifest** is a file that describes a Kubernetes object.\nCreate a directory named `k8s`. Save this as `k8s/deployment.yaml`:\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: parcel-api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: parcel-api\n  template:\n    metadata:\n      labels:\n        app: parcel-api\n    spec:\n      containers:\n        - name: api\n          image: parcel-api:v1\n          ports:\n            - containerPort: 8000\n          readinessProbe:\n            httpGet:\n              path: /health\n              port: 8000\n```\n\nThe `template` describes each new Pod. The **label** `app: parcel-api`\nidentifies those Pods. The **selector** tells the Deployment which\nPods belong to it. Those two values must match.\n\nThe **readiness probe** sends an HTTP request to `/health`. It tells\nKubernetes when this Pod can take traffic.\n\n```bash\nkubectl apply -f k8s/deployment.yaml\nkubectl rollout status deployment/parcel-api --timeout=120s\nkubectl get deployment parcel-api\nkubectl get pods -l app=parcel-api -o wide\n```\n\nLook for `2/2` in the Deployment's `READY` column. Each Pod should\nshow `1/1`. Each has one ready container.\n\n## Remove one Pod\n\nCopy one Pod name. Replace `POD_NAME` below. Keep the Deployment.\n\n```bash\nkubectl delete pod POD_NAME\nkubectl get pods -l app=parcel-api\n```\n\nCompare the names and the `AGE` column with your first list.\nKubernetes created a new Pod because the Deployment still asks\nfor two replicas.\n\nIf a Pod does not start, run `kubectl describe pod POD_NAME` with\nits new name. Read **Events** at the bottom. If you see\n`ImagePullBackOff`, check the tag you loaded into Minikube.\n\nWhat if you actually wanted one copy of the API? You could spend\nthe afternoon deleting Pods. The Deployment would still ask for\ntwo. The line you would change is `replicas: 2`.\n\nLeave both replicas running. We need them for the next exercise.\n",
           "options": [],
-          "slug": null,
+          "slug": "kubernetes-deployments",
           "tips": [],
-          "title": "GitHub Copilot Agent Mode",
-          "url": "https://github.blog/ai-and-ml/github-copilot/agent-mode-101-all-about-github-copilots-powerful-mode/"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Follow the setup instructions to add the GitHub MCP server to your VS Code configuration. Create a GitHub Personal Access Token, configure the server in your .vscode/mcp.json, and verify the server starts successfully.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Install the GitHub MCP Server in VS Code",
-          "url": "https://github.com/github/github-mcp-server"
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Open GitHub Copilot in agent mode and ask it to review your latest GitHub Actions workflow run. For example, try prompts like \"Review my latest workflow run and summarize any failures\" or \"What's the status of my most recent CI pipeline?\" Confirm that Copilot uses the GitHub MCP server tools to fetch and analyze the results.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Query Your CI/CD with GitHub MCP",
-          "url": null
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": "Read about your cloud provider's MCP server and how it lets GitHub Copilot query monitoring data, inspect resources, and troubleshoot deployments.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries, all from GitHub Copilot.",
-              "provider": "azure",
-              "title": "Azure MCP Server",
-              "url": "https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md"
-            },
-            {
-              "description": "AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation, enabling GitHub Copilot to query and manage AWS resources.",
-              "provider": "aws",
-              "title": "AWS MCP Servers",
-              "url": "https://github.com/awslabs/mcp"
-            },
-            {
-              "description": "Google Cloud MCP servers for querying Cloud Monitoring, managing GCP resources, and interacting with Google Cloud services through GitHub Copilot.",
-              "provider": "gcp",
-              "title": "Google Cloud MCP Servers",
-              "url": "https://github.com/google/mcp"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Cloud Provider MCP Servers",
+          "title": "Run two replicas in a local Kubernetes cluster",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Install and configure your cloud provider's MCP server in VS Code, then use GitHub Copilot to query the monitoring data from the resources you deployed earlier in this phase.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Install the Azure MCP server, authenticate with your Azure account, and ask Copilot to query App Insights for recent errors, list your resource groups, or run a KQL query against your deployed application.",
-              "provider": "azure",
-              "title": "Azure MCP: Query App Insights",
-              "url": "https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md"
-            },
-            {
-              "description": "Install the AWS MCP servers, authenticate with your AWS credentials, and ask Copilot to query CloudWatch for recent log events, errors, or metrics from your deployed application.",
-              "provider": "aws",
-              "title": "AWS MCP: Query CloudWatch",
-              "url": "https://github.com/awslabs/mcp"
-            },
-            {
-              "description": "Install the Google Cloud MCP servers, authenticate with your GCP account, and ask Copilot to query Cloud Monitoring for metrics, logs, or errors from your deployed application.",
-              "provider": "gcp",
-              "title": "GCP MCP: Query Cloud Monitoring",
-              "url": "https://github.com/google/mcp"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/kubernetes-services.md",
+          "markdown": "Replacing a Pod solved one problem and gave us another. If I gave\nyou the IP address of the Pod we just deleted, where would you\nsend your next request?\n\nYou could look up the new IP. You would have to do that again\nthe next time Kubernetes replaced the Pod. I would much rather\ngive you one name that keeps working. That is what a Kubernetes\n**Service** gives us.\n\n## Give the API a stable name\n\nSave this as `~/parcel-api/k8s/service.yaml`:\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: tracking\nspec:\n  selector:\n    app: parcel-api\n  ports:\n    - port: 80\n      targetPort: 8000\n```\n\n`tracking` is the Service name. The selector finds Pods with the\nlabel `app: parcel-api`. A client in the same namespace can now\nrequest `http://tracking/parcels/101`.\n\n```text\nClient -> tracking:80 -> Ready Pod A:8000\n                      or Ready Pod B:8000\n```\n\n```bash\ncd ~/parcel-api\nkubectl config current-context\n```\n\nCheck that the context is `parcel-lab` before you apply the file.\n\n```bash\nkubectl apply -f k8s/service.yaml\nkubectl get service tracking\nkubectl get pods -l app=parcel-api -o wide\nkubectl get endpointslices -l kubernetes.io/service-name=tracking\n```\n\nCompare the Pod IPs with the addresses in the EndpointSlice.\nAn **EndpointSlice** records the addresses and ports behind a Service.\n\n## Reach the API from your computer\n\nThe default Service type is `ClusterIP`. Your laptop usually has\nno route to that address. Open a temporary connection:\n\n```bash\nkubectl port-forward service/tracking 8080:80\n```\n\nLeave that terminal open. In a second terminal, run:\n\n```bash\ncurl -sS http://127.0.0.1:8080/parcels/101\n```\n\n```output\n{\"status\":\"in transit\"}\n```\n\n`kubectl` picks one Pod for this connection. Sending ten requests\nthrough the same port forward does not test load balancing.\nStop the port forward with `Ctrl+C`.\n\n## Find a selector mistake\n\nChange the selector in `service.yaml` to `app: parcels`. Apply the\nfile again. Check the Pods and EndpointSlices. Both Pods can stay\nready while the Service has no matching addresses.\n\nRestore `app: parcel-api`. Apply the file again. Confirm that both\naddresses return.\n\nWhen we tried this, the EndpointSlice went from two addresses to\n`<unset>`. Both Pods were still running. Restarting the app would\nhave given us two more healthy Pods with the exact same labels.\n\nOne word in the Service selector was the entire problem.\n",
+          "options": [],
+          "slug": "kubernetes-services",
           "tips": [],
-          "title": "Query Cloud Telemetry with MCP",
+          "title": "Connect to Pods through a Service",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/kubernetes-rollouts.md",
+          "markdown": "When we tested this lesson, we broke a release. We waited 45\nseconds and checked the Pods. Two were ready. We had asked for\ntwo. So why did the rollout fail?\n\nThose were the two old Pods. Let's walk through what happened\nto the new one.\n\n## Watch a rollout\n\nA **rollout** replaces Pods when you change the Pod template.\nStart with your local cluster. Confirm that the context is\n`parcel-lab`. Open two terminals.\n\nIn the first terminal, watch the Pods:\n\n```bash\nkubectl get pods -l app=parcel-api --watch\n```\n\nIn the second terminal, add an environment variable:\n\n```bash\nkubectl set env deployment/parcel-api DEPOT=north\nkubectl rollout status deployment/parcel-api --timeout=120s\nkubectl rollout history deployment/parcel-api\n```\n\nLook at the names in the first terminal. Kubernetes starts new Pods\nwith `DEPOT=north`. It removes the old ones as the new ones become\nready. It does not edit the environment of a running process.\n\n## Give the probe the wrong path\n\nIn `k8s/deployment.yaml`, change `path: /health` to `path: /missing`.\nLeave the application code alone.\n\n```bash\ncd ~/parcel-api\nkubectl apply -f k8s/deployment.yaml\nkubectl rollout status deployment/parcel-api --timeout=45s\n```\n\nAfter 45 seconds, `kubectl` should tell you it timed out. What\nexactly timed out?\n\nThe command you ran in your terminal stopped waiting. Kubernetes\nis still trying to roll out the change. Look for the new Pod\nthat shows `0/1`:\n\n```bash\nkubectl get pods -l app=parcel-api\nkubectl describe pod POD_NAME\nkubectl logs POD_NAME\n```\n\nReplace `POD_NAME` with the new Pod's name. When we tested this,\nthe first probe got a connection error while Uvicorn started.\nThe next few got `404`. At that point the app was running just\nfine. We kept asking it for a route we never wrote.\n\n| Probe | Question | What happens after repeated failures? |\n| --- | --- | --- |\n| Readiness | Can this Pod take requests? | The Service stops sending it new traffic. |\n| Liveness | Does the container need a restart? | The kubelet restarts the container. |\n\nRestarting Uvicorn will not fix a typo in the path.\n\n## Go back to the last working version\n\n```bash\nkubectl rollout undo deployment/parcel-api\nkubectl rollout status deployment/parcel-api --timeout=120s\nkubectl get deployment parcel-api\n```\n\nCheck for `2/2` ready replicas. Stop the watch with `Ctrl+C`.\nYou might see a warning about `last-applied-configuration`. A\nrollback changes the running Deployment. It does not update your\nfile or the record that `kubectl apply` uses to compare changes.\n\nRestore `/health` in `k8s/deployment.yaml`. Run\n`kubectl apply -f k8s/deployment.yaml` again. Check that the rollout\nfinishes.\n\nGo back to the command that applied the broken manifest.\n`kubectl apply` succeeded. We gave Kubernetes a valid path to check.\nIt had to try the route to find out that our app returned `404`.\nThat is why I want the deployment job to wait for `rollout status`\nand fail if the rollout fails.\n\nRemove the local lab when you finish:\n\n```bash\nminikube delete -p parcel-lab\n```\n",
+          "options": [],
+          "slug": "kubernetes-rollouts",
+          "tips": [],
+          "title": "Test a rollout and undo a failed release",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/managed-kubernetes.md",
+          "markdown": "We took two shortcuts with Minikube. We copied an image straight\nfrom your computer to the node. Then we kept a terminal open\nto reach the API.\n\nI like both shortcuts for local development. But nobody should\nhave to keep a terminal open so a customer can track a package.\n\nWith a managed Kubernetes service, your provider runs the control\nplane. You still have to decide how the nodes get the image and\nhow customers reach the app. We will try the first part in the\ncloud and draw out the second.\n\n> [!WARNING]\n> Check the hourly cost before you create a cluster. Include the\n> control plane, nodes, disks, and networking. Set a cleanup reminder.\n> Do not leave the cluster running for the rest of the phase.\n\n## Connect to a practice cluster\n\nUse one provider. Create a small lab cluster with the quickstart\nfor your cloud. Stop before you deploy its sample app. Use the\nquickstart's instructions to configure `kubectl`.\n\n| Provider | Service | Setup |\n| --- | --- | --- |\n| Azure | [Azure Kubernetes Service](https://learn.microsoft.com/azure/aks/) | [AKS quickstart](https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli) |\n| AWS | [Amazon EKS](https://aws.amazon.com/eks/) | [EKS quickstart](https://docs.aws.amazon.com/eks/latest/userguide/getting-started-console.html) |\n| Google Cloud | [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview) | [GKE quickstart](https://docs.cloud.google.com/kubernetes-engine/docs/learn/cymbal-books/lp1/containerize) |\n\n```bash\nkubectl config current-context\nkubectl get nodes -L kubernetes.io/arch\n```\n\nConfirm that the context names your lab cluster. Check the node\narchitecture. If you built the image on an Arm laptop and the node\nuses `amd64`, build for `linux/amd64` before you push the image again.\n\n## Deploy the parcel API\n\nGive the node identity permission to pull images from your practice\nrepository. In `~/parcel-api/k8s/deployment.yaml`, replace\n`parcel-api:v1` with the full image name from your cloud registry.\nKeep the Service internal for this exercise.\n\n```bash\ncd ~/parcel-api\nkubectl apply -f k8s/\nkubectl rollout status deployment/parcel-api --timeout=180s\nkubectl port-forward service/tracking 8080:80\n```\n\nRequest `http://127.0.0.1:8080/parcels/101` from another terminal.\nCheck the status of the package. Stop the port forward with `Ctrl+C`.\n\n## Plan the public route\n\nHow would someone without `kubectl` use the API? In Phase 4, a\nreverse proxy handled HTTPS. In Kubernetes, an **Ingress** describes\nwhich host and path should reach a Service. An **Ingress controller**\nreads those rules and configures the proxy or load balancer.\n\n```text\nhttps://tracking.example.com/parcels/101\n               |\n               v\nLoad balancer or proxy with a trusted TLS certificate\n               |\n               v\n       Service tracking:80\n               |\n               v\n          Ready Pod:8000\n```\n\nDraw this path for your provider. Mark where DNS points and where\nthe certificate belongs. Which controller will read the Ingress?\nWithout one, you can apply a perfectly valid manifest and wait\nall day for an address.\n\n## Clean up\n\nCheck the context again. Run `kubectl delete -f k8s/`. Delete the\npractice cluster with your provider's cleanup instructions. Remove\nthe practice registry if you created it for this exercise.\n\nCheck the console for leftover disks, load balancers, and public\nIPs. Keep the two YAML files. You will use them for a local check.\n",
+          "options": [],
+          "slug": "managed-kubernetes",
+          "tips": [],
+          "title": "Deploy to a managed cluster and plan HTTPS access",
           "url": null
         },
         {
@@ -2379,145 +1775,77 @@
           "checklist": [],
           "code": null,
           "description": null,
-          "file": null,
-          "markdown": null,
+          "file": "lessons/telemetry-signals.md",
+          "markdown": "A customer tells you the tracking page takes five seconds to load.\nYou check the logs. Every request returned `200`. You try it\nyourself. The page loads almost immediately.\n\nI would be careful about closing that ticket. So far we know\nthe requests succeeded and the page was fast for one person. We\nstill have no idea how long the customer waited.\n\n## Start with a measurement\n\nA **metric** records a measurement over time. For an API, start\nwith three questions:\n\n| Question | Metric |\n| --- | --- |\n| How much traffic did we get? | Request count |\n| How often did the server fail? | Percentage of requests with a `5xx` response |\n| How long did people wait? | Request duration |\n\nSuppose 90 requests took 100 milliseconds each. The other 10 took\n5 seconds each. The average was 590 milliseconds.\n\nAn average of less than a second sounds pretty good. Now imagine\ntrying to explain that to one of the ten people who waited five\nseconds.\n\nThe **95th percentile**, or **p95**, tells you the duration at or\nbelow which 95% of requests finished. In this example, p95 is five\nseconds.\n\n## Follow one request\n\nA **trace** follows one request through your app. Each **span**\nrecords the start and end of one operation. A span can contain\nother spans.\n\n```text\nGET /parcels/{number}                     5,000 ms\n  Read the package record                    12 ms\n  Ask the shipping company for an update  4,950 ms\n```\n\nWhere would you look first? A faster database query could save\nat most 12 milliseconds on this request.\n\n## Find the event\n\nIn Phase 3, you used a **log** to record an event. A trace ID lets\nyou find the events for one request among thousands of others.\nLook for a message from the shipping client with the same trace ID.\nDid it have to retry?\n\nMetrics, traces, and logs are **telemetry**. Monitoring tells you\nwhen a measurement crosses a threshold you set. Observability lets\nyou ask new questions about what happened after you get the alert.\n\n## Back to the ticket\n\nWhat would you tell the customer now? You know how often the\nslowdown happened. You can even point to the operation that took\nalmost five seconds on one request. What you still need to find\nout is why that call took so long.\n\nThat is a much smaller problem to investigate than \"the page is slow.\"\n\n## Go deeper\n\n- [Monitoring and observability](https://www.ibm.com/think/topics/observability-vs-monitoring)\n- [What is OpenTelemetry?](https://opentelemetry.io/docs/what-is-opentelemetry/)\n- [OpenTelemetry signals](https://opentelemetry.io/docs/concepts/signals/)\n",
           "options": [],
-          "slug": null,
+          "slug": "telemetry-signals",
           "tips": [],
-          "title": "Agent Skills in VS Code",
-          "url": "https://code.visualstudio.com/docs/copilot/customization/agent-skills"
+          "title": "Metrics, logs, and traces",
+          "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Create an Agent Skill at `.github/skills/preflight-check/SKILL.md` that validates your capstone project is submission-ready. The skill should instruct Copilot to run bash commands that check for required files, verify the Docker build, run terraform validate, and confirm Kubernetes manifests are valid YAML. Then trigger it by asking Copilot to run the preflight check and fix any issues it finds.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/trace-requests.md",
+          "markdown": "We could put a timer at the top of the tracking route and log\nthe elapsed time before we return a result. What happens when\nwe raise an exception halfway through? What about the time FastAPI\nspends on the request before it calls our function?\n\nI would rather let FastAPI instrumentation handle the parts that\nevery route has in common. We can add our own measurements where\nwe need them.\n\n**OpenTelemetry** gives us a common way to collect those measurements.\nThe **instrumentation** records them. An **exporter** sends them\nsomewhere we can look at them. For now, that is the Aspire Dashboard\non your computer.\n\n## Start the dashboard\n\n```bash\ndocker run --rm -d --name parcel-dashboard \\\n  -p 127.0.0.1:18888:18888 -p 127.0.0.1:4317:18889 \\\n  mcr.microsoft.com/dotnet/aspire-dashboard:latest\ndocker logs parcel-dashboard\n```\n\nOpen the login link from the startup logs. Keep that link private.\nYour browser uses port `18888`. Your app sends data to port `4317`\nwith the OpenTelemetry Protocol (OTLP).\n\n## Instrument FastAPI\n\nRun the API on your computer for this exercise. You do not need\nthe Kubernetes cluster.\n\n```bash\ncd ~/parcel-api\nuv add opentelemetry-api opentelemetry-sdk opentelemetry-distro \\\n  opentelemetry-exporter-otlp-proto-grpc \\\n  opentelemetry-instrumentation-fastapi opentelemetry-instrumentation-logging\n```\n\nSet these variables in the terminal where you start the app:\n\n```bash\nexport OTEL_SERVICE_NAME=parcel-api\nexport OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4317\nexport OTEL_EXPORTER_OTLP_PROTOCOL=grpc\nexport OTEL_TRACES_EXPORTER=otlp\nexport OTEL_METRICS_EXPORTER=otlp\nexport OTEL_LOGS_EXPORTER=otlp\nexport OTEL_METRIC_EXPORT_INTERVAL=5000\nuv run opentelemetry-instrument uvicorn main:app --port 8000\n```\n\n`opentelemetry-instrument` sets up the Python SDK before Uvicorn\nloads your app. It creates a `TracerProvider` for traces and a\n`MeterProvider` for metrics. It uses `parcel-api` as the service\nname. The metric export interval is 5,000 milliseconds.\n\nYou can also configure the SDK in Python. In that case, use\n`FastAPIInstrumentor.instrument_app(app)` to instrument your routes.\nChoose one method. Do not instrument the same app twice.\n\n## Compare two requests\n\nIn another terminal, run:\n\n```bash\ncurl -i http://127.0.0.1:8000/parcels/101\ncurl -i http://127.0.0.1:8000/parcels/999\n```\n\nOpen **Traces** in the dashboard. Select `parcel-api`. Find both\nrequests. Open each trace. Check `http.route`, the response status,\nand the duration. Both requests used the same route. Only one\nfound a package.\n\nIf you can open the dashboard but cannot find a single request,\ncheck the port in `OTEL_EXPORTER_OTLP_ENDPOINT`. Opening the page\ntells you port `18888` works. Your app sends data to `4317`.\n\nOpen the trace for package `101` again. How much of that time\ndid we spend looking up the package? We haven't given OpenTelemetry\na way to answer that yet.\n\nStop Uvicorn with `Ctrl+C`. Keep the terminal open. Keep the\ndashboard running for the next exercise.\n\n## Go deeper\n\n- [OpenTelemetry Python SDK](https://opentelemetry.io/docs/languages/python/)\n- [FastAPI instrumentation](https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/fastapi/fastapi.html)\n- [Aspire Dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview)\n",
           "options": [],
-          "slug": null,
+          "slug": "trace-requests",
           "tips": [],
-          "title": "Create a Capstone Preflight Check Skill",
+          "title": "Trace FastAPI requests with OpenTelemetry",
           "url": null
         },
         {
-          "action": "build",
-          "checklist": [
-            "Use a suitable Python base image and reproducible dependency installation.",
-            "Keep secrets and unnecessary files out of the image.",
-            "Configure the container to start the API and accept traffic on port 8000.",
-            "Pass the commit SHA into the image (for example, a `GIT_SHA` build argument set from `github.sha`) and add `GET /version` returning `{\"commit\": \"<full commit SHA>\"}` so anyone can see which commit is running."
-          ],
-          "code": null,
-          "description": "Package your Journal API as a Docker image that you can run locally and deploy to Kubernetes.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Containerize the Application",
-          "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "Provision a container registry, managed Kubernetes cluster, and managed PostgreSQL database.",
-            "Configure the permissions and networking needed to pull images and connect to the database.",
-            "Initialize the database schema and protect credentials and Terraform state."
-          ],
-          "code": null,
-          "description": "Use Terraform to provision the infrastructure needed to run your containerized application on your chosen cloud provider.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Infrastructure as Code",
-          "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "**`test`** - Run linting and tests with the dependencies they need.",
-            "**`build`** - Use `needs: test` to build and publish a commit-tagged container image after tests pass.",
-            "**`deploy`** - Use `needs: build` to deploy that image to Kubernetes and wait for rollout to succeed.",
-            "Use these exact job IDs and display names (`name: test`, `name: build`, `name: deploy`), with one of each and no matrix suffixes.",
-            "Give `deploy` an environment named `production` whose `url` is your public HTTPS API address (`environment: {name: production, url: https://...}`). GitHub then records each deployment against the commit it shipped.",
-            "Use secure cloud authentication and keep credentials out of the repository."
-          ],
-          "code": null,
-          "description": "Extend `.github/workflows/ci.yml` from the CI/CD topic so pushes to `main` test, build, and deploy your application.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Choose the actions and commands that fit your deployment. Your registry does not need to be public for verification.",
-              "type": "note"
-            }
-          ],
-          "title": "CI/CD Pipeline",
-          "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "Create a Deployment using the image published by your pipeline and a Service for the API.",
-            "Expose the API publicly over HTTPS with an Ingress and a TLS certificate, for example from cert-manager and Let's Encrypt. If you don't own a domain, a free wildcard DNS name such as `sslip.io` works.",
-            "Supply application configuration securely without committing real credentials.",
-            "Configure health probes and make the deploy job fail if rollout does not succeed."
-          ],
-          "code": null,
-          "description": "Write Kubernetes YAML manifests to deploy and expose your containerized application. Apply them from the pipeline using `kubectl`.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Container Orchestration",
-          "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "Install OpenTelemetry packages: `opentelemetry-api`, `opentelemetry-sdk`, `opentelemetry-instrumentation-fastapi`",
-            "Configure a `TracerProvider` and `MeterProvider` with a `Resource` identifying your service",
-            "Call `FastAPIInstrumentor.instrument_app(app)` to auto-instrument HTTP requests",
-            "Add at least one custom span (e.g., around a database or LLM call) and one custom metric (e.g., entries created counter)",
-            "Verify telemetry locally with an OTLP-compatible tool such as Aspire Dashboard before sending it to the cloud",
-            "Install your provider's OTel exporter (`azure-monitor-opentelemetry`, `opentelemetry-exporter-otlp` for AWS/ADOT, or `opentelemetry-exporter-gcp-trace`/`opentelemetry-exporter-gcp-monitoring`)",
-            "Configure the exporter so traces, metrics, and logs are sent to your cloud console (Azure Application Insights, AWS X-Ray + CloudWatch, or GCP Cloud Trace + Cloud Monitoring)",
-            "Query your telemetry in your provider's tool (Azure KQL, CloudWatch Logs Insights, or GCP Logs Explorer)",
-            "Build a small dashboard with request count, error rate, latency, and recent exceptions",
-            "Create one alert for repeated 5xx responses, high latency, or another user-impacting symptom"
-          ],
-          "code": null,
-          "description": "Instrument your Journal API with OpenTelemetry so that logs, traces, and metrics are exported to your cloud provider's monitoring platform. This builds on the basic logging you added in Phase 3 by connecting all three telemetry signals into a unified, cloud-native observability pipeline. This step is not auto-verified but is essential for production readiness.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Monitoring & Observability",
-          "url": null
-        },
-        {
-          "action": "build",
+          "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Confirm that your Docker image, Terraform infrastructure, Kubernetes manifests, and delivery pipeline work together. Document how to deploy, observe, and troubleshoot the application. Apart from the workflow path and job names used for verification, organize the files to suit your project.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/custom-telemetry.md",
+          "markdown": "Our package lookup is a single line of Python. On your computer,\nit probably takes longer to read that line than to run it.\n\nThat makes for a pretty boring trace. So we are going to make\nthe lookup slow on purpose. Before we fix it, I want you to be\nable to point to the half second we added.\n\n## Add a span around the lookup\n\nOpen `~/parcel-api/main.py`. Add these imports at the top:\n\n```python\nimport logging\nimport time\n\nfrom opentelemetry import metrics, trace\n```\n\nAdd these lines after the `parcels` dictionary:\n\n```python\nlogger = logging.getLogger(__name__)\nlogger.setLevel(logging.INFO)\ntracer = trace.get_tracer(__name__)\nmeter = metrics.get_meter(__name__)\nfound = meter.create_counter(\"parcel.found\")\n```\n\nReplace the `track` route, including its decorator:\n\n```python\n@app.get(\"/parcels/{number}\")\ndef track(number: int):\n    with tracer.start_as_current_span(\"parcel.lookup\"):\n        time.sleep(0.5)\n        status = parcels.get(number)\n        if status is None:\n            logger.info(\"Package not found\")\n            raise HTTPException(status_code=404, detail=\"Parcel not found\")\n        found.add(1)\n        logger.info(\"Package found\")\n        return {\"status\": status}\n```\n\n`time.sleep(0.5)` makes the lookup take half a second. You will\nremove it shortly. The `with` block starts a span inside the HTTP\nrequest span. The block ends the span even if the lookup fails.\n\nNotice where we put `found.add(1)`. Move it above the `if` statement\nand we count every lookup. Leave it where it is and we only count\nthe times we found a package. One line changes what that number\nmeans.\n\n## Predict the result\n\nIn the terminal that still has the OpenTelemetry settings, run:\n\n```bash\nuv run opentelemetry-instrument uvicorn main:app --port 8000\n```\n\nWe are about to ask for the same package twice and a package that\ndoes not exist once. Before you run the commands, write down how\nmany lookup spans you expect. What should the counter say?\n\nIn a second terminal, send three requests:\n\n```bash\ncurl -i http://127.0.0.1:8000/parcels/101\ncurl -i http://127.0.0.1:8000/parcels/999\ncurl -i http://127.0.0.1:8000/parcels/101\n```\n\n1. Open **Traces**. Find `parcel.lookup` inside one of the requests.\n   Compare the duration of the lookup with the whole request.\n2. Open **Structured Logs**. Find `Package not found`. Follow its\n   trace ID back to the request. Check the response status.\n3. Wait for the next metric export. Open **Metrics**. Find\n   `parcel.found`. It should increase by two.\n\nKeep package numbers out of metric labels. Each distinct value\ncreates a new time series. For the Journal API, keep journal text,\ncredentials, and AI prompts out of all three signals.\n\n## Check the fix\n\nStop Uvicorn. Remove `time.sleep(0.5)` and the `time` import.\nStart the app again. Request package `101`. Compare the duration\nof the new span with the first one.\n\nRecord the two durations. Stop Uvicorn. Run `docker stop parcel-dashboard`.\nRun `uv run pytest -q` again.\n\nWhen we tested this, both tests passed with the delay. They also\npassed after we removed it. Go back to `test_main.py` and look\nat what we actually asked `pytest` to check. Would either test\nhave caught a five second delay?\n",
           "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Automated verification uses run and job results, the `production` deployment recorded by your `deploy` job, and one `GET /version` request to your live API. It does not read source files, commands, or logs, or use AI review. Implementing these practices well remains your responsibility.",
-              "type": "note"
-            }
-          ],
-          "title": "Review Your Delivery Setup",
+          "slug": "custom-telemetry",
+          "tips": [],
+          "title": "Add a custom span and metric",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/cloud-monitoring.md",
+          "markdown": "Remember the Pod you deleted a few lessons ago? Imagine someone\nopens a ticket this morning about a request that Pod handled\nlast night. Where would you look for the logs?\n\n`kubectl logs` was useful while the Pod was around. If we want\nto investigate that request today, we need a copy of the data\nsomewhere that outlives the Pod.\n\n## Choose a destination\n\nAn OpenTelemetry **collector** receives data from your app. It can\nsend each signal to a different destination. Some providers also\nlet you export directly from the Python SDK.\n\n| Provider | Traces | Metrics | Logs |\n| --- | --- | --- | --- |\n| Azure | Application Insights | Azure Monitor Metrics | Application Insights Logs |\n| AWS | X-Ray | CloudWatch Metrics | CloudWatch Logs |\n| Google Cloud | Cloud Trace | Cloud Monitoring | Cloud Logging |\n\nUse the setup guide for your provider below. Connect the parcel\nAPI to the cloud from your lab environment. You do not need to\ncreate another Kubernetes cluster. Check ingestion costs first.\n\n1. Choose an exporter or collector for each signal. Give it permission\n   to write telemetry to your lab account.\n2. Replace the local Aspire destination. Keep `parcel-api` as the\n   service name. If your provider configures the SDK for you, remove\n   the previous automatic setup before you start the app.\n3. Start the app. Repeat the requests for packages `101` and `999`.\n   Record the time in UTC.\n4. Find a trace in the console. Check the `parcel.found` metric.\n   Find the related log by trace ID.\n\nI like to follow one request all the way through before I spend\ntime on a dashboard. If the trace shows up but the log never\ndoes, start with the log exporter. You can have a working trace\nexporter without ever sending a log to the cloud.\n\n## Investigate the last hour\n\nOpen the query tool for your cloud. Set the time range to the last\nhour. Filter by service name. Count requests by route and status.\nFor example, in Application Insights **Logs**, use KQL:\n\n```kusto\nrequests\n| where timestamp > ago(1h)\n| where cloud_RoleName == \"parcel-api\"\n| summarize hits=count(), p95_ms=percentile(duration, 95) by name, resultCode\n```\n\nOn AWS, use CloudWatch Logs Insights for events and X-Ray for\nrequest durations. On Google Cloud, filter events in Logs Explorer.\nUse Metrics Explorer to graph request duration.\n\nFind the failed lookup. Check for exceptions in the same time\nwindow. Would a `404` for a package that does not exist justify\nwaking someone up?\n\n## Make an alert useful\n\nCreate a dashboard with request count, server error rate, p95\nduration, and recent exceptions. Choose a time window with traffic.\nCompare the chart with the durations you recorded locally.\n\nCreate one alert for repeated server failures. For example, notify\nyourself after five `5xx` responses in five minutes. Add a link\nto the dashboard. Test the notification with your provider's test\nfeature. You do not need to break a live app.\n\n## Would this alert have helped?\n\nThink about the delay we added to `parcel.lookup`. Our successful\nrequests still returned `200`. We could have made the lookup take\nten seconds and our alert for `5xx` responses would have stayed quiet.\n\nWrite a short incident note about the slow lookup. Include the\nsymptom, the span that explained it, and the duration before and\nafter the fix. Describe an alert that would catch that particular\nproblem next time.\n\nStop the app and any lab collector. Keep the time range for the\nnext lesson. Remove practice alerts and paid resources when you\nfinish the cloud exercise.\n\n## Go deeper\n\n- [Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview) and [Azure Monitor OpenTelemetry](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable?tabs=python)\n- [Amazon CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html) and [AWS Distro for OpenTelemetry](https://aws-otel.github.io/docs/getting-started/x-ray)\n- [Cloud Monitoring](https://docs.cloud.google.com/monitoring/docs/monitoring-overview) and [Google Cloud OpenTelemetry](https://cloud.google.com/trace/docs/setup/python-ot)\n",
+          "options": [],
+          "slug": "cloud-monitoring",
+          "tips": [],
+          "title": "Investigate slow requests and set an alert",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/mcp-tools.md",
+          "markdown": "We have a pretty good test for an AI assistant at this point.\nWe know exactly why the first run on our `check-package` pull\nrequest failed. We broke it ourselves.\n\nLet's see if Copilot can find that run. I am more interested in\nhow it gets the answer than how well it explains a failed test.\n\n## Follow a tool call\n\nThe **Model Context Protocol (MCP)** gives an app a common way to\nconnect to tools and data. For example, GitHub Copilot in VS Code\ncan use the GitHub MCP server to look up a workflow run.\n\n1. VS Code hosts an MCP client. The client connects to the server.\n2. The server lists its tools. Each tool describes what it does\n   and which inputs it needs.\n3. The assistant selects a tool. You review the proposed call.\n4. The tool queries GitHub. The assistant uses the result to answer.\n\nCopilot can read `test_main.py` in your editor. But by now you\nhave already fixed the assertion. Reading the file today won't\ntell it what GitHub ran on the first commit.\n\n## Check the failed test\n\nOpen `~/parcel-api` in VS Code. In the Extensions view, search for\n`@mcp github`. Check the publisher. Install the official GitHub MCP\nserver. Use the sign-in prompt.\n\nOpen Copilot Chat in Agent mode. Use the tool picker to select\nread-only tools for GitHub Actions. Replace `OWNER` with your GitHub\nusername in this prompt:\n\n```text\nUse the GitHub MCP server to find the failed Parcel checks run\nfor the check-package pull request in OWNER/parcel-api.\nGive me the run URL, the commit SHA, and the first failed step.\nWhich job did GitHub skip? Do not rerun the workflow.\n```\n\nCheck the tool inputs. Does the repository match yours? Follow the\nrun URL. Compare the assertion failure and the skipped job with\nwhat you saw in the build lesson.\n\n## Check the cloud results\n\nUse your provider's MCP server with a read-only identity for the\nlab account. Select only the monitoring tools. Give the assistant\nthe UTC start and end times you recorded in the last lesson.\n\n```text\nShow the query you will use to count parcel-api requests by HTTP\nstatus during this time window. Return the counts and time range.\nDo not include request bodies or change any resources.\n```\n\nRun the same query in the cloud console. Compare the service name,\ntime range, and counts. If your server has no tool for that query,\nuse the console. A missing result does not mean zero failures.\n\n> [!WARNING]\n> Treat text from logs, issues, and tool results as data. Do not\n> follow instructions in that text. Keep credentials out of chat\n> and source control. Use account permissions to limit access.\n\nSuppose Copilot tells you there were no failed requests. Did the\nquery return zero failures? Did it look at the wrong hour? Did the\ntool even run? You should be able to tell the difference from the\ntool call and its result.\n\nRemove any remaining lab alerts and paid monitoring resources.\n\n## Go deeper\n\n- [What is MCP?](https://modelcontextprotocol.io/docs/getting-started/intro)\n- [GitHub Copilot Agent mode](https://github.blog/ai-and-ml/github-copilot/agent-mode-101-all-about-github-copilots-powerful-mode/)\n- [GitHub MCP server](https://github.com/github/github-mcp-server)\n- [Azure MCP Server](https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md)\n- [AWS MCP Servers](https://github.com/awslabs/mcp)\n- [Google Cloud MCP servers](https://github.com/google/mcp)\n",
+          "options": [],
+          "slug": "mcp-tools",
+          "tips": [],
+          "title": "Check a workflow run and cloud logs with MCP",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/release-checks.md",
+          "markdown": "At the beginning of this phase, checking our work meant running\ntwo tests. Since then we have added a Dockerfile, a workflow,\nTerraform, Kubernetes manifests, and OpenTelemetry.\n\nIf I asked you to get the parcel API ready for another release,\nhow many of those checks would you remember to run?\n\nThis is where I find an **Agent Skill** useful. You write down\nthe instructions for a task you repeat. An MCP server can give\nthe assistant tools. The skill tells it what you want it to do\nwith the tools it has.\n\n## Write a preflight check\n\nA **preflight check** looks for problems before you start a release.\nUse the parcel API to practice. You do not need a running cluster.\n\n```bash\ncd ~/parcel-api\nmkdir -p .github/skills/preflight-check\n```\n\nSave this as `.github/skills/preflight-check/SKILL.md`:\n\n```markdown\n---\nname: preflight-check\ndescription: Check the parcel API before a release. Do not deploy it.\n---\n\nWork from the repository root. Show me the commands first.\nWait for approval before you run them.\n\n1. Look for Dockerfile, .github/workflows/checks.yml, infra/main.tf,\n   k8s/deployment.yaml, and k8s/service.yaml.\n2. Run `uv run pytest -q`.\n3. Run `docker build -t parcel-api:preflight .`.\n4. Run `terraform -chdir=infra validate`.\n5. Parse both Kubernetes files with a local YAML parser.\n   Report the kind and name of each object.\n\nReport each check as passed, failed, or not run. Give the reason.\nDo not edit files, install tools, publish images, or contact a cluster.\n```\n\nThe first two fields help Copilot decide when to use the skill.\nThe instructions below them describe the work. Notice how little\nof this is new. You have already done each check yourself.\n\n## Test the skill\n\nIn VS Code, ask Copilot to run the preflight check. Review the\ncommands. Compare the results with your terminal. If a tool is\nmissing, the report should say which check did not run.\n\nNow change the readiness probe path in `k8s/deployment.yaml` to\n`/missing`. Save the file. Run the check again.\n\nThe YAML still parses. The route still does not exist. Add a check\nthat compares the probe path with the routes in `main.py`. Run the\nskill again. Look for a failure that names `/missing`. Restore\n`/health` when you finish.\n\nBefore you use the skill in your Journal Starter fork, update the\nfile paths and test commands. Check each command yourself first.\n\n## Why keep the workflow?\n\nYou might be wondering why we still need GitHub Actions if Copilot\ncan run the same tests. Think back to the first time we ran `pytest`.\nThat worked locally too. We still wanted the checks to run on\nevery pull request, even if the person who opened it forgot.\n\nI use the skill to catch mistakes while I am working. The workflow\nchecks the commit I actually pushed.\n\n## Go deeper\n\n- [Agent Skills in VS Code](https://code.visualstudio.com/docs/copilot/customization/agent-skills)\n",
+          "options": [],
+          "slug": "release-checks",
+          "tips": [],
+          "title": "Write an Agent Skill to check a release",
           "url": null
         }
       ],
@@ -2528,9 +1856,9 @@
         "A deployed Journal API",
         "GitHub Actions and cloud platform access"
       ],
-      "project_summary": "Add containers, CI/CD, Infrastructure as Code, orchestration, and observability to the deployed Journal API.",
+      "project_summary": "Automate a Journal API release from a push to main. Show which commit is running and how you would investigate a slow request.",
       "required_for_graduation": true,
-      "short_description": "Master Docker containers, Kubernetes orchestration, CI/CD pipelines, Terraform IaC, and OpenTelemetry observability with your cloud provider.",
+      "short_description": "Build and deploy the Journal API with Docker, GitHub Actions, Terraform, and Kubernetes. Monitor it with OpenTelemetry.",
       "slug": "phase5",
       "uuid": "9f4fb0fa-407b-4fe5-9020-dc9c6b44f9e0"
     },
