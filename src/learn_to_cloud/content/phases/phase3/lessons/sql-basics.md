@@ -222,10 +222,8 @@ that to tell "updated" from "not found".
 - The same file has `DELETE FROM entries WHERE id = $1 RETURNING id` in
   `delete_entry`. It uses the returned row to report whether anything was
   deleted.
-- `docs/reference/explore-database.md` connects an editor extension to the
-  starter database with host `postgres` and database `career_journal`. It
-  names a different extension that is also called PostgreSQL. The connection
-  values are the same.
+- `docs/reference/explore-database.md` connects this same extension to the
+  starter database with host `postgres` and database `career_journal`.
 
 You are done when your `notes-db` connection shows a green indicator, `tasks`
 appears in the **Connections** tree, you ran `INSERT`, `SELECT` with `WHERE`
