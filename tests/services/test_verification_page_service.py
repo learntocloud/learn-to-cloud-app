@@ -16,7 +16,6 @@ from learn_to_cloud.schemas.curriculum import (
     PhaseHandsOnVerificationOverview,
 )
 from learn_to_cloud.schemas.progress import (
-    LearningProgress,
     PhaseProgress,
     VerificationProgress,
 )
@@ -91,7 +90,6 @@ def _phase_progress(
     required: int,
 ) -> PhaseProgress:
     return PhaseProgress(
-        learning=LearningProgress(steps_completed=0, steps_required=1),
         verification=VerificationProgress(
             requirements_verified=verified,
             requirements_required=required,

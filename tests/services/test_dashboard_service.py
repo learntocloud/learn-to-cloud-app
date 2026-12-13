@@ -7,22 +7,19 @@ Tests cover:
 - Query-count regression against a real DB (curriculum read-shapes refactor)
 """
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from sqlalchemy.engine import Engine
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from learn_to_cloud.curriculum.catalog import get_curriculum_catalog
 from learn_to_cloud.models import (
-    LearnerStepCompletion,
     User,
     VerificationAttempt,
     utcnow,
 )
 from learn_to_cloud.schemas.curriculum import PhaseOverview
 from learn_to_cloud.schemas.progress import (
-    LearningProgress,
     PhaseProgress,
     PhaseProgressData,
     UserProgress,
@@ -46,21 +43,15 @@ def _make_phase(phase_id: int, name: str = "", slug: str = "") -> PhaseOverview:
         name=name or f"Phase {phase_id}",
         slug=slug or f"phase{phase_id}",
         order=phase_id,
-        topics=[],
     )
 
 
 def _make_phase_progress(
     *,
-    steps_completed: int = 0,
-    steps_required: int = 5,
     hands_on_validated: int = 0,
     hands_on_required: int = 1,
 ) -> PhaseProgress:
     return PhaseProgress(
-        learning=LearningProgress(
-            steps_completed=steps_completed, steps_required=steps_required
-        ),
         verification=VerificationProgress(
             requirements_verified=hands_on_validated,
             requirements_required=hands_on_required,
@@ -84,7 +75,6 @@ class TestBuildPhaseSummary:
     def test_with_progress(self):
         phase = _make_phase(1)
         progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=3, steps_required=5),
             verification=VerificationProgress(
                 requirements_verified=1, requirements_required=1
             ),
@@ -92,7 +82,7 @@ class TestBuildPhaseSummary:
         )
         result = _build_phase_summary(phase, progress_data)
         assert result.progress is not None
-        assert result.progress.learning.steps_completed == 3
+        assert result.progress.verification.requirements_verified == 1
 
     def test_maps_all_phase_fields(self):
         phase = PhaseOverview(
@@ -101,7 +91,6 @@ class TestBuildPhaseSummary:
             description="Learn networking",
             short_description="Networking basics",
             order=2,
-            topics=[],
         )
         result = _build_phase_summary(phase, None)
         assert result.name == "Networking"
@@ -121,13 +110,12 @@ class TestGetDashboardDataAuthenticated:
         phases = (_make_phase(0), _make_phase(1))
         user_progress = UserProgress(
             phases={
-                0: _make_phase_progress(steps_completed=0, steps_required=5),
-                1: _make_phase_progress(steps_completed=0, steps_required=5),
+                0: _make_phase_progress(),
+                1: _make_phase_progress(),
             },
             total_phases=2,
         )
         progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=0, steps_required=5),
             verification=VerificationProgress(
                 requirements_verified=0, requirements_required=1
             ),
@@ -150,30 +138,23 @@ class TestGetDashboardDataAuthenticated:
                 autospec=True,
                 return_value=progress_data,
             ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.resolve_continue_destination",
-                new_callable=AsyncMock,
-            ) as resolve_destination,
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
 
         assert result.continue_phase is None
-        resolve_destination.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_partial_progress_has_continue_phase(self):
-        """User with incomplete phase 0 gets continue_phase pointing at the
-        destination resolve_continue_destination computes for that phase."""
+        """User with incomplete phase 0 gets continue_phase pointing at its page."""
         phases = (_make_phase(0), _make_phase(1))
         user_progress = UserProgress(
             phases={
-                0: _make_phase_progress(steps_completed=2, steps_required=5),
-                1: _make_phase_progress(steps_completed=0, steps_required=5),
+                0: _make_phase_progress(hands_on_validated=1, hands_on_required=2),
+                1: _make_phase_progress(),
             },
             total_phases=2,
         )
         progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=2, steps_required=5),
             verification=VerificationProgress(
                 requirements_verified=0, requirements_required=1
             ),
@@ -195,64 +176,13 @@ class TestGetDashboardDataAuthenticated:
                 "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
                 autospec=True,
                 return_value=progress_data,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.get_phase_by_slug",
-                return_value=MagicMock(),
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.resolve_continue_destination",
-                new_callable=AsyncMock,
-                return_value="/phase/0/first-topic",
-            ),
-        ):
-            result = await get_dashboard_data(db=AsyncMock(), user_id=42)
-
-        assert result.continue_phase is not None
-        assert result.continue_phase.destination_url == "/phase/0/first-topic"
-        assert result.continue_phase.label == "Phase 0: Phase 0"
-
-    @pytest.mark.asyncio
-    async def test_continue_phase_falls_back_to_bare_link_when_phase_lookup_fails(self):
-        """A missing catalog lookup falls back to the plain phase link."""
-        phases = (_make_phase(0),)
-        user_progress = UserProgress(
-            phases={0: _make_phase_progress(steps_completed=2, steps_required=5)},
-            total_phases=1,
-        )
-        progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=2, steps_required=5),
-            verification=VerificationProgress(
-                requirements_verified=0, requirements_required=1
-            ),
-            status="in_progress",
-        )
-
-        with (
-            patch(
-                "learn_to_cloud.services.dashboard_service.get_curriculum_overview",
-                autospec=True,
-                return_value=phases,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.fetch_user_progress",
-                autospec=True,
-                return_value=user_progress,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
-                autospec=True,
-                return_value=progress_data,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.get_phase_by_slug",
-                return_value=None,
             ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
 
         assert result.continue_phase is not None
         assert result.continue_phase.destination_url == "/phase/0"
+        assert result.continue_phase.label == "Phase 0: Phase 0"
 
     @pytest.mark.asyncio
     async def test_program_complete_no_continue_phase(self):
@@ -260,17 +190,11 @@ class TestGetDashboardDataAuthenticated:
         phases = (_make_phase(0),)
         user_progress = UserProgress(
             phases={
-                0: _make_phase_progress(
-                    steps_completed=5,
-                    steps_required=5,
-                    hands_on_validated=1,
-                    hands_on_required=1,
-                ),
+                0: _make_phase_progress(hands_on_validated=1, hands_on_required=1),
             },
             total_phases=1,
         )
         progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=5, steps_required=5),
             verification=VerificationProgress(
                 requirements_verified=1, requirements_required=1
             ),
@@ -306,12 +230,11 @@ class TestGetDashboardDataAuthenticated:
         # Only phase 0 has progress data
         user_progress = UserProgress(
             phases={
-                0: _make_phase_progress(steps_completed=3, steps_required=5),
+                0: _make_phase_progress(hands_on_validated=1, hands_on_required=2),
             },
             total_phases=2,
         )
         progress_data = PhaseProgressData(
-            learning=LearningProgress(steps_completed=3, steps_required=5),
             verification=VerificationProgress(
                 requirements_verified=0, requirements_required=1
             ),
@@ -334,15 +257,6 @@ class TestGetDashboardDataAuthenticated:
                 autospec=True,
                 return_value=progress_data,
             ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.get_phase_by_slug",
-                return_value=MagicMock(),
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.resolve_continue_destination",
-                new_callable=AsyncMock,
-                return_value="/phase/0/first-topic",
-            ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
 
@@ -357,25 +271,22 @@ class TestGetDashboardDataAuthenticated:
 # This is the exact scenario the curriculum read-shapes refactor targeted:
 # visiting /dashboard repeatedly should never re-fetch full curriculum
 # content, and should scale with the number of phases (small, fixed), not
-# with the number of steps (hundreds).
+# with the number of requirements.
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.integration
 class TestGetDashboardDataQueryCount:
     @pytest.mark.asyncio
-    async def test_dashboard_query_count_does_not_scale_with_step_count(
+    async def test_dashboard_query_count_does_not_scale_with_curriculum_size(
         self, db_session: AsyncSession
     ) -> None:
         """Query count stays small and fixed, regardless of curriculum size.
 
-        Seeds the real curriculum (hundreds of steps across several
-        phases), completes a handful of steps and succeeds one requirement
-        for a user via the authoritative ``learner_step_completions`` /
-        ``verification_attempts`` tables, then asserts the whole /dashboard
-        flow stays at a small, fixed query count -- never a full 5-table
-        tree walk over every step, and never one query per step or
-        requirement, regardless of how many the curriculum has.
+        Seeds the real curriculum, succeeds one requirement for a user via
+        the authoritative ``verification_attempts`` table, then asserts the
+        whole /dashboard flow stays at one query, regardless of how many
+        requirements the curriculum has.
         """
         user = User(id=1, github_username="octocat")
         db_session.add(user)
@@ -397,16 +308,10 @@ class TestGetDashboardDataQueryCount:
                 )
             )
 
-        first_step_uuid = next(iter(get_curriculum_catalog().steps_by_uuid))
-        db_session.add(
-            LearnerStepCompletion(user_id=user.id, step_uuid=first_step_uuid)
-        )
         await db_session.flush()
 
         with captured_statements(Engine) as statements:
             result = await get_dashboard_data(db_session, user_id=user.id)
 
         assert result.total_phases > 0
-        # One read each for completions and successful attempts, plus one
-        # completion read for the Continue destination.
-        assert len(statements) == 3
+        assert len(statements) == 1

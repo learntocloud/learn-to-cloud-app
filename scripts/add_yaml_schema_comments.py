@@ -1,6 +1,6 @@
 """Add yaml-language-server schema comments to every curriculum YAML.
 
-For each ``_phase.yaml`` and every other ``*.yaml`` topic file in
+For each ``_phase.yaml`` file in
 ``content/phases/``, prepend a comment that points editors (with the
 YAML language server) at the appropriate JSON Schema, e.g.::
 
@@ -28,7 +28,6 @@ CONTENT_DIR = (
 
 SCHEMA_COMMENT_PREFIX = "# yaml-language-server: $schema="
 PHASE_SCHEMA_REL = "../../schemas/phase.schema.json"
-TOPIC_SCHEMA_REL = "../../schemas/topic.schema.json"
 REQUIREMENT_SCHEMA_REL = "../../../schemas/requirement.schema.json"
 
 
@@ -52,16 +51,13 @@ def main() -> int:
     for phase_dir in sorted(CONTENT_DIR.iterdir()):
         if not phase_dir.is_dir() or not phase_dir.name.startswith("phase"):
             continue
-        for yaml_file in sorted(phase_dir.glob("*.yaml")):
-            schema = (
-                PHASE_SCHEMA_REL
-                if yaml_file.name == "_phase.yaml"
-                else TOPIC_SCHEMA_REL
-            )
-            if _ensure_schema_comment(yaml_file, schema):
-                rel = yaml_file.relative_to(CONTENT_DIR.parent.parent.parent.parent)
-                print(f"  + schema comment -> {rel}")
-                added += 1
+        phase_file = phase_dir / "_phase.yaml"
+        if phase_file.is_file() and _ensure_schema_comment(
+            phase_file, PHASE_SCHEMA_REL
+        ):
+            rel = phase_file.relative_to(CONTENT_DIR.parent.parent.parent.parent)
+            print(f"  + schema comment -> {rel}")
+            added += 1
 
         # Per-phase requirements/ directory (issue #470).
         req_dir = phase_dir / "requirements"

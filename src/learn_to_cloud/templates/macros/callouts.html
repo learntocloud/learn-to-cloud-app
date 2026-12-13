@@ -3,7 +3,6 @@
 Macros:
 - tip_callout(type, html) — quiet labeled note for a TipType
   (type is a TipType enum from learn_to_cloud.schemas)
-- done_when(html) — quiet "Done when" note for step.done_when
 - error_banner(message, variant) — small error/warning box used below forms
   (variant ∈ "error" | "warning")
 #}
@@ -14,13 +13,6 @@ Macros:
     <div class="prose prose-sm mt-1 max-w-none text-gray-700 dark:prose-invert dark:text-gray-300 [&>p]:m-0">
         {{ html | safe }}
     </div>
-</div>
-{% endmacro %}
-
-{% macro done_when(html) %}
-<div class="border-l-2 border-gray-300 pl-4 text-sm dark:border-gray-600">
-    <p class="eyebrow">Done when</p>
-    <div class="prose prose-sm mt-1 max-w-none text-gray-700 dark:prose-invert dark:text-gray-300 [&>p]:m-0">{{ html | safe }}</div>
 </div>
 {% endmacro %}
 

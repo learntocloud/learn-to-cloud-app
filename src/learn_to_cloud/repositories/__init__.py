@@ -8,16 +8,12 @@ on HTTP handling. This separation provides:
 - Reusable queries across multiple endpoints
 """
 
-from learn_to_cloud.repositories.learner_step_completion_repository import (
-    LearnerStepCompletionRepository,
-)
 from learn_to_cloud.repositories.user_repository import UserRepository
 from learn_to_cloud.repositories.verification_attempt_repository import (
     VerificationAttemptRepository,
 )
 
 __all__ = [
-    "LearnerStepCompletionRepository",
     "UserRepository",
     "VerificationAttemptRepository",
 ]

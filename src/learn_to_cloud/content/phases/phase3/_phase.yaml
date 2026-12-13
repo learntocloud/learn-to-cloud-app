@@ -22,9 +22,72 @@ required_for_graduation: true
 hands_on_verification:
   requirements:
   - journal-api-implementation
-topics:
-- python
-- fastapi
-- databases
-- genai-apis
-- build-the-app
+lessons:
+- action: Explore
+  title: Get Python Crash Course, 3rd Edition, and work through Part I (chapters 1-11)
+  url: https://nostarch.com/python-crash-course-3rd-edition
+- action: Practice
+  title: FastAPI First Steps
+  url: https://fastapi.tiangolo.com/tutorial/first-steps/
+- action: Read
+  title: Path Parameters
+  url: https://fastapi.tiangolo.com/tutorial/path-params/
+- action: Read
+  title: Request Body and Pydantic Models
+  url: https://fastapi.tiangolo.com/tutorial/body/
+- action: Read
+  title: Handling Errors
+  url: https://fastapi.tiangolo.com/tutorial/handling-errors/
+- action: Read
+  title: Async and Await in FastAPI
+  url: https://fastapi.tiangolo.com/async/
+- action: Read
+  title: Uvicorn Process Management
+  url: https://uvicorn.dev/deployment/
+- action: Watch
+  title: PostgreSQL Tutorial for Beginners
+  url: https://www.youtube.com/watch?v=SpfIwlAYaKk
+  description: >-
+    Learn SQL fundamentals that directly support the capstone. The tutorial uses
+    the `dvdrental` sample database; download it from the [PostgreSQL sample
+    database guide](https://neon.com/postgresql/getting-started/sample-database)
+    before following along. See [community discussion
+    #397](https://github.com/learntocloud/learn-to-cloud-app/discussions/397) for
+    context.
+- action: Practice
+  title: PostgreSQL in Docker
+  url: https://www.docker.com/blog/how-to-use-the-postgres-docker-official-image/
+- action: Practice
+  title: SQLAlchemy Tutorial
+  url: https://docs.sqlalchemy.org/en/20/tutorial/index.html
+- action: Practice
+  title: Make a standalone Responses API request
+  url: https://developers.openai.com/api/docs/quickstart
+  description: Follow the Python quickstart to send a request and inspect the response outside the Journal project. You may use OpenAI or another provider with an OpenAI Responses API-compatible endpoint; obtain the API key, base URL, and model or deployment name from your provider and keep those credentials out of source control.
+- action: Read
+  title: Understand text generation
+  url: https://developers.openai.com/api/docs/guides/text
+- action: Practice
+  title: Return validated structured output
+  url: https://developers.openai.com/api/docs/guides/structured-outputs
+  description: Extend your standalone script with a small Pydantic model or JSON Schema containing a sentiment, summary, and list of topics. Request structured output, validate the parsed result, and compare schema enforcement with parsing unstructured text yourself.
+- action: Practice
+  title: Handle API failures safely
+  url: https://developers.openai.com/api/docs/guides/error-codes
+  description: Review authentication, rate-limit, timeout, and server errors, then add a request timeout and clear failure handling to your standalone script. Use bounded backoff only for transient failures and rate limits; see https://developers.openai.com/api/docs/guides/rate-limits for retry guidance.
+- action: Practice
+  title: Journal Starter Repository
+  url: https://github.com/learntocloud/journal-starter
+  description: Fork the Journal Starter and complete its README chapters in order. The repository contains the implementation instructions, tests, and final local checks.
+  checklist:
+  - Complete each chapter on a feature branch and merge its pull request into your fork's `main` branch.
+  - Follow the [finish guide](https://github.com/learntocloud/journal-starter/blob/main/docs/10-finish.md), including the full test suite, live AI verification, and cloud CLI check.
+  - On your current `main` commit, run **Actions → Verify capstone → Run workflow** (`.github/workflows/verify-capstone.yml`) and wait for **Full capstone verification** to pass.
+  - Submit verification here only after that workflow succeeds. Rerun it if `main` changes before you submit.
+  tips:
+  - type: warning
+    text: A green CI badge is not the capstone check. Do not weaken the supplied workflow or tests, and never commit `.env` files or provider credentials.
+- action: Practice
+  title: Apply the workflow to the Journal API
+  url: https://github.com/learntocloud/journal-starter/blob/main/docs/08-ai-setup.md
+  description: Configure `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` in the Journal Starter's git-ignored `.env` file. Pass the mocked unit tests, then run `uv run python -m scripts.verify_llm` and confirm your live provider returns a valid `AnalysisResponse`.

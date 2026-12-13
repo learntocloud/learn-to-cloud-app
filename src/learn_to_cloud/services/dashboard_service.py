@@ -6,10 +6,7 @@ for the dashboard page.
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from learn_to_cloud.curriculum.reads import (
-    get_curriculum_overview,
-    get_phase_by_slug,
-)
+from learn_to_cloud.curriculum.reads import get_curriculum_overview
 from learn_to_cloud.schemas.curriculum import PhaseOverview
 from learn_to_cloud.schemas.progress import (
     ContinuePhaseData,
@@ -20,7 +17,6 @@ from learn_to_cloud.schemas.progress import (
 from learn_to_cloud.services.progress_service import (
     fetch_user_progress,
     phase_progress_to_data,
-    resolve_continue_destination,
 )
 
 
@@ -58,8 +54,7 @@ async def get_dashboard_data(
 
     continue_phase: ContinuePhaseData | None = None
     has_activity = any(
-        progress.learning.steps_completed > 0
-        or progress.verification.requirements_verified > 0
+        progress.verification.requirements_verified > 0
         for progress in user_progress.phases.values()
     )
     is_program_complete = bool(phases) and user_progress.is_program_complete
@@ -67,21 +62,13 @@ async def get_dashboard_data(
         current_id = user_progress.current_phase
         current = next((p for p in phases if p.order == current_id), None)
         if current is not None:
-            destination_url = f"/phase/{current.order}"
-            current_detail = get_phase_by_slug(current.slug)
-            if current_detail is not None:
-                destination_url = await resolve_continue_destination(
-                    db, user_id, current_detail
-                )
             continue_phase = ContinuePhaseData(
-                destination_url=destination_url,
+                destination_url=f"/phase/{current.order}",
                 label=f"Phase {current.order}: {current.name}",
             )
 
     return DashboardData(
         phases=phase_summaries,
-        learning_percentage=round(user_progress.overall_learning_percentage, 1),
-        verification_percentage=round(user_progress.overall_verification_percentage, 1),
         phases_completed=user_progress.phases_completed,
         total_phases=user_progress.total_phases,
         is_program_complete=is_program_complete,

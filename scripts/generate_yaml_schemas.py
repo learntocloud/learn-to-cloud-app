@@ -10,7 +10,6 @@ Run from the repository root::
 
 Output:
     src/learn_to_cloud/content/schemas/phase.schema.json
-    src/learn_to_cloud/content/schemas/topic.schema.json
     src/learn_to_cloud/content/schemas/requirement.schema.json
 
 A CI check regenerates these and fails if the committed files differ
@@ -23,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from learn_to_cloud.schemas.curriculum import Phase, StepAction, Topic
+from learn_to_cloud.schemas.curriculum import LessonAction, Phase
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
 
 SCHEMAS_DIR = (
@@ -41,65 +40,64 @@ def _write_schema(path: Path, schema: dict) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _topic_authoring_schema() -> dict:
-    """Adapt the runtime Topic schema to the authored YAML format."""
-    schema = Topic.model_json_schema()
+def _phase_authoring_schema() -> dict:
+    """Adapt the runtime Phase schema to the authored YAML format."""
+    schema = Phase.model_json_schema()
 
-    schema["properties"].pop("order")
-    schema["required"].remove("order")
-    schema["additionalProperties"] = False
-    step_schema = schema["$defs"]["LearningStep"]
-    step_schema["properties"].pop("lesson_markdown")
-    step_schema["properties"]["lesson"] = {
-        "title": "Lesson",
-        "type": "string",
-        "minLength": 1,
-        "pattern": r"\.[mM][dD]$",
+    lesson_schema = schema["$defs"]["Lesson"]
+    lesson_schema["properties"].pop("markdown")
+    lesson_schema["properties"]["file"] = {
+        "anyOf": [
+            {"type": "string", "minLength": 1, "pattern": r"\.[mM][dD]$"},
+            {"type": "null"},
+        ],
+        "default": None,
+        "title": "File",
     }
-    step_schema["allOf"] = [
+    lesson_schema["additionalProperties"] = False
+    lesson_schema["allOf"] = [
         {
-            "if": {"required": ["lesson"]},
+            "if": {"required": ["file"]},
             "then": {
-                "required": ["title", "lesson_slug"],
-                "properties": {
-                    "lesson_slug": {"type": "string", "minLength": 1},
-                    "title": {"type": "string", "minLength": 1},
-                },
+                "required": ["slug"],
+                "properties": {"slug": {"type": "string", "minLength": 1}},
                 "not": {
-                    "required": ["url"],
-                    "properties": {"url": {"type": "string", "minLength": 1}},
+                    "anyOf": [
+                        {"required": [field]}
+                        for field in (
+                            "url",
+                            "description",
+                            "code",
+                            "options",
+                            "checklist",
+                            "tips",
+                        )
+                    ]
                 },
             },
-        },
-        {
-            "if": {"not": {"required": ["lesson"]}},
-            "then": {"not": {"required": ["lesson_slug"]}},
+            "else": {"not": {"required": ["slug"]}},
         },
     ]
 
-    action_schema = schema["$defs"]["StepAction"]
+    action_schema = schema["$defs"]["LessonAction"]
     action_schema["enum"] = [
-        *(action.value for action in StepAction),
-        *(f"{action.label}:" for action in StepAction),
+        *(action.value for action in LessonAction),
+        *(action.label for action in LessonAction),
     ]
     return schema
 
 
 def main() -> int:
-    phase_schema = Phase.model_json_schema()
-    topic_schema = _topic_authoring_schema()
+    phase_schema = _phase_authoring_schema()
     requirement_schema = HandsOnRequirementAdapter.json_schema()
 
     phase_path = SCHEMAS_DIR / "phase.schema.json"
-    topic_path = SCHEMAS_DIR / "topic.schema.json"
     requirement_path = SCHEMAS_DIR / "requirement.schema.json"
 
     _write_schema(phase_path, phase_schema)
-    _write_schema(topic_path, topic_schema)
     _write_schema(requirement_path, requirement_schema)
 
     print(f"Wrote {phase_path.relative_to(Path.cwd())}")
-    print(f"Wrote {topic_path.relative_to(Path.cwd())}")
     print(f"Wrote {requirement_path.relative_to(Path.cwd())}")
     return 0
 

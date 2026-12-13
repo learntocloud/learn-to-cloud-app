@@ -1,19 +1,10 @@
-{% set navigation_links = [('/community', 'Community')] %}
-<nav class="border-b border-gray-200 dark:border-gray-800" x-data="{ mobileOpen: false }">
+<nav class="border-b border-gray-200 dark:border-gray-800">
     <div class="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between">
             <div class="flex min-w-0 items-center gap-6">
                 <a href="/" class="flex min-h-11 min-w-0 items-center font-serif text-lg text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-50">
                     <span class="truncate">Learn to Cloud</span>
                 </a>
-                <div class="hidden md:flex items-center gap-4">
-                    {% for url, label in navigation_links %}
-                    {% set active = request.url.path == url or request.url.path.startswith(url ~ '/') %}
-                    <a href="{{ url }}" {% if active %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-sm font-medium {% if active %}text-gray-950 underline decoration-gray-950 underline-offset-[6px] dark:text-gray-50 dark:decoration-gray-50{% else %}text-gray-600 dark:text-gray-400{% endif %} hover:text-gray-950 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:text-gray-50">
-                        {{ label }}
-                    </a>
-                    {% endfor %}
-                </div>
             </div>
 
             <div class="flex shrink-0 items-center gap-1 sm:gap-3">
@@ -49,38 +40,8 @@
                     </div>
                 </div>
                 {% else %}
-                <a href="/auth/login" hx-boost="false" class="button-primary hidden px-3 md:inline-flex">
+                <a href="/auth/login" hx-boost="false" class="button-primary px-3">
                     <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-                    Sign in with GitHub
-                </a>
-                {% endif %}
-
-                <button
-                    type="button"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white md:hidden"
-                    @click="mobileOpen = !mobileOpen"
-                    :aria-expanded="mobileOpen"
-                    aria-controls="mobile-navigation"
-                    aria-label="Toggle navigation"
-                >
-                    <svg x-show="!mobileOpen" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
-                    </svg>
-                    <svg x-show="mobileOpen" x-cloak class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <div id="mobile-navigation" x-show="mobileOpen" x-collapse x-cloak class="border-t border-gray-200 py-3 dark:border-gray-700 md:hidden">
-            <div class="grid gap-1">
-                {% for url, label in navigation_links %}
-                {% set active = request.url.path == url or request.url.path.startswith(url ~ '/') %}
-                <a href="{{ url }}" {% if active %}aria-current="page"{% endif %} @click="mobileOpen = false" class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium {% if active %}text-blue-700 dark:text-blue-300{% else %}text-gray-700 dark:text-gray-200{% endif %} hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 dark:hover:bg-gray-800">{{ label }}</a>
-                {% endfor %}
-                {% if not user %}
-                <a href="/auth/login" hx-boost="false" class="button-primary mt-2">
                     Sign in with GitHub
                 </a>
                 {% endif %}

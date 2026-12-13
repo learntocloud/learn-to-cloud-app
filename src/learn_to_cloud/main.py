@@ -37,7 +37,7 @@ from learn_to_cloud.core.session_cookies import (
     SessionResponseMiddleware,
 )
 from learn_to_cloud.curriculum.catalog import get_curriculum_catalog
-from learn_to_cloud.rendering.templates import templates
+from learn_to_cloud.rendering.templates import template_globals, templates
 from learn_to_cloud.routes import (
     auth_router,
     health_router,
@@ -73,6 +73,7 @@ async def lifespan(app: fastapi.FastAPI):
     # Fail fast (unlike the alembic head above, a bad/missing curriculum
     # artifact is not tolerated) so a broken deploy never starts serving.
     app.state.curriculum_catalog = get_curriculum_catalog()
+    template_globals["curriculum_updated_on"] = app.state.curriculum_catalog.updated_on
     logger.info(
         "init.curriculum_loaded",
         extra={

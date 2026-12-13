@@ -10,9 +10,9 @@ body:
   - type: input
     id: location
     attributes:
-      label: Page and step
-      description: Name the phase, topic, and step or section with the problem.
-      placeholder: Phase 1, Linux, step about file permissions
+      label: Page and lesson
+      description: Name the phase and lesson or section with the problem.
+      placeholder: Phase 1, lesson about file permissions
     validations:
       required: true
   - type: input
@@ -20,7 +20,7 @@ body:
     attributes:
       label: Page URL
       description: Link to the affected page. Remove private query parameters.
-      placeholder: https://learn2cloud.io/phase/1/linux
+      placeholder: https://learn2cloud.io/phase/1/install-git
     validations:
       required: true
   - type: textarea
@@ -35,7 +35,7 @@ body:
     id: impact
     attributes:
       label: Learning impact or workaround
-      description: If this blocks a step, say which one and whether you found a workaround. Optional for small corrections such as typos.
+      description: If this blocks a lesson, say which one and whether you found a workaround. Optional for small corrections such as typos.
   - type: textarea
     id: diagnostics
     attributes:

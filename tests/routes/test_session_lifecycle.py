@@ -311,6 +311,9 @@ async def test_touch_once_reuses_account_and_skips_static_health(
             assert queries == []
             phase = get_phase_by_slug("phase1")
             assert phase is not None
+            lesson_slug = next(
+                lesson.slug for lesson in phase.lessons if lesson.has_page
+            )
             for path in (
                 "/api/user/me",
                 "/account",
@@ -320,9 +323,9 @@ async def test_touch_once_reuses_account_and_skips_static_health(
                 "/optional-reuse",
                 "/",
                 "/phase/1",
-                f"/phase/1/{phase.topics[0].slug}",
+                f"/phase/1/{lesson_slug}",
                 "/verifications/phase/1",
-                "/community",
+                "/analytics",
                 "/htmx/verification/attempts/status?attempt_id=00000000-0000-0000-0000-000000000001",
                 "/faq",
                 "/privacy",
@@ -337,18 +340,6 @@ async def test_touch_once_reuses_account_and_skips_static_health(
                 assert sum(q.startswith("SELECT auth_sessions.") for q in queries) == 1
                 assert not any(q.startswith("SELECT users.") for q in queries)
                 assert "Cookie" in response.headers["vary"]
-            topic = next(topic for topic in phase.topics if topic.learning_steps)
-            step = topic.learning_steps[0]
-            for method, path, data in (
-                ("POST", "/htmx/steps/complete", {"step_uuid": str(step.uuid)}),
-                ("DELETE", f"/htmx/steps/{step.uuid}", None),
-            ):
-                queries.clear()
-                response = await client.request(method, path, data=data)
-                assert response.status_code == 200
-                assert sum("UPDATE auth_sessions" in q for q in queries) == 1
-                assert sum(q.startswith("SELECT auth_sessions.") for q in queries) == 1
-                assert not any(q.startswith("SELECT users.") for q in queries)
     finally:
         event.remove(test_engine.sync_engine, "before_cursor_execute", record)
     async with first.state.session_maker() as db:
@@ -392,8 +383,6 @@ async def test_account_identity_graph_resolves_consistently(
     [
         ("GET", "/api/user/me"),
         ("DELETE", "/api/user/me"),
-        ("POST", "/htmx/steps/complete"),
-        ("DELETE", "/htmx/steps/00000000-0000-0000-0000-000000000001"),
         ("POST", "/htmx/verifications/test/submit/derived"),
         ("POST", "/htmx/verifications/test/submit/value"),
         ("POST", "/htmx/verifications/test/submit/reflection"),

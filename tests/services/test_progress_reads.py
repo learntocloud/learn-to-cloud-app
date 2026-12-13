@@ -6,41 +6,16 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from learn_to_cloud.models import (
-    LearnerStepCompletion,
     User,
     VerificationAttempt,
     utcnow,
 )
 from learn_to_cloud.services.progress_reads import (
     are_all_requirements_succeeded,
-    resolve_completed_step_uuids,
     resolve_succeeded_requirement_uuids,
 )
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
-
-
-async def test_resolves_only_candidate_completed_steps(
-    db_session: AsyncSession,
-) -> None:
-    user_id = 81001
-    included = uuid4()
-    other = uuid4()
-    db_session.add(User(id=user_id, github_username="progress-step"))
-    await db_session.flush()
-    db_session.add_all(
-        [
-            LearnerStepCompletion(user_id=user_id, step_uuid=included),
-            LearnerStepCompletion(user_id=user_id, step_uuid=other),
-        ]
-    )
-    await db_session.flush()
-
-    completed = await resolve_completed_step_uuids(
-        db_session, user_id, [included, uuid4()]
-    )
-
-    assert completed == {included}
 
 
 async def test_resolves_only_succeeded_current_requirements(

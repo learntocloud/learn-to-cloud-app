@@ -6,7 +6,7 @@
 {% block title %}Phase {{ phase.order }} Verification - Learn to Cloud{% endblock %}
 
 {% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-14">
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
 <div id="verification-workspace" class="min-w-0" data-phase-complete="{{ 'true' if phase_progress.verification.is_complete else 'false' }}">
 <p data-verification-announcement class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <header>
@@ -18,7 +18,7 @@
         {% endif %}
     </div>
     {% if phase_progress.verification.requirements_required > 0 %}
-    <p class="page-meta">{{ phase.order }}.{{ phase.topics | length + 1 }} &middot; {{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified</p>
+    <p class="page-meta">{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified</p>
     {% endif %}
 </header>
 
@@ -150,9 +150,7 @@
 {% else %}
 <p class="mt-12 text-base text-gray-600 dark:text-gray-400">
     Next:
-    {% if phase_progress.verification.is_complete %}
-    <a href="/phase/{{ phase.order }}" class="quiet-link">Finish Phase {{ phase.order }} learning</a>
-    {% elif next_phase %}
+    {% if next_phase %}
     <a href="/phase/{{ next_phase.order }}" class="quiet-link break-words">Phase {{ next_phase.order }} &middot; {{ next_phase.name }}</a>
     {% else %}
     <a href="/#curriculum" hx-boost="false" class="quiet-link">Curriculum</a>

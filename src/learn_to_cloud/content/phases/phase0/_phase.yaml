@@ -21,11 +21,55 @@ required_for_graduation: true
 hands_on_verification:
   requirements:
   - profile-readme
-topics:
-- prepare-to-learn
-- linux
-- networking
-- programming
-- cloud-computing
-- devops
-- cloud-engineer
+lessons:
+- action: Read
+  title: Prepare to learn
+  file: lessons/prepare-to-learn.md
+  slug: how-to-learn
+- action: Practice
+  title: Explore Linux
+  file: lessons/linux.md
+  slug: explore-linux
+- action: Read
+  title: Explore computer networking
+  file: lessons/networking.md
+  slug: explore-computer-networking
+- action: Practice
+  title: Explore programming with Python
+  file: lessons/programming.md
+  slug: explore-programming-with-python
+- action: Read
+  title: Explore cloud computing
+  file: lessons/cloud-computing.md
+  slug: explore-cloud-computing
+- action: Practice
+  title: Choose One Cloud and Stick With It
+  description: Select one cloud provider and stick with it throughout the entire curriculum—do not switch, because changing providers mid-way wastes time. Research job listings in your local area for roles like "sysadmin," "helpdesk," "cloud engineer," and "devops," then pick the cloud provider that appears most often.
+- action: Practice
+  title: Create Your Cloud Account
+  description: Use your cloud picker decision from the previous step, then create an account in your chosen provider.
+  options:
+  - provider: azure
+    title: Create an Azure account
+    url: https://portal.azure.com
+    description: Sign in or create your Azure account in the Azure portal.
+  - provider: aws
+    title: Create an AWS account
+    url: https://console.aws.amazon.com
+    description: Sign in or create your AWS account in the AWS Management Console.
+  - provider: gcp
+    title: Create a Google Cloud account
+    url: https://console.cloud.google.com
+    description: Sign in or create your Google Cloud account in the Google Cloud console.
+- action: Read
+  title: Explore DevOps
+  file: lessons/devops.md
+  slug: explore-devops
+- action: Read
+  title: Explore cloud engineering
+  file: lessons/cloud-engineer.md
+  slug: explore-cloud-engineering
+- action: Practice
+  title: Create your GitHub profile README
+  url: https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme
+  description: Create a public repository whose name exactly matches your GitHub username, initialize it with a README, and add a short introduction to the profile README that GitHub displays on your account. Use the same account for your Learn to Cloud verification work.

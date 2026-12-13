@@ -6,29 +6,24 @@ JSON API routes but render HTML templates instead of returning JSON.
 
 from datetime import UTC, datetime
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from learn_to_cloud.core.database import DbSession
 from learn_to_cloud.core.routing import LoginRedirectRoute
+from learn_to_cloud.curriculum.legacy_urls import is_retired_module_slug
 from learn_to_cloud.curriculum.reads import (
-    get_curriculum_catalog,
+    find_lesson_index,
     get_curriculum_overview,
     get_next_phase,
     get_phase_by_slug,
-    get_phase_start_url,
-    get_topic_containing_step,
 )
 from learn_to_cloud.models import User
+from learn_to_cloud.rendering.lesson_navigation import build_next_link
 from learn_to_cloud.rendering.page_content import FAQS
-from learn_to_cloud.rendering.progress import (
-    build_phase_topics,
-    build_progress_dict,
-)
 from learn_to_cloud.rendering.templates import templates
-from learn_to_cloud.rendering.topic_navigation import build_topic_nav
+from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.services.community_service import get_community_page_data
 from learn_to_cloud.services.dashboard_service import get_dashboard_data
 from learn_to_cloud.services.progress_service import fetch_phase_progress
@@ -36,7 +31,6 @@ from learn_to_cloud.services.sessions_service import (
     CurrentAccount,
     OptionalCurrentAccount,
 )
-from learn_to_cloud.services.steps_service import get_valid_completed_steps
 from learn_to_cloud.services.transition_telemetry import (
     build_phase_transition_id,
     is_valid_phase_transition_id,
@@ -59,6 +53,53 @@ def _template_context(user: User | None = None, **kwargs: object) -> dict:
     }
 
 
+def _has_verification(phase: Phase) -> bool:
+    return bool(
+        phase.hands_on_verification and phase.hands_on_verification.requirements
+    )
+
+
+def _next_phase_link(
+    account: User, phase: Phase
+) -> tuple[Phase | None, str | None, str | None]:
+    """Return the next phase, its tracked start URL, and the transition id."""
+    next_phase = get_next_phase(phase.order)
+    if next_phase is None:
+        return None, None, None
+    transition_id = build_phase_transition_id(
+        account.id, source_phase=phase.order, target_phase=next_phase.order
+    )
+    url = (
+        f"/phase/{next_phase.order}?from_phase={phase.order}&transition={transition_id}"
+    )
+    return next_phase, url, transition_id
+
+
+def _started_transition_id(request: Request, account: User, phase: Phase) -> str | None:
+    """Return the transition id when a learner arrives from the previous phase."""
+    source_value = request.query_params.get("from_phase")
+    transition_id = request.query_params.get("transition")
+    if not transition_id or not source_value:
+        return None
+    try:
+        source_phase = int(source_value)
+    except ValueError:
+        return None
+    previous_next_phase = get_next_phase(source_phase)
+    if (
+        previous_next_phase is not None
+        and previous_next_phase.order == phase.order
+        and is_valid_phase_transition_id(
+            transition_id,
+            account.id,
+            source_phase=source_phase,
+            target_phase=phase.order,
+        )
+    ):
+        return transition_id
+    return None
+
+
 @router.get("/", response_class=HTMLResponse, summary="Home page")
 async def home_page(
     request: Request,
@@ -67,13 +108,6 @@ async def home_page(
 ) -> HTMLResponse:
     """Home page with the curriculum index and, when signed in, progress."""
     phases = get_curriculum_overview()
-    verification_phases = {
-        phase.order
-        for phase in phases
-        if (detail := get_phase_by_slug(phase.slug)) is not None
-        and detail.hands_on_verification
-        and detail.hands_on_verification.requirements
-    }
     dashboard = await get_dashboard_data(db, account.id) if account else None
 
     return templates.TemplateResponse(
@@ -82,7 +116,6 @@ async def home_page(
         _template_context(
             user=account,
             phases=phases,
-            verification_phases=verification_phases,
             dashboard=dashboard,
         ),
     )
@@ -116,26 +149,10 @@ async def phase_page(
         )
 
     detail = await fetch_phase_progress(db, account.id, phase)
-    topics = build_phase_topics(phase, detail)
-    has_verification = bool(
-        phase.hands_on_verification and phase.hands_on_verification.requirements
+    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
+        account, phase
     )
-    next_phase = get_next_phase(phase.order)
-    phase_transition_id = (
-        build_phase_transition_id(
-            account.id,
-            source_phase=phase.order,
-            target_phase=next_phase.order,
-        )
-        if next_phase is not None
-        else None
-    )
-    next_phase_start_url = get_phase_start_url(next_phase) if next_phase else None
-    if next_phase_start_url and phase_transition_id:
-        next_phase_start_url = (
-            f"{next_phase_start_url}?from_phase={phase.order}"
-            f"&transition={phase_transition_id}"
-        )
+    started_transition_id = _started_transition_id(request, account, phase)
 
     return templates.TemplateResponse(
         request,
@@ -143,12 +160,15 @@ async def phase_page(
         _template_context(
             user=account,
             phase=phase,
-            topics=topics,
             phase_progress=detail,
-            has_verification=has_verification,
+            has_verification=_has_verification(phase),
             next_phase=next_phase,
             next_phase_start_url=next_phase_start_url,
             phase_transition_id=phase_transition_id,
+            phase_started_transition_id=started_transition_id,
+            source_phase=request.query_params.get("from_phase")
+            if started_transition_id
+            else None,
         ),
     )
 
@@ -188,22 +208,9 @@ async def phase_verification_page(
         account.github_username,
         history_page=history_page,
     )
-    next_phase = get_next_phase(phase.order)
-    phase_transition_id = (
-        build_phase_transition_id(
-            account.id,
-            source_phase=phase.order,
-            target_phase=next_phase.order,
-        )
-        if next_phase is not None
-        else None
+    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
+        account, phase
     )
-    next_phase_start_url = get_phase_start_url(next_phase) if next_phase else None
-    if next_phase_start_url and phase_transition_id:
-        next_phase_start_url = (
-            f"{next_phase_start_url}?from_phase={phase.order}"
-            f"&transition={phase_transition_id}"
-        )
     return templates.TemplateResponse(
         request,
         "pages/verification_phase.html",
@@ -224,108 +231,40 @@ async def phase_verification_page(
 
 
 @router.get(
-    "/phase/{phase_id:int}/{topic_slug}",
-    response_class=HTMLResponse,
-    summary="Topic detail",
+    "/phase/{phase_id:int}/{module_slug}/{lesson_slug}",
+    include_in_schema=False,
 )
-async def topic_page(
-    request: Request,
-    phase_id: int,
-    topic_slug: str,
-    db: DbSession,
-    account: CurrentAccount,
-) -> HTMLResponse:
-    """Single topic with learning steps (requires auth)."""
-    phase_slug = f"phase{phase_id}"
-    phase = get_phase_by_slug(phase_slug)
-    topic = None
-    if phase is not None:
-        topic = next((t for t in phase.topics if t.slug == topic_slug), None)
-
-    if phase is None or topic is None:
+async def legacy_lesson_redirect(
+    request: Request, phase_id: int, module_slug: str, lesson_slug: str
+) -> Response:
+    """Redirect module-scoped lesson URLs to the lesson or its phase."""
+    phase = get_phase_by_slug(f"phase{phase_id}")
+    if phase is None or not is_retired_module_slug(phase_id, module_slug):
         return templates.TemplateResponse(
-            request,
-            "pages/404.html",
-            _template_context(user=account),
-            status_code=404,
+            request, "pages/404.html", _template_context(), status_code=404
         )
-
-    completed_step_uuids = await get_valid_completed_steps(db, account.id, topic)
-    phase_started_transition_id: str | None = None
-    source_phase_value = request.query_params.get("from_phase")
-    transition_id = request.query_params.get("transition")
-    if transition_id and source_phase_value and topic == phase.topics[0]:
-        try:
-            source_phase = int(source_phase_value)
-        except ValueError:
-            source_phase = -1
-        previous_next_phase = get_next_phase(source_phase)
-        if (
-            previous_next_phase is not None
-            and previous_next_phase.order == phase.order
-            and is_valid_phase_transition_id(
-                transition_id,
-                account.id,
-                source_phase=source_phase,
-                target_phase=phase.order,
-            )
-        ):
-            phase_started_transition_id = transition_id
-
-    _, next_topic = build_topic_nav(
-        phase.topics,
-        topic_slug,
-        phase_id,
-        phase.name,
-        has_verification=bool(
-            phase.hands_on_verification and phase.hands_on_verification.requirements
-        ),
-    )
-
-    total_steps = len(topic.learning_steps)
-    progress = (
-        build_progress_dict(len(completed_step_uuids), total_steps)
-        if total_steps > 0
-        else None
-    )
-
-    return templates.TemplateResponse(
-        request,
-        "pages/topic.html",
-        _template_context(
-            user=account,
-            topic=topic,
-            steps=topic.learning_steps,
-            phase=phase,
-            phase_name=phase.name,
-            phase_id=phase.order,
-            has_verification=bool(
-                phase.hands_on_verification and phase.hands_on_verification.requirements
-            ),
-            completed_steps=completed_step_uuids,
-            next_topic=next_topic,
-            progress=progress,
-            phase_started_transition_id=phase_started_transition_id,
-            source_phase=source_phase_value,
-        ),
-    )
+    if find_lesson_index(phase, lesson_slug) is not None:
+        return RedirectResponse(url=f"/phase/{phase_id}/{lesson_slug}", status_code=301)
+    return RedirectResponse(url=f"/phase/{phase_id}", status_code=301)
 
 
 @router.get(
-    "/phase/{phase_id:int}/{topic_slug}/{lesson_slug}",
+    "/phase/{phase_id:int}/{slug}",
     response_class=HTMLResponse,
     summary="Lesson",
 )
 async def lesson_page(
     request: Request,
     phase_id: int,
-    topic_slug: str,
-    lesson_slug: str,
-    db: DbSession,
+    slug: str,
     account: CurrentAccount,
-) -> HTMLResponse:
+) -> Response:
+    """One in-app lesson page; old module URLs redirect to the phase page."""
     phase = get_phase_by_slug(f"phase{phase_id}")
-    if phase is None:
+    index = find_lesson_index(phase, slug) if phase is not None else None
+    if phase is None or index is None:
+        if phase is not None and is_retired_module_slug(phase_id, slug):
+            return RedirectResponse(url=f"/phase/{phase_id}", status_code=301)
         return templates.TemplateResponse(
             request,
             "pages/404.html",
@@ -333,78 +272,19 @@ async def lesson_page(
             status_code=404,
         )
 
-    topic = next((t for t in phase.topics if t.slug == topic_slug), None)
-    if topic is None:
-        return templates.TemplateResponse(
-            request,
-            "pages/404.html",
-            _template_context(user=account),
-            status_code=404,
-        )
-
-    step = next((s for s in topic.learning_steps if s.lesson_slug == lesson_slug), None)
-    if step is None or not step.lesson_markdown:
-        return templates.TemplateResponse(
-            request,
-            "pages/404.html",
-            _template_context(user=account),
-            status_code=404,
-        )
-
-    completed_steps = await get_valid_completed_steps(db, account.id, topic)
-    topic_url = f"/phase/{phase_id}/{topic.slug}"
-    steps = topic.learning_steps
-    index = next(i for i, s in enumerate(steps) if s.uuid == step.uuid)
-    next_step = steps[index + 1] if index + 1 < len(steps) else None
-    if next_step is None:
-        next_url = f"{topic_url}#topic-steps"
-    elif next_step.lesson_markdown and next_step.lesson_slug:
-        next_url = f"{topic_url}/{next_step.lesson_slug}"
-    else:
-        next_url = f"{topic_url}#step-{next_step.uuid}"
     return templates.TemplateResponse(
         request,
         "pages/lesson.html",
         _template_context(
             user=account,
             phase=phase,
-            topic=topic,
-            step=step,
+            lesson=phase.lessons[index],
+            lesson_number=index + 1,
             phase_id=phase_id,
-            completed_steps=completed_steps,
-            topic_url=topic_url,
-            next_step=next_step,
-            next_url=next_url,
+            next_link=build_next_link(
+                phase, index, has_verification=_has_verification(phase)
+            ),
         ),
-    )
-
-
-@router.get(
-    "/lesson/{step_uuid:uuid}",
-    response_class=HTMLResponse,
-    response_model=None,
-    summary="Legacy lesson URL",
-)
-async def legacy_lesson_page(
-    request: Request,
-    step_uuid: UUID,
-    account: CurrentAccount,
-) -> RedirectResponse | HTMLResponse:
-    """Redirect UUID lesson URLs to their canonical slug paths."""
-    result = get_topic_containing_step(step_uuid)
-    if result is None or not result[1].lesson_markdown or not result[1].lesson_slug:
-        return templates.TemplateResponse(
-            request,
-            "pages/404.html",
-            _template_context(user=account),
-            status_code=404,
-        )
-
-    topic, step = result
-    phase_id = get_curriculum_catalog().phase_order_by_step_uuid[step_uuid]
-    return RedirectResponse(
-        url=f"/phase/{phase_id}/{topic.slug}/{step.lesson_slug}",
-        status_code=301,
     )
 
 
@@ -427,18 +307,18 @@ async def account_page(
     )
 
 
-@router.get("/community", response_class=HTMLResponse, summary="Community")
-async def community_page(
+@router.get("/analytics", response_class=HTMLResponse, summary="Analytics")
+async def analytics_page(
     request: Request,
     db: DbSession,
     account: OptionalCurrentAccount,
 ) -> HTMLResponse:
-    """Public community progress, graduates, and curriculum updates."""
+    """Public learner progress, phase activity, and graduates."""
     community = await get_community_page_data(db)
 
     return templates.TemplateResponse(
         request,
-        "pages/community.html",
+        "pages/analytics.html",
         _template_context(
             user=account,
             community=community,
@@ -446,10 +326,11 @@ async def community_page(
     )
 
 
+@router.get("/community", include_in_schema=False)
 @router.get("/stats", include_in_schema=False)
-async def stats_page_redirect() -> RedirectResponse:
-    """Redirect the former stats URL to the community page."""
-    return RedirectResponse(url="/community", status_code=308)
+async def analytics_page_redirect() -> RedirectResponse:
+    """Redirect former analytics URLs."""
+    return RedirectResponse(url="/analytics", status_code=308)
 
 
 @router.get("/faq", response_class=HTMLResponse, summary="FAQ")

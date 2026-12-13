@@ -119,6 +119,9 @@ class VerificationSnapshotSource(StrEnum):
 class LearnerStepCompletion(Base):
     """Record a learner completing a catalog step UUID."""
 
+    # Unused since step checkboxes were removed. Kept so the table survives
+    # the release that stops writing to it; a later migration drops it.
+
     __tablename__ = "learner_step_completions"
 
     user_id: Mapped[int] = mapped_column(

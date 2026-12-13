@@ -1,12 +1,10 @@
 """Unit tests for the curriculum YAML loader.
 
 Tests cover:
-- _validate_topic_payload step ID validation rules
-- _load_topic YAML loading and error handling
+- _validate_lessons_payload lesson slug rules
 - _load_phase directory-based phase loading
 - get_all_phases discovery and sorting
-- get_phase_by_slug / get_topic_by_uuid / get_topic_by_slugs lookups
-- clear_cache invalidation
+- validate_content cross-file checks
 """
 
 from pathlib import Path
@@ -19,8 +17,7 @@ import yaml
 from learn_to_cloud.curriculum.yaml_loader import (
     ContentValidationError,
     _load_phase,
-    _load_topic,
-    _validate_topic_payload,
+    _validate_lessons_payload,
     clear_cache,
     validate_content,
 )
@@ -28,10 +25,9 @@ from learn_to_cloud.curriculum.yaml_loader import (
     get_all_phases_from_yaml as get_all_phases,
 )
 from learn_to_cloud.schemas.curriculum import (
-    LearningStep,
+    Lesson,
     Phase,
     PhaseHandsOnVerificationOverview,
-    Topic,
 )
 
 
@@ -44,241 +40,55 @@ def _clear_content_cache():
 
 
 # ---------------------------------------------------------------------------
-# _validate_topic_payload
+# _validate_lessons_payload
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.unit
-class TestValidateTopicPayload:
+class TestValidateLessonsPayload:
     def test_valid_payload(self):
-        data = {
-            "id": "topic1",
-            "learning_steps": [
-                {"slug": "step-1", "order": 1},
-                {"slug": "step-2", "order": 2},
-            ],
-        }
-        _validate_topic_payload(data, Path("test.yaml"))
+        lessons = [
+            {"title": "Intro", "file": "intro.md", "slug": "intro"},
+            {"title": "Read", "url": "https://example.com"},
+        ]
+        _validate_lessons_payload(lessons, "phase0")
 
-    def test_missing_step_id_raises(self):
-        data = {
-            "id": "topic1",
-            "learning_steps": [{"order": 1}],
-        }
-        with pytest.raises(ContentValidationError, match="Missing learning_steps"):
-            _validate_topic_payload(data, Path("test.yaml"))
+    def test_requires_slug_for_file_lesson(self):
+        lessons = [{"title": "Intro", "file": "intro.md"}]
+        with pytest.raises(ContentValidationError, match="invalid lesson slug"):
+            _validate_lessons_payload(lessons, "phase0")
 
-    def test_empty_step_id_raises(self):
-        data = {
-            "id": "topic1",
-            "learning_steps": [{"slug": "", "order": 1}],
-        }
-        with pytest.raises(ContentValidationError, match="Missing learning_steps"):
-            _validate_topic_payload(data, Path("test.yaml"))
+    def test_rejects_slug_without_file(self):
+        lessons = [{"title": "Read", "slug": "read", "url": "https://x"}]
+        with pytest.raises(ContentValidationError, match="slug requires a file"):
+            _validate_lessons_payload(lessons, "phase0")
 
-    def test_duplicate_step_id_raises(self):
-        data = {
-            "id": "topic1",
-            "learning_steps": [
-                {"slug": "step-1", "order": 1},
-                {"slug": "step-1", "order": 2},
-            ],
-        }
-        with pytest.raises(ContentValidationError, match="Duplicate"):
-            _validate_topic_payload(data, Path("test.yaml"))
+    @pytest.mark.parametrize("slug", ["Uppercase", "two words"])
+    def test_rejects_invalid_slug(self, slug: str):
+        lessons = [{"title": "Intro", "file": "intro.md", "slug": slug}]
+        with pytest.raises(ContentValidationError, match="invalid lesson slug"):
+            _validate_lessons_payload(lessons, "phase0")
 
-    def test_requires_lesson_slug(self):
-        data = {
-            "learning_steps": [{"slug": "step-1", "order": 1, "lesson": "intro.md"}]
-        }
-        with pytest.raises(ContentValidationError, match="lesson_slug"):
-            _validate_topic_payload(data, Path("test.yaml"))
+    def test_rejects_duplicate_slugs(self):
+        lessons = [
+            {"title": "One", "file": "one.md", "slug": "intro"},
+            {"title": "Two", "file": "two.md", "slug": "intro"},
+        ]
+        with pytest.raises(ContentValidationError, match="duplicate"):
+            _validate_lessons_payload(lessons, "phase0")
 
-    @pytest.mark.parametrize("lesson_slug", ["Uppercase", "two words", "x" * 101])
-    def test_rejects_invalid_lesson_slug(self, lesson_slug: str):
-        data = {
-            "learning_steps": [
-                {
-                    "slug": "step-1",
-                    "lesson_slug": lesson_slug,
-                    "lesson": "intro.md",
-                    "order": 1,
-                }
-            ]
-        }
-        with pytest.raises(ContentValidationError, match="Invalid"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-    def test_rejects_duplicate_lesson_slugs(self):
-        data = {
-            "learning_steps": [
-                {"slug": "step-1", "lesson_slug": "intro", "lesson": "one.md"},
-                {"slug": "step-2", "lesson_slug": "intro", "lesson": "two.md"},
-            ]
-        }
-        with pytest.raises(ContentValidationError, match="Duplicate"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-    def test_oversized_step_id_raises(self):
-        data = {
-            "id": "topic1",
-            "learning_steps": [{"slug": "x" * 101, "order": 1}],
-        }
-        with pytest.raises(ContentValidationError, match="max 100"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-    def test_non_list_steps_raises(self):
-        data = {"id": "topic1", "learning_steps": "not-a-list"}
-        with pytest.raises(ContentValidationError, match="must be a list"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-    def test_non_dict_step_raises(self):
-        data = {"id": "topic1", "learning_steps": ["not-a-dict"]}
-        with pytest.raises(ContentValidationError, match="must be a mapping"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-    def test_uses_filename_stem_when_no_topic_id(self):
-        data = {"learning_steps": [{"order": 1}]}
-        with pytest.raises(ContentValidationError, match="test"):
-            _validate_topic_payload(data, Path("test.yaml"))
-
-
-# ---------------------------------------------------------------------------
-# _load_topic
-# ---------------------------------------------------------------------------
-
-
-def _write_lesson_topic(tmp_path: Path, lesson: str, **fields: str) -> None:
-    data = {
-        "uuid": "00000000-0000-0000-0000-000000000001",
-        "slug": "basics",
-        "name": "Basics",
-        "description": "Learn the basics",
-        "learning_steps": [
-            {
-                "uuid": "00000000-0000-0000-0000-000000000002",
-                "slug": "step-intro",
-                "lesson_slug": "intro",
-                "order": 1,
-                "title": "Introduction",
-                "lesson": lesson,
-                **fields,
-            }
-        ],
-    }
-    (tmp_path / "basics.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
-
-
-@pytest.mark.unit
-class TestLoadTopic:
-    def test_missing_file_returns_none(self, tmp_path: Path):
-        assert _load_topic(tmp_path, "nonexistent", order=1) is None
-
-    def test_loads_lesson_markdown(self, tmp_path: Path):
-        lesson_dir = tmp_path / "lessons"
-        lesson_dir.mkdir()
-        (lesson_dir / "intro.md").write_text("# Hello\n", encoding="utf-8")
-        _write_lesson_topic(tmp_path, "lessons/intro.md")
-
-        topic = _load_topic(tmp_path, "basics", order=1, strict=True)
-        assert topic is not None
-        assert topic.learning_steps[0].lesson_markdown == "# Hello\n"
-
-    @pytest.mark.parametrize(
-        "lesson",
-        ["", "../outside.md", "missing.md", "lesson.txt", "empty.md"],
-    )
-    def test_rejects_invalid_lesson_paths(self, tmp_path: Path, lesson: str):
-        (tmp_path / "empty.md").write_text(" \n", encoding="utf-8")
-        _write_lesson_topic(tmp_path, lesson)
-        with pytest.raises(ContentValidationError):
-            _load_topic(tmp_path, "basics", order=1, strict=True)
-
-    def test_rejects_absolute_lesson_path(self, tmp_path: Path):
-        _write_lesson_topic(tmp_path, str(tmp_path / "intro.md"))
-        with pytest.raises(ContentValidationError, match="invalid lesson path"):
-            _load_topic(tmp_path, "basics", order=1, strict=True)
-
-    def test_rejects_lesson_with_url(self, tmp_path: Path):
-        (tmp_path / "intro.md").write_text("# Hello", encoding="utf-8")
-        _write_lesson_topic(tmp_path, "intro.md", url="https://example.com")
-        with pytest.raises(ValueError, match="both a lesson and a URL"):
-            _load_topic(tmp_path, "basics", order=1, strict=True)
-
-    def test_rejects_authored_runtime_markdown(self, tmp_path: Path):
-        _write_lesson_topic(tmp_path, "intro.md", lesson_markdown="not from a file")
+    def test_rejects_authored_markdown(self):
+        lessons = [{"title": "Intro", "markdown": "not from a file"}]
         with pytest.raises(ContentValidationError, match="generated, not authored"):
-            _load_topic(tmp_path, "basics", order=1, strict=True)
+            _validate_lessons_payload(lessons, "phase0")
 
-    def test_valid_yaml_returns_topic(self, tmp_path: Path):
-        topic_file = tmp_path / "basics.yaml"
-        topic_file.write_text(
-            """
-uuid: 00000000-0000-0000-0000-000000000001
-id: phase0-topic1
-slug: basics
-name: Basics
-description: Learn the basics
-learning_steps:
-  - uuid: 00000000-0000-0000-0000-000000000002
-    slug: step-intro
-    order: 0
-    title: Introduction
-"""
-        )
-        topic = _load_topic(tmp_path, "basics", order=1)
-        assert topic is not None
-        assert topic.slug == "basics"
-        assert topic.order == 1  # supplied by caller, not from YAML
-        assert len(topic.learning_steps) == 1
+    def test_non_list_lessons_raises(self):
+        with pytest.raises(ContentValidationError, match="must be a list"):
+            _validate_lessons_payload("nope", "phase0")
 
-    def test_invalid_yaml_returns_none(self, tmp_path: Path):
-        topic_file = tmp_path / "bad.yaml"
-        topic_file.write_text("{invalid yaml: [")
-        assert _load_topic(tmp_path, "bad", order=1) is None
-
-    def test_topic_with_order_field_is_rejected(self, tmp_path: Path):
-        """``order`` in topic YAML must be removed -- it's derived from
-        the slug list position in _phase.yaml (issue #463)."""
-        topic_file = tmp_path / "withorder.yaml"
-        topic_file.write_text(
-            """
-uuid: 00000000-0000-0000-0000-000000000099
-id: phase0-topic99
-slug: withorder
-name: With Order
-description: Has a stale order field
-order: 5
-learning_steps:
-  - uuid: 00000000-0000-0000-0000-0000000000aa
-    slug: s
-    order: 0
-    title: T
-"""
-        )
-        assert _load_topic(tmp_path, "withorder", order=1) is None
-
-    def test_validation_failure_returns_none(self, tmp_path: Path):
-        topic_file = tmp_path / "dup.yaml"
-        topic_file.write_text(
-            """
-uuid: 00000000-0000-0000-0000-000000000010
-id: topic-dup
-slug: dup
-name: Dup
-description: duplicate steps
-learning_steps:
-  - uuid: 00000000-0000-0000-0000-000000000011
-    slug: same-id
-    order: 0
-    title: A
-  - uuid: 00000000-0000-0000-0000-000000000012
-    slug: same-id
-    order: 1
-    title: B
-"""
-        )
-        assert _load_topic(tmp_path, "dup", order=1) is None
+    def test_non_dict_lesson_raises(self):
+        with pytest.raises(ContentValidationError, match="must be a mapping"):
+            _validate_lessons_payload(["nope"], "phase0")
 
 
 # ---------------------------------------------------------------------------
@@ -286,54 +96,93 @@ learning_steps:
 # ---------------------------------------------------------------------------
 
 
+def _write_phase(tmp_path: Path, lessons: list[dict], **fields: object) -> Path:
+    phase_dir = tmp_path / "phase0"
+    phase_dir.mkdir(exist_ok=True)
+    data = {
+        "uuid": "00000000-0000-0000-0000-000000000100",
+        "name": "Foundation",
+        "order": 0,
+        "lessons": lessons,
+        **fields,
+    }
+    (phase_dir / "_phase.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    return phase_dir
+
+
+def _load(tmp_path: Path, *, strict: bool = True) -> Phase | None:
+    with patch(
+        "learn_to_cloud.curriculum.yaml_loader._get_content_dir",
+        autospec=True,
+        return_value=tmp_path,
+    ):
+        return _load_phase("phase0", strict=strict)
+
+
+def _file_lesson(file: str, **fields: str) -> dict:
+    return {"title": "Introduction", "file": file, "slug": "intro", **fields}
+
+
 @pytest.mark.unit
 class TestLoadPhase:
     def test_missing_meta_file_returns_none(self, tmp_path: Path):
-        with patch(
-            "learn_to_cloud.curriculum.yaml_loader._get_content_dir",
-            autospec=True,
-            return_value=tmp_path,
-        ):
-            assert _load_phase("phase99") is None
+        assert _load(tmp_path, strict=False) is None
 
-    def test_valid_phase_loads(self, tmp_path: Path):
-        phase_dir = tmp_path / "phase0"
-        phase_dir.mkdir()
-        (phase_dir / "_phase.yaml").write_text(
-            """
-uuid: 00000000-0000-0000-0000-000000000100
-id: 0
-name: Foundation
-slug: phase0
-description: Foundation phase
-order: 0
-topics:
-  - basics
-"""
+    def test_loads_lessons_in_authored_order(self, tmp_path: Path):
+        phase_dir = _write_phase(
+            tmp_path,
+            [
+                _file_lesson("lessons/intro.md"),
+                {"title": "Read more", "url": "https://example.com"},
+            ],
         )
-        (phase_dir / "basics.yaml").write_text(
-            """
-uuid: 00000000-0000-0000-0000-000000000101
-id: phase0-basics
-slug: basics
-name: Basics
-description: desc
-learning_steps:
-  - uuid: 00000000-0000-0000-0000-000000000102
-    slug: step-1
-    order: 0
-    title: First step
-"""
-        )
-        with patch(
-            "learn_to_cloud.curriculum.yaml_loader._get_content_dir",
-            autospec=True,
-            return_value=tmp_path,
-        ):
-            phase = _load_phase("phase0")
+        (phase_dir / "lessons").mkdir()
+        (phase_dir / "lessons" / "intro.md").write_text("# Hello\n", encoding="utf-8")
+
+        phase = _load(tmp_path)
         assert phase is not None
-        assert phase.order == 0
-        assert len(phase.topics) == 1
+        assert phase.slug == "phase0"
+        assert [lesson.title for lesson in phase.lessons] == [
+            "Introduction",
+            "Read more",
+        ]
+        assert phase.lessons[0].markdown == "# Hello\n"
+        assert phase.lessons[0].has_page
+        assert not phase.lessons[1].has_page
+
+    @pytest.mark.parametrize(
+        "file",
+        ["", "../outside.md", "missing.md", "lesson.txt", "empty.md"],
+    )
+    def test_rejects_invalid_lesson_files(self, tmp_path: Path, file: str):
+        phase_dir = _write_phase(tmp_path, [_file_lesson(file)])
+        (phase_dir / "empty.md").write_text(" \n", encoding="utf-8")
+        with pytest.raises(ContentValidationError):
+            _load(tmp_path)
+
+    def test_rejects_absolute_lesson_file(self, tmp_path: Path):
+        _write_phase(tmp_path, [_file_lesson(str(tmp_path / "intro.md"))])
+        with pytest.raises(ContentValidationError, match="invalid lesson file"):
+            _load(tmp_path)
+
+    def test_rejects_lesson_with_file_and_url(self, tmp_path: Path):
+        phase_dir = _write_phase(
+            tmp_path, [_file_lesson("intro.md", url="https://example.com")]
+        )
+        (phase_dir / "intro.md").write_text("# Hello", encoding="utf-8")
+        with pytest.raises(ValueError, match="both a file and a URL"):
+            _load(tmp_path)
+
+    def test_rejects_retired_modules_key(self, tmp_path: Path):
+        _write_phase(tmp_path, [], modules=["basics"])
+        with pytest.raises(ContentValidationError, match="replace 'modules'"):
+            _load(tmp_path)
+        assert _load(tmp_path, strict=False) is None
+
+    def test_invalid_yaml_returns_none(self, tmp_path: Path):
+        (tmp_path / "phase0").mkdir()
+        (tmp_path / "phase0" / "_phase.yaml").write_text("{invalid yaml: [")
+        assert _load(tmp_path, strict=False) is None
 
 
 # ---------------------------------------------------------------------------
@@ -364,11 +213,10 @@ class TestGetAllPhases:
 
     def test_phase3_postgresql_tutorial_links_sample_database(self):
         phase3 = next(phase for phase in get_all_phases() if phase.slug == "phase3")
-        topic = next(t for t in phase3.topics if t.slug == "databases")
         step = next(
-            step
-            for step in topic.learning_steps
-            if step.slug == "phase3-topic3-watch-postgresql-tutorial-for-beginners"
+            lesson
+            for lesson in phase3.lessons
+            if lesson.title == "PostgreSQL Tutorial for Beginners"
         )
 
         assert "https://neon.com/postgresql/getting-started/sample-database" in (
@@ -380,11 +228,10 @@ class TestGetAllPhases:
 
     def test_phase5_aws_observability_link_uses_current_adot_guide(self):
         phase5 = next(phase for phase in get_all_phases() if phase.slug == "phase5")
-        topic = next(t for t in phase5.topics if t.slug == "monitoring-observability")
         step = next(
-            step
-            for step in topic.learning_steps
-            if step.slug == "phase5-topic5-practice-export-telemetry-cloud-provider"
+            lesson
+            for lesson in phase5.lessons
+            if lesson.title == "Export Telemetry to Your Cloud Provider"
         )
         aws_option = next(option for option in step.options if option.provider == "aws")
 
@@ -427,20 +274,16 @@ class TestValidateContent:
     def _build_phase(
         self,
         *,
-        slug: str = "phase0",
         phase_uuid: str = "00000000-0000-0000-0000-000000000001",
-        topics: list | None = None,
-        topic_slugs: list[str] | None = None,
+        lessons: list[Lesson] | None = None,
         requirements: list | None = None,
     ):
-
         return Phase(
             uuid=UUID(phase_uuid),
-            name=slug,
-            slug=slug,
+            name="phase0",
+            slug="phase0",
             order=0,
-            topics=topics or [],
-            topic_slugs=topic_slugs or [],
+            lessons=lessons or [Lesson(title="Read", url="https://example.com")],
             hands_on_verification=(
                 PhaseHandsOnVerificationOverview(requirements=requirements)
                 if requirements is not None
@@ -448,33 +291,8 @@ class TestValidateContent:
             ),
         )
 
-    def _build_topic(
-        self,
-        *,
-        slug: str = "topic1",
-        topic_uuid: str = "00000000-0000-0000-0000-000000000010",
-        learning_steps: list | None = None,
-    ):
-
-        return Topic(
-            uuid=UUID(topic_uuid),
-            slug=slug,
-            name=slug,
-            description="",
-            order=0,
-            learning_steps=learning_steps
-            or [
-                LearningStep(
-                    uuid=UUID("00000000-0000-0000-0000-000000000020"),
-                    slug="step-1",
-                    order=0,
-                ),
-            ],
-        )
-
     def test_returns_empty_list_when_no_violations(self):
-
-        phase = self._build_phase(topics=[self._build_topic()], topic_slugs=["topic1"])
+        phase = self._build_phase()
         with patch(
             "learn_to_cloud.curriculum.yaml_loader.get_all_phases_from_yaml",
             autospec=True,
@@ -482,61 +300,26 @@ class TestValidateContent:
         ):
             assert validate_content() == []
 
-    def test_detects_duplicate_uuid_across_entities(self):
-
-        # Same UUID used for a topic and one of its steps.
-        shared = "00000000-0000-0000-0000-deadbeef0001"
-        topic = self._build_topic(
-            topic_uuid=shared,
-            learning_steps=[
-                LearningStep(uuid=UUID(shared), slug="step-1", order=0),
-            ],
-        )
-        phase = self._build_phase(topics=[topic], topic_slugs=["topic1"])
-        with patch(
-            "learn_to_cloud.curriculum.yaml_loader.get_all_phases_from_yaml",
-            autospec=True,
-            return_value=(phase,),
-        ):
-            errors = validate_content()
+    def test_detects_duplicate_phase_uuid(self):
+        phases = (self._build_phase(), self._build_phase())
+        errors = validate_content(phases)
         assert any("Duplicate uuid" in e for e in errors)
 
-    def test_detects_topic_slug_count_mismatch(self):
+    @pytest.mark.parametrize(
+        ("second_slug", "expected"),
+        [
+            ("intro", "duplicate lesson slug 'intro'"),
+            ("prepare-to-learn", "retired module slug"),
+            ("outro", None),
+        ],
+    )
+    def test_lesson_slugs_must_not_clash(self, second_slug, expected):
+        def page(slug: str) -> Lesson:
+            return Lesson(title="Page", file="p.md", slug=slug, markdown="#")
 
-        # phase declares two topics in YAML but only one loaded.
-        phase = self._build_phase(
-            topics=[self._build_topic()],
-            topic_slugs=["topic1", "missing-topic"],
-        )
-        with patch(
-            "learn_to_cloud.curriculum.yaml_loader.get_all_phases_from_yaml",
-            autospec=True,
-            return_value=(phase,),
-        ):
-            errors = validate_content()
-        assert any("expected 2 topics" in e for e in errors)
-
-    def test_detects_duplicate_step_order_within_topic(self):
-
-        topic = self._build_topic(
-            learning_steps=[
-                LearningStep(
-                    uuid=UUID("00000000-0000-0000-0000-000000000030"),
-                    slug="step-a",
-                    order=1,
-                ),
-                LearningStep(
-                    uuid=UUID("00000000-0000-0000-0000-000000000031"),
-                    slug="step-b",
-                    order=1,
-                ),
-            ],
-        )
-        phase = self._build_phase(topics=[topic], topic_slugs=["topic1"])
-        with patch(
-            "learn_to_cloud.curriculum.yaml_loader.get_all_phases_from_yaml",
-            autospec=True,
-            return_value=(phase,),
-        ):
-            errors = validate_content()
-        assert any("order=1" in e for e in errors)
+        phase = self._build_phase(lessons=[page("intro"), page(second_slug)])
+        errors = validate_content((phase,))
+        if expected is None:
+            assert errors == []
+        else:
+            assert any(expected in e for e in errors)

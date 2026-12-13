@@ -12,7 +12,7 @@ The artifact is:
 - **Canonical**: object keys are sorted, so key ordering never depends
   on dict insertion order or field-declaration order drifting. Array
   element order is left untouched -- it carries curriculum meaning
-  (phase/topic/step order, requirement declaration order) that
+  (phase/lesson order, requirement declaration order) that
   alphabetizing would destroy.
 - **Deterministic**: compiling the same YAML twice produces
   byte-identical output. CI regenerates the artifact and diffs it
@@ -23,6 +23,8 @@ The artifact is:
   by curriculum maintainers in ``curriculum.meta.yaml`` -- it may repeat
   while content is unchanged, must never decrease, and must strictly
   increase whenever content changes (see ``_check_version_policy``);
+  ``updated_on`` is the authored "last updated" date shown to learners;
+  it must never move backwards;
   ``content_hash`` is a SHA-256 over the canonical payload (everything
   except the hash field itself), letting any consumer verify the
   artifact wasn't corrupted or hand-edited.
@@ -36,6 +38,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +53,7 @@ from learn_to_cloud.schemas.curriculum import Phase
 
 #: Shape of the compiled artifact. Bump when the top-level JSON structure
 #: changes in a way that requires readers (CurriculumCatalog) to change.
-ARTIFACT_SCHEMA_VERSION = 1
+ARTIFACT_SCHEMA_VERSION = 2
 
 ARTIFACT_FILENAME = "curriculum.json"
 META_FILENAME = "curriculum.meta.yaml"
@@ -60,8 +63,8 @@ class ContentCompileError(Exception):
     """Raised when the curriculum cannot be compiled into an artifact."""
 
 
-def _read_curriculum_version(content_root: Path) -> int:
-    """Read the authored version from ``curriculum.meta.yaml``."""
+def _read_curriculum_meta(content_root: Path) -> tuple[int, date]:
+    """Read the authored version and updated date from ``curriculum.meta.yaml``."""
     meta_file = content_root / META_FILENAME
     if not meta_file.exists():
         raise ContentCompileError(f"missing curriculum metadata file: {meta_file}")
@@ -79,12 +82,18 @@ def _read_curriculum_version(content_root: Path) -> int:
             f"{meta_file}: curriculum_version must be a positive integer, "
             f"got {version!r}"
         )
-    return version
+
+    updated = data.get("updated")
+    if not isinstance(updated, date) or isinstance(updated, datetime):
+        raise ContentCompileError(
+            f"{meta_file}: updated must be a YYYY-MM-DD date, got {updated!r}"
+        )
+    return version, updated
 
 
 def _content_without_version_and_hash(payload: dict[str, Any]) -> dict[str, Any]:
-    """Strip the two fields that don't count as "content" for version policy."""
-    excluded = ("curriculum_version", "content_hash")
+    """Strip the fields that don't count as "content" for version policy."""
+    excluded = ("curriculum_version", "content_hash", "updated_on")
     return {k: v for k, v in payload.items() if k not in excluded}
 
 
@@ -96,7 +105,7 @@ def _check_version_policy(
     """Enforce the curriculum_version policy against a previous artifact.
 
     - A missing previous artifact (first-ever compile) always passes.
-    - A version decrease always fails.
+    - A version decrease or an earlier ``updated_on`` date always fails.
     - An unchanged version is only allowed if the content (everything
       but ``curriculum_version``/``content_hash``) is unchanged too --
       a content change requires a strictly higher version.
@@ -117,6 +126,14 @@ def _check_version_policy(
         raise ContentCompileError(
             f"curriculum_version must not decrease: previous artifact has "
             f"{previous_version}, authored metadata has {new_version}."
+        )
+
+    previous_updated_on = previous_payload.get("updated_on")
+    new_updated_on = new_payload_without_hash["updated_on"]
+    if isinstance(previous_updated_on, str) and new_updated_on < previous_updated_on:
+        raise ContentCompileError(
+            f"updated must not move backwards: previous artifact has "
+            f"{previous_updated_on}, authored metadata has {new_updated_on}."
         )
 
     if new_version == previous_version:
@@ -147,7 +164,7 @@ def compute_content_hash(payload_without_hash: dict[str, Any]) -> str:
 
 
 def _build_payload(
-    phases: tuple[Phase, ...], curriculum_version: int
+    phases: tuple[Phase, ...], curriculum_version: int, updated_on: date
 ) -> dict[str, Any]:
     """Build the artifact payload (without ``content_hash``) from loaded phases.
 
@@ -159,6 +176,7 @@ def _build_payload(
     return {
         "artifact_schema_version": ARTIFACT_SCHEMA_VERSION,
         "curriculum_version": curriculum_version,
+        "updated_on": updated_on.isoformat(),
         "phases": [phase.model_dump(mode="json") for phase in phases],
     }
 
@@ -182,7 +200,7 @@ def compile_curriculum_artifact(
     drift-detection diff relies on -- stays idempotent.
     """
     content_root = get_content_root_dir()
-    curriculum_version = _read_curriculum_version(content_root)
+    curriculum_version, updated_on = _read_curriculum_meta(content_root)
 
     phases = get_all_phases_from_yaml_strict()
     if not phases:
@@ -193,7 +211,7 @@ def compile_curriculum_artifact(
         joined = "\n  - ".join(errors)
         raise ContentCompileError(f"curriculum validation failed:\n  - {joined}")
 
-    payload_without_hash = _build_payload(phases, curriculum_version)
+    payload_without_hash = _build_payload(phases, curriculum_version, updated_on)
 
     if previous_artifact_path is not None:
         _check_version_policy(

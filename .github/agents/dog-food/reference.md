@@ -23,14 +23,14 @@ rendered, not the full definition of working.
 | Account | `/account` | Navigation, main content, account settings |
 | Phase verification | `/verifications/phase/{N}` | Requirement cards and attempt history |
 | Phase 0 | `/phase/0` | Navigation, main content, no server error |
-| Phase 1 | `/phase/1` | Navigation, main content, topic links |
+| Phase 1 | `/phase/1` | Navigation, lesson list, lesson links |
 | Phase 2 | `/phase/2` | Navigation, main content, no server error |
 | Phase 3 | `/phase/3` | Navigation, main content, no server error |
 | Phase 4 | `/phase/4` | Navigation, main content, no server error |
 | Phase 5 | `/phase/5` | Navigation, main content, no server error |
 | Phase 6 | `/phase/6` | Navigation, main content, no server error |
 | Phase 7 | `/phase/7` | Navigation, main content, no server error |
-| First topic | First `/phase/1/*` link | Learning steps and checkboxes |
+| First lesson | First `/phase/1/*` link | Lesson content and next link |
 
 ## Authentication response contract
 
@@ -127,7 +127,7 @@ that don't say what to do next, flows that made you guess.
 |------|-----------|--------|
 | Public pages | which ones | clean / see defect N |
 | Authenticated pages | which ones | clean / see defect N |
-| Interactions | dark mode, step toggle, ... | clean / see defect N |
+| Interactions | dark mode, provider tabs, ... | clean / see defect N |
 | Submission | phase + requirement | passed / failed / timed out |
 
 **Not exercised:** everything you did not reach, and why.

@@ -4,7 +4,16 @@
 {% block title %}{{ phase.name }} - Learn to Cloud{% endblock %}
 
 {% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-14">
+{% if phase_started_transition_id %}
+<span
+    class="hidden"
+    data-telemetry-view-event="next_phase_started"
+    data-telemetry-phase="{{ source_phase }}"
+    data-telemetry-next-phase="{{ phase.order }}"
+    data-telemetry-transition-id="{{ phase_started_transition_id }}"
+></span>
+{% endif %}
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
 <div class="min-w-0">
 <header>
     <p class="eyebrow">Phase {{ phase.order }}{% if not phase.required_for_graduation %} &middot; Optional{% endif %}</p>
@@ -12,66 +21,34 @@
     <div class="phase-description mt-6 max-w-2xl text-base leading-7 text-gray-700 dark:text-gray-300 [&>p]:m-0">{{ phase.description | md | safe }}</div>
 </header>
 
-<section class="mt-12" aria-labelledby="topics-heading">
-    <h2 id="topics-heading" class="section-title">Contents</h2>
-
-    {% if topics or has_verification %}
-    <ol class="mt-6 space-y-2">
-        {% for topic in topics %}
-        <li>
-            <a href="/phase/{{ phase.order }}/{{ topic.slug }}" class="group flex items-baseline gap-4 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                <span class="index-number">{{ phase.order }}.{{ loop.index }}</span>
-                <span class="min-w-0 flex-1 break-words text-gray-950 underline-offset-4 group-hover:underline dark:text-gray-50">{{ topic.name }}</span>
-                {% if topic.progress %}
-                <span class="shrink-0 font-mono text-xs {% if topic.progress.completed == topic.progress.total and topic.progress.total > 0 %}text-green-700 dark:text-green-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
-                    {% if topic.progress.completed == topic.progress.total and topic.progress.total > 0 %}
-                    Complete
-                    {% else %}
-                    {{ topic.progress.completed }}/{{ topic.progress.total }} steps
-                    {% endif %}
-                </span>
-                {% endif %}
-            </a>
-        </li>
+{% if phase.lessons %}
+<section class="mt-12" aria-labelledby="lessons-heading">
+    <h2 id="lessons-heading" class="section-title">Lessons</h2>
+    <div class="mt-4">
+        {% for lesson in phase.lessons %}
+        {% set lesson_number = loop.index %}
+        {% include "partials/lesson_item.html" %}
         {% endfor %}
-        {% if has_verification %}
-        {% set verification = phase_progress.verification %}
-        <li id="verification-section">
-            <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                <span class="index-number">{{ phase.order }}.{{ topics | length + 1 }}</span>
-                <span class="min-w-0 flex-1 break-words text-gray-950 underline-offset-4 group-hover:underline dark:text-gray-50">Verification</span>
-                <span class="shrink-0 font-mono text-xs {% if verification.is_complete %}text-green-700 dark:text-green-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
-                    {% if verification.is_complete %}Complete{% else %}{{ verification.requirements_verified }}/{{ verification.requirements_required }} verified{% endif %}
-                </span>
-            </a>
-        </li>
-        {% endif %}
-    </ol>
-    {% else %}
-    <p class="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300">Topics for this phase are being prepared.</p>
-    {% endif %}
+    </div>
 </section>
+{% elif not has_verification %}
+<p class="mt-12 text-sm leading-6 text-gray-600 dark:text-gray-300">Lessons for this phase are being prepared.</p>
+{% endif %}
+
+{% if has_verification %}
+{% set verification = phase_progress.verification %}
+<section id="verification-section" class="mt-12 scroll-mt-8" aria-label="Verification">
+    <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+        <span class="section-title min-w-0 flex-1 break-words underline-offset-4 group-hover:underline">Verification</span>
+        <span class="shrink-0 font-mono text-xs {% if verification.is_complete %}text-green-700 dark:text-green-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
+            {% if verification.is_complete %}Complete{% else %}{{ verification.requirements_verified }}/{{ verification.requirements_required }} verified{% endif %}
+        </span>
+    </a>
+</section>
+{% endif %}
 
 {% if phase_progress and phase_progress.status == 'completed' %}
 {% include "partials/phase_complete_next.html" %}
-{% else %}
-{% set next_topic = namespace(item=none) %}
-{% for topic in topics %}
-{% if next_topic.item is none and (not topic.progress or topic.progress.completed < topic.progress.total) %}
-{% set next_topic.item = topic %}
-{% endif %}
-{% endfor %}
-{% if next_topic.item or has_verification %}
-<p class="mt-12 text-base text-gray-600 dark:text-gray-400">
-    Next:
-    {% if next_topic.item %}
-    <a href="/phase/{{ phase.order }}/{{ next_topic.item.slug }}" class="quiet-link break-words">{{ next_topic.item.name }}</a>
-    {% else %}
-    <a href="/verifications/phase/{{ phase.order }}" class="quiet-link">Verification</a>
-    {% endif %}
-    <span aria-hidden="true" class="text-gray-400">&rarr;</span>
-</p>
-{% endif %}
 {% endif %}
 </div>
 {% include "partials/sidebar.html" %}

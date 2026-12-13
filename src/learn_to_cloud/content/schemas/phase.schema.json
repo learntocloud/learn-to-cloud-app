@@ -360,13 +360,75 @@
       "title": "JournalApiVerifierRequirement",
       "type": "object"
     },
-    "LearningStep": {
-      "description": "A learning step within a topic.",
+    "Lesson": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "not": {
+              "required": [
+                "slug"
+              ]
+            }
+          },
+          "if": {
+            "required": [
+              "file"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "description"
+                  ]
+                },
+                {
+                  "required": [
+                    "code"
+                  ]
+                },
+                {
+                  "required": [
+                    "options"
+                  ]
+                },
+                {
+                  "required": [
+                    "checklist"
+                  ]
+                },
+                {
+                  "required": [
+                    "tips"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "slug": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        }
+      ],
+      "description": "A lesson in a phase: an in-app Markdown page or an inline resource.",
       "properties": {
         "action": {
           "anyOf": [
             {
-              "$ref": "#/$defs/StepAction"
+              "$ref": "#/$defs/LessonAction"
             },
             {
               "type": "null"
@@ -405,9 +467,11 @@
           "default": null,
           "title": "Description"
         },
-        "done_when": {
+        "file": {
           "anyOf": [
             {
+              "minLength": 1,
+              "pattern": "\\.[mM][dD]$",
               "type": "string"
             },
             {
@@ -415,33 +479,16 @@
             }
           ],
           "default": null,
-          "title": "Done When"
+          "title": "File"
         },
-        "lesson": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Lesson"
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ProviderOption"
+          },
+          "title": "Options",
+          "type": "array"
         },
-        "lesson_markdown": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Lesson Markdown"
-        },
-        "lesson_slug": {
+        "slug": {
           "anyOf": [
             {
               "maxLength": 100,
@@ -453,22 +500,7 @@
             }
           ],
           "default": null,
-          "title": "Lesson Slug"
-        },
-        "options": {
-          "items": {
-            "$ref": "#/$defs/ProviderOption"
-          },
-          "title": "Options",
-          "type": "array"
-        },
-        "order": {
-          "title": "Order",
-          "type": "integer"
-        },
-        "slug": {
-          "title": "Slug",
-          "type": "string"
+          "title": "Slug"
         },
         "tips": {
           "items": {
@@ -478,16 +510,9 @@
           "type": "array"
         },
         "title": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Title"
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
         },
         "url": {
           "anyOf": [
@@ -500,20 +525,36 @@
           ],
           "default": null,
           "title": "Url"
-        },
-        "uuid": {
-          "format": "uuid",
-          "title": "Uuid",
-          "type": "string"
         }
       },
       "required": [
-        "uuid",
-        "slug",
-        "order"
+        "title"
       ],
-      "title": "LearningStep",
+      "title": "Lesson",
       "type": "object"
+    },
+    "LessonAction": {
+      "description": "Categorical action label for a lesson.\n\nAuthored in YAML as ``action: Practice``. The validator also accepts\nthe legacy ``'Practice:'`` form and normalizes both to the lowercase\nenum value at load time.",
+      "enum": [
+        "build",
+        "explore",
+        "note",
+        "practice",
+        "read",
+        "reflect",
+        "review",
+        "watch",
+        "Build",
+        "Explore",
+        "Note",
+        "Practice",
+        "Read",
+        "Reflect",
+        "Review",
+        "Watch"
+      ],
+      "title": "LessonAction",
+      "type": "string"
     },
     "NetworkingTokenConfig": {
       "additionalProperties": false,
@@ -694,7 +735,7 @@
       "type": "object"
     },
     "ProviderOption": {
-      "description": "Cloud provider or platform-specific option for a learning step.",
+      "description": "Cloud provider or platform-specific option for a lesson.",
       "properties": {
         "description": {
           "anyOf": [
@@ -841,21 +882,6 @@
       "title": "SecurityScanningRequirement",
       "type": "object"
     },
-    "StepAction": {
-      "description": "Categorical action label for a learning step.\n\nDrives the action label in the step UI. Authored in YAML as\n``action: 'Practice:'`` (capitalized, trailing colon) for readability;\nthe schema validator normalizes to the lowercase enum value at load\ntime. The trailing colon is purely a YAML-author affordance and\nnever reaches the rendered UI.",
-      "enum": [
-        "build",
-        "explore",
-        "note",
-        "practice",
-        "read",
-        "reflect",
-        "review",
-        "watch"
-      ],
-      "title": "StepAction",
-      "type": "string"
-    },
     "TimeEstimate": {
       "description": "A deliberately broad estimate for self-paced curriculum work.",
       "properties": {
@@ -878,7 +904,7 @@
       "type": "object"
     },
     "TipItem": {
-      "description": "A tip, note, or warning callout for a learning step.",
+      "description": "A tip, note, or warning callout for a lesson.",
       "properties": {
         "text": {
           "title": "Text",
@@ -896,7 +922,7 @@
       "type": "object"
     },
     "TipType": {
-      "description": "Categorical type for a callout/tip attached to a learning step.",
+      "description": "Categorical type for a callout/tip attached to a lesson.",
       "enum": [
         "tip",
         "note",
@@ -905,49 +931,6 @@
       ],
       "title": "TipType",
       "type": "string"
-    },
-    "Topic": {
-      "description": "A topic within a phase.\n\nDisplay order is determined by the topic's position in the parent\nphase's ``topics:`` slug list (in ``_phase.yaml``); the loader\ninjects ``order`` based on that position. Topic YAML files do not\ncarry an ``order`` field -- two sources of truth would inevitably\ndrift (issue #463).",
-      "properties": {
-        "description": {
-          "title": "Description",
-          "type": "string"
-        },
-        "learning_steps": {
-          "items": {
-            "$ref": "#/$defs/LearningStep"
-          },
-          "title": "Learning Steps",
-          "type": "array"
-        },
-        "name": {
-          "title": "Name",
-          "type": "string"
-        },
-        "order": {
-          "title": "Order",
-          "type": "integer"
-        },
-        "slug": {
-          "title": "Slug",
-          "type": "string"
-        },
-        "uuid": {
-          "format": "uuid",
-          "title": "Uuid",
-          "type": "string"
-        }
-      },
-      "required": [
-        "uuid",
-        "slug",
-        "name",
-        "description",
-        "order",
-        "learning_steps"
-      ],
-      "title": "Topic",
-      "type": "object"
     }
   },
   "description": "A phase in the curriculum.\n\nPhases use ``slug`` (e.g. ``\"phase0\"``) and ``order`` (int ``0..7``)\nas their human keys. The slug is what shows up in URLs and is the\nprimary lookup key; ``order`` drives display ordering and is also\nused in URL paths today (``/phase/{order}``).",
@@ -984,6 +967,13 @@
       ],
       "default": null
     },
+    "lessons": {
+      "items": {
+        "$ref": "#/$defs/Lesson"
+      },
+      "title": "Lessons",
+      "type": "array"
+    },
     "name": {
       "title": "Name",
       "type": "string"
@@ -1018,20 +1008,6 @@
     "slug": {
       "title": "Slug",
       "type": "string"
-    },
-    "topic_slugs": {
-      "items": {
-        "type": "string"
-      },
-      "title": "Topic Slugs",
-      "type": "array"
-    },
-    "topics": {
-      "items": {
-        "$ref": "#/$defs/Topic"
-      },
-      "title": "Topics",
-      "type": "array"
     },
     "uuid": {
       "format": "uuid",

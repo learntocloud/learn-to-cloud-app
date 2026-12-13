@@ -7,14 +7,9 @@ or mocking is needed -- every function here is synchronous.
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
-from learn_to_cloud.curriculum.reads import (
-    get_phase_by_slug,
-    get_topic_containing_step,
-)
+from learn_to_cloud.curriculum.reads import find_lesson_index, get_phase_by_slug
 
 pytestmark = pytest.mark.unit
 
@@ -24,6 +19,18 @@ class TestGetPhaseBySlug:
         assert get_phase_by_slug("not-a-real-phase") is None
 
 
-class TestGetTopicContainingStep:
-    def test_unknown_step_uuid_returns_none(self):
-        assert get_topic_containing_step(uuid4()) is None
+class TestFindLessonIndex:
+    def test_finds_lesson_page_by_slug(self):
+        phase = get_phase_by_slug("phase1")
+        assert phase is not None
+        index, slug = next(
+            (i, lesson.slug)
+            for i, lesson in enumerate(phase.lessons)
+            if lesson.slug is not None
+        )
+        assert find_lesson_index(phase, slug) == index
+
+    def test_unknown_slug_returns_none(self):
+        phase = get_phase_by_slug("phase1")
+        assert phase is not None
+        assert find_lesson_index(phase, "not-a-real-lesson") is None

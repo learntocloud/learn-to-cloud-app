@@ -23,7 +23,8 @@ import yaml
 from pydantic import ValidationError
 
 from learn_to_cloud.core.config import get_worker_settings
-from learn_to_cloud.schemas.curriculum import Phase, Topic
+from learn_to_cloud.curriculum.legacy_urls import is_retired_module_slug
+from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
 
 logger = logging.getLogger(__name__)
@@ -33,58 +34,61 @@ class ContentValidationError(Exception):
     """Raised when content YAML fails structural validation."""
 
 
-def _validate_topic_payload(data: dict, topic_file: Path) -> None:
-    """Validate topic payload learning step slugs are explicit and unique."""
-    topic_name = topic_file.stem
-    steps = data.get("learning_steps", [])
-    if not isinstance(steps, list):
-        raise ContentValidationError("learning_steps must be a list")
+def _validate_lessons_payload(lessons: object, phase_slug: str) -> None:
+    """Validate that lesson slugs exist only on file lessons and are unique."""
+    if not isinstance(lessons, list):
+        raise ContentValidationError(f"phase '{phase_slug}': lessons must be a list")
 
-    seen: set[str] = set()
-    seen_lesson_slugs: set[str] = set()
-    for step in steps:
-        if not isinstance(step, dict):
-            raise ContentValidationError("Each learning step must be a mapping")
+    seen_slugs: set[str] = set()
+    for lesson in lessons:
+        if not isinstance(lesson, dict):
+            raise ContentValidationError(
+                f"phase '{phase_slug}': each lesson must be a mapping"
+            )
+        if "markdown" in lesson:
+            raise ContentValidationError(
+                f"phase '{phase_slug}': markdown is generated, not authored"
+            )
+        slug = lesson.get("slug")
+        if "file" not in lesson:
+            if slug is not None:
+                raise ContentValidationError(
+                    f"phase '{phase_slug}': lesson slug requires a file"
+                )
+            continue
+        if not isinstance(slug, str) or not re.fullmatch(
+            r"[a-z0-9]+(?:-[a-z0-9]+)*", slug
+        ):
+            raise ContentValidationError(
+                f"phase '{phase_slug}': invalid lesson slug {slug!r}"
+            )
+        if slug in seen_slugs:
+            raise ContentValidationError(
+                f"phase '{phase_slug}': duplicate lesson slug '{slug}'"
+            )
+        seen_slugs.add(slug)
 
-        step_slug = str(step.get("slug", "")).strip()
-        if not step_slug:
-            raise ContentValidationError(
-                f"Missing learning_steps[].slug in topic '{topic_name}'"
-            )
-        if len(step_slug) > 100:
-            raise ContentValidationError(
-                f"learning_steps[].slug '{step_slug[:60]}...' is "
-                f"{len(step_slug)} chars (max 100) in topic '{topic_name}'"
-            )
-        if step_slug in seen:
-            raise ContentValidationError(
-                f"Duplicate learning_steps[].slug '{step_slug}' in topic '{topic_name}'"
-            )
-        seen.add(step_slug)
 
-        lesson_slug = step.get("lesson_slug")
-        if "lesson" in step:
-            if not isinstance(lesson_slug, str) or not lesson_slug.strip():
-                raise ContentValidationError(
-                    f"Missing learning_steps[].lesson_slug in topic '{topic_name}'"
-                )
-            if len(lesson_slug) > 100 or not re.fullmatch(
-                r"[a-z0-9]+(?:-[a-z0-9]+)*", lesson_slug
-            ):
-                raise ContentValidationError(
-                    f"Invalid learning_steps[].lesson_slug '{lesson_slug}' "
-                    f"in topic '{topic_name}'"
-                )
-            if lesson_slug in seen_lesson_slugs:
-                raise ContentValidationError(
-                    f"Duplicate learning_steps[].lesson_slug '{lesson_slug}' "
-                    f"in topic '{topic_name}'"
-                )
-            seen_lesson_slugs.add(lesson_slug)
-        elif lesson_slug is not None:
-            raise ContentValidationError(
-                f"learning_steps[].lesson_slug requires lesson in topic '{topic_name}'"
-            )
+def _read_lesson_markdown(phase_file: Path, file: object) -> str:
+    """Read one lesson's Markdown file, relative to its phase directory."""
+    if not isinstance(file, str) or not file.strip():
+        raise ContentValidationError(f"{phase_file}: file must be a non-empty path")
+    path = Path(file)
+    if path.is_absolute() or path.suffix.lower() != ".md":
+        raise ContentValidationError(f"{phase_file}: invalid lesson file {file!r}")
+    phase_dir = phase_file.parent.resolve()
+    resolved = (phase_dir / path).resolve()
+    if not resolved.is_relative_to(phase_dir):
+        raise ContentValidationError(f"{phase_file}: lesson file escapes its phase")
+    try:
+        markdown = resolved.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ContentValidationError(
+            f"{phase_file}: cannot read lesson file {file!r}: {exc}"
+        ) from exc
+    if not markdown.strip():
+        raise ContentValidationError(f"{phase_file}: lesson file {file!r} is empty")
+    return markdown
 
 
 def _get_content_dir() -> Path:
@@ -103,87 +107,6 @@ def get_content_root_dir() -> Path:
     ``curriculum.json`` next to ``phases/`` and ``schemas/``.
     """
     return _get_content_dir().parent
-
-
-def _build_topic(topic_file: Path, *, order: int) -> Topic:
-    """Parse and validate one topic YAML file into a ``Topic``."""
-    with open(topic_file, encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    if isinstance(data, dict) and "order" in data:
-        raise ContentValidationError(
-            f"topic {topic_file.name}: 'order' field is no longer allowed. "
-            "Topic order is derived from the position in _phase.yaml's "
-            "'topics:' list -- remove the 'order' field from this file."
-        )
-    _validate_topic_payload(data, topic_file)
-    for step in data["learning_steps"]:
-        if "lesson_markdown" in step:
-            raise ContentValidationError("lesson_markdown is generated, not authored")
-        if "lesson" not in step:
-            continue
-        lesson = step["lesson"]
-        if not isinstance(lesson, str) or not lesson.strip():
-            raise ContentValidationError(
-                f"{topic_file}: lesson must be a non-empty path"
-            )
-        path = Path(lesson)
-        if path.is_absolute() or path.suffix.lower() != ".md":
-            raise ContentValidationError(
-                f"{topic_file}: invalid lesson path {lesson!r}"
-            )
-        phase_dir = topic_file.parent.resolve()
-        resolved = (phase_dir / path).resolve()
-        if not resolved.is_relative_to(phase_dir):
-            raise ContentValidationError(f"{topic_file}: lesson path escapes its phase")
-        try:
-            markdown = resolved.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as exc:
-            raise ContentValidationError(
-                f"{topic_file}: cannot read lesson {lesson!r}: {exc}"
-            ) from exc
-        if not markdown.strip():
-            raise ContentValidationError(f"{topic_file}: lesson {lesson!r} is empty")
-        step["lesson_markdown"] = markdown
-    data["order"] = order
-    return Topic.model_validate(data)
-
-
-def _load_topic(
-    phase_dir: Path, topic_slug: str, *, order: int, strict: bool = False
-) -> Topic | None:
-    """Load a single topic from its YAML file.
-
-    ``order`` is supplied by the caller from the topic's position in the
-    parent phase's ``topics:`` slug list. Topic YAML files must not
-    carry their own ``order`` field; the loader rejects it to keep one
-    source of truth (issue #463).
-
-    In tolerant mode (``strict=False``, the default), a missing file or
-    any validation failure is logged and skipped for authoring diagnostics.
-    In strict mode (used by the
-    deterministic artifact compiler), the same failures raise instead
-    of being swallowed.
-    """
-    topic_file = phase_dir / f"{topic_slug}.yaml"
-    if not topic_file.exists():
-        if strict:
-            raise ContentValidationError(f"missing topic file: {topic_file}")
-        return None
-
-    if strict:
-        return _build_topic(topic_file, order=order)
-
-    try:
-        return _build_topic(topic_file, order=order)
-    except (yaml.YAMLError, ContentValidationError, ValueError, KeyError) as exc:
-        logger.error(
-            "content.topic.load_failed",
-            extra={
-                "content.topic.slug": topic_slug,
-                "error.type": type(exc).__name__,
-            },
-        )
-        return None
 
 
 def _build_requirement(req_file: Path) -> Any:
@@ -255,14 +178,15 @@ def _build_phase(
     # with that directory's slug.
     data["slug"] = phase_slug
 
-    topic_slugs: list[str] = data.get("topics", [])
-    topics = [
-        t
-        for idx, slug in enumerate(topic_slugs)
-        if (t := _load_topic(phase_dir, slug, order=idx + 1, strict=strict)) is not None
-    ]
-    data["topic_slugs"] = topic_slugs
-    data["topics"] = topics
+    if "modules" in data:
+        raise ContentValidationError(
+            f"phase '{phase_slug}': replace 'modules' with a 'lessons' list"
+        )
+    lessons = data.setdefault("lessons", [])
+    _validate_lessons_payload(lessons, phase_slug)
+    for lesson in lessons:
+        if "file" in lesson:
+            lesson["markdown"] = _read_lesson_markdown(meta_file, lesson["file"])
 
     hov = data.get("hands_on_verification")
     if isinstance(hov, dict):
@@ -287,7 +211,7 @@ def _load_phase(phase_slug: str, *, strict: bool = False) -> Phase | None:
     """Load a single phase from its directory.
 
     In tolerant mode (the default), a missing ``_phase.yaml`` or any
-    validation failure (in this phase or any of its topics/requirements)
+    validation failure (in this phase, its lessons, or its requirements)
     is logged and skipped. In strict mode, the same failures raise.
     """
     phase_dir = _get_content_dir() / phase_slug
@@ -349,7 +273,7 @@ def get_all_phases_from_yaml_strict() -> tuple[Phase, ...]:
     """Get all phases in order, raising on any missing/malformed content.
 
     Unlike ``get_all_phases_from_yaml``, this never silently skips a
-    broken file -- every phase, topic, and requirement must parse and
+    broken file -- every phase, lesson, and requirement must parse and
     validate cleanly. Used by the deterministic curriculum artifact
     compiler, which must fail the build rather than emit a
     partially-populated artifact. Not cached: it's only invoked from a
@@ -384,15 +308,6 @@ def _collect_uuids(phases: tuple[Phase, ...]) -> list[tuple[str, str]]:
                         f"phase[{phase.slug}].requirements[{req.slug}]",
                     )
                 )
-        for topic in phase.topics:
-            items.append((str(topic.uuid), f"topic[{topic.slug}]"))
-            for step in topic.learning_steps:
-                items.append(
-                    (
-                        str(step.uuid),
-                        f"topic[{topic.slug}].steps[{step.slug}]",
-                    )
-                )
     return items
 
 
@@ -406,39 +321,6 @@ def _check_uuid_uniqueness(phases: tuple[Phase, ...]) -> list[str]:
     for uuid_str, locators in by_uuid.items():
         if len(locators) > 1:
             errors.append(f"Duplicate uuid {uuid_str} used by: {', '.join(locators)}")
-    return errors
-
-
-def _check_topic_slugs_resolve(phases: tuple[Phase, ...]) -> list[str]:
-    """Return error messages for topic_slugs in phase yaml without a topic file."""
-    errors: list[str] = []
-    for phase in phases:
-        if len(phase.topics) < len(phase.topic_slugs):
-            loaded_slugs = {t.slug for t in phase.topics}
-            errors.append(
-                f"phase[{phase.slug}] expected {len(phase.topic_slugs)} "
-                f"topics but only {len(phase.topics)} loaded. "
-                f"Listed topics: {phase.topic_slugs}. "
-                f"Loaded topic slugs: {sorted(loaded_slugs)}. "
-                "Check for YAML parse errors in the missing files."
-            )
-    return errors
-
-
-def _check_step_order_uniqueness(phases: tuple[Phase, ...]) -> list[str]:
-    """Return error messages for steps that share an order within a topic."""
-    errors: list[str] = []
-    for phase in phases:
-        for topic in phase.topics:
-            by_order: dict[int, list[str]] = {}
-            for step in topic.learning_steps:
-                by_order.setdefault(step.order, []).append(step.slug)
-            for order, step_slugs in by_order.items():
-                if len(step_slugs) > 1:
-                    errors.append(
-                        f"topic[{topic.slug}] has multiple steps with "
-                        f"order={order}: {', '.join(step_slugs)}"
-                    )
     return errors
 
 
@@ -482,11 +364,32 @@ def _check_requirement_slugs_globally_unique(
     return errors
 
 
+def _check_lesson_slugs(phases: tuple[Phase, ...]) -> list[str]:
+    """Return errors for lesson slugs that clash within a phase's URL space."""
+    errors: list[str] = []
+    for phase in phases:
+        seen: set[str] = set()
+        for lesson in phase.lessons:
+            if lesson.slug is None:
+                continue
+            if lesson.slug in seen:
+                errors.append(
+                    f"phase[{phase.slug}] duplicate lesson slug '{lesson.slug}'"
+                )
+            seen.add(lesson.slug)
+            if is_retired_module_slug(phase.order, lesson.slug):
+                errors.append(
+                    f"phase[{phase.slug}] lesson slug '{lesson.slug}' is a "
+                    "retired module slug that redirects to the phase page"
+                )
+    return errors
+
+
 def _check_phase_order_sequence(phases: tuple[Phase, ...]) -> list[str]:
     """Return errors unless phase orders form a gapless 0..N-1 sequence.
 
-    Phase ``order`` is author-supplied in ``_phase.yaml`` (unlike topic
-    and step order, it isn't derived from list position), so it can
+    Phase ``order`` is author-supplied in ``_phase.yaml`` (unlike lesson
+    order, it isn't derived from list position), so it can
     drift -- a duplicate or a gap would silently break the ``/phase/{order}``
     URL contract and phase navigation.
     """
@@ -513,9 +416,8 @@ def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
         phases = get_all_phases_from_yaml()
     errors: list[str] = []
     errors.extend(_check_uuid_uniqueness(phases))
-    errors.extend(_check_topic_slugs_resolve(phases))
-    errors.extend(_check_step_order_uniqueness(phases))
     errors.extend(_check_requirement_slugs_resolve(phases))
     errors.extend(_check_requirement_slugs_globally_unique(phases))
+    errors.extend(_check_lesson_slugs(phases))
     errors.extend(_check_phase_order_sequence(phases))
     return errors

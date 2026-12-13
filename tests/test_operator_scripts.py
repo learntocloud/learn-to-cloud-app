@@ -89,8 +89,8 @@ const eventType = process.argv[3];
 const script = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .find(match => match[1].includes("function decorateIssueLink"))[1];
 const content = template === "content_problem.yml";
-const pagePath = content ? "/phase/1/linux" : "/verifications/phase/3";
-const context = content ? "phase=1, topic=linux" : "requirement=ci-status";
+const pagePath = content ? "/phase/1/terminal" : "/verifications/phase/3";
+const context = content ? "phase=1, lesson=terminal" : "requirement=ci-status";
 const initialUrl = "https://github.com/learntocloud/learn-to-cloud-app/issues/new"
   + "?template=" + template + "&labels=bug&body=obsolete";
 const anchor = {
@@ -158,7 +158,7 @@ process.stdout.write(JSON.stringify({ href: decoratedUrl, pagePath }));
     assert params["template"] == [template]
     assert params["page-url"] == ["https://learn.example" + output["pagePath"]]
     assert params["location"] == [
-        "phase=1, topic=linux"
+        "phase=1, lesson=terminal"
         if template == "content_problem.yml"
         else "phase=3, requirement=ci-status"
     ]
@@ -204,16 +204,16 @@ const page = {
   async evaluate() {},
   async waitForTimeout() {},
   async getAttribute(selector) {
-    if (selector.startsWith('a[href^=')) return "/phase/1/test-topic";
+    if (selector.startsWith('a[href^=')) return "/phase/1/test-lesson";
     const home = currentUrl.endsWith(":8000/");
     const issue = new URL(scenario === "wrong_repository"
       ? "https://github.com/example/project/issues/new"
       : "https://github.com/learntocloud/learn-to-cloud-app/issues/new");
-    issue.searchParams.set("title", home ? "Issue: home" : "Issue with topic");
+    issue.searchParams.set("title", home ? "Issue: home" : "Issue with lesson");
     issue.searchParams.set("template", home
       ? "app_problem.yml" : "content_problem.yml");
     issue.searchParams.set("location", home
-      ? "page=home" : "phase=1, topic=test-topic");
+      ? "page=home" : "phase=1, lesson=test-lesson");
     issue.searchParams.set("page-url", currentUrl);
     issue.searchParams.set("diagnostics", scenario === "failed_checks" ? "" : [
       "Reported at: 2026-09-14T12:00:00.000Z",
@@ -292,7 +292,7 @@ async def test_user_count_preserves_output_without_duplicate_query(monkeypatch, 
     namespace = runpy.run_path(str(SCRIPTS / "count_users.py"))
     count_users = namespace["count_users"]
     result = MagicMock()
-    result.one.return_value = (3, 2, 4, 5)
+    result.one.return_value = (3, 2, 4)
     connection = AsyncMock()
     connection.execute.return_value = result
     engine = MagicMock()
@@ -317,7 +317,6 @@ async def test_user_count_preserves_output_without_duplicate_query(monkeypatch, 
         "Users with GitHub: 3",
         "Users with attempts: 2",
         "Total attempts: 4",
-        "Total steps completed: 5",
     ]
     assert "github_username IS NOT NULL" not in str(
         connection.execute.call_args.args[0]

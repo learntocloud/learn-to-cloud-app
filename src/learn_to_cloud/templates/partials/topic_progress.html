@@ -1,2 +1,0 @@
-{# Topic progress text. HTMX step responses swap it out-of-band unless oob is false. #}
-<span id="topic-progress"{% if oob | default(true) %} hx-swap-oob="true"{% endif %}>{{ progress.completed }}/{{ progress.total }} steps checked</span>

@@ -7,26 +7,9 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from learn_to_cloud.repositories.learner_step_completion_repository import (
-    LearnerStepCompletionRepository,
-)
 from learn_to_cloud.repositories.verification_attempt_repository import (
     VerificationAttemptRepository,
 )
-
-
-async def resolve_completed_step_uuids(
-    db: AsyncSession,
-    user_id: int,
-    candidate_step_uuids: Iterable[UUID],
-) -> set[UUID]:
-    """Return completed UUIDs among the candidate catalog steps."""
-    uuids = list(candidate_step_uuids)
-    if not uuids:
-        return set()
-    return await LearnerStepCompletionRepository(db).get_completed_step_uuids(
-        user_id, uuids
-    )
 
 
 async def resolve_succeeded_requirement_uuids(

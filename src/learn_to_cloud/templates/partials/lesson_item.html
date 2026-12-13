@@ -1,0 +1,61 @@
+{% from "macros/callouts.html" import tip_callout %}
+{% from "macros/code_block.html" import copy_code %}
+{% from "macros/lesson_body.html" import provider_tabs, numbered_checklist %}
+
+{% set has_body = lesson.has_inline_body %}
+
+<section
+    id="lesson-{{ lesson_number }}"
+    class="py-1"
+>
+    <div class="flex items-baseline gap-1">
+        <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ lesson_number }}.</span>
+
+        <div class="min-w-0 flex-1 py-2">
+            <div class="flex flex-wrap items-center gap-2">
+                {% if lesson.has_page %}
+                <a href="/phase/{{ phase.order }}/{{ lesson.slug }}" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50">{{ lesson.title }}</a>
+                {% elif lesson.url %}
+                <a href="{{ lesson.url }}" target="_blank" rel="noopener" hx-boost="false" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50">{{ lesson.title }}</a>
+                {% else %}
+                <h3 class="break-words text-base text-gray-950 dark:text-white">{{ lesson.title }}</h3>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    {% if has_body %}
+    <div>
+        <div class="pb-8 pt-2 sm:pl-9">
+            {% if lesson.description %}
+            <div class="prose max-w-none text-base leading-7 text-gray-700 dark:prose-invert dark:text-gray-300" x-data="proseCopyButtons">
+                {{ lesson.description | md | safe }}
+            </div>
+            {% endif %}
+
+            {% if lesson.checklist %}
+            <div class="{% if lesson.description %}mt-4{% endif %}">
+                {{ numbered_checklist(lesson.checklist) }}
+            </div>
+            {% endif %}
+
+            {% if lesson.code %}
+            {{ copy_code(lesson.code) }}
+            {% endif %}
+
+            {% if lesson.options %}
+            {{ provider_tabs(lesson.sorted_options) }}
+            {% endif %}
+
+            {% if lesson.tips %}
+            <div class="mt-4 space-y-2">
+                {% for tip in lesson.tips %}
+                {{ tip_callout(tip.type, tip.text | md) }}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>

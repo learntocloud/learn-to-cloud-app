@@ -23,10 +23,133 @@ hands_on_verification:
   requirements:
   - linux-ctfs-fork
   - linux-ctfs-token
-topics:
-- developer-setup
-- cloud-cli
-- iac
-- ssh
-- cli-basics
-- ctf-lab
+lessons:
+- action: Practice
+  title: Install VS Code
+  url: https://code.visualstudio.com/
+- action: Practice
+  title: Practice terminal usage on your operating system
+  file: lessons/terminal-practice.md
+  slug: practice-terminal-usage
+- action: Read
+  title: Set up GitHub Copilot
+  file: lessons/github-copilot.md
+  slug: set-up-github-copilot
+- action: Practice
+  title: Communicate using markdown
+  file: lessons/markdown.md
+  slug: communicate-using-markdown
+- action: Practice
+  title: Install Git
+  file: lessons/install-git.md
+  slug: install-git
+- action: Practice
+  title: Practice Git fundamentals
+  file: lessons/git-fundamentals.md
+  slug: practice-git-fundamentals
+- action: Practice
+  title: Practice Git workflow
+  file: lessons/git-workflow.md
+  slug: practice-git-workflow
+- action: Practice
+  description: "Pick one provider and install its CLI. You do not need all three:"
+  options:
+  - provider: azure
+    title: Install the Azure CLI
+    url: https://learn.microsoft.com/cli/azure/install-azure-cli
+    description: 'Follow the official guide to install the Azure CLI on your system. Then open a new terminal and run `az --version`.'
+  - provider: aws
+    title: Install the AWS CLI
+    url: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+    description: 'Follow the official guide to install the AWS CLI on your system. Then open a new terminal and run `aws --version`.'
+  - provider: gcp
+    title: Install the Google Cloud CLI
+    url: https://docs.cloud.google.com/sdk/docs/install-sdk
+    description: 'Follow the official guide to install the gcloud CLI on your system. Then open a new terminal and run `gcloud --version`.'
+  title: Install your cloud provider's CLI
+- action: Practice
+  file: lessons/cloud-cli-auth.md
+  slug: configure-authentication
+  title: Configure authentication
+- action: Read
+  title: What is IaC
+  file: lessons/what-is-iac.md
+  slug: what-is-iac
+- action: Read
+  title: What is Infrastructure as Code with Terraform?
+  file: lessons/what-is-terraform.md
+  slug: what-is-terraform
+- action: Practice
+  title: Install Terraform
+  url: https://developer.hashicorp.com/terraform/install
+  description: "Install Terraform. Windows users: install it inside Ubuntu on WSL, not in Windows."
+- action: Practice
+  title: Terraform init
+  file: lessons/terraform-init.md
+  slug: terraform-init
+- action: Practice
+  title: Terraform apply
+  file: lessons/terraform-apply.md
+  slug: terraform-apply
+- action: Read
+  title: What is SSH
+  file: lessons/what-is-ssh.md
+  slug: what-is-ssh
+- action: Practice
+  description: "Create a VM with your provider and connect to it over SSH:"
+  options:
+  - provider: azure
+    title: Develop on a remote machine
+    url: https://learn.microsoft.com/training/modules/develop-on-remote-machine/
+    description: "Connect to an Azure VM and work on it remotely."
+  - provider: aws
+    title: Connect to your Linux instance
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-ssh.html
+    description: "Connect to an EC2 instance over SSH."
+  - provider: gcp
+    title: SSH into a VM
+    url: https://docs.cloud.google.com/compute/docs/connect/standard-ssh
+    description: "Connect to a Compute Engine VM over SSH."
+  title: Practice connecting to a VM
+- action: Explore
+  title: 'Optional: Linux Basics for Hackers, 2nd Edition'
+  url: https://nostarch.com/linux-basics-hackers-2nd-edition
+- action: Read
+  title: Getting Started with the Basics
+  file: lessons/linux-basics.md
+  slug: getting-started-with-the-basics
+- action: Read
+  title: Text Manipulation
+  file: lessons/text-manipulation.md
+  slug: text-manipulation
+- action: Read
+  title: Analyzing and Managing Networks
+  file: lessons/linux-networking.md
+  slug: analyzing-and-managing-networks
+- action: Read
+  title: Adding and Removing Software
+  file: lessons/package-management.md
+  slug: adding-and-removing-software
+- action: Read
+  title: Controlling File and Directory Permissions
+  file: lessons/permissions.md
+  slug: file-and-directory-permissions
+- action: Read
+  title: Process Management
+  file: lessons/processes.md
+  slug: process-management
+- action: Read
+  title: Managing User Environment Variables
+  file: lessons/environment-variables.md
+  slug: environment-variables
+- action: Read
+  title: Bash Scripting
+  file: lessons/bash-scripting.md
+  slug: bash-scripting
+- action: Read
+  title: Compressing and Archiving
+  file: lessons/archives.md
+  slug: compressing-and-archiving
+- action: Practice
+  title: Deploy the Linux CTF lab and solve the challenges
+  url: https://github.com/learntocloud/linux-ctfs
