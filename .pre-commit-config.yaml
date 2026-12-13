@@ -91,7 +91,6 @@ repos:
       - id: end-of-file-fixer
         exclude: ^(htmlcov/|.*\.svg$|\.github/workflows/.*\.lock\.yml$|\.github/workflows/agentics-maintenance\.yml$)
       - id: check-json
-        exclude: ^\.vscode/
       - id: check-added-large-files
         args: [--maxkb=500]
       - id: check-merge-conflict

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "bash scripts/setup.sh >&2",
+        "cwd": ".",
+        "timeoutSec": 300
+      }
+    ]
+  }
+}
