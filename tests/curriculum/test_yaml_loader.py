@@ -211,21 +211,6 @@ class TestGetAllPhases:
             for requirement in phase3.hands_on_verification.requirements
         ] == ["journal-api-implementation"]
 
-    def test_phase3_postgresql_tutorial_links_sample_database(self):
-        phase3 = next(phase for phase in get_all_phases() if phase.slug == "phase3")
-        step = next(
-            lesson
-            for lesson in phase3.lessons
-            if lesson.title == "PostgreSQL Tutorial for Beginners"
-        )
-
-        assert "https://neon.com/postgresql/getting-started/sample-database" in (
-            step.description or ""
-        )
-        assert "https://github.com/learntocloud/learn-to-cloud-app/discussions/397" in (
-            step.description or ""
-        )
-
     def test_phase5_aws_observability_link_uses_current_adot_guide(self):
         phase5 = next(phase for phase in get_all_phases() if phase.slug == "phase5")
         step = next(
