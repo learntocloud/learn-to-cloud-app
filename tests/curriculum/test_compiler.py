@@ -12,6 +12,7 @@ Covers:
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -40,9 +41,14 @@ def _patched_content_dir(phases_dir: Path):
     )
 
 
-def _write_meta(content_root: Path, *, curriculum_version: object = 1) -> None:
+def _write_meta(
+    content_root: Path,
+    *,
+    curriculum_version: object = 1,
+    updated: object = date(2026, 1, 2),
+) -> None:
     (content_root / "curriculum.meta.yaml").write_text(
-        yaml.safe_dump({"curriculum_version": curriculum_version})
+        yaml.safe_dump({"curriculum_version": curriculum_version, "updated": updated})
     )
 
 
@@ -51,11 +57,8 @@ def _write_minimal_phase(
     *,
     phase_uuid: str = "11111111-1111-1111-1111-111111111111",
     order: int = 0,
-    topic_uuid: str = "22222222-2222-2222-2222-222222222222",
-    step_uuid: str = "33333333-3333-3333-3333-333333333333",
-    topic_slug: str = "basics",
 ) -> None:
-    """Write a single-phase, single-topic, single-step content tree."""
+    """Write a single-phase, single-lesson content tree."""
     phase_dir = phases_dir / "phase0"
     phase_dir.mkdir(parents=True, exist_ok=True)
     (phase_dir / "_phase.yaml").write_text(
@@ -64,25 +67,7 @@ def _write_minimal_phase(
                 "uuid": phase_uuid,
                 "name": "Phase Zero",
                 "order": order,
-                "topics": [topic_slug],
-            }
-        )
-    )
-    (phase_dir / f"{topic_slug}.yaml").write_text(
-        yaml.safe_dump(
-            {
-                "uuid": topic_uuid,
-                "slug": topic_slug,
-                "name": "Basics",
-                "description": "Learn the basics",
-                "learning_steps": [
-                    {
-                        "uuid": step_uuid,
-                        "slug": "step-1",
-                        "order": 1,
-                        "title": "First step",
-                    }
-                ],
+                "lessons": [{"title": "First lesson"}],
             }
         )
     )
@@ -103,11 +88,11 @@ class TestCompileCurriculumArtifact:
         self, minimal_content_root: Path
     ):
         phase = minimal_content_root / "phases" / "phase0"
-        topic_file = phase / "basics.yaml"
-        topic = yaml.safe_load(topic_file.read_text())
-        topic["learning_steps"][0]["lesson"] = "intro.md"
-        topic["learning_steps"][0]["lesson_slug"] = "intro"
-        topic_file.write_text(yaml.safe_dump(topic))
+        phase_file = phase / "_phase.yaml"
+        phase_data = yaml.safe_load(phase_file.read_text())
+        phase_data["lessons"][0]["file"] = "intro.md"
+        phase_data["lessons"][0]["slug"] = "intro"
+        phase_file.write_text(yaml.safe_dump(phase_data))
         lesson = phase / "intro.md"
         lesson.write_text("# First", encoding="utf-8")
 
@@ -116,10 +101,7 @@ class TestCompileCurriculumArtifact:
             lesson.write_text("# Second", encoding="utf-8")
             second = compile_curriculum_artifact()
 
-        assert (
-            first["phases"][0]["topics"][0]["learning_steps"][0]["lesson_markdown"]
-            == "# First"
-        )
+        assert first["phases"][0]["lessons"][0]["markdown"] == "# First"
         assert first["content_hash"] != second["content_hash"]
         previous = minimal_content_root / "previous.json"
         previous.write_text(render_artifact_file(first), encoding="utf-8")
@@ -135,6 +117,7 @@ class TestCompileCurriculumArtifact:
 
         assert payload["artifact_schema_version"] == ARTIFACT_SCHEMA_VERSION
         assert payload["curriculum_version"] == 1
+        assert payload["updated_on"] == "2026-01-02"
         assert len(payload["phases"]) == 1
         assert payload["phases"][0]["slug"] == "phase0"
         assert isinstance(payload["content_hash"], str)
@@ -219,6 +202,19 @@ class TestStrictFailure:
         ):
             compile_curriculum_artifact()
 
+    @pytest.mark.parametrize("updated", [None, "soon", "2026-13-01"])
+    def test_invalid_updated_date_raises(self, tmp_path: Path, updated: object):
+        phases_dir = tmp_path / "phases"
+        phases_dir.mkdir()
+        _write_minimal_phase(phases_dir)
+        _write_meta(tmp_path, updated=updated)
+
+        with (
+            _patched_content_dir(phases_dir),
+            pytest.raises(ContentCompileError, match="YYYY-MM-DD"),
+        ):
+            compile_curriculum_artifact()
+
     def test_empty_curriculum_raises(self, tmp_path: Path):
         phases_dir = tmp_path / "phases"
         phases_dir.mkdir()
@@ -230,8 +226,8 @@ class TestStrictFailure:
         ):
             compile_curriculum_artifact()
 
-    def test_missing_topic_file_raises_instead_of_skipping(self, tmp_path: Path):
-        """Unlike the tolerant loader, a dangling topic slug must fail loudly."""
+    def test_retired_modules_key_raises(self, tmp_path: Path):
+        """Module files are retired; a phase that still lists them fails."""
         phases_dir = tmp_path / "phases"
         phase_dir = phases_dir / "phase0"
         phase_dir.mkdir(parents=True)
@@ -241,7 +237,7 @@ class TestStrictFailure:
                     "uuid": "11111111-1111-1111-1111-111111111111",
                     "name": "Phase Zero",
                     "order": 0,
-                    "topics": ["missing-topic"],
+                    "modules": ["missing-module"],
                 }
             )
         )
@@ -249,7 +245,7 @@ class TestStrictFailure:
 
         with (
             _patched_content_dir(phases_dir),
-            pytest.raises(ContentValidationError, match="missing topic file"),
+            pytest.raises(ContentValidationError, match="modules"),
         ):
             compile_curriculum_artifact()
 
@@ -269,8 +265,19 @@ class TestStrictFailure:
     def test_duplicate_uuid_raises(self, tmp_path: Path):
         """Cross-file validation (uuid uniqueness) is reused, not duplicated."""
         phases_dir = tmp_path / "phases"
-        shared_uuid = "11111111-1111-1111-1111-111111111111"
-        _write_minimal_phase(phases_dir, phase_uuid=shared_uuid, topic_uuid=shared_uuid)
+        phases_dir.mkdir()
+        for order in (0, 1):
+            phase_dir = phases_dir / f"phase{order}"
+            phase_dir.mkdir()
+            (phase_dir / "_phase.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "uuid": "11111111-1111-1111-1111-111111111111",
+                        "name": f"Phase {order}",
+                        "order": order,
+                    }
+                )
+            )
         _write_meta(tmp_path)
 
         with (
@@ -339,6 +346,20 @@ class TestVersionPolicy:
         with (
             _patched_content_dir(minimal_content_root / "phases"),
             pytest.raises(ContentCompileError, match="must not decrease"),
+        ):
+            compile_curriculum_artifact(previous_artifact_path=previous)
+
+    def test_updated_date_moving_backwards_raises(
+        self, minimal_content_root: Path, tmp_path: Path
+    ):
+        previous_payload = self._compile(minimal_content_root / "phases")
+        previous_payload["updated_on"] = "2026-06-01"
+        previous = tmp_path / "previous.json"
+        previous.write_text(json.dumps(previous_payload))
+
+        with (
+            _patched_content_dir(minimal_content_root / "phases"),
+            pytest.raises(ContentCompileError, match="must not move backwards"),
         ):
             compile_curriculum_artifact(previous_artifact_path=previous)
 

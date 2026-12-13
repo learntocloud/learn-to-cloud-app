@@ -1,6 +1,6 @@
 """Rendered-HTML tests for phase and dashboard progress states."""
 
-from datetime import datetime
+from datetime import date, datetime
 from html.parser import HTMLParser
 from types import SimpleNamespace
 from typing import Any
@@ -28,28 +28,6 @@ from tests.support.requirement_factories import (
 )
 
 _ENV = templates.env
-
-
-@pytest.mark.unit
-def test_topic_page_ends_with_next_link():
-    phase = get_all_phases_from_yaml()[0]
-    topic = phase.topics[0]
-    step = next(step for step in topic.learning_steps if step.lesson_markdown)
-    html = _render(
-        "pages/topic.html",
-        topic=topic,
-        steps=topic.learning_steps,
-        phase=phase,
-        phase_id=phase.order,
-        phase_name=phase.name,
-        next_topic={"url": "/phase/0/next", "name": "Next topic name"},
-    )
-
-    assert 'type="checkbox"' not in html
-    assert "steps checked" not in html
-    assert f'href="/phase/{phase.order}/{topic.slug}/{step.lesson_slug}"' in html
-    assert 'href="/phase/0/next"' in html
-    assert 'aria-label="Breadcrumb"' not in html
 
 
 @pytest.mark.unit
@@ -114,27 +92,23 @@ def _assert_report_form(
 
 
 @pytest.mark.unit
-def test_topic_report_link_opens_content_form_without_javascript():
-    topic = SimpleNamespace(
-        name="Linux & permissions",
-        slug="linux-permissions",
-        description="",
-    )
+def test_lesson_report_link_opens_content_form_without_javascript():
+    lesson = SimpleNamespace(title="File permissions", slug="perms", markdown="Hi")
     html = _render(
-        "pages/topic.html",
-        topic=topic,
-        phase=SimpleNamespace(
-            order=1, name="Linux", topics=[topic], hands_on_verification=None
-        ),
+        "pages/lesson.html",
+        lesson=lesson,
+        phase=SimpleNamespace(order=1, name="Linux", lessons=[lesson]),
         phase_id=1,
-        phase_name="Linux",
-        steps=[],
-        next_topic=None,
+        lesson_number=1,
+        next_link={"name": "Phase 1 verification", "url": "/verifications/phase/1"},
     )
 
     (link,) = _report_links(html)
-    _assert_report_form(link, "content_problem.yml", "phase=1, topic=linux-permissions")
-    assert link["data-issue-title"] == "Issue with Linux & permissions"
+    _assert_report_form(link, "content_problem.yml", "phase=1, lesson=perms")
+    assert link["data-issue-title"] == "Issue with File permissions"
+    assert 'href="/phase/1#lesson-1"' in html
+    assert "Lesson 1 of 1" in html
+    assert 'href="/verifications/phase/1"' in html
 
 
 @pytest.mark.unit
@@ -166,7 +140,7 @@ def test_browser_sdk_collects_errors_without_persistent_tracking():
 
 @pytest.mark.unit
 class TestHomePage:
-    def test_lists_every_phase_and_topic_without_ctas(self):
+    def test_lists_every_phase_and_lesson_without_ctas(self):
         html = _render(
             "pages/home.html",
             user=None,
@@ -174,18 +148,28 @@ class TestHomePage:
                 SimpleNamespace(
                     order=0,
                     name="Technical Foundations",
-                    short_description="",
-                    topics=[SimpleNamespace(slug="cli", name="CLI")],
+                    has_verification=False,
+                    lessons=[
+                        SimpleNamespace(title="Prepare to learn", slug="how-to-learn"),
+                        SimpleNamespace(title="Read the guide", slug=None),
+                    ],
                 ),
-                SimpleNamespace(order=1, name="Linux", short_description="", topics=[]),
+                SimpleNamespace(
+                    order=1, name="Linux", has_verification=True, lessons=[]
+                ),
             ],
         )
         main = html.split("<main", 1)[1].split("</main>", 1)[0]
 
         assert 'id="curriculum"' in main
+        assert "2 phases &middot; 2 lessons" in main
         assert 'href="/phase/0"' in main
-        assert 'href="/phase/0/cli"' in main
+        assert 'href="/phase/0/how-to-learn"' in main
+        assert 'href="/phase/0#lesson-2"' in main
+        assert "0.2</span>" in main
+        assert 'x-data="{ open: false }"' in main
         assert 'href="/phase/1"' in main
+        assert 'aria-controls="phase-1-lessons"' not in main
         assert 'aria-label="Help and community"' in main
         (link,) = _report_links(main)
         _assert_report_form(link, "app_problem.yml", "page=home")
@@ -204,13 +188,9 @@ class TestHomePage:
 
     def test_signed_in_learner_sees_continue_link_and_only_complete_marks(self):
         phases = [
-            SimpleNamespace(order=0, name="Zero", topics=[]),
-            SimpleNamespace(
-                order=1,
-                name="Linux",
-                topics=[SimpleNamespace(slug="linux", name="Linux basics")],
-            ),
-            SimpleNamespace(order=2, name="Python", topics=[]),
+            SimpleNamespace(order=0, name="Zero"),
+            SimpleNamespace(order=1, name="Linux"),
+            SimpleNamespace(order=2, name="Python"),
         ]
         dashboard = SimpleNamespace(
             is_program_complete=False,
@@ -228,7 +208,6 @@ class TestHomePage:
         html = _render(
             "pages/home.html",
             phases=phases,
-            verification_phases={1},
             dashboard=dashboard,
         )
         main = html.split("<main", 1)[1].split("</main>", 1)[0]
@@ -237,13 +216,12 @@ class TestHomePage:
         assert "Phase 1: Linux" in main
         assert main.count(">Complete<") == 1
         assert "1/2 verified" not in main
-        assert 'href="/verifications/phase/1"' in main
         assert 'href="/dashboard"' not in main
 
     def test_new_learner_is_pointed_at_first_phase(self):
         html = _render(
             "pages/home.html",
-            phases=[SimpleNamespace(order=0, name="Zero", topics=[])],
+            phases=[SimpleNamespace(order=0, name="Zero")],
             dashboard=SimpleNamespace(
                 is_program_complete=False, continue_phase=None, phases=[]
             ),
@@ -824,25 +802,23 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
             prerequisites=["Phase 3"],
             cost_note="Cloud charges may apply.",
             required_for_graduation=True,
+            lessons=[],
         ),
-        topics=[],
         phase_progress=phase_progress,
         has_verification=True,
     )
 
     assert 'href="/verifications/phase/4"' in html
     assert "1/2 verified" in html
-    assert "Next: <a" in html
     assert 'hx-post="/htmx/github/submit"' not in html
 
 
 @pytest.mark.unit
-def test_phase_page_lists_topics_without_counts_and_starts_at_first_topic():
+def test_phase_page_lists_every_lesson():
     phase = get_all_phases_from_yaml()[1]
     html = _render(
         "pages/phase.html",
         phase=phase,
-        topics=phase.topics,
         phase_progress=SimpleNamespace(
             status="not_started",
             verification=SimpleNamespace(
@@ -858,11 +834,16 @@ def test_phase_page_lists_topics_without_counts_and_starts_at_first_topic():
 
     assert " steps" not in main
     assert "0/2 verified" in main
-    assert f'Start: <a href="/phase/1/{phase.topics[0].slug}"' in main
+    assert "Start:" not in main
+    assert 'type="checkbox"' not in main
+    for number, lesson in enumerate(phase.lessons, start=1):
+        assert f'id="lesson-{number}"' in main
+        if lesson.has_page:
+            assert f'href="/phase/1/{lesson.slug}"' in main
 
 
 @pytest.mark.unit
-def test_phase_complete_line_links_directly_to_next_phase_first_topic():
+def test_phase_complete_line_links_directly_to_next_phase():
     phases = get_all_phases_from_yaml()
     phase = phases[1]
     next_phase = phases[2]
@@ -871,11 +852,11 @@ def test_phase_complete_line_links_directly_to_next_phase_first_topic():
         "partials/phase_complete_next.html",
         phase=phase,
         next_phase=next_phase,
-        next_phase_start_url=f"/phase/{next_phase.order}/{next_phase.topics[0].slug}",
+        next_phase_start_url=f"/phase/{next_phase.order}?from_phase={phase.order}",
     )
 
     assert "Phase 1 complete." in html
-    assert f'href="/phase/2/{next_phase.topics[0].slug}"' in html
+    assert 'href="/phase/2?from_phase=1"' in html
     assert 'data-telemetry-event="next_phase_cta_clicked"' in html
 
 
@@ -889,7 +870,7 @@ def test_required_curriculum_completion_offers_optional_job_prep():
         "partials/phase_complete_next.html",
         phase=phase,
         next_phase=next_phase,
-        next_phase_start_url=f"/phase/{next_phase.order}/{next_phase.topics[0].slug}",
+        next_phase_start_url=f"/phase/{next_phase.order}?from_phase={phase.order}",
     )
 
     assert "You completed the required curriculum." in html
@@ -957,7 +938,7 @@ def test_phase_verification_renders_paginated_safe_attempt_history():
 @pytest.mark.unit
 @pytest.mark.parametrize(
     ("is_complete", "expected_href"),
-    [(False, "/phase/4"), (True, "/phase/4/first?from_phase=3")],
+    [(False, "/phase/4"), (True, "/phase/4?from_phase=3")],
 )
 def test_verification_page_ends_with_next_phase_link(is_complete, expected_href):
     html = _render(
@@ -986,7 +967,7 @@ def test_verification_page_ends_with_next_phase_link(is_complete, expected_href)
             estimated_project_time=SimpleNamespace(minimum_hours=1, maximum_hours=2),
             project_summary="",
         ),
-        next_phase_start_url="/phase/4/first?from_phase=3",
+        next_phase_start_url="/phase/4?from_phase=3",
     )
     aside = html[html.index("<aside") : html.index("</aside>")]
 
@@ -1075,24 +1056,33 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
 
 
 @pytest.mark.unit
-def test_step_body_stays_visible_without_toggle_or_checkbox():
-    phase = get_all_phases_from_yaml()[0]
-    topic = phase.topics[0]
-    step = next(step for step in topic.learning_steps if step.description)
+def test_lesson_body_stays_visible_without_toggle_or_checkbox():
+    phase = get_all_phases_from_yaml()[1]
+    lesson = next(lesson for lesson in phase.lessons if lesson.description)
     html = _render(
-        "partials/topic_step.html",
-        step=step,
-        topic=topic,
-        phase_id=phase.order,
+        "partials/lesson_item.html",
+        lesson=lesson,
+        lesson_number=3,
+        phase=phase,
     )
 
-    assert f'<div id="step-{step.uuid}-body">' in html
+    assert 'id="lesson-3"' in html
+    assert 'class="prose' in html
+    page_lesson = next(lesson for lesson in phase.lessons if lesson.has_page)
+    page_html = _render(
+        "partials/lesson_item.html",
+        lesson=page_lesson,
+        lesson_number=1,
+        phase=phase,
+    )
+    assert f'href="/phase/{phase.order}/{page_lesson.slug}"' in page_html
+    assert 'class="prose' not in page_html
     assert "aria-expanded" not in html
     assert 'type="checkbox"' not in html
 
 
 @pytest.mark.unit
-def test_community_page_renders_activity_and_canonical_footer_link():
+def test_analytics_page_renders_activity_and_sidebar_link():
     community = SimpleNamespace(
         activity=SimpleNamespace(
             active_learners=42,
@@ -1111,21 +1101,23 @@ def test_community_page_renders_activity_and_canonical_footer_link():
     )
 
     html = _render(
-        "pages/community.html",
+        "pages/analytics.html",
         community=community,
         user=None,
+        curriculum_updated_on=date(2026, 12, 3),
     )
 
-    assert '<h1 class="page-title">Community</h1>' in html
+    assert '<h1 class="page-title">Analytics</h1>' in html
+    assert '<time datetime="2026-12-03">Dec 3, 2026</time>' in html
     assert "42" in html
     assert "This week" in html
     assert "Starting from Zero" in html
-    assert 'href="/community"' in html
-    assert 'href="/stats"' not in html
+    assert 'href="/analytics" aria-current="page"' in html
+    assert 'href="/community"' not in html
 
 
 @pytest.mark.unit
-def test_community_page_renders_safe_external_resource_links():
+def test_analytics_page_renders_safe_external_resource_links():
     community = SimpleNamespace(
         activity=SimpleNamespace(
             active_learners=0,
@@ -1137,7 +1129,7 @@ def test_community_page_renders_safe_external_resource_links():
     )
 
     html = _render(
-        "pages/community.html",
+        "pages/analytics.html",
         community=community,
         user=None,
     )

@@ -43,7 +43,6 @@ def _make_phase(phase_id: int, name: str = "", slug: str = "") -> PhaseOverview:
         name=name or f"Phase {phase_id}",
         slug=slug or f"phase{phase_id}",
         order=phase_id,
-        topics=[],
     )
 
 
@@ -92,7 +91,6 @@ class TestBuildPhaseSummary:
             description="Learn networking",
             short_description="Networking basics",
             order=2,
-            topics=[],
         )
         result = _build_phase_summary(phase, None)
         assert result.name == "Networking"

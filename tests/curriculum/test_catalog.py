@@ -82,24 +82,23 @@ class TestLoadCurriculumCatalog:
         assert catalog.artifact_schema_version == ARTIFACT_SCHEMA_VERSION
 
     @pytest.mark.parametrize(
-        "step_order,provider,command",
+        "provider,command",
         [
-            (2, "azure", "az --version"),
-            (2, "aws", "aws --version"),
-            (2, "gcp", "gcloud --version"),
+            ("azure", "az --version"),
+            ("aws", "aws --version"),
+            ("gcp", "gcloud --version"),
         ],
     )
     def test_cloud_cli_commands_render_without_shell_prefix(
-        self, step_order: int, provider: str, command: str
+        self, provider: str, command: str
     ):
         catalog = load_curriculum_catalog()
-        topic = next(
-            topic
-            for topic in catalog.phases_by_slug["phase1"].topics
-            if topic.slug == "cloud-cli"
+        lesson = next(
+            lesson
+            for lesson in catalog.phases_by_slug["phase1"].lessons
+            if lesson.title == "Install your cloud provider's CLI"
         )
-        step = next(step for step in topic.learning_steps if step.order == step_order)
-        option = next(option for option in step.options if option.provider == provider)
+        option = next(o for o in lesson.options if o.provider == provider)
 
         html = render_md(option.description)
 
@@ -162,15 +161,11 @@ class TestCurriculumCatalogIndices:
         with _patched_resource(json.dumps(real_payload)):
             return load_curriculum_catalog()
 
-    def test_representative_indices_link_phase_topic_step_and_requirement(
+    def test_representative_indices_link_phase_and_requirement(
         self, catalog: CurriculumCatalog
     ):
-        phase = next(p for p in catalog.phases if p.topics and p.hands_on_verification)
-        topic = next(t for t in phase.topics if t.learning_steps)
-        step = topic.learning_steps[0]
+        phase = next(p for p in catalog.phases if p.lessons and p.hands_on_verification)
         assert catalog.phases_by_slug[phase.slug] is phase
-        assert catalog.steps_by_uuid[step.uuid] is step
-        assert catalog.topic_by_step_uuid[step.uuid] is topic
         assert phase.hands_on_verification is not None
         requirement = phase.hands_on_verification.requirements[0]
         assert catalog.requirements_by_uuid[requirement.uuid] is requirement
@@ -187,9 +182,6 @@ class TestCurriculumCatalogImmutability:
         "attr",
         [
             "phases_by_slug",
-            "steps_by_uuid",
-            "topic_by_step_uuid",
-            "phase_order_by_step_uuid",
             "requirements_by_uuid",
             "requirements_by_phase_slug",
             "phase_order_by_requirement_uuid",

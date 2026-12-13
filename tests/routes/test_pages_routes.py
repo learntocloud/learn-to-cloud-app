@@ -6,11 +6,12 @@ import pytest
 
 from learn_to_cloud.models import User
 from learn_to_cloud.routes.pages_routes import (
-    community_page,
+    analytics_page,
+    analytics_page_redirect,
+    lesson_page,
     phase_page,
-    stats_page_redirect,
-    topic_page,
 )
+from learn_to_cloud.services.transition_telemetry import build_phase_transition_id
 
 
 @pytest.fixture(autouse=True)
@@ -34,7 +35,7 @@ def _fake_phase(*, order: int = 1, name: str = "Phase 1", slug: str = "phase1"):
     phase.order = order
     phase.name = name
     phase.slug = slug
-    phase.topics = []
+    phase.lessons = []
     phase.hands_on_verification = None
     return phase
 
@@ -66,27 +67,41 @@ class TestPhasePage:
         call_kwargs = template.call_args[1] if template.call_args[1] else {}
         assert call_kwargs.get("status_code") == 404
 
+    @pytest.mark.parametrize("valid", [True, False])
+    async def test_phase_page_records_next_phase_start(self, _patch_templates, valid):
+        request, template = _mock_request(_patch_templates)
+        account = User(id=1, github_username="testuser")
+        transition = build_phase_transition_id(1, source_phase=1, target_phase=2)
+        request.query_params = {
+            "from_phase": "1",
+            "transition": transition if valid else "forged",
+        }
+
+        with patch(
+            "learn_to_cloud.routes.pages_routes.fetch_phase_progress",
+            return_value=MagicMock(),
+        ):
+            await phase_page(request, phase_id=2, db=AsyncMock(), account=account)
+
+        ctx = template.call_args[0][2]
+        assert ctx["phase_started_transition_id"] == (transition if valid else None)
+
 
 @pytest.mark.unit
-class TestTopicPage:
-    """Tests for GET /phase/{phase_id}/{topic_slug}."""
+class TestLessonPage:
+    """Tests for GET /phase/{phase_id}/{slug}."""
 
-    async def test_topic_returns_404_when_topic_missing(self, _patch_templates):
-        """Existing phase but missing topic renders 404."""
+    async def test_unknown_slug_returns_404(self, _patch_templates):
         request, template = _mock_request(_patch_templates)
-        phase = _fake_phase()
-        phase.topics = []  # no topic matches the requested slug
 
-        with (
-            patch(
-                "learn_to_cloud.routes.pages_routes.get_phase_by_slug",
-                return_value=phase,
-            ),
+        with patch(
+            "learn_to_cloud.routes.pages_routes.get_phase_by_slug",
+            return_value=_fake_phase(),
         ):
-            await topic_page(
+            await lesson_page(
                 request,
                 phase_id=1,
-                topic_slug="bad-topic",
+                slug="bad-slug",
                 account=User(id=1, github_username="testuser"),
             )
 
@@ -94,10 +109,10 @@ class TestTopicPage:
 
 
 @pytest.mark.unit
-class TestCommunityPage:
-    """Tests for the public community routes."""
+class TestAnalyticsPage:
+    """Tests for the public analytics routes."""
 
-    async def test_community_renders_with_community_context(self, _patch_templates):
+    async def test_analytics_renders_with_community_context(self, _patch_templates):
         request, template = _mock_request(_patch_templates)
         mock_db = AsyncMock()
         mock_community = MagicMock()
@@ -109,15 +124,15 @@ class TestCommunityPage:
                 return_value=mock_community,
             ),
         ):
-            await community_page(request, mock_db, account=None)
+            await analytics_page(request, mock_db, account=None)
 
-        assert template.call_args[0][1] == "pages/community.html"
+        assert template.call_args[0][1] == "pages/analytics.html"
         ctx = template.call_args[0][2]
         assert ctx["community"] is mock_community
         assert ctx["user"] is None
 
-    async def test_stats_redirects_permanently_to_community(self):
-        response = await stats_page_redirect()
+    async def test_former_urls_redirect_permanently_to_analytics(self):
+        response = await analytics_page_redirect()
 
         assert response.status_code == 308
-        assert response.headers["location"] == "/community"
+        assert response.headers["location"] == "/analytics"

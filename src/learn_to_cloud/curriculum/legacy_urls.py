@@ -1,0 +1,57 @@
+"""Retired module slugs, kept so old ``/phase/{n}/{module}`` links redirect."""
+
+RETIRED_MODULE_SLUGS: dict[int, frozenset[str]] = {
+    0: frozenset(
+        {
+            "prepare-to-learn",
+            "linux",
+            "networking",
+            "programming",
+            "cloud-computing",
+            "devops",
+            "cloud-engineer",
+        }
+    ),
+    1: frozenset(
+        {"developer-setup", "cloud-cli", "iac", "ssh", "cli-basics", "ctf-lab"}
+    ),
+    2: frozenset({"fundamentals", "protocols", "http", "troubleshooting-lab"}),
+    3: frozenset({"python", "fastapi", "databases", "genai-apis", "build-the-app"}),
+    4: frozenset(
+        {
+            "vms-compute",
+            "security-iam",
+            "cloud-networking",
+            "database-deployment",
+            "cloud-ai-services",
+            "capstone",
+        }
+    ),
+    5: frozenset(
+        {
+            "containers",
+            "cicd",
+            "infrastructure-as-code",
+            "container-orchestration",
+            "monitoring-observability",
+            "ai-tooling-mcp",
+            "capstone",
+        }
+    ),
+    6: frozenset(
+        {"iam-secrets", "network-security", "monitoring-incident-response", "capstone"}
+    ),
+    7: frozenset(
+        {
+            "you-are-not-unique",
+            "resume-and-applications",
+            "interview-prep",
+            "networking",
+            "job-search-capstone",
+        }
+    ),
+}
+
+
+def is_retired_module_slug(phase_order: int, slug: str) -> bool:
+    return slug in RETIRED_MODULE_SLUGS.get(phase_order, frozenset())

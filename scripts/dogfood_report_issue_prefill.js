@@ -81,25 +81,25 @@ function validateIssueUrl(href, expectations) {
       locationContains: ["page=home"],
     });
 
-    // Topic page (phase 1 first topic)
+    // Lesson page (first lesson page in phase 1)
     await page.goto("http://localhost:8000/phase/1", { waitUntil: "domcontentloaded", timeout: 15000 });
-    const firstTopicPath = await page.getAttribute('a[href^="/phase/1/"]', "href");
-    if (!firstTopicPath) throw new Error("No topic links found on /phase/1");
-    await page.goto(`http://localhost:8000${firstTopicPath}`, { waitUntil: "domcontentloaded", timeout: 15000 });
+    const firstLessonPath = await page.getAttribute('a[href^="/phase/1/"]', "href");
+    if (!firstLessonPath) throw new Error("No lesson page links found on /phase/1");
+    await page.goto(`http://localhost:8000${firstLessonPath}`, { waitUntil: "domcontentloaded", timeout: 15000 });
 
-    const topicHref = await decorateAndExtract(page, 'a[data-report-issue]');
-    const topicResult = validateIssueUrl(topicHref, {
+    const lessonHref = await decorateAndExtract(page, 'a[data-report-issue]');
+    const lessonResult = validateIssueUrl(lessonHref, {
       titleContains: ["Issue with"],
       template: "content_problem.yml",
-      pageUrl: `http://localhost:8000${firstTopicPath}`,
-      locationContains: ["phase=1, topic="],
+      pageUrl: `http://localhost:8000${firstLessonPath}`,
+      locationContains: ["phase=1, lesson="],
     });
 
     const output = {
-      ok: homeResult.failed.length === 0 && topicResult.failed.length === 0 && consoleErrors.length === 0,
+      ok: homeResult.failed.length === 0 && lessonResult.failed.length === 0 && consoleErrors.length === 0,
       consoleErrors,
       home: { href: homeHref, failed: homeResult.failed, title: homeResult.title, template: homeResult.template },
-      topic: { path: firstTopicPath, href: topicHref, failed: topicResult.failed, title: topicResult.title, template: topicResult.template },
+      lesson: { path: firstLessonPath, href: lessonHref, failed: lessonResult.failed, title: lessonResult.title, template: lessonResult.template },
     };
 
     console.log(JSON.stringify(output, null, 2));

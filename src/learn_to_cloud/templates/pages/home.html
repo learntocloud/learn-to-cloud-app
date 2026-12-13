@@ -6,7 +6,7 @@
 {% block description %}A free, open-source cloud engineering program built on accessible technical education, hands-on practice, AI-powered feedback, and independent learning.{% endblock %}
 
 {% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-14">
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
 <div class="min-w-0">
 <section class="pt-12 sm:pt-16" aria-labelledby="home-heading">
     <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
@@ -81,64 +81,60 @@
 </section>
 
 {% if phases %}
-{% set ns = namespace(topics=0) %}
-{% for phase in phases %}{% set ns.topics = ns.topics + (phase.topics | length) %}{% endfor %}
 {% set progress_by_phase = {} %}
 {% if dashboard %}{% for summary in dashboard.phases %}{% if summary.progress %}{% set _ = progress_by_phase.update({summary.order: summary.progress}) %}{% endif %}{% endfor %}{% endif %}
-<section id="curriculum" class="scroll-mt-8 pb-8 pt-12 sm:pt-16" aria-labelledby="curriculum-heading">
-    <div x-data="{ allOpen: true }">
-            <h2 id="curriculum-heading" class="font-serif text-3xl font-normal text-gray-950 dark:text-white sm:text-4xl">Curriculum</h2>
-            <p class="mt-3 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                <span>{{ phases | length }} phases &middot; {{ ns.topics }} topics</span>
-                <button type="button" x-cloak @click="allOpen = !allOpen" x-text="allOpen ? 'Collapse all' : 'Expand all'" class="min-h-11 underline decoration-gray-300 underline-offset-4 hover:text-gray-950 hover:decoration-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:text-gray-50">Collapse all</button>
-            </p>
+<section id="curriculum" class="scroll-mt-8 pb-8 pt-12 sm:pt-16" aria-labelledby="curriculum-heading" x-data="{ allOpen: false }">
+    <h2 id="curriculum-heading" class="font-serif text-3xl font-normal text-gray-950 dark:text-white sm:text-4xl">Curriculum</h2>
+    <p class="mt-3 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+        <span>{{ phases | length }} phases &middot; {{ phases | map(attribute="lessons") | map("length") | sum }} lessons</span>
+        <button type="button" x-cloak @click="allOpen = !allOpen" x-text="allOpen ? 'Collapse all' : 'Expand all'" class="min-h-11 underline decoration-gray-300 underline-offset-4 hover:text-gray-950 hover:decoration-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:text-gray-50">Expand all</button>
+    </p>
 
-            <nav class="mt-10" aria-label="Curriculum phases">
-                {% for phase in phases %}
-                <section id="phase-{{ phase.order }}" class="scroll-mt-8 {% if not loop.first %}mt-8{% endif %}" aria-labelledby="phase-{{ phase.order }}-title" x-data="{ open: true }" x-init="$watch('allOpen', value => open = value)">
-                    <div class="flex items-center gap-4">
-                    <a href="/phase/{{ phase.order }}" class="group flex flex-1 items-baseline gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-                        <span class="w-8 shrink-0 font-mono text-sm tabular-nums text-gray-500 dark:text-gray-400">{{ phase.order }}.</span>
-                        <span id="phase-{{ phase.order }}-title" class="font-medium text-gray-950 decoration-1 underline-offset-4 group-hover:underline dark:text-gray-50">{{ phase.name }}</span>
+    <nav class="mt-10" aria-label="Curriculum phases">
+        {% for phase in phases %}
+        <section id="phase-{{ phase.order }}" class="scroll-mt-8 {% if not loop.first %}mt-4{% endif %}" aria-labelledby="phase-{{ phase.order }}-title" x-data="{ open: false }" x-init="$watch('allOpen', value => open = value)">
+            <div class="flex items-center gap-4">
+                <a href="/phase/{{ phase.order }}" class="group flex flex-1 items-baseline gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+                    <span class="w-8 shrink-0 font-mono text-sm tabular-nums text-gray-500 dark:text-gray-400">{{ phase.order }}.</span>
+                    <span id="phase-{{ phase.order }}-title" class="font-medium text-gray-950 decoration-1 underline-offset-4 group-hover:underline dark:text-gray-50">{{ phase.name }}</span>
+                </a>
+                {% set phase_progress = progress_by_phase.get(phase.order) %}
+                {% if phase_progress and phase_progress.status == 'completed' %}
+                <span class="shrink-0 font-mono text-xs text-green-700 dark:text-green-300">Complete</span>
+                {% endif %}
+                {% if phase.lessons %}
+                <button type="button" x-cloak @click="open = !open" :aria-expanded="open.toString()" aria-controls="phase-{{ phase.order }}-lessons" class="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-500 dark:hover:text-gray-50">
+                    <span class="sr-only">Toggle {{ phase.name }} lessons</span>
+                    <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" d="M3 8h10"/>
+                        <path x-show="!open" stroke-linecap="round" d="M8 3v10"/>
+                    </svg>
+                </button>
+                {% endif %}
+            </div>
+            {% if phase.lessons %}
+            <ol id="phase-{{ phase.order }}-lessons" x-cloak x-show="open" x-collapse>
+                {% for lesson in phase.lessons %}
+                <li>
+                    <a href="/phase/{{ phase.order }}{% if lesson.slug %}/{{ lesson.slug }}{% else %}#lesson-{{ loop.index }}{% endif %}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
+                        <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ phase.order }}.{{ loop.index }}</span>
+                        <span class="underline-offset-4 group-hover:underline">{{ lesson.title }}</span>
                     </a>
-                    {% set phase_progress = progress_by_phase.get(phase.order) %}
-                    {% if phase_progress and phase_progress.status == 'completed' %}
-                    <span class="shrink-0 font-mono text-xs text-green-700 dark:text-green-300">Complete</span>
-                    {% endif %}
-                    {% if phase.topics %}
-                    <button type="button" x-cloak @click="open = !open" :aria-expanded="open.toString()" aria-controls="phase-{{ phase.order }}-topics" class="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-500 dark:hover:text-gray-50">
-                        <span class="sr-only">Toggle {{ phase.name }} topics</span>
-                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path stroke-linecap="round" d="M3 8h10"/>
-                            <path x-show="!open" stroke-linecap="round" d="M8 3v10"/>
-                        </svg>
-                    </button>
-                    {% endif %}
-                    </div>
-                    {% if phase.topics %}
-                    <ol id="phase-{{ phase.order }}-topics" x-show="open" x-collapse>
-                        {% for topic in phase.topics %}
-                        <li>
-                            <a href="/phase/{{ phase.order }}/{{ topic.slug }}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
-                                <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ phase.order }}.{{ loop.index }}</span>
-                                <span class="underline-offset-4 group-hover:underline">{{ topic.name }}</span>
-                            </a>
-                        </li>
-                        {% endfor %}
-                        {% if phase.order in verification_phases %}
-                        <li>
-                            <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
-                                <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ phase.order }}.{{ phase.topics | length + 1 }}</span>
-                                <span class="underline-offset-4 group-hover:underline">Verification</span>
-                            </a>
-                        </li>
-                        {% endif %}
-                    </ol>
-                    {% endif %}
-                </section>
+                </li>
                 {% endfor %}
-            </nav>
-    </div>
+                {% if phase.has_verification %}
+                <li>
+                    <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
+                        <span class="w-8 shrink-0" aria-hidden="true"></span>
+                        <span class="underline-offset-4 group-hover:underline">Verification</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ol>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </nav>
 </section>
 {% endif %}
 </div>

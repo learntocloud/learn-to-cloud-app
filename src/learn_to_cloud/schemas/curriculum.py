@@ -1,4 +1,4 @@
-"""Curriculum content models: phases, topics, and learning steps."""
+"""Curriculum content models: phases and lessons."""
 
 from enum import StrEnum
 from typing import Self
@@ -10,14 +10,12 @@ from learn_to_cloud.schemas.base import FrozenModel
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 
 
-class StepAction(StrEnum):
-    """Categorical action label for a learning step.
+class LessonAction(StrEnum):
+    """Categorical action label for a lesson.
 
-    Drives the action label in the step UI. Authored in YAML as
-    ``action: 'Practice:'`` (capitalized, trailing colon) for readability;
-    the schema validator normalizes to the lowercase enum value at load
-    time. The trailing colon is purely a YAML-author affordance and
-    never reaches the rendered UI.
+    Authored in YAML as ``action: Practice``. The validator also accepts
+    the legacy ``'Practice:'`` form and normalizes both to the lowercase
+    enum value at load time.
     """
 
     BUILD = "build"
@@ -36,7 +34,7 @@ class StepAction(StrEnum):
 
 
 class TipType(StrEnum):
-    """Categorical type for a callout/tip attached to a learning step."""
+    """Categorical type for a callout/tip attached to a lesson."""
 
     TIP = "tip"
     NOTE = "note"
@@ -44,20 +42,20 @@ class TipType(StrEnum):
     IMPORTANT = "important"
 
 
-def _normalize_step_action(raw: str) -> StepAction | None:
+def _normalize_lesson_action(raw: str) -> LessonAction | None:
     """Normalize a YAML action label, returning None for an empty string."""
     cleaned = raw.strip().rstrip(":").strip().lower()
     if not cleaned:
         return None
     try:
-        return StepAction(cleaned)
+        return LessonAction(cleaned)
     except ValueError as exc:
-        allowed = ", ".join(a.value for a in StepAction)
-        raise ValueError(f"Unknown step action {raw!r}; allowed: {allowed}") from exc
+        allowed = ", ".join(a.value for a in LessonAction)
+        raise ValueError(f"Unknown lesson action {raw!r}; allowed: {allowed}") from exc
 
 
 class ProviderOption(FrozenModel):
-    """Cloud provider or platform-specific option for a learning step."""
+    """Cloud provider or platform-specific option for a lesson."""
 
     provider: str
     title: str
@@ -66,56 +64,64 @@ class ProviderOption(FrozenModel):
 
 
 class TipItem(FrozenModel):
-    """A tip, note, or warning callout for a learning step."""
+    """A tip, note, or warning callout for a lesson."""
 
     type: TipType = TipType.TIP
     text: str
 
 
-class LearningStep(FrozenModel):
-    """A learning step within a topic."""
+class Lesson(FrozenModel):
+    """A lesson in a phase: an in-app Markdown page or an inline resource."""
 
-    # Stable opaque identifier (issue #462).
-    uuid: UUID
-    slug: str
-    lesson_slug: str | None = Field(
+    slug: str | None = Field(
         default=None,
         max_length=100,
         pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
     )
-    order: int
-    action: StepAction | None = None
-    title: str | None = None
+    action: LessonAction | None = None
+    title: str = Field(min_length=1)
     url: str | None = None
-    lesson: str | None = None
-    lesson_markdown: str | None = None
+    file: str | None = None
+    markdown: str | None = None
     description: str | None = None
     code: str | None = None
     options: list[ProviderOption] = Field(default_factory=list)
     checklist: list[str] = Field(default_factory=list)
     tips: list[TipItem] = Field(default_factory=list)
-    done_when: str | None = None
 
     @model_validator(mode="after")
-    def validate_lesson(self) -> Self:
-        if self.lesson and self.url:
-            raise ValueError("A step cannot have both a lesson and a URL")
-        if bool(self.lesson) != bool(self.lesson_markdown):
-            raise ValueError("A lesson must have a path and non-empty Markdown")
-        if bool(self.lesson) != bool(self.lesson_slug):
-            raise ValueError("A lesson must have a slug, and other steps must not")
-        if self.lesson and not (self.title and self.title.strip()):
-            raise ValueError("A lesson step must have a title")
+    def validate_page(self) -> Self:
+        if self.file and self.url:
+            raise ValueError("A lesson cannot have both a file and a URL")
+        if bool(self.file) != bool(self.markdown):
+            raise ValueError("A lesson file must have non-empty Markdown")
+        if bool(self.file) != bool(self.slug):
+            raise ValueError(
+                "A lesson file must have a slug, and other lessons must not"
+            )
+        if self.file and self.has_inline_body:
+            raise ValueError("A lesson with a file keeps its content in the file")
         return self
+
+    @property
+    def has_inline_body(self) -> bool:
+        return bool(
+            self.description or self.code or self.options or self.checklist or self.tips
+        )
+
+    @property
+    def has_page(self) -> bool:
+        """Whether this lesson renders as its own page."""
+        return bool(self.markdown)
 
     @field_validator("action", mode="before")
     @classmethod
-    def _normalize_action(cls, value: object) -> StepAction | None:
-        if isinstance(value, StepAction) or value is None:
+    def _normalize_action(cls, value: object) -> LessonAction | None:
+        if isinstance(value, LessonAction) or value is None:
             return value
         if isinstance(value, str):
-            return _normalize_step_action(value)
-        raise TypeError(f"action must be a string or StepAction, got {type(value)}")
+            return _normalize_lesson_action(value)
+        raise TypeError(f"action must be a string or LessonAction, got {type(value)}")
 
     @property
     def sorted_options(self) -> list[ProviderOption]:
@@ -138,25 +144,6 @@ def _provider_sort_key(option: ProviderOption) -> tuple[int, str]:
     if key == "gcp":
         return (2, key)
     return (3, key)
-
-
-class Topic(FrozenModel):
-    """A topic within a phase.
-
-    Display order is determined by the topic's position in the parent
-    phase's ``topics:`` slug list (in ``_phase.yaml``); the loader
-    injects ``order`` based on that position. Topic YAML files do not
-    carry an ``order`` field -- two sources of truth would inevitably
-    drift (issue #463).
-    """
-
-    # Stable opaque identifier (issue #462).
-    uuid: UUID
-    slug: str
-    name: str
-    description: str
-    order: int
-    learning_steps: list[LearningStep]
 
 
 class PhaseHandsOnVerificationOverview(FrozenModel):
@@ -215,21 +202,20 @@ class Phase(FrozenModel):
     cost_note: str = ""
     required_for_graduation: bool = True
     hands_on_verification: PhaseHandsOnVerificationOverview | None = None
-    topic_slugs: list[str] = Field(default_factory=list)
-    topics: list[Topic] = Field(default_factory=list)
+    lessons: list[Lesson] = Field(default_factory=list)
 
 
-class TopicOverview(FrozenModel):
-    """Browse-level topic summary: name only, no steps."""
+class LessonOverview(FrozenModel):
+    """Lesson title and page slug for the curriculum index."""
 
-    slug: str
-    name: str
+    title: str
+    slug: str | None = None
 
 
 class PhaseOverview(FrozenModel):
     """Browse-level phase summary for home/curriculum listing pages.
 
-    No topics-with-steps, no requirements: only what those pages render.
+    Lesson titles only: no lesson bodies and no requirements.
     """
 
     order: int
@@ -248,4 +234,5 @@ class PhaseOverview(FrozenModel):
     prerequisites: list[str] = Field(default_factory=list)
     cost_note: str = ""
     required_for_graduation: bool = True
-    topics: list[TopicOverview] = Field(default_factory=list)
+    has_verification: bool = False
+    lessons: list[LessonOverview] = Field(default_factory=list)

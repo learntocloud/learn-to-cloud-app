@@ -39,7 +39,7 @@ from learn_to_cloud.rendering.feedback import feedback_tasks_and_passed
 from learn_to_cloud.rendering.requirement_cards import (
     build_requirement_card_context,
 )
-from learn_to_cloud.schemas.curriculum import PhaseOverview, TopicOverview
+from learn_to_cloud.schemas.curriculum import LessonOverview, PhaseOverview
 from learn_to_cloud.schemas.progress import (
     DashboardData,
     PhaseProgress,
@@ -107,7 +107,10 @@ def _patched_content():
             slug=phase.slug,
             description=phase.description,
             short_description=phase.short_description,
-            topics=[TopicOverview(slug=t.slug, name=t.name) for t in phase.topics],
+            lessons=[
+                LessonOverview(title=lesson.title, slug=lesson.slug)
+                for lesson in phase.lessons
+            ],
         )
         for phase in yaml_phases
     )
@@ -207,7 +210,7 @@ class TestPublicPageSmoke:
         """GET / renders the curriculum section."""
         response = await anon_client.get("/")
         assert 'id="curriculum"' in response.text
-        assert "phases &middot;" in response.text
+        assert 'href="/phase/1/practice-git-fundamentals"' in response.text
 
     @pytest.mark.parametrize(
         ("path", "location"),
@@ -404,20 +407,15 @@ class TestAuthPageSmoke:
         assert "Review summary" in response.text
         assert "You clearly explained what you explored." in response.text
 
-    async def test_topic_page_renders(self, auth_client: AsyncClient):
-        """GET /phase/1/{topic_slug} renders the topic detail template."""
-
-        phase = next(
-            (p for p in get_all_phases_from_yaml() if p.slug == "phase1"), None
+    async def test_retired_module_url_redirects_to_phase(
+        self, auth_client: AsyncClient
+    ):
+        """GET /phase/1/{retired_module_slug} redirects to the phase page."""
+        response = await auth_client.get(
+            "/phase/1/developer-setup", follow_redirects=False
         )
-        if not phase or not phase.topics:
-            pytest.skip("No topics in phase1")
-
-        topic_slug = phase.topics[0].slug
-
-        response = await auth_client.get(f"/phase/1/{topic_slug}")
-        assert response.status_code == 200
-        assert 'type="checkbox"' not in response.text
+        assert response.status_code == 301
+        assert response.headers["location"] == "/phase/1"
 
 
 # =============================================================================
@@ -445,66 +443,58 @@ class TestRedirectSmoke:
 
 
 @pytest.mark.smoke
-async def test_lesson_page_links_to_next_step_without_completion(
+async def test_lesson_page_links_to_next_lesson_without_completion(
     auth_client: AsyncClient,
 ):
-    catalog = get_curriculum_catalog()
-    topic = next(
-        t
-        for t in catalog.phases_by_slug["phase1"].topics
-        if t.slug == "developer-setup"
+    phase = get_curriculum_catalog().phases_by_slug["phase1"]
+    index, lesson = next(
+        (i, lesson)
+        for i, lesson in enumerate(phase.lessons)
+        if lesson.slug == "practice-git-fundamentals"
     )
-    step = next(
-        s for s in topic.learning_steps if s.lesson_slug == "practice-git-fundamentals"
-    )
-    lesson_url = f"/phase/1/{topic.slug}/{step.lesson_slug}"
-    legacy_response = await auth_client.get(
-        f"/lesson/{step.uuid}", follow_redirects=False
-    )
-    assert legacy_response.status_code == 301
-    assert legacy_response.headers["location"] == lesson_url
+    lesson_url = f"/phase/1/{lesson.slug}"
 
     page = await auth_client.get(lesson_url)
     assert page.status_code == 200
     assert "<pre><code" in page.text
     assert 'class="callout callout-note"' in page.text
-    assert f"/phase/1/{topic.slug}#step-{step.uuid}" in page.text
-    steps = topic.learning_steps
-    following = steps[steps.index(step) + 1 :]
-    if not following:
-        next_url = f"/phase/1/{topic.slug}#topic-steps"
-    elif following[0].lesson_markdown and following[0].lesson_slug:
-        next_url = f"/phase/1/{topic.slug}/{following[0].lesson_slug}"
+    assert f"/phase/1#lesson-{index + 1}" in page.text
+    following = phase.lessons[index + 1]
+    if following.has_page:
+        next_url = f"/phase/1/{following.slug}"
     else:
-        next_url = f"/phase/1/{topic.slug}#step-{following[0].uuid}"
+        next_url = f"/phase/1#lesson-{index + 2}"
     lesson_nav = page.text.split('aria-label="Lesson navigation"', 1)[1]
     lesson_nav = lesson_nav.split("</nav>", 1)[0]
     assert f'href="{next_url}"' in lesson_nav
     assert "hx-post" not in lesson_nav
     assert "Mark complete" not in page.text
 
-    topic_page_response = await auth_client.get(f"/phase/1/{topic.slug}")
-    assert f'href="{lesson_url}"' in topic_page_response.text
+    legacy = await auth_client.get(
+        f"/phase/1/developer-setup/{lesson.slug}", follow_redirects=False
+    )
+    assert legacy.status_code == 301
+    assert legacy.headers["location"] == lesson_url
 
 
 @pytest.mark.smoke
 async def test_lesson_page_requires_auth(anon_client: AsyncClient):
-    catalog = get_curriculum_catalog()
-    step = next(s for s in catalog.steps_by_uuid.values() if s.lesson_markdown)
-    response = await anon_client.get(f"/lesson/{step.uuid}", follow_redirects=False)
+    response = await anon_client.get(
+        "/phase/1/practice-git-fundamentals", follow_redirects=False
+    )
     assert response.status_code == 303
     assert "/auth/login" in response.headers["location"]
 
 
 @pytest.mark.smoke
-async def test_lesson_page_rejects_non_lessons(auth_client: AsyncClient):
-    catalog = get_curriculum_catalog()
-    non_lesson = next(
-        s for s in catalog.steps_by_uuid.values() if not s.lesson_markdown
-    )
-    assert (await auth_client.get(f"/lesson/{non_lesson.uuid}")).status_code == 404
+async def test_lesson_page_rejects_unknown_lessons(auth_client: AsyncClient):
     assert (await auth_client.get(f"/lesson/{uuid4()}")).status_code == 404
-    topic = catalog.topic_by_step_uuid[non_lesson.uuid]
-    phase_id = catalog.phase_order_by_step_uuid[non_lesson.uuid]
-    invalid_lesson_url = f"/phase/{phase_id}/{topic.slug}/not-a-lesson"
-    assert (await auth_client.get(invalid_lesson_url)).status_code == 404
+    assert (await auth_client.get("/phase/1/not-a-lesson")).status_code == 404
+    renamed = await auth_client.get(
+        "/phase/1/developer-setup/not-a-lesson", follow_redirects=False
+    )
+    assert renamed.status_code == 301
+    assert renamed.headers["location"] == "/phase/1"
+    assert (
+        await auth_client.get("/phase/1/not-a-module/practice-git-fundamentals")
+    ).status_code == 404

@@ -22,8 +22,94 @@ hands_on_verification:
   requirements:
   - networking-lab-fork
   - networking-lab-token
-topics:
-- fundamentals
-- protocols
-- http
-- troubleshooting-lab
+lessons:
+- action: Read
+  title: IP Addresses Explained
+  file: lessons/ip-addresses.md
+  slug: ip-addresses
+- action: Read
+  title: Subnetting Made Simple
+  file: lessons/subnetting.md
+  slug: subnetting
+- action: Practice
+  title: Practice subnetting until it is fast
+  url: https://subnetipv4.com/
+- action: Read
+  title: How Routing Works
+  file: lessons/routing.md
+  slug: routing
+- action: Read
+  title: Network Address Translation
+  file: lessons/nat.md
+  slug: network-address-translation
+- action: Read
+  title: DNS Explained
+  file: lessons/dns.md
+  slug: dns
+- action: Practice
+  title: Using dig and nslookup
+  file: lessons/dig-and-nslookup.md
+  slug: dig-and-nslookup
+- action: Practice
+  title: Testing Network Connectivity
+  file: lessons/connectivity.md
+  slug: testing-network-connectivity
+- action: Read
+  title: Cloud VPC Walkthrough
+  file: lessons/cloud-vpc.md
+  slug: cloud-vpc
+- action: Read
+  title: TCP and UDP Explained
+  file: lessons/tcp-and-udp.md
+  slug: tcp-and-udp
+- action: Read
+  title: TCP Three-Way Handshake
+  file: lessons/tcp-handshake.md
+  slug: tcp-handshake
+- action: Read
+  title: Common Port Numbers
+  file: lessons/ports.md
+  slug: common-port-numbers
+- action: Read
+  title: How Firewalls Work
+  file: lessons/firewalls.md
+  slug: how-firewalls-work
+- action: Read
+  title: How Load Balancers Work
+  file: lessons/load-balancers.md
+  slug: how-load-balancers-work
+- action: Read
+  title: Cloud Security Groups
+  file: lessons/security-groups.md
+  slug: cloud-security-groups
+- action: Practice
+  title: View Active Connections
+  file: lessons/active-connections.md
+  slug: view-active-connections
+- action: Read
+  title: How HTTP Works
+  file: lessons/http.md
+  slug: how-http-works
+- action: Read
+  title: Status Code Categories
+  file: lessons/status-codes.md
+  slug: status-codes
+- action: Read
+  title: Common HTTP Headers
+  file: lessons/http-headers.md
+  slug: http-headers
+- action: Read
+  title: TLS/SSL Explained
+  file: lessons/tls.md
+  slug: tls
+- action: Practice
+  title: curl for HTTP Testing
+  file: lessons/curl.md
+  slug: curl
+- action: Practice
+  title: Inspect Network Traffic
+  file: lessons/browser-devtools.md
+  slug: inspect-network-traffic
+- action: Practice
+  title: Deploy the networking lab and solve the scenarios
+  url: https://github.com/learntocloud/networking-lab

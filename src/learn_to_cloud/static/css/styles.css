@@ -350,9 +350,6 @@
   .mt-3 {
     margin-top: calc(var(--spacing) * 3);
   }
-  .mt-3\.5 {
-    margin-top: calc(var(--spacing) * 3.5);
-  }
   .mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
@@ -428,9 +425,6 @@
   .h-5 {
     height: calc(var(--spacing) * 5);
   }
-  .h-6 {
-    height: calc(var(--spacing) * 6);
-  }
   .h-7 {
     height: calc(var(--spacing) * 7);
   }
@@ -457,9 +451,6 @@
   }
   .w-5 {
     width: calc(var(--spacing) * 5);
-  }
-  .w-6 {
-    width: calc(var(--spacing) * 6);
   }
   .w-7 {
     width: calc(var(--spacing) * 7);
@@ -983,6 +974,9 @@
   .text-green-700 {
     color: var(--color-green-700);
   }
+  .text-green-800 {
+    color: var(--color-green-800);
+  }
   .text-red-600 {
     color: var(--color-red-600);
   }
@@ -1018,9 +1012,6 @@
   .decoration-gray-300 {
     text-decoration-color: var(--color-gray-300);
   }
-  .decoration-gray-950 {
-    text-decoration-color: var(--color-gray-950);
-  }
   .decoration-1 {
     text-decoration-thickness: 1px;
   }
@@ -1030,9 +1021,6 @@
   .underline-offset-4 {
     text-underline-offset: 4px;
   }
-  .underline-offset-\[6px\] {
-    text-underline-offset: 6px;
-  }
   .antialiased {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -1040,14 +1028,15 @@
   .placeholder-gray-400::placeholder {
     color: var(--color-gray-400);
   }
-  .accent-gray-900 {
-    accent-color: var(--color-gray-900);
-  }
   .accent-gray-950 {
     accent-color: var(--color-gray-950);
   }
   .opacity-90 {
     opacity: 90%;
+  }
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-lg {
     --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
@@ -1102,18 +1091,6 @@
       --tw-grayscale: grayscale(0%);
       filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
     }
-  }
-  .focus-within\:outline-2:focus-within {
-    outline-style: var(--tw-outline-style);
-    outline-width: 2px;
-  }
-  .focus-within\:outline-offset-2:focus-within {
-    outline-offset: 2px;
-  }
-  .focus-within\:outline-blue-700:focus-within {
-    outline-color: var(--color-blue-700);
-  }
-  @media (hover: hover) {
     .hover\:bg-gray-100:hover {
       background-color: var(--color-gray-100);
     }
@@ -1161,15 +1138,8 @@
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .focus\:ring-2:focus {
-    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .focus\:ring-blue-500:focus {
     --tw-ring-color: var(--color-blue-500);
-  }
-  .focus\:ring-gray-400:focus {
-    --tw-ring-color: var(--color-gray-400);
   }
   .focus-visible\:rounded-md:focus-visible {
     border-radius: var(--radius-md);
@@ -1196,21 +1166,12 @@
   .disabled\:opacity-50:disabled {
     opacity: 50%;
   }
-  .disabled\:opacity-60:disabled {
-    opacity: 60%;
-  }
   @media (width >= 40rem) {
-    .sm\:mt-0 {
-      margin-top: 0px;
-    }
     .sm\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .sm\:flex-row {
       flex-direction: row;
-    }
-    .sm\:items-center {
-      align-items: center;
     }
     .sm\:items-start {
       align-items: flex-start;
@@ -1248,8 +1209,8 @@
     .sm\:pl-7 {
       padding-left: calc(var(--spacing) * 7);
     }
-    .sm\:pl-20 {
-      padding-left: calc(var(--spacing) * 20);
+    .sm\:pl-9 {
+      padding-left: calc(var(--spacing) * 9);
     }
     .sm\:text-4xl {
       font-size: var(--text-4xl);
@@ -1260,23 +1221,24 @@
       line-height: var(--tw-leading, var(--text-5xl--line-height));
     }
   }
-  @media (width >= 48rem) {
-    .md\:flex {
-      display: flex;
-    }
-    .md\:hidden {
-      display: none;
-    }
-    .md\:inline-flex {
-      display: inline-flex;
-    }
-  }
   @media (width >= 64rem) {
+    .lg\:sticky {
+      position: sticky;
+    }
+    .lg\:top-8 {
+      top: calc(var(--spacing) * 8);
+    }
     .lg\:mt-0 {
       margin-top: 0px;
     }
+    .lg\:mt-auto {
+      margin-top: auto;
+    }
     .lg\:block {
       display: block;
+    }
+    .lg\:flex {
+      display: flex;
     }
     .lg\:grid {
       display: grid;
@@ -1290,8 +1252,8 @@
     .lg\:grid-cols-\[minmax\(0\,1fr\)_12rem\] {
       grid-template-columns: minmax(0,1fr) 12rem;
     }
-    .lg\:items-start {
-      align-items: flex-start;
+    .lg\:flex-col {
+      flex-direction: column;
     }
     .lg\:gap-14 {
       gap: calc(var(--spacing) * 14);
@@ -1308,6 +1270,9 @@
     }
     .lg\:pt-16 {
       padding-top: calc(var(--spacing) * 16);
+    }
+    .lg\:pb-10 {
+      padding-bottom: calc(var(--spacing) * 10);
     }
   }
   .dark\:block:where(.dark, .dark *) {
@@ -1373,9 +1338,6 @@
       background-color: color-mix(in oklab, var(--color-red-900) 20%, transparent);
     }
   }
-  .dark\:bg-transparent:where(.dark, .dark *) {
-    background-color: transparent;
-  }
   .dark\:text-amber-100:where(.dark, .dark *) {
     color: var(--color-amber-100);
   }
@@ -1409,6 +1371,9 @@
   .dark\:text-gray-500:where(.dark, .dark *) {
     color: var(--color-gray-500);
   }
+  .dark\:text-green-200:where(.dark, .dark *) {
+    color: var(--color-green-200);
+  }
   .dark\:text-green-300:where(.dark, .dark *) {
     color: var(--color-green-300);
   }
@@ -1421,17 +1386,11 @@
   .dark\:text-white:where(.dark, .dark *) {
     color: var(--color-white);
   }
-  .dark\:decoration-gray-50:where(.dark, .dark *) {
-    text-decoration-color: var(--color-gray-50);
-  }
   .dark\:decoration-gray-600:where(.dark, .dark *) {
     text-decoration-color: var(--color-gray-600);
   }
   .dark\:accent-gray-50:where(.dark, .dark *) {
     accent-color: var(--color-gray-50);
-  }
-  .dark\:accent-gray-200:where(.dark, .dark *) {
-    accent-color: var(--color-gray-200);
   }
   .dark\:ring-gray-700:where(.dark, .dark *) {
     --tw-ring-color: var(--color-gray-700);

@@ -13,16 +13,8 @@ For authoring and strict cross-file validation, use
 
 from __future__ import annotations
 
-from uuid import UUID
-
 from learn_to_cloud.curriculum.catalog import get_curriculum_catalog
-from learn_to_cloud.schemas.curriculum import (
-    LearningStep,
-    Phase,
-    PhaseOverview,
-    Topic,
-    TopicOverview,
-)
+from learn_to_cloud.schemas.curriculum import LessonOverview, Phase, PhaseOverview
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 
 
@@ -32,9 +24,9 @@ def get_phase_by_slug(slug: str) -> Phase | None:
 
 
 def get_curriculum_overview() -> tuple[PhaseOverview, ...]:
-    """Get the lightweight phase+topic overview for browse-level pages.
+    """Get the lightweight phase overview for browse-level pages.
 
-    No step/requirement content -- see ``PhaseOverview``.
+    Lesson titles only -- see ``PhaseOverview``.
     """
     catalog = get_curriculum_catalog()
     return tuple(
@@ -51,9 +43,12 @@ def get_curriculum_overview() -> tuple[PhaseOverview, ...]:
             prerequisites=phase.prerequisites,
             cost_note=phase.cost_note,
             required_for_graduation=phase.required_for_graduation,
-            topics=[
-                TopicOverview(slug=topic.slug, name=topic.name)
-                for topic in phase.topics
+            has_verification=bool(
+                phase.hands_on_verification and phase.hands_on_verification.requirements
+            ),
+            lessons=[
+                LessonOverview(title=lesson.title, slug=lesson.slug)
+                for lesson in phase.lessons
             ],
         )
         for phase in catalog.phases
@@ -68,23 +63,12 @@ def get_next_phase(order: int) -> Phase | None:
     return min(candidates, key=lambda phase: phase.order) if candidates else None
 
 
-def get_phase_start_url(phase: Phase) -> str:
-    """Link directly to a phase's first actionable topic."""
-    if phase.topics:
-        return f"/phase/{phase.order}/{phase.topics[0].slug}"
-    return f"/phase/{phase.order}"
-
-
-def get_topic_containing_step(step_uuid: UUID) -> tuple[Topic, LearningStep] | None:
-    """Resolve a step UUID to its parent topic (with sibling steps)."""
-    catalog = get_curriculum_catalog()
-    step = catalog.steps_by_uuid.get(step_uuid)
-    if step is None:
-        return None
-    topic = catalog.topic_by_step_uuid.get(step_uuid)
-    if topic is None:
-        return None
-    return topic, step
+def find_lesson_index(phase: Phase, lesson_slug: str) -> int | None:
+    """Return the position of a lesson page in its phase."""
+    return next(
+        (i for i, lesson in enumerate(phase.lessons) if lesson.slug == lesson_slug),
+        None,
+    )
 
 
 def get_requirements_by_phase_order() -> dict[int, list[HandsOnRequirement]]:

@@ -597,7 +597,7 @@ def _phase_with_requirement(req: HandsOnRequirement) -> Phase:
         name="Phase 3",
         slug="phase3",
         order=3,
-        topics=[],
+        lessons=[],
         hands_on_verification=PhaseHandsOnVerificationOverview(
             requirements=[req],
         ),
