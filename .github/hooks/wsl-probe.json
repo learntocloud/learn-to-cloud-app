@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "pwd > .wsl-start-bfd79f6a",
+        "cwd": "."
+      }
+    ]
+  }
+}
