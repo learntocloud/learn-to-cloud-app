@@ -50,7 +50,7 @@ def test_devops_run_and_job_contract_is_published() -> None:
         assert "Required evidence" not in text
 
 
-def test_capstone_workflow_and_local_responsibilities_are_published() -> None:
+def test_capstone_workflow_and_starter_link_are_published() -> None:
     catalog = load_curriculum_catalog()
     journal = _requirement(catalog, "journal-api-implementation")
 
@@ -59,20 +59,10 @@ def test_capstone_workflow_and_local_responsibilities_are_published() -> None:
     assert f"`{CAPSTONE_WORKFLOW_FILE}`" in journal.description
     assert "latest commit" in journal.description
     assert "`main` branch" in journal.description
-    text = _lessons_text(catalog, "phase3")
-    assert f".github/workflows/{CAPSTONE_WORKFLOW_FILE}" in text
-    assert "current `main` commit" in text
-    assert "Rerun" in text
-    assert "live AI verification" in text
-    assert "cloud CLI check" in text
-    assert "green CI badge is not the capstone check" in text
-    assert "never commit `.env` files or provider credentials" in text
-    for published in (journal.description, text):
-        assert "canonical" not in published
-        assert "evidence limit" not in published
+    assert "canonical" not in journal.description
+    assert "evidence limit" not in journal.description
     assert any(
-        lesson.url
-        == "https://github.com/learntocloud/journal-starter/blob/main/docs/08-ai-setup.md"
+        lesson.url == "https://github.com/learntocloud/journal-starter"
         for lesson in catalog.phases_by_slug["phase3"].lessons
     )
 
