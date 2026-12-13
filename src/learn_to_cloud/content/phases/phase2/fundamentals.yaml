@@ -2,95 +2,83 @@
 uuid: fdcf8dbd-a1fa-49a1-b4d0-e76486d92558
 slug: fundamentals
 name: Networking Fundamentals
-description: 'Master the building blocks of networking: IP addresses, subnets, routing, and DNS. These concepts are the foundation for everything in cloud infrastructure.'
+description: "Every cloud network is built from the same few ideas: addresses, subnets, routes, and names. Learn them once and every provider starts to look familiar."
 learning_steps:
 - uuid: 0fbd4542-8da2-488d-a761-2599fb9e4738
   order: 1
-  action: 'Watch:'
+  action: 'Read:'
   title: IP Addresses Explained
-  url: https://www.youtube.com/watch?v=LIzTo6e4FgY
-  description: Understand IPv4 addresses, octets, and how binary relates to IP addressing. Know the difference between public and private IP ranges (10.x.x.x, 172.16-31.x.x, 192.168.x.x).
+  lesson: lessons/ip-addresses.md
+  lesson_slug: ip-addresses
+  description: "What an IP address really is, and why some of them never leave your network."
   slug: phase2-topic1-watch-ip-addresses-explained
 - uuid: 49671d40-1c31-4f1a-9198-3f51758068f4
   order: 2
-  action: 'Watch:'
+  action: 'Read:'
   title: Subnetting Made Simple
-  url: https://www.youtube.com/watch?v=ecCuyq-Wprc
-  description: Learn CIDR notation (/24, /16, etc.), subnet masks, and how to calculate network ranges. Practice subnetting until it becomes second nature.
+  lesson: lessons/subnetting.md
+  lesson_slug: subnetting
+  description: "Read CIDR notation and split a network into subnets. Practice until the math feels boring."
   slug: phase2-topic1-watch-subnetting-made-simple
 - uuid: b7a4fb19-990b-432a-9f64-b5896adc3f5f
   order: 3
   action: 'Practice:'
   title: Subnet Practice Tool
   url: https://subnetipv4.com/
-  description: Use this interactive tool to practice subnetting. Aim to answer subnet questions quickly and accurately before moving on.
+  description: "Drill subnetting here until you can answer quickly and correctly. Speed comes from repetition, not tricks."
   slug: phase2-topic1-practice-subnet-practice-tool
 - uuid: 7cd02ab6-1870-4bcc-b1b9-558fc35f1083
   order: 4
-  action: 'Watch:'
+  action: 'Read:'
   title: How Routing Works
-  url: https://www.youtube.com/watch?v=AkxqkoxErRk
-  description: 'Understand how packets travel between networks: routing tables, default gateways, and how routers make forwarding decisions.'
+  lesson: lessons/routing.md
+  lesson_slug: routing
+  description: "How a packet finds its way: local or remote, default gateways, and route tables."
   slug: phase2-topic1-watch-how-routing-works
 - uuid: 5732aaf0-381b-457f-8802-490254440663
   order: 5
-  action: 'Watch:'
+  action: 'Read:'
   title: Network Address Translation
-  url: https://www.youtube.com/watch?v=FTUV0t6JaDA
-  description: Learn how NAT allows private IP addresses to communicate with the internet. Understand SNAT, DNAT, and port forwarding.
+  lesson: lessons/nat.md
+  lesson_slug: network-address-translation
+  description: "How private addresses reach the internet, and why the internet cannot reach them back."
   slug: phase2-topic1-watch-network-address-translation
 - uuid: cd334f9c-8d99-4f29-91fc-f78efaec2a3d
   order: 6
-  action: 'Watch:'
+  action: 'Read:'
   title: DNS Explained
-  url: https://www.youtube.com/watch?v=27r4Bzuj5NQ
-  description: 'Understand how DNS resolves domain names: recursive resolvers, root servers, authoritative servers, and common record types (A, AAAA, CNAME, MX, TXT).'
+  lesson: lessons/dns.md
+  lesson_slug: dns
+  description: "How a name becomes an address, and why DNS is behind so many outages."
   slug: phase2-topic1-watch-dns-explained
 - uuid: 654c1893-4e57-42dd-805c-35202941be9a
   order: 7
   action: 'Practice:'
   title: Using dig and nslookup
-  description: 'Practice using dig and nslookup to query DNS records. Try: dig google.com, dig +trace google.com, nslookup -type=MX gmail.com'
-  code: 'dig google.com
-
-    dig +trace google.com
-
-    nslookup -type=MX gmail.com'
+  lesson: lessons/dig-and-nslookup.md
+  lesson_slug: dig-and-nslookup
+  description: "Ask DNS questions yourself and read the answers like a troubleshooter."
   slug: phase2-topic1-practice-using-dig-and-nslookup
 - uuid: d6512a19-16ae-4af2-ac83-77d0f3883b52
   order: 8
   action: 'Practice:'
   title: Testing Network Connectivity
-  description: Use ping to test host reachability and measure round-trip latency, and traceroute (tracert on Windows) to trace the path packets take to a destination. Try ping google.com, traceroute google.com, and ping between VMs to verify connectivity.
-  code: 'ping google.com
-
-    traceroute google.com
-
-    tracert google.com'
+  lesson: lessons/connectivity.md
+  lesson_slug: testing-network-connectivity
+  description: "Check whether a host is reachable, see the path to it, and test a specific port."
   slug: phase2-topic1-practice-testing-network-connectivity
 - uuid: 61a306c6-c890-44ab-b881-5c8e148b6609
   order: 9
   action: 'Watch:'
   title: Networking Fundamentals Recap (Optional)
   url: https://www.youtube.com/watch?v=IPvYjXCsTg8
-  description: Comprehensive recap of networking concepts (including extra topics) to consolidate your understanding after completing steps 1-8.
+  description: "Optional. A longer video that recaps this topic and adds a few extras. Watch it if you want everything in one place."
   slug: phase2-topic1-watch-networking-fundamentals-recap-optional
 - uuid: 1e6b156c-ae9d-4cb9-bac8-ca187c9eaa54
   order: 10
-  action: 'Watch:'
+  action: 'Read:'
   title: Cloud VPC Walkthrough
-  description: See how the networking concepts you just learned (subnets, route tables, gateways, NAT) map to a real cloud environment. This prepares you for the capstone lab where you'll troubleshoot a broken cloud network.
-  options:
-  - provider: aws
-    title: AWS Networking Basics For Programmers
-    url: https://www.youtube.com/watch?v=2doSoMN2xvI
-    description: End-to-end walkthrough of setting up a VPC with public and private subnets, route tables, and gateways in AWS.
-  - provider: azure
-    title: Azure Virtual Network Tutorial
-    url: https://www.youtube.com/watch?v=9DuTWSvsLXM
-    description: Build a VNet with subnets, NSGs, and route tables in Azure.
-  - provider: gcp
-    title: GCP VPC Networking Fundamentals
-    url: https://www.youtube.com/watch?v=XLaFU1t9pM8
-    description: Set up a VPC with subnets, firewall rules, and routing in Google Cloud.
+  lesson: lessons/cloud-vpc.md
+  lesson_slug: cloud-vpc
+  description: "See how subnets, route tables, gateways, and NAT show up in AWS, Azure, and Google Cloud. The lab uses exactly this."
   slug: phase2-topic1-watch-cloud-vpc-walkthrough
