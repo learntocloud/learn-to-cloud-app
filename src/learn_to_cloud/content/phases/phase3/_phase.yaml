@@ -2,7 +2,7 @@
 uuid: 5edbc820-fe9c-4b17-bdb1-91991f0fe9f6
 name: Programming Fundamentals
 slug: phase3
-description: Welcome to Phase 3! This phase is all about programming with Python and building real applications. Programming is a fundamental skill for cloud engineering, enabling you to create, manage, and optimize cloud resources efficiently. You'll build a working API with database integration—the foundation for everything that follows.
+description: Welcome to Phase 3! In this phase you learn the Python, FastAPI, PostgreSQL, and AI API skills that the Journal Starter uses, in the order you need them. Each lesson points to the starter code that uses the idea. By the end, you can read every file in the starter, and then you build the missing parts.
 short_description: Learn Python programming, FastAPI, and databases. Build a real-world Journal API project.
 order: 3
 estimated_learning_time:
@@ -23,58 +23,118 @@ hands_on_verification:
   requirements:
   - journal-api-implementation
 lessons:
-- action: Explore
-  title: Get Python Crash Course, 3rd Edition, and work through Part I (chapters 1-11)
-  url: https://nostarch.com/python-crash-course-3rd-edition
 - action: Practice
-  title: FastAPI First Steps
-  url: https://fastapi.tiangolo.com/tutorial/first-steps/
+  title: Set up Python with uv and VS Code
+  file: lessons/getting-started.md
+  slug: getting-started
 - action: Read
-  title: Path Parameters
-  url: https://fastapi.tiangolo.com/tutorial/path-params/
-- action: Read
-  title: Request Body and Pydantic Models
-  url: https://fastapi.tiangolo.com/tutorial/body/
-- action: Read
-  title: Handling Errors
-  url: https://fastapi.tiangolo.com/tutorial/handling-errors/
-- action: Read
-  title: Async and Await in FastAPI
-  url: https://fastapi.tiangolo.com/async/
-- action: Read
-  title: Uvicorn Process Management
-  url: https://uvicorn.dev/deployment/
-- action: Watch
-  title: PostgreSQL Tutorial for Beginners
-  url: https://www.youtube.com/watch?v=SpfIwlAYaKk
-  description: >-
-    Learn SQL fundamentals that directly support the capstone. The tutorial uses
-    the `dvdrental` sample database; download it from the [PostgreSQL sample
-    database guide](https://neon.com/postgresql/getting-started/sample-database)
-    before following along. See [community discussion
-    #397](https://github.com/learntocloud/learn-to-cloud-app/discussions/397) for
-    context.
+  title: Variables, strings, and numbers
+  file: lessons/variables.md
+  slug: variables
 - action: Practice
-  title: PostgreSQL in Docker
-  url: https://www.docker.com/blog/how-to-use-the-postgres-docker-official-image/
-- action: Practice
-  title: SQLAlchemy Tutorial
-  url: https://docs.sqlalchemy.org/en/20/tutorial/index.html
-- action: Practice
-  title: Make a standalone Responses API request
-  url: https://developers.openai.com/api/docs/quickstart
-  description: Follow the Python quickstart to send a request and inspect the response outside the Journal project. You may use OpenAI or another provider with an OpenAI Responses API-compatible endpoint; obtain the API key, base URL, and model or deployment name from your provider and keep those credentials out of source control.
+  title: Lists and loops
+  file: lessons/lists.md
+  slug: lists
 - action: Read
-  title: Understand text generation
-  url: https://developers.openai.com/api/docs/guides/text
+  title: If statements
+  file: lessons/if-statements.md
+  slug: if-statements
+- action: Read
+  title: Dictionaries and comprehensions
+  file: lessons/dictionaries.md
+  slug: dictionaries
 - action: Practice
-  title: Return validated structured output
-  url: https://developers.openai.com/api/docs/guides/structured-outputs
-  description: Extend your standalone script with a small Pydantic model or JSON Schema containing a sentiment, summary, and list of topics. Request structured output, validate the parsed result, and compare schema enforcement with parsing unstructured text yourself.
+  title: Functions
+  file: lessons/functions.md
+  slug: functions
+- action: Read
+  title: Type hints
+  file: lessons/type-hints.md
+  slug: type-hints
 - action: Practice
-  title: Handle API failures safely
-  url: https://developers.openai.com/api/docs/guides/error-codes
-  description: Review authentication, rate-limit, timeout, and server errors, then add a request timeout and clear failure handling to your standalone script. Use bounded backoff only for transient failures and rate limits; see https://developers.openai.com/api/docs/guides/rate-limits for retry guidance.
+  title: Classes
+  file: lessons/classes.md
+  slug: classes
+- action: Read
+  title: Abstract base classes and interfaces
+  file: lessons/abstract-base-classes.md
+  slug: abstract-base-classes
+- action: Practice
+  title: Exceptions
+  file: lessons/exceptions.md
+  slug: exceptions
+- action: Read
+  title: Modules, packages, and imports
+  file: lessons/modules-and-packages.md
+  slug: modules-and-packages
+- action: Practice
+  title: Testing with pytest
+  file: lessons/testing.md
+  slug: testing
+- action: Practice
+  title: FastAPI first steps, routers, and path parameters
+  file: lessons/fastapi-first-steps.md
+  slug: fastapi-first-steps
+- action: Practice
+  title: Request bodies and Pydantic validation
+  file: lessons/request-body.md
+  slug: request-body
+- action: Practice
+  title: Handling errors
+  file: lessons/handling-errors.md
+  slug: handling-errors
+- action: Read
+  title: Async, context managers, and lifespan
+  file: lessons/async-and-lifespan.md
+  slug: async-and-lifespan
+- action: Practice
+  title: Dependency injection
+  file: lessons/dependency-injection.md
+  slug: dependency-injection
+- action: Practice
+  title: Configuration and secrets
+  file: lessons/configuration.md
+  slug: configuration
+- action: Practice
+  title: Logging
+  file: lessons/logging.md
+  slug: logging
+- action: Practice
+  title: PostgreSQL with Docker, Compose, and Dev Containers
+  file: lessons/dev-containers.md
+  slug: dev-containers
+- action: Practice
+  title: SQL basics in VS Code
+  file: lessons/sql-basics.md
+  slug: sql-basics
+- action: Practice
+  title: JSON in PostgreSQL with JSONB
+  file: lessons/jsonb.md
+  slug: jsonb
+- action: Practice
+  title: Query PostgreSQL from Python with asyncpg
+  file: lessons/asyncpg.md
+  slug: asyncpg
+- action: Read
+  title: Routers, services, and repositories
+  file: lessons/layers.md
+  slug: layers
+- action: Practice
+  title: Call a model with the Responses API
+  file: lessons/responses-api.md
+  slug: responses-api
+- action: Practice
+  title: Structured output
+  file: lessons/structured-output.md
+  slug: structured-output
+- action: Practice
+  title: Handle API failures
+  file: lessons/api-failures.md
+  slug: api-failures
+- action: Read
+  title: Read the Journal Starter end to end
+  file: lessons/read-the-starter.md
+  slug: read-the-starter
 - action: Practice
   title: Journal Starter Repository
   url: https://github.com/learntocloud/journal-starter
