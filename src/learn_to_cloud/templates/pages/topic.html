@@ -15,10 +15,7 @@
 {% set topic_number = phase.topics.index(topic) + 1 %}
 <p class="eyebrow"><a href="/phase/{{ phase_id }}" class="hover:text-gray-950 dark:hover:text-gray-50">Phase {{ phase_id }} &middot; {{ phase_name }}</a></p>
 <h1 class="page-title mt-3">{{ topic.name }}</h1>
-<p class="page-meta">
-    {{ phase_id }}.{{ topic_number }}
-    {%- if steps %} &middot; {% if user and progress %}{% with oob=false %}{% include "partials/topic_progress.html" %}{% endwith %}{% else %}{{ steps | length }} steps{% endif %}{% endif %}
-</p>
+<p class="page-meta">{{ phase_id }}.{{ topic_number }}</p>
 {% if topic.description %}
 <p class="mt-6 max-w-2xl text-base leading-7 text-gray-700 dark:text-gray-300">{{ topic.description }}</p>
 {% endif %}

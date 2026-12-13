@@ -58,18 +58,13 @@ class CurriculumCatalog:
     steps_by_uuid: Mapping[UUID, LearningStep] = field(
         default_factory=lambda: _EMPTY_MAPPING
     )
-    steps_by_phase_slug: Mapping[str, tuple[LearningStep, ...]] = field(
-        default_factory=lambda: _EMPTY_MAPPING
-    )
     #: Resolves a step UUID straight to its owning topic (with sibling
     #: steps), so callers don't walk every topic to find the one that
     #: contains a given step.
     topic_by_step_uuid: Mapping[UUID, Topic] = field(
         default_factory=lambda: _EMPTY_MAPPING
     )
-    #: Resolves a step UUID straight to its owning phase's order, so
-    #: per-user progress aggregation can group learner-state UUIDs by
-    #: phase without a curriculum-table join.
+    #: Resolves a step UUID straight to its owning phase's order.
     phase_order_by_step_uuid: Mapping[UUID, int] = field(
         default_factory=lambda: _EMPTY_MAPPING
     )
@@ -79,12 +74,11 @@ class CurriculumCatalog:
     requirements_by_phase_slug: Mapping[str, tuple[HandsOnRequirement, ...]] = field(
         default_factory=lambda: _EMPTY_MAPPING
     )
-    #: Resolves a requirement UUID straight to its owning phase's order,
-    #: the cross-user stats mirror of ``phase_order_by_step_uuid``.
+    #: Resolves a requirement UUID straight to its owning phase's order, so
+    #: per-user progress aggregation can group learner-state UUIDs by phase.
     phase_order_by_requirement_uuid: Mapping[UUID, int] = field(
         default_factory=lambda: _EMPTY_MAPPING
     )
-    active_step_uuids: frozenset[UUID] = field(default_factory=frozenset)
     active_requirement_uuids: frozenset[UUID] = field(default_factory=frozenset)
 
     @classmethod
@@ -99,7 +93,6 @@ class CurriculumCatalog:
         """Build every index in a single pass over the phase tree."""
         phases_by_slug: dict[str, Phase] = {}
         steps_by_uuid: dict[UUID, LearningStep] = {}
-        steps_by_phase_slug: dict[str, list[LearningStep]] = {}
         topic_by_step_uuid: dict[UUID, Topic] = {}
         phase_order_by_step_uuid: dict[UUID, int] = {}
         requirements_by_uuid: dict[UUID, HandsOnRequirement] = {}
@@ -108,13 +101,11 @@ class CurriculumCatalog:
 
         for phase in phases:
             phases_by_slug[phase.slug] = phase
-            steps_by_phase_slug.setdefault(phase.slug, [])
             requirements_by_phase_slug.setdefault(phase.slug, [])
 
             for topic in phase.topics:
                 for step in topic.learning_steps:
                     steps_by_uuid[step.uuid] = step
-                    steps_by_phase_slug[phase.slug].append(step)
                     topic_by_step_uuid[step.uuid] = topic
                     phase_order_by_step_uuid[step.uuid] = phase.order
 
@@ -131,9 +122,6 @@ class CurriculumCatalog:
             phases=phases,
             phases_by_slug=MappingProxyType(phases_by_slug),
             steps_by_uuid=MappingProxyType(steps_by_uuid),
-            steps_by_phase_slug=MappingProxyType(
-                {slug: tuple(steps) for slug, steps in steps_by_phase_slug.items()}
-            ),
             topic_by_step_uuid=MappingProxyType(topic_by_step_uuid),
             phase_order_by_step_uuid=MappingProxyType(phase_order_by_step_uuid),
             requirements_by_uuid=MappingProxyType(requirements_by_uuid),
@@ -143,7 +131,6 @@ class CurriculumCatalog:
             phase_order_by_requirement_uuid=MappingProxyType(
                 phase_order_by_requirement_uuid
             ),
-            active_step_uuids=frozenset(steps_by_uuid),
             active_requirement_uuids=frozenset(requirements_by_uuid),
         )
 

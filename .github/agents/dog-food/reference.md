@@ -30,7 +30,7 @@ rendered, not the full definition of working.
 | Phase 5 | `/phase/5` | Navigation, main content, no server error |
 | Phase 6 | `/phase/6` | Navigation, main content, no server error |
 | Phase 7 | `/phase/7` | Navigation, main content, no server error |
-| First topic | First `/phase/1/*` link | Learning steps and checkboxes |
+| First topic | First `/phase/1/*` link | Learning steps and lesson links |
 
 ## Authentication response contract
 

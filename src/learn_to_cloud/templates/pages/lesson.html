@@ -12,21 +12,8 @@
 <article class="lesson-content" x-data="proseCopyButtons">
     {{ step.lesson_markdown | md | safe }}
 </article>
-{% set is_completed = step.uuid in completed_steps %}
 {% set next_label = ("Next: " ~ (next_step.title or "Step " ~ next_step.order)) if next_step else ("Back to " ~ topic.name) %}
 <nav class="mt-12 text-base text-gray-600 dark:text-gray-400" aria-label="Lesson navigation">
-    {% if is_completed %}
     <a href="{{ next_url }}" class="quiet-link">{{ next_label }}</a> <span aria-hidden="true" class="text-gray-400">&rarr;</span>
-    {% else %}
-    <button
-        type="button"
-        class="quiet-link cursor-pointer disabled:opacity-60"
-        hx-post="/htmx/steps/complete"
-        hx-vals='{"step_uuid": "{{ step.uuid }}"}'
-        hx-swap="none"
-        hx-disabled-elt="this"
-        hx-on::after-request="if (event.detail.successful) window.location.href = '{{ next_url }}'"
-    >Mark complete &middot; {{ next_label }}</button> <span aria-hidden="true" class="text-gray-400">&rarr;</span>
-    {% endif %}
 </nav>
 {% endblock %}

@@ -8,8 +8,6 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from learn_to_cloud.core.auth import AuthenticatedUser
-from learn_to_cloud.models import User
-from learn_to_cloud.rendering.progress import build_progress_dict
 from learn_to_cloud.rendering.requirement_cards import (
     RequirementCardContext,
     build_checking_requirement_card_context,
@@ -17,7 +15,6 @@ from learn_to_cloud.rendering.requirement_cards import (
     build_unavailable_requirement_card_context,
 )
 from learn_to_cloud.rendering.templates import templates
-from learn_to_cloud.schemas.curriculum import Topic
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 
 
@@ -97,27 +94,3 @@ def render_unavailable(
             message=message,
         ),
     )
-
-
-def render_step_toggle(
-    account: User,
-    topic: Topic,
-    step,
-    completed_step_uuids: set[UUID],
-    phase_id: int,
-) -> HTMLResponse:
-    progress = build_progress_dict(
-        len(completed_step_uuids),
-        len(topic.learning_steps),
-    )
-    step_html = templates.get_template("partials/topic_step.html").render(
-        step=step,
-        topic=topic,
-        phase_id=phase_id,
-        completed_steps=completed_step_uuids,
-        user=account,
-    )
-    progress_html = templates.get_template("partials/topic_progress.html").render(
-        progress=progress
-    )
-    return HTMLResponse(step_html + progress_html)

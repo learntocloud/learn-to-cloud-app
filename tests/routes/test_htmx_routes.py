@@ -1,8 +1,6 @@
 """Unit tests for HTMX routes.
 
 Tests cover:
-- POST /htmx/steps/complete — mark a step complete
-- DELETE /htmx/steps/{topic_id}/{step_id} — uncomplete a step
 - POST /htmx/verifications/{slug}/submit/{shape} — submit verification
 - DELETE /htmx/account — delete user account
 
@@ -26,25 +24,21 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.datastructures import FormData, UploadFile
 
 from learn_to_cloud.core.auth import AuthenticatedUser, AuthenticationRequired
-from learn_to_cloud.models import User
 from learn_to_cloud.rendering.requirement_cards import CheckingCardContext
 from learn_to_cloud.repositories.verification_attempt_repository import (
     AttemptStatusRow,
 )
 from learn_to_cloud.routes.htmx_routes import (
     _submit_canonical_verification,
-    htmx_complete_step,
     htmx_delete_account,
     htmx_submit_derived_verification,
     htmx_submit_reflection_verification,
     htmx_submit_value_verification,
     htmx_submit_verification,
-    htmx_uncomplete_step,
     htmx_verification_attempt_status,
     router,
 )
 from learn_to_cloud.services.sessions_service import require_authenticated_user
-from learn_to_cloud.services.steps_service import StepValidationError
 from learn_to_cloud.services.submissions_service import (
     VerificationAttemptSubmission,
 )
@@ -93,52 +87,6 @@ def _patch_templates():
         mock_templates,
     ):
         yield mock_templates
-
-
-@pytest.mark.unit
-class TestHtmxCompleteStep:
-    """Tests for POST /htmx/steps/complete."""
-
-    async def test_complete_step_returns_hx_refresh_on_validation_error(self):
-        """StepValidationError triggers HX-Refresh for stale page reload."""
-        mock_db = AsyncMock()
-        step_uuid = uuid4()
-
-        with patch(
-            "learn_to_cloud.routes.htmx_routes.complete_step",
-            autospec=True,
-            side_effect=StepValidationError("step not found"),
-        ):
-            result = await htmx_complete_step(
-                mock_db,
-                account=User(id=1, github_username="user"),
-                step_uuid=step_uuid,
-            )
-
-        assert result.headers.get("HX-Refresh") == "true"
-
-
-@pytest.mark.unit
-class TestHtmxUncompleteStep:
-    """Tests for DELETE /htmx/steps/{step_uuid}."""
-
-    async def test_uncomplete_step_returns_hx_refresh_on_validation_error(self):
-        """StepValidationError triggers HX-Refresh."""
-        mock_db = AsyncMock()
-        step_uuid = uuid4()
-
-        with patch(
-            "learn_to_cloud.routes.htmx_routes.uncomplete_step",
-            autospec=True,
-            side_effect=StepValidationError("step not found"),
-        ):
-            result = await htmx_uncomplete_step(
-                step_uuid,
-                mock_db,
-                account=User(id=1, github_username="user"),
-            )
-
-        assert result.headers.get("HX-Refresh") == "true"
 
 
 @pytest.mark.unit

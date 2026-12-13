@@ -42,7 +42,6 @@ from learn_to_cloud.rendering.requirement_cards import (
 from learn_to_cloud.schemas.curriculum import PhaseOverview, TopicOverview
 from learn_to_cloud.schemas.progress import (
     DashboardData,
-    LearningProgress,
     PhaseProgress,
     PhaseProgressData,
     PhaseSummaryData,
@@ -81,7 +80,6 @@ def _fake_dashboard() -> DashboardData:
                 order=1,
                 name="Phase 1",
                 progress=PhaseProgressData(
-                    learning=LearningProgress(steps_completed=0, steps_required=10),
                     verification=VerificationProgress(
                         requirements_verified=0, requirements_required=2
                     ),
@@ -89,8 +87,6 @@ def _fake_dashboard() -> DashboardData:
                 ),
             ),
         ],
-        learning_percentage=0.0,
-        verification_percentage=0.0,
         phases_completed=0,
         total_phases=7,
         is_program_complete=False,
@@ -320,13 +316,10 @@ class TestAuthPageSmoke:
         if not phases:
             pytest.skip("No content phases loaded")
 
-        # Build a PhaseProgress with empty topic progress
         detail = PhaseProgress(
-            learning=LearningProgress(steps_completed=0, steps_required=0),
             verification=VerificationProgress(
                 requirements_verified=0, requirements_required=0
             ),
-            topic_progress={},
         )
 
         with (
@@ -372,11 +365,9 @@ class TestAuthPageSmoke:
         )
 
         detail = PhaseProgress(
-            learning=LearningProgress(steps_completed=0, steps_required=0),
             verification=VerificationProgress(
                 requirements_verified=1, requirements_required=1
             ),
-            topic_progress={},
         )
         workspace = SimpleNamespace(
             phase=phase,
@@ -424,14 +415,9 @@ class TestAuthPageSmoke:
 
         topic_slug = phase.topics[0].slug
 
-        with (
-            patch(
-                "learn_to_cloud.routes.pages_routes.get_valid_completed_steps",
-                return_value=[],
-            ),
-        ):
-            response = await auth_client.get(f"/phase/1/{topic_slug}")
+        response = await auth_client.get(f"/phase/1/{topic_slug}")
         assert response.status_code == 200
+        assert 'type="checkbox"' not in response.text
 
 
 # =============================================================================
@@ -459,7 +445,9 @@ class TestRedirectSmoke:
 
 
 @pytest.mark.smoke
-async def test_lesson_completion_stays_in_sync_with_topic(auth_client: AsyncClient):
+async def test_lesson_page_links_to_next_step_without_completion(
+    auth_client: AsyncClient,
+):
     catalog = get_curriculum_catalog()
     topic = next(
         t
@@ -469,70 +457,34 @@ async def test_lesson_completion_stays_in_sync_with_topic(auth_client: AsyncClie
     step = next(
         s for s in topic.learning_steps if s.lesson_slug == "practice-git-fundamentals"
     )
-    completed = set()
+    lesson_url = f"/phase/1/{topic.slug}/{step.lesson_slug}"
+    legacy_response = await auth_client.get(
+        f"/lesson/{step.uuid}", follow_redirects=False
+    )
+    assert legacy_response.status_code == 301
+    assert legacy_response.headers["location"] == lesson_url
 
-    def complete(_db, _user_id, _step_uuid):
-        completed.add(step.uuid)
-        return topic, step, completed
+    page = await auth_client.get(lesson_url)
+    assert page.status_code == 200
+    assert "<pre><code" in page.text
+    assert 'class="callout callout-note"' in page.text
+    assert f"/phase/1/{topic.slug}#step-{step.uuid}" in page.text
+    steps = topic.learning_steps
+    following = steps[steps.index(step) + 1 :]
+    if not following:
+        next_url = f"/phase/1/{topic.slug}#topic-steps"
+    elif following[0].lesson_markdown and following[0].lesson_slug:
+        next_url = f"/phase/1/{topic.slug}/{following[0].lesson_slug}"
+    else:
+        next_url = f"/phase/1/{topic.slug}#step-{following[0].uuid}"
+    lesson_nav = page.text.split('aria-label="Lesson navigation"', 1)[1]
+    lesson_nav = lesson_nav.split("</nav>", 1)[0]
+    assert f'href="{next_url}"' in lesson_nav
+    assert "hx-post" not in lesson_nav
+    assert "Mark complete" not in page.text
 
-    def uncomplete(_db, _user_id, _step_uuid):
-        completed.discard(step.uuid)
-        return topic, step, completed
-
-    with (
-        patch(
-            "learn_to_cloud.routes.pages_routes.get_valid_completed_steps",
-            new=AsyncMock(side_effect=lambda *_: set(completed)),
-        ),
-        patch(
-            "learn_to_cloud.routes.htmx_routes.complete_step",
-            new=AsyncMock(side_effect=complete),
-        ),
-        patch(
-            "learn_to_cloud.routes.htmx_routes.uncomplete_step",
-            new=AsyncMock(side_effect=uncomplete),
-        ),
-    ):
-        lesson_url = f"/phase/1/{topic.slug}/{step.lesson_slug}"
-        legacy_response = await auth_client.get(
-            f"/lesson/{step.uuid}", follow_redirects=False
-        )
-        assert legacy_response.status_code == 301
-        assert legacy_response.headers["location"] == lesson_url
-
-        page = await auth_client.get(lesson_url)
-        assert page.status_code == 200
-        assert "<pre><code" in page.text
-        assert 'class="callout callout-note"' in page.text
-        assert f"/phase/1/{topic.slug}#step-{step.uuid}" in page.text
-        assert 'type="checkbox"' not in page.text
-        assert 'hx-post="/htmx/steps/complete"' in page.text
-        steps = topic.learning_steps
-        following = steps[steps.index(step) + 1 :]
-        if not following:
-            next_url = f"/phase/1/{topic.slug}#topic-steps"
-        elif following[0].lesson_markdown and following[0].lesson_slug:
-            next_url = f"/phase/1/{topic.slug}/{following[0].lesson_slug}"
-        else:
-            next_url = f"/phase/1/{topic.slug}#step-{following[0].uuid}"
-        assert f"window.location.href = '{next_url}'" in page.text
-
-        result = await auth_client.post(
-            "/htmx/steps/complete", data={"step_uuid": str(step.uuid)}
-        )
-        assert result.status_code == 200
-        topic_page_response = await auth_client.get(f"/phase/1/{topic.slug}")
-        assert f'href="{lesson_url}"' in topic_page_response.text
-        assert f'hx-delete="/htmx/steps/{step.uuid}"' in topic_page_response.text
-        page = await auth_client.get(lesson_url)
-        assert f'href="{next_url}"' in page.text
-        lesson_nav = page.text.split('aria-label="Lesson navigation"', 1)[1]
-        assert "hx-post" not in lesson_nav.split("</nav>", 1)[0]
-
-        result = await auth_client.delete(f"/htmx/steps/{step.uuid}")
-        assert result.status_code == 200
-        page = await auth_client.get(lesson_url)
-        assert 'hx-post="/htmx/steps/complete"' in page.text
+    topic_page_response = await auth_client.get(f"/phase/1/{topic.slug}")
+    assert f'href="{lesson_url}"' in topic_page_response.text
 
 
 @pytest.mark.smoke

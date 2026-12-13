@@ -56,11 +56,7 @@ async def count_users():
                     (
                         SELECT COUNT(*)
                         FROM verification_attempts
-                    ) as total_attempts,
-                    (
-                        SELECT COUNT(*)
-                        FROM learner_step_completions
-                    ) as total_steps_completed
+                    ) as total_attempts
             """)
             result = await conn.execute(query)
             row = result.one()
@@ -69,7 +65,6 @@ async def count_users():
             print(f"Users with GitHub: {row[0]}")
             print(f"Users with attempts: {row[1]}")
             print(f"Total attempts: {row[2]}")
-            print(f"Total steps completed: {row[3]}")
     finally:
         await engine.dispose()
 

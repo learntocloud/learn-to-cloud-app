@@ -40,26 +40,6 @@ async def main(github_username: str) -> None:
             now = datetime.now(UTC)
 
             await conn.execute(
-                text("DELETE FROM learner_step_completions WHERE user_id = :user_id"),
-                {"user_id": user_id},
-            )
-            for step_uuid in catalog.active_step_uuids:
-                await conn.execute(
-                    text(
-                        """
-                        INSERT INTO learner_step_completions
-                            (user_id, step_uuid, completed_at)
-                        VALUES (:user_id, :step_uuid, :completed_at)
-                        """
-                    ),
-                    {
-                        "user_id": user_id,
-                        "step_uuid": step_uuid,
-                        "completed_at": now,
-                    },
-                )
-
-            await conn.execute(
                 text("DELETE FROM verification_attempts WHERE user_id = :user_id"),
                 {"user_id": user_id},
             )
@@ -95,8 +75,7 @@ async def main(github_username: str) -> None:
                 )
 
             print(
-                f"Seeded {len(catalog.active_step_uuids)} steps and "
-                f"{len(catalog.active_requirement_uuids)} verifications for "
+                f"Seeded {len(catalog.active_requirement_uuids)} verifications for "
                 f"{github_username}."
             )
     finally:

@@ -1,7 +1,7 @@
 """HTMX routes — return HTML fragments for partial page updates.
 
-These routes handle interactive HTMX requests (step toggles, form
-submissions, etc.) and return HTML partials instead of JSON.
+These routes handle interactive HTMX requests (form submissions, polling)
+and return HTML partials instead of JSON.
 
 Verification submissions persist queued attempts and return a polling card.
 The worker processes attempts; authenticated polling reads their database state.
@@ -11,19 +11,17 @@ import logging
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Form, Path, Query, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from learn_to_cloud.core.auth import AuthenticatedUser
-from learn_to_cloud.core.database import DbSession
 from learn_to_cloud.curriculum.reads import get_curriculum_catalog
 from learn_to_cloud.rendering.htmx_responses import (
     reload_page_response,
     render_input_error,
     render_processing,
-    render_step_toggle,
     render_unavailable,
     status_error_response,
 )
@@ -34,15 +32,9 @@ from learn_to_cloud.schemas.requirements import (
 )
 from learn_to_cloud.services.requirements import get_requirement_by_slug
 from learn_to_cloud.services.sessions_service import (
-    CurrentAccount,
     CurrentUser,
     mutate_account,
     require_authenticated_account,
-)
-from learn_to_cloud.services.steps_service import (
-    StepValidationError,
-    complete_step,
-    uncomplete_step,
 )
 from learn_to_cloud.services.submissions_service import (
     AlreadyValidatedError,
@@ -86,44 +78,6 @@ _INVALID_FORM_MESSAGE = (
 )
 
 router = APIRouter(prefix="/htmx", tags=["htmx"], include_in_schema=False)
-
-
-@router.post("/steps/complete", response_class=HTMLResponse)
-async def htmx_complete_step(
-    db: DbSession,
-    account: CurrentAccount,
-    step_uuid: Annotated[UUID, Form()],
-) -> HTMLResponse:
-    """Complete a step and return the updated step partial."""
-    try:
-        topic, step, completed = await complete_step(db, account.id, step_uuid)
-    except StepValidationError:
-        # Step UUID doesn't exist in current content (stale cached page).
-        # Force a full page reload so the user gets the current steps.
-        response = HTMLResponse("")
-        response.headers["HX-Refresh"] = "true"
-        return response
-
-    phase_id = get_curriculum_catalog().phase_order_by_step_uuid[step.uuid]
-    return render_step_toggle(account, topic, step, completed, phase_id)
-
-
-@router.delete("/steps/{step_uuid}", response_class=HTMLResponse)
-async def htmx_uncomplete_step(
-    step_uuid: UUID,
-    db: DbSession,
-    account: CurrentAccount,
-) -> HTMLResponse:
-    """Uncomplete a step and return the updated step partial."""
-    try:
-        topic, step, completed = await uncomplete_step(db, account.id, step_uuid)
-    except StepValidationError:
-        response = HTMLResponse("")
-        response.headers["HX-Refresh"] = "true"
-        return response
-
-    phase_id = get_curriculum_catalog().phase_order_by_step_uuid[step.uuid]
-    return render_step_toggle(account, topic, step, completed, phase_id)
 
 
 async def _parse_verification_form[FormModel: BaseModel](

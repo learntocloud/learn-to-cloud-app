@@ -23,10 +23,6 @@ from learn_to_cloud.curriculum.reads import (
 )
 from learn_to_cloud.models import User
 from learn_to_cloud.rendering.page_content import FAQS
-from learn_to_cloud.rendering.progress import (
-    build_phase_topics,
-    build_progress_dict,
-)
 from learn_to_cloud.rendering.templates import templates
 from learn_to_cloud.rendering.topic_navigation import build_topic_nav
 from learn_to_cloud.services.community_service import get_community_page_data
@@ -36,7 +32,6 @@ from learn_to_cloud.services.sessions_service import (
     CurrentAccount,
     OptionalCurrentAccount,
 )
-from learn_to_cloud.services.steps_service import get_valid_completed_steps
 from learn_to_cloud.services.transition_telemetry import (
     build_phase_transition_id,
     is_valid_phase_transition_id,
@@ -116,7 +111,6 @@ async def phase_page(
         )
 
     detail = await fetch_phase_progress(db, account.id, phase)
-    topics = build_phase_topics(phase, detail)
     has_verification = bool(
         phase.hands_on_verification and phase.hands_on_verification.requirements
     )
@@ -143,7 +137,7 @@ async def phase_page(
         _template_context(
             user=account,
             phase=phase,
-            topics=topics,
+            topics=phase.topics,
             phase_progress=detail,
             has_verification=has_verification,
             next_phase=next_phase,
@@ -232,7 +226,6 @@ async def topic_page(
     request: Request,
     phase_id: int,
     topic_slug: str,
-    db: DbSession,
     account: CurrentAccount,
 ) -> HTMLResponse:
     """Single topic with learning steps (requires auth)."""
@@ -250,7 +243,6 @@ async def topic_page(
             status_code=404,
         )
 
-    completed_step_uuids = await get_valid_completed_steps(db, account.id, topic)
     phase_started_transition_id: str | None = None
     source_phase_value = request.query_params.get("from_phase")
     transition_id = request.query_params.get("transition")
@@ -282,13 +274,6 @@ async def topic_page(
         ),
     )
 
-    total_steps = len(topic.learning_steps)
-    progress = (
-        build_progress_dict(len(completed_step_uuids), total_steps)
-        if total_steps > 0
-        else None
-    )
-
     return templates.TemplateResponse(
         request,
         "pages/topic.html",
@@ -302,9 +287,7 @@ async def topic_page(
             has_verification=bool(
                 phase.hands_on_verification and phase.hands_on_verification.requirements
             ),
-            completed_steps=completed_step_uuids,
             next_topic=next_topic,
-            progress=progress,
             phase_started_transition_id=phase_started_transition_id,
             source_phase=source_phase_value,
         ),
@@ -321,7 +304,6 @@ async def lesson_page(
     phase_id: int,
     topic_slug: str,
     lesson_slug: str,
-    db: DbSession,
     account: CurrentAccount,
 ) -> HTMLResponse:
     phase = get_phase_by_slug(f"phase{phase_id}")
@@ -351,7 +333,6 @@ async def lesson_page(
             status_code=404,
         )
 
-    completed_steps = await get_valid_completed_steps(db, account.id, topic)
     topic_url = f"/phase/{phase_id}/{topic.slug}"
     steps = topic.learning_steps
     index = next(i for i, s in enumerate(steps) if s.uuid == step.uuid)
@@ -371,7 +352,6 @@ async def lesson_page(
             topic=topic,
             step=step,
             phase_id=phase_id,
-            completed_steps=completed_steps,
             topic_url=topic_url,
             next_step=next_step,
             next_url=next_url,

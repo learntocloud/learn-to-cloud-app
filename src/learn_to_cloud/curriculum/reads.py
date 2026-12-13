@@ -97,15 +97,6 @@ def get_requirements_by_phase_order() -> dict[int, list[HandsOnRequirement]]:
     }
 
 
-def get_required_step_counts_by_phase() -> dict[int, int]:
-    """Get the count of required steps per phase order."""
-    catalog = get_curriculum_catalog()
-    return {
-        phase.order: len(catalog.steps_by_phase_slug.get(phase.slug, ()))
-        for phase in catalog.phases
-    }
-
-
 def get_requirement_counts_by_phase() -> dict[int, int]:
     """Get the count of hands-on requirements per phase order."""
     catalog = get_curriculum_catalog()

@@ -150,9 +150,7 @@
 {% else %}
 <p class="mt-12 text-base text-gray-600 dark:text-gray-400">
     Next:
-    {% if phase_progress.verification.is_complete %}
-    <a href="/phase/{{ phase.order }}" class="quiet-link">Finish Phase {{ phase.order }} learning</a>
-    {% elif next_phase %}
+    {% if next_phase %}
     <a href="/phase/{{ next_phase.order }}" class="quiet-link break-words">Phase {{ next_phase.order }} &middot; {{ next_phase.name }}</a>
     {% else %}
     <a href="/#curriculum" hx-boost="false" class="quiet-link">Curriculum</a>

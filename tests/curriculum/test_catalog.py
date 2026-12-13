@@ -188,7 +188,6 @@ class TestCurriculumCatalogImmutability:
         [
             "phases_by_slug",
             "steps_by_uuid",
-            "steps_by_phase_slug",
             "topic_by_step_uuid",
             "phase_order_by_step_uuid",
             "requirements_by_uuid",

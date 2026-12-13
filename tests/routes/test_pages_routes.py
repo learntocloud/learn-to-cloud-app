@@ -74,7 +74,6 @@ class TestTopicPage:
     async def test_topic_returns_404_when_topic_missing(self, _patch_templates):
         """Existing phase but missing topic renders 404."""
         request, template = _mock_request(_patch_templates)
-        mock_db = AsyncMock()
         phase = _fake_phase()
         phase.topics = []  # no topic matches the requested slug
 
@@ -88,7 +87,6 @@ class TestTopicPage:
                 request,
                 phase_id=1,
                 topic_slug="bad-topic",
-                db=mock_db,
                 account=User(id=1, github_username="testuser"),
             )
 

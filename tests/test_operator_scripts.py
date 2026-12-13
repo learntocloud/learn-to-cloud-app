@@ -292,7 +292,7 @@ async def test_user_count_preserves_output_without_duplicate_query(monkeypatch, 
     namespace = runpy.run_path(str(SCRIPTS / "count_users.py"))
     count_users = namespace["count_users"]
     result = MagicMock()
-    result.one.return_value = (3, 2, 4, 5)
+    result.one.return_value = (3, 2, 4)
     connection = AsyncMock()
     connection.execute.return_value = result
     engine = MagicMock()
@@ -317,7 +317,6 @@ async def test_user_count_preserves_output_without_duplicate_query(monkeypatch, 
         "Users with GitHub: 3",
         "Users with attempts: 2",
         "Total attempts: 4",
-        "Total steps completed: 5",
     ]
     assert "github_username IS NOT NULL" not in str(
         connection.execute.call_args.args[0]

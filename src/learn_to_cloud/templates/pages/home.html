@@ -104,10 +104,6 @@
                     {% set phase_progress = progress_by_phase.get(phase.order) %}
                     {% if phase_progress and phase_progress.status == 'completed' %}
                     <span class="shrink-0 font-mono text-xs text-green-700 dark:text-green-300">Complete</span>
-                    {% elif phase_progress and phase_progress.learning.steps_completed > 0 %}
-                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ phase_progress.learning.steps_completed }}/{{ phase_progress.learning.steps_required }} steps</span>
-                    {% elif phase_progress and phase_progress.verification.requirements_verified > 0 %}
-                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ phase_progress.verification.requirements_verified }}/{{ phase_progress.verification.requirements_required }} verified</span>
                     {% endif %}
                     {% if phase.topics %}
                     <button type="button" x-cloak @click="open = !open" :aria-expanded="open.toString()" aria-controls="phase-{{ phase.order }}-topics" class="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-500 dark:hover:text-gray-50">

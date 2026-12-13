@@ -4,18 +4,13 @@ from datetime import datetime
 from html.parser import HTMLParser
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import PropertyMock, patch
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 import pytest
-from fastapi import Request
 
-from learn_to_cloud.curriculum.reads import get_curriculum_catalog
 from learn_to_cloud.curriculum.yaml_loader import get_all_phases_from_yaml
-from learn_to_cloud.models import User
 from learn_to_cloud.rendering.feedback import feedback_tasks_and_passed
-from learn_to_cloud.rendering.htmx_responses import render_step_toggle
 from learn_to_cloud.rendering.requirement_cards import (
     UnavailableCardContext,
     build_requirement_card_context,
@@ -36,40 +31,6 @@ _ENV = templates.env
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("completed", [False, True])
-def test_step_toggle_uses_explicit_account_without_request_state(completed):
-    topic = next(
-        topic
-        for phase in get_all_phases_from_yaml()
-        for topic in phase.topics
-        if topic.learning_steps
-    )
-    step = topic.learning_steps[0]
-    account = User(id=42, github_username="current-user")
-    phase_id = get_curriculum_catalog().phase_order_by_step_uuid[step.uuid]
-    with patch.object(
-        Request,
-        "state",
-        new_callable=PropertyMock,
-        side_effect=AssertionError("Rendering must not read request state"),
-    ):
-        response = render_step_toggle(
-            account, topic, step, {step.uuid} if completed else set(), phase_id
-        )
-    html = bytes(response.body).decode()
-    assert 'type="checkbox"' in html
-    if completed:
-        assert f'hx-delete="/htmx/steps/{step.uuid}"' in html
-        assert "checked" in html
-    else:
-        assert 'hx-post="/htmx/steps/complete"' in html
-    if step.lesson_markdown:
-        assert f'href="/phase/{phase_id}/{topic.slug}/{step.lesson_slug}"' in html
-    assert 'id="topic-progress" hx-swap-oob="true"' in html
-    assert f"{int(completed)}/{len(topic.learning_steps)} steps checked" in html
-
-
-@pytest.mark.unit
 def test_topic_page_ends_with_next_link():
     phase = get_all_phases_from_yaml()[0]
     topic = phase.topics[0]
@@ -81,12 +42,11 @@ def test_topic_page_ends_with_next_link():
         phase=phase,
         phase_id=phase.order,
         phase_name=phase.name,
-        completed_steps=set(),
-        progress=None,
         next_topic={"url": "/phase/0/next", "name": "Next topic name"},
     )
 
-    assert html.count('type="checkbox"') == len(topic.learning_steps)
+    assert 'type="checkbox"' not in html
+    assert "steps checked" not in html
     assert f'href="/phase/{phase.order}/{topic.slug}/{step.lesson_slug}"' in html
     assert 'href="/phase/0/next"' in html
     assert 'aria-label="Breadcrumb"' not in html
@@ -234,16 +194,15 @@ class TestHomePage:
         assert 'href="/dashboard"' not in main
 
     @staticmethod
-    def _progress(*, status, steps=(0, 0), verified=(0, 0)) -> SimpleNamespace:
+    def _progress(*, status, verified=(0, 0)) -> SimpleNamespace:
         return SimpleNamespace(
             status=status,
-            learning=SimpleNamespace(steps_completed=steps[0], steps_required=steps[1]),
             verification=SimpleNamespace(
                 requirements_verified=verified[0], requirements_required=verified[1]
             ),
         )
 
-    def test_signed_in_learner_sees_continue_link_and_phase_progress(self):
+    def test_signed_in_learner_sees_continue_link_and_only_complete_marks(self):
         phases = [
             SimpleNamespace(order=0, name="Zero", topics=[]),
             SimpleNamespace(
@@ -256,16 +215,12 @@ class TestHomePage:
         dashboard = SimpleNamespace(
             is_program_complete=False,
             continue_phase=SimpleNamespace(
-                destination_url="/phase/1/linux", label="Phase 1: Linux"
+                destination_url="/phase/1", label="Phase 1: Linux"
             ),
             phases=[
                 SimpleNamespace(order=0, progress=self._progress(status="completed")),
                 SimpleNamespace(
                     order=1,
-                    progress=self._progress(status="in_progress", steps=(3, 12)),
-                ),
-                SimpleNamespace(
-                    order=2,
                     progress=self._progress(status="in_progress", verified=(1, 2)),
                 ),
             ],
@@ -278,11 +233,10 @@ class TestHomePage:
         )
         main = html.split("<main", 1)[1].split("</main>", 1)[0]
 
-        assert 'href="/phase/1/linux"' in main
+        assert "Continue:" in main
         assert "Phase 1: Linux" in main
-        assert "Complete" in main
-        assert "3/12 steps" in main
-        assert "1/2 verified" in main
+        assert main.count(">Complete<") == 1
+        assert "1/2 verified" not in main
         assert 'href="/verifications/phase/1"' in main
         assert 'href="/dashboard"' not in main
 
@@ -847,31 +801,14 @@ class TestPhaseVerificationCardStates:
 
 
 @pytest.mark.unit
-def test_topic_progress_swaps_out_of_band_by_default():
-    progress = {"completed": 2, "total": 5}
-    html = _render("partials/topic_progress.html", progress=progress)
-    inline = _render("partials/topic_progress.html", progress=progress, oob=False)
-
-    assert 'id="topic-progress" hx-swap-oob="true"' in html
-    assert "hx-swap-oob" not in inline
-    assert "2/5 steps checked" in inline
-
-
-@pytest.mark.unit
 def test_phase_page_links_to_verification_workspace_without_rendering_form():
     phase_progress = SimpleNamespace(
-        status="learning_complete",
+        status="in_progress",
         verification=SimpleNamespace(
             requirements_required=2,
             requirements_verified=1,
             percentage=50.0,
             is_complete=False,
-        ),
-        learning=SimpleNamespace(
-            steps_required=5,
-            steps_completed=5,
-            percentage=100.0,
-            is_complete=True,
         ),
     )
 
@@ -895,7 +832,33 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
 
     assert 'href="/verifications/phase/4"' in html
     assert "1/2 verified" in html
+    assert "Next: <a" in html
     assert 'hx-post="/htmx/github/submit"' not in html
+
+
+@pytest.mark.unit
+def test_phase_page_lists_topics_without_counts_and_starts_at_first_topic():
+    phase = get_all_phases_from_yaml()[1]
+    html = _render(
+        "pages/phase.html",
+        phase=phase,
+        topics=phase.topics,
+        phase_progress=SimpleNamespace(
+            status="not_started",
+            verification=SimpleNamespace(
+                requirements_required=2,
+                requirements_verified=0,
+                percentage=0,
+                is_complete=False,
+            ),
+        ),
+        has_verification=True,
+    )
+    main = html.split("<main", 1)[1].split("</main>", 1)[0]
+
+    assert " steps" not in main
+    assert "0/2 verified" in main
+    assert f'Start: <a href="/phase/1/{phase.topics[0].slug}"' in main
 
 
 @pytest.mark.unit
@@ -1112,7 +1075,7 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
 
 
 @pytest.mark.unit
-def test_completed_step_body_stays_visible_without_toggle():
+def test_step_body_stays_visible_without_toggle_or_checkbox():
     phase = get_all_phases_from_yaml()[0]
     topic = phase.topics[0]
     step = next(step for step in topic.learning_steps if step.description)
@@ -1121,12 +1084,11 @@ def test_completed_step_body_stays_visible_without_toggle():
         step=step,
         topic=topic,
         phase_id=phase.order,
-        completed_steps={step.uuid},
     )
 
     assert f'<div id="step-{step.uuid}-body">' in html
     assert "aria-expanded" not in html
-    assert 'aria-label="Mark ' in html
+    assert 'type="checkbox"' not in html
 
 
 @pytest.mark.unit
