@@ -140,7 +140,9 @@ async def triage_note(
         return await triage(client, note.text)
     except (UnusableReplyError, json.JSONDecodeError, ValidationError) as e:
         logger.warning("Triage reply unusable (%s)", type(e).__name__)
-        raise HTTPException(status_code=502, detail="Model returned an unusable reply") from e
+        raise HTTPException(
+            status_code=502, detail="Model returned an unusable reply"
+        ) from e
     except APITimeoutError as e:
         logger.warning("Triage timed out")
         raise HTTPException(status_code=504, detail="Model provider timed out") from e
@@ -150,7 +152,9 @@ async def triage_note(
     except OpenAIError as e:
         request_id = e.request_id if isinstance(e, APIStatusError) else None
         logger.error("Triage failed (%s, request_id=%s)", type(e).__name__, request_id)
-        raise HTTPException(status_code=502, detail="Model provider request failed") from e
+        raise HTTPException(
+            status_code=502, detail="Model provider request failed"
+        ) from e
 ```
 
 `triage.py` runs `main()` only under `if __name__ == "__main__":`, so the
@@ -286,7 +290,9 @@ def offline_settings(monkeypatch):
 
 
 @pytest.fixture
-async def post_note(monkeypatch) -> AsyncIterator[Callable[[Handler], Awaitable[httpx.Response]]]:
+async def post_note(
+    monkeypatch,
+) -> AsyncIterator[Callable[[Handler], Awaitable[httpx.Response]]]:
     """Return a function that posts a note while a fake provider answers."""
     made: list[AsyncOpenAI] = []
 
@@ -300,8 +306,12 @@ async def post_note(monkeypatch) -> AsyncIterator[Callable[[Handler], Awaitable[
         made.append(openai_client)
         monkeypatch.setitem(app.dependency_overrides, get_client, lambda: openai_client)
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            return await client.post("/notes/triage", json={"text": "Renew the TLS cert."})
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test"
+        ) as client:
+            return await client.post(
+                "/notes/triage", json={"text": "Renew the TLS cert."}
+            )
 
     yield post
     for openai_client in made:
@@ -317,8 +327,12 @@ async def test_valid_reply_returns_triage(post_note):
 @pytest.mark.parametrize(
     ("handler", "status"),
     [
-        pytest.param(reply(text(json.dumps(GOOD)), status="incomplete"), 502, id="incomplete"),
-        pytest.param(reply({"type": "refusal", "refusal": "I can't help."}), 502, id="refusal"),
+        pytest.param(
+            reply(text(json.dumps(GOOD)), status="incomplete"), 502, id="incomplete"
+        ),
+        pytest.param(
+            reply({"type": "refusal", "refusal": "I can't help."}), 502, id="refusal"
+        ),
         pytest.param(reply(text("   ")), 502, id="blank"),
         pytest.param(reply(text('{"priority": "high"')), 502, id="malformed-json"),
         pytest.param(reply(text(json.dumps(BAD_PRIORITY))), 502, id="invalid-field"),

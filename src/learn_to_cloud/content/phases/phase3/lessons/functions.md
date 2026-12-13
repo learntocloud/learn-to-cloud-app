@@ -79,7 +79,10 @@ def find_task(tasks, task_id):
     return None
 
 
-tasks = [{"id": "t1", "title": "Renew TLS cert"}, {"id": "t2", "title": "Patch servers"}]
+tasks = [
+    {"id": "t1", "title": "Renew TLS cert"},
+    {"id": "t2", "title": "Patch servers"},
+]
 print(find_task(tasks, "t2"))
 print(find_task(tasks, "t9"))
 ```

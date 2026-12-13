@@ -375,7 +375,10 @@ def test_factory_adds_to_store(make_task, store: MemoryTaskStore):
 def test_custom_prefix(make_task, monkeypatch):
     monkeypatch.setitem(notify.PREFIXES, "high", "!! ")
     task = make_task("Fix prod", "high")
-    assert notify.announce(task.title, task.priority) == "#test-channel !! Fix prod is done"
+    assert (
+        notify.announce(task.title, task.priority)
+        == "#test-channel !! Fix prod is done"
+    )
 
 
 def test_prefix_is_back_after_the_test():

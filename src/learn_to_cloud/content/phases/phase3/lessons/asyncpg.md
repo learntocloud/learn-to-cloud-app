@@ -139,7 +139,9 @@ async def main() -> None:
         print(await rename_note(pool, "nope", "Nothing"))
 
         async with pool.acquire() as conn:
-            rows = await conn.fetch("SELECT id, data->>'title' AS title FROM notes ORDER BY id")
+            rows = await conn.fetch(
+                "SELECT id, data->>'title' AS title FROM notes ORDER BY id"
+            )
             print([dict(r) for r in rows])
             print(await conn.fetchval("SELECT count(*) FROM notes"))
             print(await conn.execute("DELETE FROM notes WHERE id = $1", "py-1"))

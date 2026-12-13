@@ -141,7 +141,7 @@ Python has two main number types. An `int` is a whole number. A `float` has
 a decimal point.
 
 ```python
-print(7 + 2, 7 - 2, 7 * 2, 7 ** 2)
+print(7 + 2, 7 - 2, 7 * 2, 7**2)
 print(7 / 2)
 print(7 // 2)
 print(7 % 2)
