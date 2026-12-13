@@ -3,16 +3,6 @@ uuid: 4a4cc769-c479-48c4-a852-3c01b19b6d88
 slug: troubleshooting-lab
 name: 'Capstone: Network Troubleshooting Lab'
 description: Put your networking knowledge to the test! Diagnose and fix connectivity issues in a broken environment using the tools you've learned. The curriculum may not have covered everything you need — that's intentional. Researching what you don't know is part of the job.
-learning_objectives:
-- uuid: fcd0e23f-53c2-4d44-b180-df1f6e5547e6
-  text: Diagnose broken network behavior using structured troubleshooting methods.
-  order: 1
-- uuid: 23947eca-ba5c-4523-b112-cac85c3bebff
-  text: Apply targeted fixes for DNS, routing, firewall, and service connectivity issues.
-  order: 2
-- uuid: c2c6646c-e8e5-4b7e-9a13-f9b599e1cdd9
-  text: Validate restored connectivity and communicate the troubleshooting process clearly.
-  order: 3
 learning_steps:
 - uuid: b3d0dea2-8e88-40f5-86ad-654b96a257b0
   order: 1

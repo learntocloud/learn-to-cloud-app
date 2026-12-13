@@ -1,29 +1,26 @@
 {# Callout / banner components.
 
 Macros:
-- tip_callout(type, html) — icon + colored box for a TipType
+- tip_callout(type, html) — quiet labeled note for a TipType
   (type is a TipType enum from learn_to_cloud.schemas)
-- done_when(html) — green "Done when:" box for step.done_when
+- done_when(html) — quiet "Done when" note for step.done_when
 - error_banner(message, variant) — small error/warning box used below forms
   (variant ∈ "error" | "warning")
 #}
 
 {% macro tip_callout(type, html) %}
-<div class="flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm {{ type.container_classes }}">
-    <span class="flex-shrink-0 mt-0.5 text-base">{{ type.icon }}</span>
-    <div class="prose prose-sm dark:prose-invert max-w-none [&>p]:m-0 {{ type.text_classes }}">
+<div class="border-l-2 {% if type.value in ('warning', 'important') %}border-amber-500 dark:border-amber-400{% else %}border-gray-300 dark:border-gray-600{% endif %} pl-4 text-sm">
+    <p class="eyebrow">{{ type.value }}</p>
+    <div class="prose prose-sm mt-1 max-w-none text-gray-700 dark:prose-invert dark:text-gray-300 [&>p]:m-0">
         {{ html | safe }}
     </div>
 </div>
 {% endmacro %}
 
 {% macro done_when(html) %}
-<div class="flex items-start gap-2.5 rounded-lg px-3 py-2.5 bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800/50">
-    <span class="flex-shrink-0 mt-0.5 text-base">✅</span>
-    <div class="text-sm">
-        <span class="font-semibold text-green-800 dark:text-green-200">Done when:</span>
-        <span class="text-green-700 dark:text-green-300 prose prose-sm dark:prose-invert max-w-none inline [&>p]:inline [&>p]:m-0">{{ html | safe }}</span>
-    </div>
+<div class="border-l-2 border-gray-300 pl-4 text-sm dark:border-gray-600">
+    <p class="eyebrow">Done when</p>
+    <div class="prose prose-sm mt-1 max-w-none text-gray-700 dark:prose-invert dark:text-gray-300 [&>p]:m-0">{{ html | safe }}</div>
 </div>
 {% endmacro %}
 

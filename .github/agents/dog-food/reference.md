@@ -19,9 +19,8 @@ rendered, not the full definition of working.
 
 | Page | URL | Expected evidence |
 |------|-----|-------------------|
-| Dashboard | `/dashboard` | Navigation, main content, username |
+| Home (signed in) | `/` | Continue link, phase progress, username |
 | Account | `/account` | Navigation, main content, account settings |
-| Verifications | `/verifications` | Hands-on progress across phases |
 | Phase verification | `/verifications/phase/{N}` | Requirement cards and attempt history |
 | Phase 0 | `/phase/0` | Navigation, main content, no server error |
 | Phase 1 | `/phase/1` | Navigation, main content, topic links |

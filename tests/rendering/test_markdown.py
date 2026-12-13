@@ -43,11 +43,15 @@ class TestRenderMd:
     @pytest.mark.parametrize(
         "admon_type,expected_class,expected_label",
         [
-            ("TIP", "callout-tip", "<strong>Tip:</strong>"),
-            ("WARNING", "callout-warning", "<strong>Warning:</strong>"),
-            ("IMPORTANT", "callout-important", "<strong>Important:</strong>"),
-            ("NOTE", "callout-note", "<strong>Note:</strong>"),
-            ("HINT", "callout-tip", "<strong>Hint:</strong>"),
+            ("TIP", "callout-tip", '<p class="callout-label">Tip</p>'),
+            ("WARNING", "callout-warning", '<p class="callout-label">Warning</p>'),
+            (
+                "IMPORTANT",
+                "callout-important",
+                '<p class="callout-label">Important</p>',
+            ),
+            ("NOTE", "callout-note", '<p class="callout-label">Note</p>'),
+            ("HINT", "callout-tip", '<p class="callout-label">Hint</p>'),
         ],
     )
     def test_admonition_types(self, admon_type, expected_class, expected_label):
@@ -74,7 +78,8 @@ class TestProcessAdmonitions:
             "<blockquote><p>[!NOTE] Keep this body.</p></blockquote>"
         )
         assert 'class="callout callout-note"' in result
-        assert "<strong>Note:</strong> Keep this body." in result
+        assert '<p class="callout-label">Note</p>' in result
+        assert '<div class="callout-content">Keep this body.</div>' in result
         assert "<blockquote>" not in result
 
     def test_blockquote_without_admonition_is_preserved(self):

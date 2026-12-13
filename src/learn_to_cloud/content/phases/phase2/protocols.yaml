@@ -3,16 +3,6 @@ uuid: 90328c27-63fd-4eec-b187-fb7109a4225c
 slug: protocols
 name: Ports and Protocols
 description: Learn how applications communicate over networks through ports and protocols. Understand TCP vs UDP, common port numbers, and how firewalls control traffic flow.
-learning_objectives:
-- uuid: c9fb08ef-462a-4f82-bf9e-104533ffa493
-  text: Differentiate TCP and UDP behavior and identify appropriate use cases.
-  order: 1
-- uuid: 416553fa-5204-4696-90b4-0f9efe73fba4
-  text: Identify common ports and explain how firewall rules control network traffic.
-  order: 2
-- uuid: 381d9dcf-49be-4137-bc1d-7fa14a41648d
-  text: Analyze active connections and listening services with practical host-level tools.
-  order: 3
 learning_steps:
 - uuid: a65b223b-f2f2-4b17-a73b-f537ef714f96
   order: 1

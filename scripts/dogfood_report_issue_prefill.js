@@ -71,14 +71,14 @@ function validateIssueUrl(href, expectations) {
     });
     page.on("pageerror", (err) => consoleErrors.push(err.message));
 
-    // Dashboard
-    await page.goto("http://localhost:8000/dashboard", { waitUntil: "domcontentloaded", timeout: 15000 });
-    const dashHref = await decorateAndExtract(page, 'a[data-report-issue]');
-    const dashResult = validateIssueUrl(dashHref, {
-      titleContains: ["Dashboard", "Issue"],
+    // Home
+    await page.goto("http://localhost:8000/", { waitUntil: "domcontentloaded", timeout: 15000 });
+    const homeHref = await decorateAndExtract(page, 'a[data-report-issue]');
+    const homeResult = validateIssueUrl(homeHref, {
+      titleContains: ["Issue"],
       template: "app_problem.yml",
-      pageUrl: "http://localhost:8000/dashboard",
-      locationContains: ["page=dashboard"],
+      pageUrl: "http://localhost:8000/",
+      locationContains: ["page=home"],
     });
 
     // Topic page (phase 1 first topic)
@@ -96,9 +96,9 @@ function validateIssueUrl(href, expectations) {
     });
 
     const output = {
-      ok: dashResult.failed.length === 0 && topicResult.failed.length === 0 && consoleErrors.length === 0,
+      ok: homeResult.failed.length === 0 && topicResult.failed.length === 0 && consoleErrors.length === 0,
       consoleErrors,
-      dashboard: { href: dashHref, failed: dashResult.failed, title: dashResult.title, template: dashResult.template },
+      home: { href: homeHref, failed: homeResult.failed, title: homeResult.title, template: homeResult.template },
       topic: { path: firstTopicPath, href: topicHref, failed: topicResult.failed, title: topicResult.title, template: topicResult.template },
     };
 

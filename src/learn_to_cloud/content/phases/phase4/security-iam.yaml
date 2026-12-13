@@ -3,16 +3,6 @@ uuid: 2ca41505-7759-4ac6-bed1-e046488e00ef
 slug: security-iam
 name: Identity & Access Management
 description: Control human and workload access with roles, policies, MFA, short-lived credentials, and least privilege. You'll create a narrowly scoped role and prove both what it can and cannot do.
-learning_objectives:
-- uuid: 0051b6a9-b335-412d-a23e-29abc035e967
-  text: Explain users, groups, roles, policies, MFA, and least-privilege access.
-  order: 1
-- uuid: 4154913a-cccc-4cfd-a5c1-d95935c6d594
-  text: Explain how managed identities and service accounts allow workloads to authenticate without long-lived credentials.
-  order: 2
-- uuid: ed34908d-f0de-47af-9bf4-763afa0bea21
-  text: Create, test, and remove a narrowly scoped IAM role or policy.
-  order: 3
 learning_steps:
 - uuid: 41cc723c-6ce1-4860-a15a-0de33b2eefe2
   order: 1

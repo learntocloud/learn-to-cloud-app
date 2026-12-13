@@ -70,13 +70,3 @@ class TestTipType:
     def test_string_value_normalizes_to_enum(self):
         item = TipItem(type="warning", text="hi")
         assert item.type is TipType.WARNING
-
-    def test_every_member_has_presentation(self):
-        for t in TipType:
-            assert t.icon
-            assert t.container_classes
-            assert t.text_classes
-
-    def test_per_type_colors_differ(self):
-        containers = {t.container_classes for t in TipType}
-        assert len(containers) == len(TipType)

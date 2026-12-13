@@ -16,10 +16,6 @@ from learn_to_cloud.curriculum.yaml_loader import get_all_phases_from_yaml
 from learn_to_cloud.models import User
 from learn_to_cloud.rendering.feedback import feedback_tasks_and_passed
 from learn_to_cloud.rendering.htmx_responses import render_step_toggle
-from learn_to_cloud.rendering.page_content import (
-    COMMUNITY_LINKS,
-    HELP_LINKS,
-)
 from learn_to_cloud.rendering.requirement_cards import (
     UnavailableCardContext,
     build_requirement_card_context,
@@ -74,7 +70,7 @@ def test_step_toggle_uses_explicit_account_without_request_state(completed):
 
 
 @pytest.mark.unit
-def test_topic_checklist_links_lessons_without_extra_divider():
+def test_topic_page_ends_with_next_link():
     phase = get_all_phases_from_yaml()[0]
     topic = phase.topics[0]
     step = next(step for step in topic.learning_steps if step.lesson_markdown)
@@ -82,18 +78,18 @@ def test_topic_checklist_links_lessons_without_extra_divider():
         "pages/topic.html",
         topic=topic,
         steps=topic.learning_steps,
+        phase=phase,
         phase_id=phase.order,
         phase_name=phase.name,
         completed_steps=set(),
         progress=None,
-        prev_topic={"url": "/phase/0", "name": phase.name},
-        next_topic={"url": "/phase/0", "name": phase.name},
+        next_topic={"url": "/phase/0/next", "name": "Next topic name"},
     )
 
     assert html.count('type="checkbox"') == len(topic.learning_steps)
     assert f'href="/phase/{phase.order}/{topic.slug}/{step.lesson_slug}"' in html
-    navigation = html.split('aria-label="Topic navigation"', 1)[0].rsplit("<nav", 1)[1]
-    assert "border-t" not in navigation
+    assert 'href="/phase/0/next"' in html
+    assert 'aria-label="Breadcrumb"' not in html
 
 
 @pytest.mark.unit
@@ -128,29 +124,6 @@ def _render(template_name: str, **ctx: object) -> str:
     return _ENV.get_template(template_name).render(**_base_ctx(**ctx))
 
 
-@pytest.mark.unit
-@pytest.mark.parametrize("page", ["pages/home.html", "pages/privacy.html"])
-@pytest.mark.parametrize("signed_in", [False, True])
-def test_phase0_feedback_banner_is_available_across_pages(page, signed_in):
-    user = (
-        SimpleNamespace(
-            github_username="tester", display_name="Tester", avatar_url=None
-        )
-        if signed_in
-        else None
-    )
-    html = _render(page, phases=[], user=user)
-
-    banner = html.split("<aside", 1)[1].split(">", 1)[0]
-    assert "x-cloak" in banner
-    assert "What would help you make progress in Phase 0?" in html
-    assert (
-        'href="https://github.com/learntocloud/learn-to-cloud-app/discussions/1001"'
-        in html
-    )
-    assert 'aria-label="Dismiss feedback banner"' in html
-
-
 def _report_links(html: str) -> list[dict[str, str | None]]:
     class ReportLinkParser(HTMLParser):
         def __init__(self):
@@ -182,18 +155,20 @@ def _assert_report_form(
 
 @pytest.mark.unit
 def test_topic_report_link_opens_content_form_without_javascript():
+    topic = SimpleNamespace(
+        name="Linux & permissions",
+        slug="linux-permissions",
+        description="",
+    )
     html = _render(
         "pages/topic.html",
-        topic=SimpleNamespace(
-            name="Linux & permissions",
-            slug="linux-permissions",
-            description="",
-            learning_objectives=[],
+        topic=topic,
+        phase=SimpleNamespace(
+            order=1, name="Linux", topics=[topic], hands_on_verification=None
         ),
         phase_id=1,
         phase_name="Linux",
         steps=[],
-        prev_topic=SimpleNamespace(url="/phase/1", name="Linux"),
         next_topic=None,
     )
 
@@ -231,44 +206,98 @@ def test_browser_sdk_collects_errors_without_persistent_tracking():
 
 @pytest.mark.unit
 class TestHomePage:
-    def test_anonymous_learner_starts_at_first_available_phase(self):
+    def test_lists_every_phase_and_topic_without_ctas(self):
         html = _render(
             "pages/home.html",
             user=None,
             phases=[
-                SimpleNamespace(order=0, name="Technical Foundations"),
-                SimpleNamespace(order=1, name="Linux"),
+                SimpleNamespace(
+                    order=0,
+                    name="Technical Foundations",
+                    short_description="",
+                    topics=[SimpleNamespace(slug="cli", name="CLI")],
+                ),
+                SimpleNamespace(order=1, name="Linux", short_description="", topics=[]),
             ],
         )
         main = html.split("<main", 1)[1].split("</main>", 1)[0]
 
+        assert 'id="curriculum"' in main
         assert 'href="/phase/0"' in main
-        assert "Start learning" in main
-        assert main.count('href="/curriculum"') == 1
-        assert main.count("<a ") == 3
-        assert "Explore the curriculum" in main
-        assert "Ready to start?" in main
-        assert "The phases." not in main
-        assert "<ol" not in main
-        assert 'href="/phase/1"' not in main
-        assert "Continue learning" not in main
+        assert 'href="/phase/0/cli"' in main
+        assert 'href="/phase/1"' in main
+        assert 'aria-label="Help and community"' in main
+        (link,) = _report_links(main)
+        _assert_report_form(link, "app_problem.yml", "page=home")
+        assert "Start learning" not in main
+        assert "button-primary" not in main
+        assert 'href="/dashboard"' not in main
 
-    def test_returning_learner_continues_from_dashboard(self):
+    @staticmethod
+    def _progress(*, status, steps=(0, 0), verified=(0, 0)) -> SimpleNamespace:
+        return SimpleNamespace(
+            status=status,
+            learning=SimpleNamespace(steps_completed=steps[0], steps_required=steps[1]),
+            verification=SimpleNamespace(
+                requirements_verified=verified[0], requirements_required=verified[1]
+            ),
+        )
+
+    def test_signed_in_learner_sees_continue_link_and_phase_progress(self):
+        phases = [
+            SimpleNamespace(order=0, name="Zero", topics=[]),
+            SimpleNamespace(
+                order=1,
+                name="Linux",
+                topics=[SimpleNamespace(slug="linux", name="Linux basics")],
+            ),
+            SimpleNamespace(order=2, name="Python", topics=[]),
+        ]
+        dashboard = SimpleNamespace(
+            is_program_complete=False,
+            continue_phase=SimpleNamespace(
+                destination_url="/phase/1/linux", label="Phase 1: Linux"
+            ),
+            phases=[
+                SimpleNamespace(order=0, progress=self._progress(status="completed")),
+                SimpleNamespace(
+                    order=1,
+                    progress=self._progress(status="in_progress", steps=(3, 12)),
+                ),
+                SimpleNamespace(
+                    order=2,
+                    progress=self._progress(status="in_progress", verified=(1, 2)),
+                ),
+            ],
+        )
         html = _render(
             "pages/home.html",
-            phases=[SimpleNamespace(order=0, name="Technical Foundations")],
+            phases=phases,
+            verification_phases={1},
+            dashboard=dashboard,
         )
         main = html.split("<main", 1)[1].split("</main>", 1)[0]
 
-        assert 'href="/dashboard"' in main
-        assert "Continue learning" in main
-        assert main.count('href="/curriculum"') == 1
-        assert main.count("<a ") == 3
-        assert "Explore the curriculum" in main
-        assert "Ready to start?" in main
-        assert "The phases." not in main
-        assert "<ol" not in main
-        assert 'href="/phase/' not in main
+        assert 'href="/phase/1/linux"' in main
+        assert "Phase 1: Linux" in main
+        assert "Complete" in main
+        assert "3/12 steps" in main
+        assert "1/2 verified" in main
+        assert 'href="/verifications/phase/1"' in main
+        assert 'href="/dashboard"' not in main
+
+    def test_new_learner_is_pointed_at_first_phase(self):
+        html = _render(
+            "pages/home.html",
+            phases=[SimpleNamespace(order=0, name="Zero", topics=[])],
+            dashboard=SimpleNamespace(
+                is_program_complete=False, continue_phase=None, phases=[]
+            ),
+        )
+        main = html.split("<main", 1)[1].split("</main>", 1)[0]
+
+        assert "Start:" in main
+        assert main.count('href="/phase/0"') == 2
 
     @pytest.mark.parametrize("signed_in", [False, True])
     def test_missing_curriculum_shows_recovery_in_hero(self, signed_in):
@@ -282,9 +311,8 @@ class TestHomePage:
         assert "The learning path is temporarily unavailable." in hero
         assert 'href="/" hx-boost="false"' in hero
         assert 'href="/faq"' in hero
-        assert "Ready to start?" not in main
+        assert 'id="curriculum"' not in main
         assert 'href="/phase/' not in main
-        assert ('href="/dashboard"' in main) is signed_in
 
 
 def _requirement(slug: str, name: str, description: str = ""):
@@ -572,7 +600,7 @@ class TestPhaseVerificationLocked:
 
         assert 'id="requirement-security-scanning"' in html
         assert "Enable Security Scanning" in html
-        assert "text-green-900 dark:text-green-100" in html
+        assert 'data-verification-state="passed"' in html
         # The gating banner still appears for the phase overall.
         assert "Phase 5 verification required" in html
 
@@ -594,7 +622,7 @@ class TestPhaseVerificationLocked:
         html = self._render_phase([done, todo], {"security-scanning": submission})
 
         assert 'id="requirement-security-scanning"' in html
-        assert "text-green-900 dark:text-green-100" in html
+        assert 'data-verification-state="passed"' in html
         assert "Locked" in html
 
 
@@ -639,7 +667,6 @@ class TestPhaseVerificationCardStates:
         assert 'name="requirement_slug"' not in html
         assert ':disabled="!valid"' in html
         assert 'href="/phase/1"' in html
-        assert "Review Phase 1 learning" in html
         assert "0 of 1 requirements verified" in html
         assert 'role="progressbar"' not in html
 
@@ -722,7 +749,7 @@ class TestPhaseVerificationCardStates:
         # A passed requirement renders via the verified row, not the
         # full interactive card -- see partials/verified_requirement_row.html.
         assert 'id="requirement-ci-status"' in html
-        assert "text-green-900 dark:text-green-100" in html
+        assert 'data-verification-state="passed"' in html
         assert "Verified" in html
 
     def test_passed_keeps_requirement_context_visible(self):
@@ -820,19 +847,14 @@ class TestPhaseVerificationCardStates:
 
 
 @pytest.mark.unit
-class TestProgressBarAccessibility:
-    """Progress bars expose visible text plus ARIA value attributes."""
+def test_topic_progress_swaps_out_of_band_by_default():
+    progress = {"completed": 2, "total": 5}
+    html = _render("partials/topic_progress.html", progress=progress)
+    inline = _render("partials/topic_progress.html", progress=progress, oob=False)
 
-    def test_topic_progress_bar_has_progressbar_role(self):
-        html = _render(
-            "partials/topic_progress.html",
-            progress={"completed": 2, "total": 5, "percentage": 40},
-        )
-        assert 'role="progressbar"' in html
-        assert 'aria-valuenow="40"' in html
-        assert 'aria-valuemin="0"' in html
-        assert 'aria-valuemax="100"' in html
-        assert "2/5 steps checked" in html
+    assert 'id="topic-progress" hx-swap-oob="true"' in html
+    assert "hx-swap-oob" not in inline
+    assert "2/5 steps checked" in inline
 
 
 @pytest.mark.unit
@@ -872,27 +894,25 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
     )
 
     assert 'href="/verifications/phase/4"' in html
-    assert "Continue verification" in html
+    assert "1/2 verified" in html
     assert 'hx-post="/htmx/github/submit"' not in html
 
 
 @pytest.mark.unit
-def test_phase_completion_links_directly_to_next_phase_first_topic():
+def test_phase_complete_line_links_directly_to_next_phase_first_topic():
     phases = get_all_phases_from_yaml()
     phase = phases[1]
     next_phase = phases[2]
 
     html = _render(
-        "partials/phase_completion.html",
+        "partials/phase_complete_next.html",
         phase=phase,
         next_phase=next_phase,
         next_phase_start_url=f"/phase/{next_phase.order}/{next_phase.topics[0].slug}",
     )
 
-    assert phase.completion_summary in html
-    assert "Start Phase 2" in html
+    assert "Phase 1 complete." in html
     assert f'href="/phase/2/{next_phase.topics[0].slug}"' in html
-    assert "Estimated time" in html
     assert 'data-telemetry-event="next_phase_cta_clicked"' in html
 
 
@@ -903,15 +923,15 @@ def test_required_curriculum_completion_offers_optional_job_prep():
     next_phase = phases[7]
 
     html = _render(
-        "partials/phase_completion.html",
+        "partials/phase_complete_next.html",
         phase=phase,
         next_phase=next_phase,
         next_phase_start_url=f"/phase/{next_phase.order}/{next_phase.topics[0].slug}",
     )
 
     assert "You completed the required curriculum." in html
-    assert "Optional next step" in html
-    assert "Explore optional Phase 7" in html
+    assert "Optional next:" in html
+    assert "Phase 7 &middot;" in html
 
 
 @pytest.mark.unit
@@ -961,14 +981,58 @@ def test_phase_verification_renders_paginated_safe_attempt_history():
         ),
     )
 
-    assert "Attempt history" in html
+    assert "Past attempts" in html
     assert "The required endpoint is missing." in html
     assert "No health endpoint was found." in html
     assert "Add GET /health." in html
     assert "submitted-token-value" not in html
     assert 'href="/verifications/phase/3?history_page=1"' in html
     assert 'href="/verifications/phase/3?history_page=3"' in html
-    assert '<details class="mt-2" open>' in html
+    assert "<details open>" in html
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("is_complete", "expected_href"),
+    [(False, "/phase/4"), (True, "/phase/4/first?from_phase=3")],
+)
+def test_verification_page_ends_with_next_phase_link(is_complete, expected_href):
+    html = _render(
+        "pages/verification_phase.html",
+        phase=SimpleNamespace(name="Phase 3", description="", order=3),
+        phase_progress=SimpleNamespace(
+            is_complete=is_complete,
+            verification=SimpleNamespace(
+                requirements_required=1,
+                requirements_verified=int(is_complete),
+                percentage=100 if is_complete else 0,
+                is_complete=is_complete,
+            ),
+        ),
+        requirements=[],
+        card_contexts_by_req={},
+        verification_locked=False,
+        prerequisite_phase_id=None,
+        history=SimpleNamespace(items=[], page=1, has_previous=False, has_next=False),
+        next_phase=SimpleNamespace(
+            order=4,
+            name="Cloud Platform",
+            required_for_graduation=True,
+            short_description="",
+            estimated_learning_time=SimpleNamespace(minimum_hours=1, maximum_hours=2),
+            estimated_project_time=SimpleNamespace(minimum_hours=1, maximum_hours=2),
+            project_summary="",
+        ),
+        next_phase_start_url="/phase/4/first?from_phase=3",
+    )
+    aside = html[html.index("<aside") : html.index("</aside>")]
+
+    assert f'href="{expected_href}"' in html
+    assert ("Phase 3 complete." in html) is is_complete
+    assert ("next_phase_cta_clicked" in html) is is_complete
+    assert "Phase 4 &middot; Cloud Platform</a>" in html
+    assert '<footer class="lg:hidden' in html
+    assert 'aria-label="Footer"' in aside
 
 
 @pytest.mark.unit
@@ -1021,7 +1085,11 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
     assert html.count("Verification incomplete") == 2
     assert html.count("Your work was not judged to have failed.") == 2
     assert html.count("Report this issue") == 2
-    links = _report_links(html)
+    links = [
+        link
+        for link in _report_links(html)
+        if link["data-issue-context"] == "requirement=journal-api"
+    ]
     assert len(links) == 2
     for link in links:
         _assert_report_form(link, "app_problem.yml", "requirement=journal-api")
@@ -1044,15 +1112,21 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
 
 
 @pytest.mark.unit
-def test_step_checkbox_keeps_keyboard_events_from_toggling_accordion():
-    loader = _ENV.loader
-    assert loader is not None
-    source, _, _ = loader.get_source(_ENV, "partials/topic_step.html")
-    assert "@keydown.space.stop" in source
-    assert "@keydown.enter.stop" in source
-    assert 'role="button"' not in source
-    assert 'aria-label="Mark {{ step_label }} complete"' in source
-    assert "x-collapse x-cloak" in source
+def test_completed_step_body_stays_visible_without_toggle():
+    phase = get_all_phases_from_yaml()[0]
+    topic = phase.topics[0]
+    step = next(step for step in topic.learning_steps if step.description)
+    html = _render(
+        "partials/topic_step.html",
+        step=step,
+        topic=topic,
+        phase_id=phase.order,
+        completed_steps={step.uuid},
+    )
+
+    assert f'<div id="step-{step.uuid}-body">' in html
+    assert "aria-expanded" not in html
+    assert 'aria-label="Mark ' in html
 
 
 @pytest.mark.unit
@@ -1077,13 +1151,12 @@ def test_community_page_renders_activity_and_canonical_footer_link():
     html = _render(
         "pages/community.html",
         community=community,
-        community_links=COMMUNITY_LINKS,
         user=None,
     )
 
-    assert "Learn to Cloud community" in html
+    assert '<h1 class="page-title">Community</h1>' in html
     assert "42" in html
-    assert "This week in the community" in html
+    assert "This week" in html
     assert "Starting from Zero" in html
     assert 'href="/community"' in html
     assert 'href="/stats"' not in html
@@ -1104,7 +1177,6 @@ def test_community_page_renders_safe_external_resource_links():
     html = _render(
         "pages/community.html",
         community=community,
-        community_links=COMMUNITY_LINKS,
         user=None,
     )
 
@@ -1120,185 +1192,6 @@ def test_community_page_renders_safe_external_resource_links():
     assert html.count('rel="noopener noreferrer"') >= len(expected_links)
     assert "No verification activity has been recorded in the past 7 days." in html
     assert "discord.gg" not in html
-    assert "GitHub Discussions" in html
+    assert "Ask a question" in html
     assert "Follow @madebygps" in html
     assert "Follow @learntocloud" in html
-
-
-@pytest.mark.unit
-def test_dashboard_help_section_links_to_issue_report():
-    dashboard = SimpleNamespace(
-        phases=[],
-        learning_percentage=0,
-        verification_percentage=0,
-        phases_completed=0,
-        total_phases=0,
-        is_program_complete=False,
-        continue_phase=None,
-    )
-
-    html = _render("pages/dashboard.html", dashboard=dashboard, help_links=HELP_LINKS)
-
-    assert "discord.gg" not in html
-    (link,) = _report_links(html)
-    _assert_report_form(link, "app_problem.yml", "page=dashboard")
-    assert 'href="https://x.com/madebygps"' not in html
-    assert 'href="https://x.com/learntocloud"' not in html
-    assert "Ask the Community" not in html
-    assert "Project updates" not in html
-
-
-@pytest.mark.unit
-class TestDashboardPrimaryState:
-    def test_verification_link_stays_in_navbar_only(self):
-        phase = SimpleNamespace(
-            order=0,
-            name="Starting from Zero",
-            required_for_graduation=True,
-            progress=None,
-        )
-        html = _render(
-            "pages/dashboard.html",
-            dashboard=self._dashboard(phases=[phase]),
-            help_links=[],
-        )
-        assert "Open verification workspace" not in html
-        main = html.split("<main", 1)[1].split("</main>", 1)[0]
-        assert 'href="/verifications"' not in main
-        assert 'href="/verifications"' in html.split("<main", 1)[0]
-
-    @pytest.mark.parametrize(
-        ("name", "greeting"),
-        [
-            (None, "tester"),
-            ("  李 e\u0301  🛰️  ", "  李 e\u0301  🛰️  "),
-            ("名" * 600, "名" * 600),
-            (
-                '<script>alert("name")</script> & \'',
-                "&lt;script&gt;alert(&#34;name&#34;)&lt;/script&gt; &amp; &#39;",
-            ),
-        ],
-    )
-    def test_greeting_preserves_and_escapes_name(self, name, greeting):
-        html = _render(
-            "pages/dashboard.html",
-            dashboard=self._dashboard(phases=[]),
-            help_links=[],
-            user=SimpleNamespace(
-                github_username="tester", display_name=name, avatar_url=None
-            ),
-        )
-        assert f"Welcome back, {greeting}." in html
-        assert '<script>alert("name")</script>' not in html
-        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
-        assert "Dashboard" in title
-        assert "tester" not in title
-        if name:
-            assert name not in title
-
-    @staticmethod
-    def _dashboard(
-        *,
-        phases: list[object],
-        continue_phase: object | None = None,
-        is_program_complete: bool = False,
-    ) -> SimpleNamespace:
-        return SimpleNamespace(
-            phases=phases,
-            learning_percentage=0,
-            verification_percentage=0,
-            phases_completed=0,
-            total_phases=len(phases),
-            is_program_complete=is_program_complete,
-            continue_phase=continue_phase,
-        )
-
-    def test_returning_learner_sees_resume_state(self):
-        phase = SimpleNamespace(order=0, name="Prerequisites", progress=None)
-        continue_phase = SimpleNamespace(
-            destination_url="/phase/0/linux",
-            label="Phase 0: Prerequisites",
-        )
-        html = _render(
-            "pages/dashboard.html",
-            dashboard=self._dashboard(phases=[phase], continue_phase=continue_phase),
-            help_links=[],
-        )
-
-        assert "Continue your path" in html
-        assert 'href="/phase/0/linux"' in html
-
-    def test_missing_curriculum_sees_recovery_state(self):
-        html = _render(
-            "pages/dashboard.html",
-            dashboard=self._dashboard(phases=[]),
-            help_links=[],
-        )
-
-        assert "Progress is temporarily unavailable." in html
-        assert "Try again" in html
-
-
-@pytest.mark.unit
-class TestDashboardPhaseRow:
-    """The phase-row state/labels in pages/dashboard.html."""
-
-    def _render_dashboard(self, progress: object) -> str:
-        phase = SimpleNamespace(order=6, name="Phase 6", progress=progress)
-        dashboard = SimpleNamespace(
-            phases=[phase],
-            learning_percentage=3.0,
-            verification_percentage=3.0,
-            phases_completed=0,
-            total_phases=8,
-            is_program_complete=False,
-            continue_phase=None,
-        )
-        return _render("pages/dashboard.html", dashboard=dashboard, help_links=[])
-
-    def _progress(
-        self,
-        *,
-        status: str,
-        steps_completed: int,
-        steps_required: int,
-        requirements_verified: int,
-        requirements_required: int,
-    ) -> SimpleNamespace:
-        return SimpleNamespace(
-            status=status,
-            learning=SimpleNamespace(
-                steps_completed=steps_completed,
-                steps_required=steps_required,
-                percentage=0.0,
-            ),
-            verification=SimpleNamespace(
-                requirements_verified=requirements_verified,
-                requirements_required=requirements_required,
-                percentage=0.0,
-            ),
-        )
-
-    def test_hands_on_only_phase_shows_both_counts(self):
-        """A hands-on-only phase (zero steps) shows the requirements count."""
-        progress = self._progress(
-            status="in_progress",
-            steps_completed=0,
-            steps_required=0,
-            requirements_verified=1,
-            requirements_required=2,
-        )
-        html = self._render_dashboard(progress)
-        assert "1/2 requirements verified" in html
-        assert "0/0 steps checked" not in html
-
-    def test_learning_complete_state_shows_ready_for_verification(self):
-        progress = self._progress(
-            status="learning_complete",
-            steps_completed=28,
-            steps_required=28,
-            requirements_verified=0,
-            requirements_required=1,
-        )
-        html = self._render_dashboard(progress)
-        assert "Ready for verification" in html

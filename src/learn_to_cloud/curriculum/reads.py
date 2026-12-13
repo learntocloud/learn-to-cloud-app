@@ -34,7 +34,7 @@ def get_phase_by_slug(slug: str) -> Phase | None:
 def get_curriculum_overview() -> tuple[PhaseOverview, ...]:
     """Get the lightweight phase+topic overview for browse-level pages.
 
-    No step/objective/requirement content -- see ``PhaseOverview``.
+    No step/requirement content -- see ``PhaseOverview``.
     """
     catalog = get_curriculum_catalog()
     return tuple(

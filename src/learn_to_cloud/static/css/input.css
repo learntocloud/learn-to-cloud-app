@@ -1,18 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-    --container-content: 56rem;
-    --color-blue-50: #f0f8ff;
-    --color-blue-100: #dfedfb;
-    --color-blue-200: #b7d8f9;
-    --color-blue-300: #83dcff;
-    --color-blue-400: #52b7fa;
-    --color-blue-500: #0076f7;
-    --color-blue-600: #1264c0;
-    --color-blue-700: #124d99;
-    --color-blue-800: #103f7d;
-    --color-blue-900: #102f56;
-    --color-blue-950: #0b1f38;
+    --container-content: 60rem;
+    --container-reading: 38rem;
+
+    --font-serif: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+    /* Warm paper neutrals (shared with madebygps.com). */
+    --color-gray-50: #faf8f3;
+    --color-gray-100: #f2efe7;
+    --color-gray-200: #e6e2d8;
+    --color-gray-300: #d3cec2;
+    --color-gray-400: #a5a196;
+    --color-gray-500: #85827a;
+    --color-gray-600: #6e6c65;
+    --color-gray-700: #4a4843;
+    --color-gray-800: #2c2b28;
+    --color-gray-900: #1c1b19;
+    --color-gray-950: #161614;
+
+    /* The accent is ink, not a hue. Light steps serve dark mode. */
+    --color-blue-50: #f2efe7;
+    --color-blue-100: #ebe7dd;
+    --color-blue-200: #d3cec2;
+    --color-blue-300: #ece8de;
+    --color-blue-400: #a5a196;
+    --color-blue-500: #6e6c65;
+    --color-blue-600: #3a3935;
+    --color-blue-700: #161614;
+    --color-blue-800: #3a3935;
+    --color-blue-900: #2c2b28;
+    --color-blue-950: #161614;
 }
 
 /* Dark mode via class strategy (matches Alpine.js toggle on <html>) */
@@ -20,15 +39,55 @@
 
 @layer components {
     .page-title {
-        @apply text-balance text-3xl font-medium leading-tight tracking-[-0.03em] text-gray-950 dark:text-white sm:text-4xl;
+        @apply text-balance font-serif text-3xl font-normal leading-snug text-gray-950 dark:text-gray-50 sm:text-4xl;
     }
 
     .section-title {
-        @apply text-xl font-medium tracking-tight text-gray-950 dark:text-white;
+        @apply font-serif text-xl font-normal text-gray-950 dark:text-gray-50;
+    }
+
+    .page-meta {
+        @apply mt-3 text-sm leading-6 text-gray-500 dark:text-gray-400;
+    }
+
+    .eyebrow {
+        @apply font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400;
+    }
+
+    .index-number {
+        @apply w-8 shrink-0 font-mono text-sm tabular-nums text-gray-500 dark:text-gray-400;
+    }
+
+    .quiet-link {
+        @apply text-gray-950 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:text-gray-50 dark:decoration-gray-600 dark:hover:decoration-gray-50;
+    }
+
+    .eyebrow {
+        @apply font-mono text-xs font-semibold uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400;
+    }
+
+    .lede {
+        @apply font-serif text-lg leading-8 text-gray-600 dark:text-gray-400;
     }
 
     .lesson-content {
-        @apply max-w-3xl text-base leading-7 text-gray-700 dark:text-gray-300;
+        @apply mt-14 max-w-reading font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200;
+        counter-reset: lesson-paragraph;
+    }
+
+    .lesson-content > p,
+    .lesson-content li {
+        @apply sm:text-justify sm:hyphens-auto;
+    }
+
+    .lesson-content > p {
+        @apply relative;
+        counter-increment: lesson-paragraph;
+    }
+
+    .lesson-content > p::before {
+        @apply absolute -left-12 hidden w-8 text-right font-serif text-base tabular-nums text-gray-400 lg:block dark:text-gray-500;
+        content: counter(lesson-paragraph) ".";
     }
 
     .lesson-content > * + * {
@@ -36,15 +95,15 @@
     }
 
     .lesson-content h2 {
-        @apply mt-10 border-t border-gray-200 pt-8 text-2xl font-medium leading-tight tracking-tight text-gray-950 dark:border-gray-700 dark:text-white;
+        @apply mt-14 text-2xl font-normal leading-snug text-gray-950 dark:text-gray-50;
     }
 
     .lesson-content h3 {
-        @apply mt-8 text-xl font-medium leading-snug text-gray-950 dark:text-white;
+        @apply mt-8 text-xl font-normal italic leading-snug text-gray-950 dark:text-gray-50;
     }
 
     .lesson-content a {
-        @apply wrap-anywhere text-blue-700 underline underline-offset-4 dark:text-blue-300;
+        @apply wrap-anywhere text-gray-950 underline decoration-gray-300 decoration-1 underline-offset-4 hover:decoration-gray-950 dark:text-gray-50 dark:decoration-gray-600 dark:hover:decoration-gray-50;
     }
 
     .lesson-content strong {
@@ -60,28 +119,44 @@
     }
 
     .lesson-content :not(pre) > code {
-        @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm text-gray-900 dark:bg-gray-800 dark:text-gray-100;
+        @apply rounded-sm bg-gray-900/5 px-1 font-mono text-[0.875em] text-gray-900 dark:bg-white/10 dark:text-gray-100;
     }
 
     .lesson-content pre {
-        @apply overflow-x-auto rounded-xl border border-gray-700 bg-gray-900 p-5 pr-14 text-sm leading-7 text-gray-100 dark:border-gray-700 dark:bg-gray-950;
+        @apply overflow-x-auto bg-gray-900/[0.04] p-5 pr-16 font-mono text-sm leading-7 text-gray-900 dark:bg-white/[0.04] dark:text-gray-100;
     }
 
     .lesson-content pre code {
         @apply block;
     }
 
-    .lesson-content pre .copy-btn {
-        @apply flex h-8 w-8 items-center justify-center border border-gray-600 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300;
+    pre .copy-btn {
+        @apply font-mono text-xs text-gray-500 opacity-0 transition-opacity hover:text-gray-950 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-400 dark:hover:text-gray-50;
+    }
+
+    pre:hover .copy-btn {
+        @apply opacity-100;
     }
 
     .lesson-content blockquote {
         @apply border-l-4 border-gray-300 pl-5 text-gray-600 dark:border-gray-600 dark:text-gray-400;
     }
 
+    .lesson-content table {
+        @apply mt-8 block w-full overflow-x-auto border-collapse text-sm leading-6;
+    }
+
+    .lesson-content th {
+        @apply border-b border-gray-900/20 py-2 pr-6 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-gray-500 dark:border-gray-100/20 dark:text-gray-400;
+    }
+
+    .lesson-content td {
+        @apply border-b border-gray-900/10 py-2.5 pr-6 align-top dark:border-gray-100/10;
+    }
+
     .button-primary,
     .button-secondary {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     .button-primary {
@@ -100,12 +175,12 @@
         @apply max-w-2xl text-base leading-7 text-gray-600 dark:text-gray-400;
     }
 
-    .policy-content section {
-        @apply border-t border-gray-200 py-8 dark:border-gray-700;
+    .policy-content section + section {
+        @apply mt-10;
     }
 
     .policy-content h2 {
-        @apply mb-4 text-xl font-medium tracking-tight text-gray-950 dark:text-white;
+        @apply mb-3 font-serif text-xl font-normal text-gray-950 dark:text-gray-50;
     }
 
     .policy-content p + p,
@@ -134,36 +209,19 @@
     }
 
     .verification-step {
-        @apply relative pb-5 pl-11 sm:pl-14;
-    }
-
-    .verification-step:not(:last-child)::before {
-        content: "";
-        @apply absolute -bottom-4 left-4 top-8 w-0.5 bg-gray-200 dark:bg-gray-700;
+        @apply relative pb-4 pl-10;
     }
 
     .verification-step-marker {
-        @apply absolute left-0 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-200 bg-white text-xs font-semibold text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400;
+        @apply absolute left-0 top-5 flex h-5 w-8 items-center font-mono text-sm tabular-nums text-gray-400 dark:text-gray-500;
     }
 
-    .verification-step:has([data-verification-state="passed"]) > .verification-step-marker,
-    .verification-step[data-milestone="complete"] > .verification-step-marker {
-        @apply border-green-600 bg-green-600 text-white dark:border-green-400 dark:bg-green-400 dark:text-green-950;
-    }
-
-    .verification-step:has([data-verification-state="passed"])::before,
-    .verification-step[data-milestone="complete"]::before {
-        @apply bg-green-500 dark:bg-green-400;
-    }
-
-    .verification-step[data-current-step] > .verification-step-marker,
-    .verification-step[data-milestone="in_progress"] > .verification-step-marker,
-    .verification-step[data-milestone="not_started"] > .verification-step-marker {
-        @apply border-blue-600 bg-blue-50 text-blue-700 ring-4 ring-blue-50 dark:border-blue-300 dark:bg-blue-950 dark:text-blue-300 dark:ring-blue-950;
+    .verification-step[data-current-step] > .verification-step-marker {
+        @apply text-gray-950 dark:text-gray-50;
     }
 
     .verification-card {
-        @apply min-w-0 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm outline-offset-4 dark:border-blue-800 dark:bg-gray-900 sm:p-6;
+        @apply min-w-0 rounded-sm border border-gray-300 p-4 outline-offset-4 dark:border-gray-700 sm:p-6;
     }
 
     .verification-card[data-verification-state="failed"] {
@@ -192,20 +250,16 @@
         @apply min-w-0 rounded-xl px-2 outline-offset-4 sm:px-4;
     }
 
-    .verification-milestone {
-        @apply grid gap-4 rounded-2xl border border-gray-200 p-5 transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:border-gray-700 dark:hover:border-blue-700 dark:hover:bg-blue-950/30 dark:focus-visible:outline-blue-300 sm:grid-cols-[1fr_auto] sm:items-center;
-    }
-
     .verification-check-row {
         @apply flex items-start gap-3 rounded-lg border-l-2 p-3;
     }
 
     .verification-check-met {
-        @apply border-green-500 bg-green-50/50 dark:bg-green-950/20;
+        @apply border-green-600 dark:border-green-400;
     }
 
     .verification-check-unmet {
-        @apply border-amber-500 bg-amber-50/60 dark:bg-amber-950/20;
+        @apply border-amber-500;
     }
 
     .verification-celebration {
@@ -226,16 +280,6 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes verification-check {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-}
-
-@keyframes verification-connect {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-}
-
 @keyframes verification-celebrate {
     from { transform: scale(0.85); }
     65% { transform: scale(1.08); }
@@ -244,16 +288,6 @@
 
 .verification-enter {
     animation: verification-enter 300ms ease-out both;
-}
-
-.verification-success .verification-checkmark {
-    stroke-dasharray: 1;
-    animation: verification-check 450ms ease-out both;
-}
-
-.verification-step-completed::before {
-    transform-origin: top;
-    animation: verification-connect 600ms ease-out both;
 }
 
 .verification-success .verification-seal {
@@ -281,23 +315,36 @@
 
 /* Callout / admonition components (GitHub-style > [!TIP] etc.) */
 .callout {
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-    border-left: 3px solid;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid theme(--color-gray-300);
 }
-.callout-icon {
-    flex-shrink: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
+.dark .callout {
+    border-color: theme(--color-gray-600);
+}
+.callout-warning,
+.callout-important {
+    border-color: theme(--color-amber-500);
+}
+.dark .callout-warning,
+.dark .callout-important {
+    border-color: theme(--color-amber-400);
+}
+.callout-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: theme(--color-gray-500);
+}
+.dark .callout-label {
+    color: theme(--color-gray-400);
 }
 .callout-content {
     min-width: 0;
+    margin-top: 0.25rem;
 }
 
 /* Inline links inside a phase description (rendered from markdown) */
@@ -310,52 +357,4 @@
 }
 .dark .phase-description a {
     color: theme(--color-blue-400);
-}
-
-/* Tip / Hint — green */
-.callout-tip {
-    background-color: theme(--color-green-50);
-    border-color: theme(--color-green-300);
-    color: theme(--color-green-800);
-}
-.dark .callout-tip {
-    background-color: color-mix(in srgb, theme(--color-green-900) 20%, transparent);
-    border-color: theme(--color-green-700);
-    color: theme(--color-green-200);
-}
-
-/* Warning — amber */
-.callout-warning {
-    background-color: theme(--color-amber-50);
-    border-color: theme(--color-amber-300);
-    color: theme(--color-amber-800);
-}
-.dark .callout-warning {
-    background-color: color-mix(in srgb, theme(--color-amber-900) 20%, transparent);
-    border-color: theme(--color-amber-700);
-    color: theme(--color-amber-200);
-}
-
-/* Important — red */
-.callout-important {
-    background-color: theme(--color-red-50);
-    border-color: theme(--color-red-300);
-    color: theme(--color-red-800);
-}
-.dark .callout-important {
-    background-color: color-mix(in srgb, theme(--color-red-900) 20%, transparent);
-    border-color: theme(--color-red-700);
-    color: theme(--color-red-200);
-}
-
-/* Note — blue */
-.callout-note {
-    background-color: theme(--color-blue-50);
-    border-color: theme(--color-blue-300);
-    color: theme(--color-blue-800);
-}
-.dark .callout-note {
-    background-color: color-mix(in srgb, theme(--color-blue-900) 20%, transparent);
-    border-color: theme(--color-blue-700);
-    color: theme(--color-blue-200);
 }

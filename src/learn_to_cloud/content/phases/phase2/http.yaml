@@ -3,16 +3,6 @@ uuid: 6fca74ee-f1f1-40cd-a948-ec83ec5efa3e
 slug: http
 name: HTTP and Web Basics
 description: 'Understand how the web works: HTTP requests and responses, headers, status codes, and TLS/HTTPS. Essential knowledge for working with APIs and web services.'
-learning_objectives:
-- uuid: 48df55a2-6cec-4433-b46c-81243ec33d70
-  text: Explain HTTP request/response structure including methods, headers, and status codes.
-  order: 1
-- uuid: e4af0f61-0d60-4d8b-8afb-3a406295a5ef
-  text: Describe TLS/HTTPS fundamentals and why encrypted web traffic matters.
-  order: 2
-- uuid: 25197e4b-c7d8-4904-bc4e-5bbbcd714425
-  text: Use curl and browser tooling to inspect and debug real web traffic.
-  order: 3
 learning_steps:
 - uuid: 72fd8d7a-a71e-486c-9c52-1ac357c15549
   order: 1

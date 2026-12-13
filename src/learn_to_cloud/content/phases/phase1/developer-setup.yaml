@@ -2,78 +2,60 @@
 uuid: 7617e76a-d657-43e1-9615-a47b065c8833
 slug: developer-setup
 name: Developer Setup
-description: Set up your local development environment and foundational GitHub workflow so you can move through the rest of Phase 1 smoothly.
-learning_objectives:
-- uuid: 61c7c482-54a9-4d3b-90fe-937a8be8ce5e
-  text: Star the Learn to Cloud app repository and use the community discussions page for support.
-  order: 1
-- uuid: 17c49b72-c555-46ea-8708-1af21f87a424
-  text: Install VS Code and practice core terminal commands on your operating system.
-  order: 2
-- uuid: 37069f97-e291-4273-ac57-64c319654725
-  text: Update your profile README locally and push changes using a local-to-remote Git workflow.
-  order: 3
+description: "Get your tools in place before anything else. A working terminal, editor, and Git setup makes every later phase smoother."
 learning_steps:
 - uuid: 6e5bfcf7-e17c-416e-9681-f6d717d338e5
   order: 1
   action: 'Practice:'
   title: Star the Learn to Cloud App repository
   url: https://github.com/learntocloud/learn-to-cloud-app
-  description: Open the repository and click Star so you can keep up with updates.
+  description: "Star the repository. It is the easiest way to follow updates, and it helps other learners find the project."
   slug: phase1-topic1-practice-star-the-learn-to
 - uuid: ed86669d-9137-4e97-95d3-2c83cf795b91
   order: 2
   action: 'Practice:'
   title: Install VS Code
   url: https://code.visualstudio.com/
-  description: We use VS Code for all programming and labs in this course.
+  description: "VS Code is the editor we use for every lab in Learn to Cloud. Install it now so your setup matches the lessons."
   slug: phase1-topic1-practice-install-vs-code
 - uuid: 6b267155-1732-4ee9-a625-30f344dbb2ce
   order: 3
   action: 'Practice:'
   title: Practice terminal usage on your operating system
-  description: You were introduced to terminal basics in Phase 0. In this step, open your local terminal and practice core commands (for example pwd, ls, cd, mkdir, and cat) using the path for your operating system.
-  options:
-  - provider: windows
-    title: Windows terminal (WSL)
-    url: https://learn.microsoft.com/windows/wsl/install
-    description: Install WSL if needed, open your Linux shell, and practice basic terminal commands there.
-  - provider: linux
-    title: Linux terminal
-    url: https://documentation.ubuntu.com/desktop/en/latest/tutorial/the-linux-command-line-for-beginners/
-    description: Open your built-in terminal and use it to practice the core commands listed in this step.
-  - provider: macos
-    title: macOS terminal
-    url: https://support.apple.com/guide/terminal/welcome/mac
-    description: Use the built-in Terminal app and practice basic command-line workflow.
+  lesson: lessons/terminal-practice.md
+  lesson_slug: practice-terminal-usage
+  description: "The terminal is where you will spend most of your time. Open yours and get comfortable with the commands you will use in every phase."
   slug: phase1-topic1-practice-practice-terminal-usage-on
 - uuid: 6aac64fd-2d9d-4088-948c-386b9088e19d
   order: 4
   action: 'Read:'
   title: Set up GitHub Copilot
-  url: https://code.visualstudio.com/blogs/2024/12/18/free-github-copilot
-  description: Every GitHub account includes free usage of GitHub Copilot, so you do not need a paid plan to start. Enable Copilot and use it as a learning assistant while working through Learn to Cloud.
+  lesson: lessons/github-copilot.md
+  lesson_slug: set-up-github-copilot
+  description: "Every GitHub account includes a free Copilot plan. Set it up as a tutor that explains and questions you, not one that does the work for you."
   slug: phase1-topic1-read-set-up-github-copilot
 - uuid: 5ba1f017-4242-4b65-b817-bd4a4a72b1d8
   order: 5
   action: 'Practice:'
   title: Communicate using markdown
-  url: https://learn.microsoft.com/training/modules/communicate-using-markdown/
-  description: Learn Markdown basics so you can write clean documentation in READMEs, issues, and project notes.
+  lesson: lessons/markdown.md
+  lesson_slug: communicate-using-markdown
+  description: "READMEs, issues, and notes are all written in Markdown. Learn it once and you will use it everywhere."
   slug: phase1-topic1-practice-communicate-using-markdown
 - uuid: 21e322f4-9fae-4609-af79-13fb33f828a0
   order: 6
   action: 'Practice:'
   title: Review your profile README repository
   url: https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme
-  description: In Phase 0 you created your profile README repository on GitHub. Open it and review the README that powers your profile before you start editing it locally.
+  description: "You created your profile README in Phase 0. Look at it again on GitHub before you edit it locally in the next steps."
   slug: phase1-topic1-practice-adding-a-profile-readme
 - uuid: 9b574f74-bef8-4f8c-b87a-c7d24753def9
   order: 7
-  action: 'Read:'
+  action: 'Practice:'
   title: Install Git
-  url: https://github.com/git-guides/install-git
-  description: Install Git and verify it works in your terminal so you are ready for local-to-remote workflow steps.
+  lesson: lessons/install-git.md
+  lesson_slug: install-git
+  description: "Install Git and set your identity. Every commit you make from here on carries your name."
   slug: phase1-topic1-read-install-git
 - uuid: 461ba5c4-5e1f-479c-8856-c2a4d3a8b492
   order: 8
@@ -81,26 +63,27 @@ learning_steps:
   title: Practice Git fundamentals
   lesson: lessons/git-fundamentals.md
   lesson_slug: practice-git-fundamentals
-  description: Create a practice repository and learn how to record, inspect, merge, and share changes.
+  description: "Build a small practice repository from scratch. Record, inspect, merge, and share changes until the commands feel normal."
   slug: phase1-topic1-practice-git-fundamentals
 - uuid: d2184bd4-a077-4de8-8f88-0f1a640a6806
   order: 9
   action: 'Practice:'
   title: Complete an introductory GitHub Skills course
   url: https://learn.github.com/skills
-  description: Required. Complete one introductory GitHub Skills course (for example, Introduction to Git) before moving to the local Git workflow.
+  description: "Required. Complete one introductory GitHub Skills course, such as Introduction to Git. A second angle on the same ideas helps them stick."
   slug: phase1-topic1-practice-complete-a-github-skills-path
 - uuid: 4a41c7e9-a0aa-4ab4-b47d-8760d92c6ffc
   order: 10
   action: 'Practice:'
   title: Practice Git workflow
-  url: https://github.com/git-guides/git-overview
-  description: Clone your README repo to your local machine. Use VS Code to edit it and push changes back to GitHub from the terminal. Use Git Guides as your command reference for clone, status, add, commit, and push while you work. Don't feel like you have to make a very fancy README—write a brief description on who you are and add links to your socials.
+  lesson: lessons/git-workflow.md
+  lesson_slug: practice-git-workflow
+  description: "Now do it for real. Clone your profile README, edit it in VS Code, and push the change back to GitHub."
   slug: phase1-topic1-practice-practice-git-workflow
 - uuid: e2b87158-c3d4-4aae-b6ee-b38d48fce103
   order: 11
   action: 'Practice:'
   title: Join the Learn to Cloud community
-  description: Open the Learn to Cloud discussions page and bookmark it. If you ever have questions while working through the curriculum, this is the primary place to ask, share progress, and get support.
+  description: "Bookmark the Learn to Cloud discussions. When you get stuck, ask there. When you make progress, share it. It helps the next person too."
   url: https://github.com/learntocloud/learn-to-cloud-app/discussions
   slug: phase1-topic1-practice-join-the-learn-to

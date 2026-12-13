@@ -3,16 +3,6 @@ uuid: fdcf8dbd-a1fa-49a1-b4d0-e76486d92558
 slug: fundamentals
 name: Networking Fundamentals
 description: 'Master the building blocks of networking: IP addresses, subnets, routing, and DNS. These concepts are the foundation for everything in cloud infrastructure.'
-learning_objectives:
-- uuid: 0b2eb39d-a3d1-4a59-82a4-8d394d32d187
-  text: Explain core networking concepts including IP addressing, subnetting, routing, and DNS.
-  order: 1
-- uuid: fa016709-ee7e-40d1-ab81-cb6d1b5bcc63
-  text: Use foundational networking commands to inspect connectivity and resolve common issues.
-  order: 2
-- uuid: e9d47b99-c820-43ee-8f1d-04024f39bccf
-  text: Build a strong networking baseline for cloud architecture and troubleshooting tasks.
-  order: 3
 learning_steps:
 - uuid: 0fbd4542-8da2-488d-a761-2599fb9e4738
   order: 1

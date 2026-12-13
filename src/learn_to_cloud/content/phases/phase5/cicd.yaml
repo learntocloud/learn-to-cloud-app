@@ -3,16 +3,6 @@ uuid: 622714e9-a0d9-40a3-9345-433128e039ef
 slug: cicd
 name: CI/CD Pipelines
 description: One challenge you'll face after containerizing your application is the need to manually rebuild and push for every code change. CI/CD pipelines automate this entire process - building, testing, and deploying your application every time changes are made, ensuring a smooth and reliable development workflow.
-learning_objectives:
-- uuid: d5114bfd-0b48-4185-836b-3a77ff605527
-  text: Explain CI/CD stages and the value of automated build, test, and release workflows.
-  order: 1
-- uuid: 60c07495-b5ed-4d72-bdb0-83462efec496
-  text: Create and iterate pipeline definitions for repeatable application delivery.
-  order: 2
-- uuid: b212b9c6-b857-44ee-9ab5-299ccbe8e71d
-  text: Diagnose and fix workflow failures to maintain a reliable deployment path.
-  order: 3
 learning_steps:
 - uuid: 5259a6d6-6336-420b-a14b-449868928256
   order: 1

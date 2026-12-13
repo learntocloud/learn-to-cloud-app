@@ -3,16 +3,6 @@ uuid: bcef3efa-8416-4ac8-a99e-eef16cd88e2a
 slug: capstone
 name: 'Capstone: DevOps Project'
 description: Now that you've learned the fundamentals of DevOps, it's time to apply these practices to the Journal API app you built in Phase 3 and deployed in Phase 4. In this capstone, you'll containerize the app, automate its deployment, manage infrastructure as code, set up monitoring, and orchestrate containers with Kubernetes—demonstrating your end-to-end DevOps skills. The curriculum may not have covered everything you need — that's intentional. Researching what you don't know is part of the job.
-learning_objectives:
-- uuid: a8da24c4-65e0-45a6-88c3-f6ea7c851706
-  text: Integrate containerization, CI/CD, IaC, and orchestration into one delivery workflow.
-  order: 1
-- uuid: a1c2cce3-b77b-428c-b308-4c76f93e06be
-  text: Implement required DevOps project artifacts and deployment components correctly.
-  order: 2
-- uuid: f08ad590-a714-4327-b22c-4ab4cf99c5b0
-  text: Document and communicate technical decisions and outcomes as portfolio-ready work.
-  order: 3
 learning_steps:
 - uuid: e44b670a-c53c-4e31-8a6a-23fdc0729c6d
   order: 1

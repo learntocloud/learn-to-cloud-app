@@ -9,7 +9,7 @@ A web application for tracking your progress through the [Learn to Cloud](https:
 - 📚 All 8 phases of the Learn to Cloud curriculum
 - ✅ Progress tracking with steps, questions, and hands-on projects
 - 🔐 Authentication via GitHub OAuth
-- 📊 Dashboard with progress visualization
+- 📊 Progress shown on the curriculum index
 - 🐙 GitHub integration for project submissions
 - ⚙️ Background verification inside the API container
 

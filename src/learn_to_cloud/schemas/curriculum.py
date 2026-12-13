@@ -43,50 +43,6 @@ class TipType(StrEnum):
     WARNING = "warning"
     IMPORTANT = "important"
 
-    @property
-    def icon(self) -> str:
-        return _TIP_ICONS[self]
-
-    @property
-    def container_classes(self) -> str:
-        return _TIP_CONTAINER_CLASSES[self]
-
-    @property
-    def text_classes(self) -> str:
-        return _TIP_TEXT_CLASSES[self]
-
-
-_TIP_ICONS: dict[TipType, str] = {
-    TipType.TIP: "\U0001f4a1",  # 💡
-    TipType.NOTE: "\u2139\ufe0f",  # ℹ️
-    TipType.WARNING: "\u26a0\ufe0f",  # ⚠️
-    TipType.IMPORTANT: "\u2757",  # ❗
-}
-
-_TIP_CONTAINER_CLASSES: dict[TipType, str] = {
-    TipType.TIP: (
-        "bg-emerald-50 border border-emerald-200 "
-        "dark:bg-emerald-900/20 dark:border-emerald-800/50"
-    ),
-    TipType.NOTE: (
-        "bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-800/50"
-    ),
-    TipType.WARNING: (
-        "bg-amber-50 border border-amber-200 "
-        "dark:bg-amber-900/20 dark:border-amber-800/50"
-    ),
-    TipType.IMPORTANT: (
-        "bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800/50"
-    ),
-}
-
-_TIP_TEXT_CLASSES: dict[TipType, str] = {
-    TipType.TIP: "text-emerald-800 dark:text-emerald-200",
-    TipType.NOTE: "text-blue-800 dark:text-blue-200",
-    TipType.WARNING: "text-amber-800 dark:text-amber-200",
-    TipType.IMPORTANT: "text-red-800 dark:text-red-200",
-}
-
 
 def _normalize_step_action(raw: str) -> StepAction | None:
     """Normalize a YAML action label, returning None for an empty string."""
@@ -184,15 +140,6 @@ def _provider_sort_key(option: ProviderOption) -> tuple[int, str]:
     return (3, key)
 
 
-class LearningObjective(FrozenModel):
-    """A learning objective for a topic."""
-
-    # Stable opaque identifier (issue #462).
-    uuid: UUID
-    text: str
-    order: int
-
-
 class Topic(FrozenModel):
     """A topic within a phase.
 
@@ -210,7 +157,6 @@ class Topic(FrozenModel):
     description: str
     order: int
     learning_steps: list[LearningStep]
-    learning_objectives: list[LearningObjective] = Field(default_factory=list)
 
 
 class PhaseHandsOnVerificationOverview(FrozenModel):
@@ -274,7 +220,7 @@ class Phase(FrozenModel):
 
 
 class TopicOverview(FrozenModel):
-    """Browse-level topic summary: name only, no steps/objectives."""
+    """Browse-level topic summary: name only, no steps."""
 
     slug: str
     name: str

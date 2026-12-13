@@ -1,36 +1,63 @@
 {% extends "base.html" %}
 {% set footer_margin = "mt-8" %}
+{% set footer_in_sidebar = true %}
+{% set sidebar_offset = "lg:pt-16" %}
 {% block title %}Learn to Cloud - Build real understanding{% endblock %}
 {% block description %}A free, open-source cloud engineering program built on accessible technical education, hands-on practice, AI-powered feedback, and independent learning.{% endblock %}
 
 {% block content %}
-<section class="pb-20 pt-12 sm:pb-28 sm:pt-20" aria-labelledby="home-heading">
-    <p class="text-xs font-medium uppercase tracking-[0.16em] text-gray-600 dark:text-gray-400">
-        Free, open-source cloud engineering education.
-    </p>
-    <h1 id="home-heading" class="mt-8 max-w-3xl text-balance text-4xl font-medium leading-[1.08] tracking-[-0.045em] text-gray-950 dark:text-white sm:text-6xl">
-        Information is now abundant.
-        <span class="block text-gray-500 dark:text-gray-400">Understanding is not.</span>
-    </h1>
-    <p class="mt-8 max-w-xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-        At Learn to Cloud, we believe technical education should be open source, accessible,
-        and designed to build independence. That’s why we created a free, self-paced program
-        with everything you need to teach yourself cloud engineering. We provide the path, practice,
-        and feedback; you bring the agency and discipline to build a lasting career.
-    </p>
-
-    <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-        {% if user or phases %}
-        <a href="{% if user %}/dashboard{% else %}/phase/{{ phases[0].order }}{% endif %}" class="button-primary min-h-12 gap-3">
-            {% if user %}Continue learning{% else %}Start learning{% endif %}
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5"/>
-            </svg>
-        </a>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-14">
+<div class="min-w-0">
+<section class="pt-12 sm:pt-16" aria-labelledby="home-heading">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div>
+            <h1 id="home-heading" class="text-balance font-serif text-4xl font-normal leading-tight tracking-tight text-gray-950 dark:text-white sm:text-5xl">
+                Information is abundant.
+                <span class="block italic text-gray-500 dark:text-gray-400">Understanding is not.</span>
+            </h1>
+            <p class="mt-4 text-sm leading-6 text-gray-500 dark:text-gray-400">
+                The Web does not just connect machines, it connects people. &mdash; Tim Berners-Lee
+            </p>
+        </div>
+        {% if dashboard %}
+        <p class="text-sm text-gray-600 dark:text-gray-400">
+            {% if dashboard.is_program_complete %}
+            You completed the program.
+            {% elif dashboard.continue_phase %}
+            Continue:
+            <a href="{{ dashboard.continue_phase.destination_url }}" class="quiet-link">{{ dashboard.continue_phase.label }}</a>
+            <span aria-hidden="true" class="text-gray-400">&rarr;</span>
+            {% elif phases %}
+            Start:
+            <a href="/phase/{{ phases[0].order }}" class="quiet-link">Phase {{ phases[0].order }}: {{ phases[0].name }}</a>
+            <span aria-hidden="true" class="text-gray-400">&rarr;</span>
+            {% endif %}
+        </p>
         {% endif %}
-        <a href="/curriculum" class="text-link min-h-12">
-            Explore the curriculum
-        </a>
+    </div>
+
+    <figure class="mt-10">
+        <div class="overflow-hidden rounded-sm bg-gray-950">
+            <img src="/static/img/first-web-server.webp" width="1600" height="1066"
+                 alt="The NeXT computer that ran the first web server at CERN, with a handwritten label that reads: This machine is a server. Do not power it down."
+                 class="aspect-[16/9] w-full object-cover object-[50%_60%] opacity-90" fetchpriority="high">
+        </div>
+        <figcaption class="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-gray-500 dark:text-gray-400">
+            <span>CERN, 1990. The first web server.</span>
+            <span>Photo: Coolcaesar, <a href="https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg" class="underline underline-offset-2 hover:text-gray-950 dark:hover:text-white">CC BY-SA 3.0</a>. Grayscale and cropped.</span>
+        </figcaption>
+    </figure>
+
+    <div class="mt-10 grid gap-6 border-b border-gray-200 pb-12 dark:border-gray-700 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-gray-200 dark:sm:divide-gray-700">
+        <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:pr-7">
+            Learn to Cloud is a free, self-paced program with everything you need to teach yourself cloud engineering.
+        </p>
+        <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:px-7">
+            You build real projects and verify them with automated checks and AI-assisted feedback.
+        </p>
+        <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:pl-7">
+            The curriculum is open source. People who work in the field keep it current.
+        </p>
     </div>
     {% if not phases %}
     <div class="mt-8 border-l-2 border-amber-500 pl-4 dark:border-amber-400">
@@ -53,55 +80,72 @@
     {% endif %}
 </section>
 
-<section class="border-t border-gray-200 py-12 dark:border-gray-700 sm:py-16" aria-labelledby="approach-heading">
-    <h2 id="approach-heading" class="text-2xl font-medium tracking-tight text-gray-950 dark:text-white sm:text-3xl">
-        Structure, feedback, and real-world relevance.
-    </h2>
-    <div class="mt-9 grid gap-8 sm:grid-cols-3 sm:gap-7">
-        <div>
-            <h3 class="text-base font-semibold text-gray-950 dark:text-white">Learn with direction.</h3>
-            <p class="mt-3 text-base leading-7 text-gray-600 dark:text-gray-400">
-                Follow a structured curriculum with resources, practical
-                challenges, and clear goals. Learn at your own pace, with a
-                community to turn to when you're stuck.
-            </p>
-        </div>
-        <div>
-            <h3 class="text-base font-semibold text-gray-950 dark:text-white">Improve with feedback.</h3>
-            <p class="mt-3 text-base leading-7 text-gray-600 dark:text-gray-400">
-                Submit your work for automated checks and AI-assisted reviews.
-                See what needs attention, make changes, and try again. Progress
-                means more than checking off lessons.
-            </p>
-        </div>
-        <div>
-            <h3 class="text-base font-semibold text-gray-950 dark:text-white">Learn what's current.</h3>
-            <p class="mt-3 text-base leading-7 text-gray-600 dark:text-gray-400">
-                Cloud engineering doesn't stand still. Neither does this
-                curriculum. People working in the field continually update
-                the platform and learning material to reflect how cloud
-                engineering is practiced today.
-            </p>
-        </div>
-    </div>
-</section>
-
 {% if phases %}
-<section class="border-t border-gray-200 py-12 dark:border-gray-700 sm:py-16" aria-labelledby="closing-cta-heading">
-    <div class="max-w-2xl">
-        <h2 id="closing-cta-heading" class="text-2xl font-medium tracking-tight text-gray-950 dark:text-white sm:text-3xl">
-            Ready to start?
-        </h2>
-        <p class="mt-3 text-base leading-7 text-gray-600 dark:text-gray-400">
-            Build your cloud engineering skills, one step at a time.
-        </p>
-        <a href="{% if user %}/dashboard{% else %}/phase/{{ phases[0].order }}{% endif %}" class="button-primary mt-6 min-h-12 gap-3">
-            {% if user %}Continue learning{% else %}Start learning{% endif %}
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5"/>
-            </svg>
-        </a>
+{% set ns = namespace(topics=0) %}
+{% for phase in phases %}{% set ns.topics = ns.topics + (phase.topics | length) %}{% endfor %}
+{% set progress_by_phase = {} %}
+{% if dashboard %}{% for summary in dashboard.phases %}{% if summary.progress %}{% set _ = progress_by_phase.update({summary.order: summary.progress}) %}{% endif %}{% endfor %}{% endif %}
+<section id="curriculum" class="scroll-mt-8 pb-8 pt-12 sm:pt-16" aria-labelledby="curriculum-heading">
+    <div x-data="{ allOpen: true }">
+            <h2 id="curriculum-heading" class="font-serif text-3xl font-normal text-gray-950 dark:text-white sm:text-4xl">Curriculum</h2>
+            <p class="mt-3 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <span>{{ phases | length }} phases &middot; {{ ns.topics }} topics</span>
+                <button type="button" x-cloak @click="allOpen = !allOpen" x-text="allOpen ? 'Collapse all' : 'Expand all'" class="min-h-11 underline decoration-gray-300 underline-offset-4 hover:text-gray-950 hover:decoration-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:text-gray-50">Collapse all</button>
+            </p>
+
+            <nav class="mt-10" aria-label="Curriculum phases">
+                {% for phase in phases %}
+                <section id="phase-{{ phase.order }}" class="scroll-mt-8 {% if not loop.first %}mt-8{% endif %}" aria-labelledby="phase-{{ phase.order }}-title" x-data="{ open: true }" x-init="$watch('allOpen', value => open = value)">
+                    <div class="flex items-center gap-4">
+                    <a href="/phase/{{ phase.order }}" class="group flex flex-1 items-baseline gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+                        <span class="w-8 shrink-0 font-mono text-sm tabular-nums text-gray-500 dark:text-gray-400">{{ phase.order }}.</span>
+                        <span id="phase-{{ phase.order }}-title" class="font-medium text-gray-950 decoration-1 underline-offset-4 group-hover:underline dark:text-gray-50">{{ phase.name }}</span>
+                    </a>
+                    {% set phase_progress = progress_by_phase.get(phase.order) %}
+                    {% if phase_progress and phase_progress.status == 'completed' %}
+                    <span class="shrink-0 font-mono text-xs text-green-700 dark:text-green-300">Complete</span>
+                    {% elif phase_progress and phase_progress.learning.steps_completed > 0 %}
+                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ phase_progress.learning.steps_completed }}/{{ phase_progress.learning.steps_required }} steps</span>
+                    {% elif phase_progress and phase_progress.verification.requirements_verified > 0 %}
+                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ phase_progress.verification.requirements_verified }}/{{ phase_progress.verification.requirements_required }} verified</span>
+                    {% endif %}
+                    {% if phase.topics %}
+                    <button type="button" x-cloak @click="open = !open" :aria-expanded="open.toString()" aria-controls="phase-{{ phase.order }}-topics" class="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-500 dark:hover:text-gray-50">
+                        <span class="sr-only">Toggle {{ phase.name }} topics</span>
+                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path stroke-linecap="round" d="M3 8h10"/>
+                            <path x-show="!open" stroke-linecap="round" d="M8 3v10"/>
+                        </svg>
+                    </button>
+                    {% endif %}
+                    </div>
+                    {% if phase.topics %}
+                    <ol id="phase-{{ phase.order }}-topics" x-show="open" x-collapse>
+                        {% for topic in phase.topics %}
+                        <li>
+                            <a href="/phase/{{ phase.order }}/{{ topic.slug }}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
+                                <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ phase.order }}.{{ loop.index }}</span>
+                                <span class="underline-offset-4 group-hover:underline">{{ topic.name }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                        {% if phase.order in verification_phases %}
+                        <li>
+                            <a href="/verifications/phase/{{ phase.order }}" class="group flex items-baseline gap-4 py-1 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
+                                <span class="w-8 shrink-0 font-mono text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ phase.order }}.{{ phase.topics | length + 1 }}</span>
+                                <span class="underline-offset-4 group-hover:underline">Verification</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ol>
+                    {% endif %}
+                </section>
+                {% endfor %}
+            </nav>
     </div>
 </section>
 {% endif %}
+</div>
+{% include "partials/sidebar.html" %}
+</div>
 {% endblock %}

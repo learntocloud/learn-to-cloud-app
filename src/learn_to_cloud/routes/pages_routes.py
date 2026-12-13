@@ -22,11 +22,7 @@ from learn_to_cloud.curriculum.reads import (
     get_topic_containing_step,
 )
 from learn_to_cloud.models import User
-from learn_to_cloud.rendering.page_content import (
-    COMMUNITY_LINKS,
-    FAQS,
-    HELP_LINKS,
-)
+from learn_to_cloud.rendering.page_content import FAQS
 from learn_to_cloud.rendering.progress import (
     build_phase_topics,
     build_progress_dict,
@@ -47,7 +43,6 @@ from learn_to_cloud.services.transition_telemetry import (
 )
 from learn_to_cloud.services.verification_page_service import (
     get_phase_verification_workspace,
-    get_verifications_overview,
 )
 
 router = APIRouter(
@@ -67,31 +62,36 @@ def _template_context(user: User | None = None, **kwargs: object) -> dict:
 @router.get("/", response_class=HTMLResponse, summary="Home page")
 async def home_page(
     request: Request,
+    db: DbSession,
     account: OptionalCurrentAccount,
 ) -> HTMLResponse:
-    """Home page with phase overview."""
+    """Home page with the curriculum index and, when signed in, progress."""
     phases = get_curriculum_overview()
+    verification_phases = {
+        phase.order
+        for phase in phases
+        if (detail := get_phase_by_slug(phase.slug)) is not None
+        and detail.hands_on_verification
+        and detail.hands_on_verification.requirements
+    }
+    dashboard = await get_dashboard_data(db, account.id) if account else None
 
     return templates.TemplateResponse(
         request,
         "pages/home.html",
-        _template_context(user=account, phases=phases),
+        _template_context(
+            user=account,
+            phases=phases,
+            verification_phases=verification_phases,
+            dashboard=dashboard,
+        ),
     )
 
 
-@router.get("/curriculum", response_class=HTMLResponse, summary="Curriculum overview")
-async def curriculum_page(
-    request: Request,
-    account: OptionalCurrentAccount,
-) -> HTMLResponse:
-    """Full curriculum overview with all phases and topics."""
-    phases = get_curriculum_overview()
-
-    return templates.TemplateResponse(
-        request,
-        "pages/curriculum.html",
-        _template_context(user=account, phases=phases),
-    )
+@router.get("/curriculum", include_in_schema=False)
+async def curriculum_page() -> RedirectResponse:
+    """Redirect the retired curriculum page to its home page section."""
+    return RedirectResponse(url="/#curriculum", status_code=301)
 
 
 @router.get(
@@ -153,23 +153,10 @@ async def phase_page(
     )
 
 
-@router.get(
-    "/verifications",
-    response_class=HTMLResponse,
-    summary="Verification workspace",
-)
-async def verifications_page(
-    request: Request,
-    db: DbSession,
-    account: CurrentAccount,
-) -> HTMLResponse:
-    """Verification progress and phase navigation (requires auth)."""
-    overview = await get_verifications_overview(db, account.id)
-    return templates.TemplateResponse(
-        request,
-        "pages/verifications.html",
-        _template_context(user=account, overview=overview),
-    )
+@router.get("/verifications", include_in_schema=False)
+async def verifications_page() -> RedirectResponse:
+    """Redirect the retired verifications hub to the home index."""
+    return RedirectResponse(url="/#curriculum", status_code=301)
 
 
 @router.get(
@@ -285,9 +272,8 @@ async def topic_page(
         ):
             phase_started_transition_id = transition_id
 
-    all_topics = phase.topics
-    prev_topic, next_topic = build_topic_nav(
-        all_topics,
+    _, next_topic = build_topic_nav(
+        phase.topics,
         topic_slug,
         phase_id,
         phase.name,
@@ -310,10 +296,13 @@ async def topic_page(
             user=account,
             topic=topic,
             steps=topic.learning_steps,
+            phase=phase,
             phase_name=phase.name,
             phase_id=phase.order,
+            has_verification=bool(
+                phase.hands_on_verification and phase.hands_on_verification.requirements
+            ),
             completed_steps=completed_step_uuids,
-            prev_topic=prev_topic,
             next_topic=next_topic,
             progress=progress,
             phase_started_transition_id=phase_started_transition_id,
@@ -378,6 +367,7 @@ async def lesson_page(
         "pages/lesson.html",
         _template_context(
             user=account,
+            phase=phase,
             topic=topic,
             step=step,
             phase_id=phase_id,
@@ -418,24 +408,10 @@ async def legacy_lesson_page(
     )
 
 
-@router.get("/dashboard", response_class=HTMLResponse, summary="User dashboard")
-async def dashboard_page(
-    request: Request,
-    db: DbSession,
-    account: CurrentAccount,
-) -> HTMLResponse:
-    """Authenticated dashboard with progress."""
-    dashboard = await get_dashboard_data(db, account.id)
-
-    return templates.TemplateResponse(
-        request,
-        "pages/dashboard.html",
-        _template_context(
-            user=account,
-            dashboard=dashboard,
-            help_links=HELP_LINKS,
-        ),
-    )
+@router.get("/dashboard", include_in_schema=False)
+async def dashboard_page() -> RedirectResponse:
+    """Redirect the retired dashboard to the home index."""
+    return RedirectResponse(url="/", status_code=301)
 
 
 @router.get("/account", response_class=HTMLResponse, summary="Account settings")
@@ -466,7 +442,6 @@ async def community_page(
         _template_context(
             user=account,
             community=community,
-            community_links=COMMUNITY_LINKS,
         ),
     )
 

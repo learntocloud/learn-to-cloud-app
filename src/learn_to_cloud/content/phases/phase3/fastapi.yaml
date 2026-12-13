@@ -3,16 +3,6 @@ uuid: 7595b77a-a400-4aa3-9ea6-a559afaa1517
 slug: fastapi
 name: FastAPI
 description: FastAPI is a modern, fast (high-performance) web framework for building APIs with Python 3.6+ based on standard Python type hints. It is the framework we use to build the L2C Journal application and what you will use as well.
-learning_objectives:
-- uuid: f3b3edbc-165a-47d6-a56a-3550722cfe43
-  text: Implement and test FastAPI endpoints with path parameters, /docs workflows, and clear HTTP method semantics.
-  order: 1
-- uuid: 5ea08cde-2f38-44a8-8e6b-f428f36a5c42
-  text: Apply Pydantic models and HTTPException handling to enforce request validation and required 404 behaviors.
-  order: 2
-- uuid: 7d62bfbd-b6ad-423e-b48d-a77ef95dd21d
-  text: Build async-ready endpoint patterns for I/O-bound workflows such as database and external API calls.
-  order: 3
 learning_steps:
 - uuid: c0f8dad9-5ddd-401d-af86-4face816553e
   order: 1
