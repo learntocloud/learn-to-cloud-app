@@ -3,7 +3,7 @@ people can see is another. You will copy your GitHub profile README to your
 computer, edit it, and push the change back. This is the loop you will use on
 every project: pull, change, commit, push.
 
-You learned these commands in Practice Git fundamentals. This time the stakes
+You learned these commands in Install and practice Git. This time the stakes
 are a little higher, because the result shows up on your public profile.
 
 ## Authenticate with GitHub

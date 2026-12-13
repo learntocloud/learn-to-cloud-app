@@ -417,6 +417,18 @@ class TestAuthPageSmoke:
         assert response.status_code == 301
         assert response.headers["location"] == "/phase/1"
 
+    @pytest.mark.parametrize(
+        "path",
+        ["/phase/1/terraform-apply", "/phase/1/iac/terraform-apply"],
+    )
+    async def test_merged_lesson_url_redirects_to_replacement(
+        self, auth_client: AsyncClient, path: str
+    ):
+        """A merged lesson's old URL redirects to the lesson that replaced it."""
+        response = await auth_client.get(path, follow_redirects=False)
+        assert response.status_code == 301
+        assert response.headers["location"] == "/phase/1/practice-terraform"
+
 
 # =============================================================================
 # Redirect behavior

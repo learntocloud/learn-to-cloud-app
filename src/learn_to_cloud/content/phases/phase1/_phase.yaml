@@ -40,11 +40,7 @@ lessons:
   file: lessons/markdown.md
   slug: communicate-using-markdown
 - action: Practice
-  title: Install Git
-  file: lessons/install-git.md
-  slug: install-git
-- action: Practice
-  title: Practice Git fundamentals
+  title: Install and practice Git
   file: lessons/git-fundamentals.md
   slug: practice-git-fundamentals
 - action: Practice
@@ -52,45 +48,17 @@ lessons:
   file: lessons/git-workflow.md
   slug: practice-git-workflow
 - action: Practice
-  description: "Pick one provider and install its CLI. You do not need all three:"
-  options:
-  - provider: azure
-    title: Install the Azure CLI
-    url: https://learn.microsoft.com/cli/azure/install-azure-cli
-    description: 'Follow the official guide to install the Azure CLI on your system. Then open a new terminal and run `az --version`.'
-  - provider: aws
-    title: Install the AWS CLI
-    url: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
-    description: 'Follow the official guide to install the AWS CLI on your system. Then open a new terminal and run `aws --version`.'
-  - provider: gcp
-    title: Install the Google Cloud CLI
-    url: https://docs.cloud.google.com/sdk/docs/install-sdk
-    description: 'Follow the official guide to install the gcloud CLI on your system. Then open a new terminal and run `gcloud --version`.'
-  title: Install your cloud provider's CLI
-- action: Practice
+  title: Install and sign in to your cloud CLI
   file: lessons/cloud-cli-auth.md
   slug: configure-authentication
-  title: Configure authentication
 - action: Read
-  title: What is IaC
+  title: What is IaC and Terraform
   file: lessons/what-is-iac.md
   slug: what-is-iac
-- action: Read
-  title: What is Infrastructure as Code with Terraform?
-  file: lessons/what-is-terraform.md
-  slug: what-is-terraform
 - action: Practice
-  title: Install Terraform
-  url: https://developer.hashicorp.com/terraform/install
-  description: "Install Terraform. Windows users: install it inside Ubuntu on WSL, not in Windows."
-- action: Practice
-  title: Terraform init
-  file: lessons/terraform-init.md
-  slug: terraform-init
-- action: Practice
-  title: Terraform apply
-  file: lessons/terraform-apply.md
-  slug: terraform-apply
+  title: Install and practice Terraform
+  file: lessons/terraform-practice.md
+  slug: practice-terraform
 - action: Read
   title: What is SSH
   file: lessons/what-is-ssh.md
@@ -114,10 +82,6 @@ lessons:
 - action: Explore
   title: 'Optional: Linux Basics for Hackers, 2nd Edition'
   url: https://nostarch.com/linux-basics-hackers-2nd-edition
-- action: Read
-  title: Getting Started with the Basics
-  file: lessons/linux-basics.md
-  slug: getting-started-with-the-basics
 - action: Read
   title: Text Manipulation
   file: lessons/text-manipulation.md

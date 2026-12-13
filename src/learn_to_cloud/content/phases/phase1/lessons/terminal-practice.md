@@ -1,7 +1,8 @@
-Every cloud server you manage will hand you a shell, not a desktop. The
-faster you move around in a terminal, the less you fight the tool and the
-more you focus on the actual problem. This lesson is reps: open a terminal
-on your own machine and use the commands from Phase 0 until they feel normal.
+Almost every cloud server you manage runs Linux, and it hands you a shell, not
+a desktop. The faster you move around in a terminal, the less you fight the
+tool and the more you focus on the actual problem. This lesson is reps: open a
+terminal on your own machine, learn where things are, and use the core
+commands until they feel normal.
 
 ## Open a terminal
 
@@ -15,8 +16,8 @@ depends on your operating system.
   the command fails, follow the
   [WSL install guide](https://learn.microsoft.com/windows/wsl/install).
 - **macOS:** Open **Terminal** from Applications > Utilities, or press
-  Cmd+Space and type `Terminal`. macOS uses Zsh by default. Everything here
-  works the same in Zsh.
+  Cmd+Space and type `Terminal`. macOS uses Zsh by default. Almost everything
+  here works the same in Zsh.
 - **Linux:** Open the terminal app from your menu. Ctrl+Alt+T works on many
   desktops.
 
@@ -28,25 +29,57 @@ depends on your operating system.
 ## Know where you are
 
 Most terminal mistakes come from one thing: running a command in the wrong
-directory. So build the habit of checking first.
+place. When I connect to a new machine, I run the same three commands first:
 
 ```bash
+whoami
+hostname
 pwd
-ls
-ls -l
-ls -a
 ```
 
-`pwd` prints where you are. A new terminal starts in your home directory,
-such as `/home/yourname` or `/Users/yourname`. `ls` lists what is there.
-`-l` adds permissions, owner, size, and date. `-a` shows hidden entries,
-whose names start with a dot. You will use `ls -a` in the Learn to Cloud
-Linux CTF to find files that a plain `ls` does not show.
+`whoami` prints your user name. `hostname` prints the machine's name. `pwd`
+prints your working directory, the directory you are in right now. A new
+terminal starts in your home directory, such as `/home/yourname` or
+`/Users/yourname`.
 
-Now move around:
+Now look around:
 
 ```bash
-cd /tmp
+ls
+ls -l
+ls -la
+```
+
+`ls` lists what is in the directory. `-l` adds permissions, owner, size, and
+date. `-a` shows everything, including hidden entries. A name that starts with
+a dot, such as `.bashrc`, is hidden, and plain `ls` skips it.
+
+> [!TIP]
+> Make `ls -la` a habit. Configuration lives in hidden files, and so do
+> several flags in the Learn to Cloud Linux CTF.
+
+## Move around the filesystem
+
+Linux has one directory tree. It starts at the root, `/`. There are no drive
+letters. You do not need to memorize every directory, but these come up all
+the time on Linux servers:
+
+| Path | What it contains |
+| --- | --- |
+| `/` | The top of the tree. Every path starts here. |
+| `/home` | One home directory for each normal user. |
+| `/etc` | System-wide configuration files. |
+| `/var/log` | Logs from the system and services. |
+| `/tmp` | Temporary files. The system can delete them. |
+| `/usr/bin` | Most of the commands you run. |
+| `/opt` | Optional software from other vendors. |
+| `/proc` | Live data about processes and the kernel. |
+
+Use `cd` to move:
+
+```bash
+cd /etc
+pwd
 cd ..
 pwd
 cd -
@@ -54,13 +87,18 @@ cd ~
 pwd
 ```
 
-| Command | Where it takes you             |
-| ------- | ------------------------------ |
-| `cd ..` | Up one level                   |
-| `cd -`  | Back to the previous directory |
-| `cd ~`  | Your home directory            |
+| Command | Where it takes you |
+| --- | --- |
+| `cd ..` | Up one level, to the parent directory |
+| `cd -` | Back to the previous directory |
+| `cd ~` | Your home directory |
 
 Plain `cd` with nothing after it also takes you home.
+
+A path that starts with `/`, such as `/var/log`, is absolute. It works from
+anywhere. Any other path is relative to where you are. `cd log` only works if
+`log` is inside your working directory. When a command says "No such file or
+directory", check `pwd` first. That is the cause more often than not.
 
 ## Create and read files
 
@@ -83,8 +121,8 @@ cat hello.txt
 
 `touch` creates an empty file. `echo` prints text, and `>` sends it into a
 file instead of the screen. Be careful here: `>` replaces whatever was in the
-file. Use `>>` when you want to add to the end. `cat` prints the file back,
-so you should see `Hello from the terminal`.
+file. Use `>>` when you want to add to the end. `cat` prints the file back, so
+you should see `Hello from the terminal`.
 
 ## Copy, move, and remove
 
@@ -95,8 +133,8 @@ mv hello.txt greeting.txt
 ls -R
 ```
 
-`cp` copies. `mv` moves, and it is also how you rename: move the file to a
-new name in the same directory.
+`cp` copies. `mv` moves, and it is also how you rename: move the file to a new
+name in the same directory.
 
 ```bash
 rm greeting.txt
@@ -111,6 +149,46 @@ ls -R
 > before you delete anything, and read the path twice. Add `-i` if you want
 > `rm` to ask first.
 
+## Find files
+
+`ls` shows one directory. `find` searches a whole tree. Add a few files to
+search, still inside `~/terminal-practice`:
+
+```bash
+echo "flag{practice}" > notes/.secret.txt
+echo "hello" > notes/readme.txt
+head -c 200000 /dev/zero > big.bin
+```
+
+Now search:
+
+```bash
+find . -name "*.txt"
+find . -type f
+find . -type f -size +100k
+find . -type f -mtime -1
+```
+
+The first command finds names that end in `.txt`, and it finds the hidden one
+too. Quote the pattern so the shell does not expand it first. `-type f`
+matches regular files, and `-type d` matches directories. `-size +100k`
+matches files over 100 KiB. `-mtime -1` matches files changed in the last
+24 hours. In the CTF, these filters turn "the flag is somewhere" into one
+short list.
+
+Now search the whole system:
+
+```bash
+find / -name "*.conf" -type f 2>/dev/null | head
+```
+
+You cannot read many system directories, so `find` prints an error for each
+one. `2>/dev/null` throws those errors away. `head` keeps the first ten
+results.
+
+You may also see `locate`. It searches a prebuilt index, so it is fast. It is
+often not installed, and the index can be stale. I reach for `find`.
+
 ## Work faster and get help
 
 You do not need to memorize every flag. You need to know how to find them.
@@ -124,12 +202,18 @@ You do not need to memorize every flag. You need to know how to find them.
 ```bash
 man ls
 ls --help
+which ls
+type cd
 ```
 
 `man` opens the full manual. Scroll with the arrow keys, search with `/`,
-quit with `q`. `--help` prints a short summary. On macOS, `ls --help` may
-not work, so use `man ls`. If your Ubuntu system has no manual pages, use
-`--help`. I still look up flags all the time. That is normal.
+press `n` for the next match, and quit with `q`. `--help` prints a short
+summary. On macOS, `ls --help` may not work, so use `man ls`. If your Ubuntu
+system has no manual pages, use `--help`.
+
+`which` shows the file that runs for a command name. `type` tells you what
+kind of command it is. `cd` is built into the shell, so it has no file. I
+still look up flags all the time. That is normal.
 
 Clean up when you finish:
 
@@ -138,6 +222,7 @@ cd ~
 rm -r ~/terminal-practice
 ```
 
-You are done when you can open a terminal on your system, build the practice
-directory tree, and copy, move, and remove files in it without looking at
-this page. You can also find a command's options with `man` or `--help`.
+You are done when you can move around the filesystem, build the practice
+directory, and copy, move, and remove files in it without looking at this
+page. Before the cleanup, `find` listed `./notes/.secret.txt`, and you can
+explain why plain `ls notes` did not show it.

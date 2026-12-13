@@ -1,8 +1,13 @@
-Your cloud CLI is installed, but it does not know who you are yet. Before it
-can create or read anything, it needs credentials. Every cloud command you run
-from here on depends on getting this step right.
+A cloud CLI lets you manage your cloud account from the terminal. You will
+install the CLI for one provider, then give it credentials. Before it can
+create or read anything, it needs to know who you are. Every cloud command you
+run from here on depends on getting this step right.
 
-Use the section for your provider. You can ignore the other two.
+Pick one provider and use its section. You can ignore the other two.
+
+> [!NOTE]
+> On Windows, install the CLI inside Ubuntu on WSL, and follow the Linux steps
+> in the install guide. That keeps it next to Git and Terraform.
 
 ## What credentials are
 
@@ -28,6 +33,16 @@ the root account or a global administrator role.
 
 ## Azure
 
+Follow the
+[Azure CLI install guide](https://learn.microsoft.com/cli/azure/install-azure-cli).
+Then open a new terminal and confirm it works:
+
+```bash
+az --version
+```
+
+Sign in:
+
 ```bash
 az login
 ```
@@ -50,9 +65,17 @@ anything. Building in the wrong subscription is an easy mistake to make.
 
 ## AWS
 
-Use IAM Identity Center if you can. It gives you short-lived credentials that
-expire on their own. You or your account administrator must enable it first
-and give you a start URL and a permission set.
+Follow the
+[AWS CLI install guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+Then open a new terminal and confirm it works:
+
+```bash
+aws --version
+```
+
+To sign in, use IAM Identity Center if you can. It gives you short-lived
+credentials that expire on their own. You or your account administrator must
+enable it first and give you a start URL and a permission set.
 
 ```bash
 aws configure sso
@@ -78,6 +101,16 @@ it.
 
 ## Google Cloud
 
+Follow the
+[gcloud CLI install guide](https://docs.cloud.google.com/sdk/docs/install-sdk).
+Then open a new terminal and confirm it works:
+
+```bash
+gcloud --version
+```
+
+Sign in and pick a project:
+
 ```bash
 gcloud auth login
 gcloud projects list
@@ -102,6 +135,7 @@ later commands use. Replace `PROJECT-ID` with an ID from the list.
 > from them. Never paste keys or tokens into code, chat, or issues. If a
 > credential leaks, revoke it in the provider console right away.
 
-You are done when the identity command for your provider (`az account show`,
-`aws sts get-caller-identity`, or `gcloud config list`) shows your user and
-the account, subscription, or project you plan to use for practice.
+You are done when `--version` works for your CLI, and the identity command for
+your provider (`az account show`, `aws sts get-caller-identity`, or
+`gcloud config list`) shows your user and the account, subscription, or
+project you plan to use for practice.
