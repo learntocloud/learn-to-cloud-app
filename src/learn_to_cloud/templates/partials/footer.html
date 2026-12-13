@@ -1,10 +1,10 @@
-<footer class="border-t border-gray-200 dark:border-gray-700 {{ footer_margin | default('mt-16') }}">
+<footer class="{% if footer_in_sidebar %}lg:hidden {% endif %}border-t border-gray-200 dark:border-gray-700 {{ footer_margin | default('mt-16') }}">
     <div class="mx-auto max-w-content px-4 sm:px-6 lg:px-8 py-8">
         <div class="flex flex-col items-center justify-between gap-3 text-sm text-gray-500 dark:text-gray-400 sm:flex-row">
             <p>&copy; {{ now.year }} Learn to Cloud</p>
             <nav class="flex flex-wrap justify-center gap-x-5" aria-label="Footer">
-                {% for url, label in [('/curriculum', 'Program overview'), ('/faq', 'FAQ'), ('/privacy', 'Privacy'), ('/terms', 'Terms')] %}
-                <a href="{{ url }}" class="inline-flex min-h-11 items-center transition-colors hover:text-blue-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:hover:text-blue-300 dark:focus-visible:outline-blue-300">{{ label }}</a>
+                {% for url, label in [('/#curriculum', 'Curriculum'), ('/faq', 'FAQ'), ('/privacy', 'Privacy'), ('/terms', 'Terms')] %}
+                <a href="{{ url }}" {% if "#" in url %}hx-boost="false" {% endif %}class="inline-flex min-h-11 items-center transition-colors hover:text-blue-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 dark:hover:text-blue-300 dark:focus-visible:outline-blue-300">{{ label }}</a>
                 {% endfor %}
             </nav>
         </div>

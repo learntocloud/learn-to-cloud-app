@@ -3,28 +3,6 @@ uuid: 14b8435a-4fba-433f-a38e-f80d9124277f
 slug: monitoring-observability
 name: Monitoring & Observability
 description: Monitoring and observability are essential DevOps practices that help you understand the health, performance, and reliability of your applications and infrastructure. In this topic, you'll instrument your application with OpenTelemetry, verify telemetry locally with Aspire Dashboard, and export logs, traces, and metrics to your cloud provider's monitoring platform.
-learning_objectives:
-- uuid: 25f4f0a3-9407-4159-8983-99ac72fa91de
-  text: Differentiate monitoring and observability and explain the three pillars (logs, traces, metrics).
-  order: 1
-- uuid: 22208e90-14b4-4dd3-b40d-9eca857c23f5
-  text: Explain what OpenTelemetry is and why vendor-neutral instrumentation matters.
-  order: 2
-- uuid: d92428eb-720a-4464-bad6-1cfe179fc2a7
-  text: Instrument a Python/FastAPI application with the OpenTelemetry SDK to produce logs, traces, and metrics.
-  order: 3
-- uuid: 4ab4a8bc-c12a-45f0-b689-ab809714884a
-  text: Verify telemetry locally with an OTLP-compatible tool such as Aspire Dashboard before sending it to the cloud.
-  order: 4
-- uuid: 28667c2b-fbd4-42b5-a31c-00b2a8d74e81
-  text: Export OpenTelemetry signals to a cloud monitoring platform and query them.
-  order: 5
-- uuid: 4c55eaa2-f985-44af-9f6c-a73aa178fe6b
-  text: Build a useful dashboard and alert from application telemetry.
-  order: 6
-- uuid: ca50fda2-0114-45b8-94f5-819ce3dfa7da
-  text: Recognize where Prometheus and Grafana fit as common open-source observability alternatives.
-  order: 7
 learning_steps:
 - uuid: 9778ac75-c4f4-45a2-bdf1-ad573b1c534e
   order: 1

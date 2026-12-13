@@ -2,16 +2,6 @@
 {% set footer_margin = "mt-8" %}
 {% block title %}{{ topic.name }} - Learn to Cloud{% endblock %}
 
-{% block breadcrumb %}
-<nav class="mb-4 flex min-h-11 flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
-    <a href="/curriculum" class="inline-flex min-h-11 items-center font-medium hover:text-blue-700 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:text-blue-300">Curriculum</a>
-    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8 5 5 5-5 5"/></svg>
-    <a href="/phase/{{ phase_id }}" class="inline-flex min-h-11 items-center font-medium hover:text-blue-700 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:text-blue-300">{{ phase_name }}</a>
-    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8 5 5 5-5 5"/></svg>
-    <span aria-current="page">{{ topic.name }}</span>
-</nav>
-{% endblock %}
-
 {% block page_header %}
 {% if phase_started_transition_id %}
 <span
@@ -22,108 +12,37 @@
     data-telemetry-transition-id="{{ phase_started_transition_id }}"
 ></span>
 {% endif %}
-<h1 class="page-title">{{ topic.name }}</h1>
+{% set topic_number = phase.topics.index(topic) + 1 %}
+<p class="eyebrow"><a href="/phase/{{ phase_id }}" class="hover:text-gray-950 dark:hover:text-gray-50">Phase {{ phase_id }} &middot; {{ phase_name }}</a></p>
+<h1 class="page-title mt-3">{{ topic.name }}</h1>
+<p class="page-meta">
+    {{ phase_id }}.{{ topic_number }}
+    {%- if steps %} &middot; {% if user and progress %}{% with oob=false %}{% include "partials/topic_progress.html" %}{% endwith %}{% else %}{{ steps | length }} steps{% endif %}{% endif %}
+</p>
 {% if topic.description %}
-<p class="mt-3 max-w-3xl text-base leading-7 text-gray-600 dark:text-gray-300">{{ topic.description }}</p>
-{% endif %}
-
-{% if user and progress %}
-<div class="mt-5 max-w-md">
-    {% with
-        value=progress.percentage,
-        label=progress.completed ~ '/' ~ progress.total ~ ' steps checked',
-        complete=(progress.completed == progress.total and progress.total > 0),
-        aria_label='Learning steps checked: ' ~ progress.completed ~ ' of ' ~ progress.total,
-        id='topic-progress'
-    %}
-    {% include "partials/progress_bar.html" %}
-    {% endwith %}
-</div>
+<p class="mt-6 max-w-2xl text-base leading-7 text-gray-700 dark:text-gray-300">{{ topic.description }}</p>
 {% endif %}
 {% endblock %}
 
 {% block page_body %}
-{% if topic.learning_objectives %}
-<section class="mb-8" aria-labelledby="objectives-heading">
-    <h2 id="objectives-heading" class="section-title">Learning objectives</h2>
-    <ul class="mt-3 space-y-2">
-        {% for objective in topic.learning_objectives %}
-        <li class="flex items-start gap-3 text-base leading-7 text-gray-600 dark:text-gray-400">
-            <span class="text-gray-400" aria-hidden="true">&middot;</span>
-            <span>{{ objective.text }}</span>
-        </li>
+{% if steps %}
+<section aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="section-title">Steps</h2>
+    <div id="topic-steps" class="mt-4">
+        {% for step in steps %}
+        {% include "partials/topic_step.html" %}
         {% endfor %}
-    </ul>
-</section>
-{% endif %}
-
-{% if steps %}
-<div class="mb-4 flex flex-wrap items-center justify-between gap-2" x-data>
-    <h2 class="section-title">Learning checklist</h2>
-    <div class="flex gap-2">
-        <button
-            type="button"
-            @click="document.querySelectorAll('#topic-steps [data-step]').forEach(el => { if (el._x_dataStack && el._x_dataStack[0]) el._x_dataStack[0].expanded = true })"
-            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-bold text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
-        >Expand all</button>
-        <button
-            type="button"
-            @click="document.querySelectorAll('#topic-steps [data-step]').forEach(el => { if (el._x_dataStack && el._x_dataStack[0]) el._x_dataStack[0].expanded = false })"
-            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-bold text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
-        >Collapse all</button>
     </div>
-</div>
-{% endif %}
-
-{% if steps %}
-<div id="topic-steps" class="border-b border-gray-200 dark:border-gray-700">
-    {% set ns = namespace(opened=false) %}
-    {% for step in steps %}
-    {% set step_complete = step.uuid in completed_steps %}
-    {% set expand_initially = not step_complete and not ns.opened %}
-    {% if expand_initially %}{% set ns.opened = true %}{% endif %}
-    {% with completed_steps=completed_steps, expand_initially=expand_initially %}
-    {% include "partials/topic_step.html" %}
-    {% endwith %}
-    {% endfor %}
-</div>
+</section>
 {% else %}
-<div class="border-y border-gray-200 py-6 dark:border-gray-700">
-    <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">Learning steps for this topic are being prepared.</p>
-</div>
+<p class="text-sm leading-6 text-gray-600 dark:text-gray-300">Learning steps for this topic are being prepared.</p>
 {% endif %}
 
-<nav class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Topic navigation">
-    <a href="{{ prev_topic.url }}" class="group flex min-h-11 min-w-0 items-center gap-3 rounded-md p-3 text-left hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:bg-gray-800/50">
-        <svg class="h-5 w-5 shrink-0 text-gray-500 group-hover:text-blue-700 dark:text-gray-400 dark:group-hover:text-blue-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m12 5-5 5 5 5"/></svg>
-        <span class="min-w-0">
-            <span class="block text-xs font-bold text-gray-500 dark:text-gray-400">Previous topic</span>
-            <span class="mt-1 block break-words text-sm font-bold text-gray-950 group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-300">{{ prev_topic.name }}</span>
-        </span>
-    </a>
-
-    <a href="{{ next_topic.url }}" class="group flex min-h-11 min-w-0 items-center justify-end gap-3 rounded-md p-3 text-right hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:bg-gray-800/50 sm:col-start-2">
-        <span class="min-w-0">
-            <span class="block text-xs font-bold text-gray-500 dark:text-gray-400">{{ next_topic.label | default("Next topic", true) }}</span>
-            <span class="mt-1 block break-words text-sm font-bold text-gray-950 group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-300">{{ next_topic.name }}</span>
-        </span>
-        <svg class="h-5 w-5 shrink-0 text-gray-500 group-hover:text-blue-700 dark:text-gray-400 dark:group-hover:text-blue-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8 5 5 5-5 5"/></svg>
-    </a>
-</nav>
-
-<div class="mt-8 flex justify-center">
-    <a
-        href="https://github.com/learntocloud/learn-to-cloud-app/issues/new?{{ {'template': 'content_problem.yml', 'location': 'phase=' ~ phase_id ~ ', topic=' ~ topic.slug} | urlencode }}"
-        data-report-issue
-        data-issue-title="Issue with {{ topic.name }}"
-        data-issue-context="phase={{ phase_id }}, topic={{ topic.slug }}"
-        class="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
-        target="_blank"
-        rel="noopener noreferrer"
-        hx-boost="false"
-    >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" /></svg>
-        Report an issue with this page
-    </a>
-</div>
+{% if next_topic %}
+<p class="mt-12 text-base text-gray-600 dark:text-gray-400">
+    Next:
+    <a href="{{ next_topic.url }}" class="quiet-link break-words">{{ next_topic.name }}</a>
+    <span aria-hidden="true" class="text-gray-400">&rarr;</span>
+</p>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,32 @@
+{# One-line "phase complete" ending shared by the phase and verification pages.
+   Context: phase, next_phase, next_phase_start_url, phase_transition_id. #}
+<p
+    class="mt-12 text-base text-gray-600 dark:text-gray-400"
+    data-phase-celebration
+    tabindex="-1"
+    data-telemetry-view-event="phase_completion_viewed"
+    data-telemetry-phase="{{ phase.order }}"
+    {% if next_phase %}data-telemetry-next-phase="{{ next_phase.order }}"{% endif %}
+    {% if phase_transition_id %}data-telemetry-transition-id="{{ phase_transition_id }}"{% endif %}
+>
+    {% if next_phase and phase.required_for_graduation and not next_phase.required_for_graduation %}
+    You completed the required curriculum.
+    {% else %}
+    Phase {{ phase.order }} complete.
+    {% endif %}
+    {% if next_phase %}
+    {% if next_phase.required_for_graduation %}Next:{% else %}Optional next:{% endif %}
+    <a
+        href="{{ next_phase_start_url or '/phase/' ~ next_phase.order }}"
+        class="quiet-link break-words"
+        data-telemetry-event="next_phase_cta_clicked"
+        data-telemetry-phase="{{ phase.order }}"
+        data-telemetry-next-phase="{{ next_phase.order }}"
+        data-telemetry-next-phase-optional="{{ 'true' if not next_phase.required_for_graduation else 'false' }}"
+        {% if phase_transition_id %}data-telemetry-transition-id="{{ phase_transition_id }}"{% endif %}
+    >Phase {{ next_phase.order }} &middot; {{ next_phase.name }}</a>
+    {% else %}
+    Next: <a href="/#curriculum" hx-boost="false" class="quiet-link">Curriculum</a>
+    {% endif %}
+    <span aria-hidden="true" class="text-gray-400">&rarr;</span>
+</p>

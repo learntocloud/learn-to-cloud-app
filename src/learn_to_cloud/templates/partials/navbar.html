@@ -1,16 +1,15 @@
-{% set navigation_links = [('/dashboard', 'Dashboard'), ('/verifications', 'Verifications'), ('/community', 'Community')] if user else [('/community', 'Community')] %}
-<nav class="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900" x-data="{ mobileOpen: false }">
+{% set navigation_links = [('/community', 'Community')] %}
+<nav class="border-b border-gray-200 dark:border-gray-800" x-data="{ mobileOpen: false }">
     <div class="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between">
             <div class="flex min-w-0 items-center gap-6">
-                <a href="/" class="flex min-h-11 min-w-0 items-center gap-2 text-lg font-bold tracking-[-0.02em] text-blue-700 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300">
-                    <img src="{{ static_url('favicon.svg') }}" alt="" width="44" height="44" class="h-11 w-11 shrink-0">
+                <a href="/" class="flex min-h-11 min-w-0 items-center font-serif text-lg text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-50">
                     <span class="truncate">Learn to Cloud</span>
                 </a>
                 <div class="hidden md:flex items-center gap-4">
                     {% for url, label in navigation_links %}
                     {% set active = request.url.path == url or request.url.path.startswith(url ~ '/') %}
-                    <a href="{{ url }}" {% if active %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-sm font-medium {% if active %}text-blue-700 dark:text-blue-300{% else %}text-gray-600 dark:text-gray-300{% endif %} hover:text-blue-700 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:text-blue-300">
+                    <a href="{{ url }}" {% if active %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-sm font-medium {% if active %}text-gray-950 underline decoration-gray-950 underline-offset-[6px] dark:text-gray-50 dark:decoration-gray-50{% else %}text-gray-600 dark:text-gray-400{% endif %} hover:text-gray-950 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:text-gray-50">
                         {{ label }}
                     </a>
                     {% endfor %}

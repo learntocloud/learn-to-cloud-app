@@ -3,16 +3,6 @@ uuid: ca57ab23-c56b-4352-bb47-9cbd0530e78b
 slug: capstone
 name: 'Capstone: Secure Your Journal API'
 description: Apply everything from this phase to harden your Journal API with real security controls. By the end, your app will be production-ready.
-learning_objectives:
-- uuid: f48146c0-831d-49a1-ab8d-4f431bf9e347
-  text: Apply layered security controls to harden your deployed Journal API.
-  order: 1
-- uuid: 5c9c6e63-d54a-4a02-9099-fd4f94d70ebc
-  text: Implement IAM, secret handling, network controls, and monitoring in a production mindset.
-  order: 2
-- uuid: 5bdc6d77-f343-4592-9f43-c479b9256fd7
-  text: Demonstrate verifiable security posture improvements through scanning and operational checks.
-  order: 3
 learning_steps:
 - uuid: d9163b7c-2c94-4715-8de2-2824a3983eda
   order: 1

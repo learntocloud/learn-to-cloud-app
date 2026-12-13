@@ -3,19 +3,6 @@ uuid: 822291f9-041c-4846-8db0-90d58ca414f0
 slug: cloud-networking
 name: Cloud Networking & Secure Access
 description: Design and validate a segmented cloud network, then manage its virtual machines through identity-aware, session-based access instead of public SSH. The focus is proving how routing and security controls allow required traffic and deny everything else.
-learning_objectives:
-- uuid: ae5453c4-5f75-41e8-b2d5-230506f8ea07
-  text: Design VPC/VNet address spaces and public and private subnet boundaries.
-  order: 1
-- uuid: 8d52131a-53da-48a7-8c5a-c85d5b370229
-  text: Configure routes, gateways, NAT, and firewall rules for least-exposed connectivity.
-  order: 2
-- uuid: a17d5793-3363-421b-bd5d-8cbb21d7e650
-  text: Use provider-native, identity-aware access without exposing management ports publicly.
-  order: 3
-- uuid: 5ebda0e3-9bf3-4df9-aafd-acf011419a95
-  text: Diagnose and prove allowed and denied network paths.
-  order: 4
 learning_steps:
 - uuid: 53e1643d-7acd-4a23-b096-aa774adf4d82
   order: 1

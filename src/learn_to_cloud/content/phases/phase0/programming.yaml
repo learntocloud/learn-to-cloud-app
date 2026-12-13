@@ -3,16 +3,6 @@ uuid: 6fb1f072-0530-47c5-96e0-f429aa3ed611
 slug: programming
 name: What is Computer Programming
 description: Computer programming enables you to automate tasks and manage cloud resources efficiently. Understanding the basics will help you throughout your cloud journey.
-learning_objectives:
-- uuid: 1d541314-ba5d-4800-8075-d4799bd839a4
-  text: Understand what computer programming is and why it matters for cloud and DevOps automation.
-  order: 1
-- uuid: dbdb6def-c2e0-468e-9988-0df16b9fc7d0
-  text: Install Python and complete beginner Day 1 exercises to set up your coding environment.
-  order: 2
-- uuid: 2c7b8ec9-a388-48b1-83ab-42f5cfcbd6db
-  text: Build confidence reading API-style JSON data with a simple Python script.
-  order: 3
 learning_steps:
 - uuid: 19856b76-c374-4fe8-b52f-9c4446e38bde
   order: 1

@@ -3,16 +3,6 @@ uuid: 42af2089-5118-4fe2-a223-a0a83a314d6d
 slug: cloud-engineer
 name: What is a Cloud Engineer
 description: Learn about the cloud engineer role, what they do day-to-day, and whether it's the right fit for you.
-learning_objectives:
-- uuid: 0dcf3b3d-f52e-49f6-a205-19a5f1b693cf
-  text: Explain what cloud engineers do and the types of problems they solve.
-  order: 1
-- uuid: c3f08af7-dfd4-4e38-94a2-11e408a2535d
-  text: Identify foundational skills and habits needed to grow in cloud engineering.
-  order: 2
-- uuid: 5244de99-b6f8-4ffa-adaf-fcae2a60f0ff
-  text: Reflect on personal fit and readiness for continuous learning in this career path.
-  order: 3
 learning_steps:
 - uuid: 90c941a5-019d-48ff-9bfe-b90c91e4ee04
   order: 1

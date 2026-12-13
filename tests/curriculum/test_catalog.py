@@ -87,9 +87,6 @@ class TestLoadCurriculumCatalog:
             (2, "azure", "az --version"),
             (2, "aws", "aws --version"),
             (2, "gcp", "gcloud --version"),
-            (3, "azure", "az login"),
-            (3, "aws", "aws configure"),
-            (3, "gcp", "gcloud auth login"),
         ],
     )
     def test_cloud_cli_commands_render_without_shell_prefix(

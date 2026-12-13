@@ -3,19 +3,6 @@ uuid: e8852e92-83a5-4e92-92f1-a450324278f3
 slug: build-the-app
 name: 'Capstone: Learning Journal API'
 description: Time to put everything together! In this capstone project, you'll build a working Learning Journal API that combines Python, FastAPI, databases, and LLM integration. This project synthesizes all Phase 3 skills into a complete application.
-learning_objectives:
-- uuid: a52a062c-bc9b-4140-8948-aabe16deef8c
-  text: Integrate FastAPI routing, request/response models, PostgreSQL data access, and LLM analysis into one working API.
-  order: 1
-- uuid: 09fdd5e6-070c-4f25-8556-d76b0933764d
-  text: Implement required capstone behaviors end to end, including path-parameter routes, correct 404 handling, and async-ready service flows.
-  order: 2
-- uuid: bee07dd7-b40c-49cb-973b-b6f4da245636
-  text: Follow a professional development workflow using feature branches, pull requests, and test-driven development for each task.
-  order: 3
-- uuid: 856aacbe-63c9-4cf1-8096-da33a19b2a03
-  text: Validate required API behaviors, publish your implementation on GitHub, and present it as a cloud engineering project artifact.
-  order: 4
 learning_steps:
 - uuid: 29ca368b-cd6e-4145-bb59-c395775b45b5
   order: 1

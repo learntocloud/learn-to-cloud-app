@@ -132,41 +132,26 @@ COMMUNITY_LINKS: list[dict[str, str]] = [
     {
         "url": DISCUSSIONS_URL,
         "label": "GitHub Discussions",
-        "description": "Ask questions and connect with other learners.",
         "icon": _DISCUSSIONS_SVG,
     },
     {
         "url": YOUTUBE_URL,
         "label": "YouTube",
-        "description": "Watch cloud learning videos and project walkthroughs.",
         "icon": _YOUTUBE_SVG,
     },
     {
         "url": GITHUB_REPOSITORY_URL,
         "label": "GitHub",
-        "description": "Explore the project, contribute, or report a problem.",
         "icon": _GITHUB_SVG,
     },
     {
         "url": MADEBYGPS_X_URL,
         "label": "Follow @madebygps",
-        "description": "Follow the creator of Learn to Cloud.",
         "icon": _X_SVG,
     },
     {
         "url": LEARN_TO_CLOUD_X_URL,
         "label": "Follow @learntocloud",
-        "description": "Get project news and community updates.",
         "icon": _X_SVG,
-    },
-]
-
-HELP_LINKS: list[dict[str, str]] = [
-    {
-        "url": (
-            "https://github.com/learntocloud/learn-to-cloud-app/issues/new"
-            "?template=app_problem.yml&location=page%3Ddashboard"
-        ),
-        "label": "Report an Issue",
     },
 ]

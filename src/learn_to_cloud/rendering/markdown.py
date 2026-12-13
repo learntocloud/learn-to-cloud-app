@@ -17,13 +17,13 @@ import markdown
 
 _md = markdown.Markdown(extensions=["fenced_code", "tables"])
 
-# GitHub-style admonition types → (CSS class suffix, icon, label)
-_ADMONITION_TYPES: dict[str, tuple[str, str, str]] = {
-    "TIP": ("tip", "\U0001f4a1", "Tip"),
-    "HINT": ("tip", "\U0001f4a1", "Hint"),
-    "WARNING": ("warning", "\u26a0\ufe0f", "Warning"),
-    "IMPORTANT": ("important", "\u2757", "Important"),
-    "NOTE": ("note", "\u2139\ufe0f", "Note"),
+# GitHub-style admonition types → (CSS class suffix, label)
+_ADMONITION_TYPES: dict[str, tuple[str, str]] = {
+    "TIP": ("tip", "Tip"),
+    "HINT": ("tip", "Hint"),
+    "WARNING": ("warning", "Warning"),
+    "IMPORTANT": ("important", "Important"),
+    "NOTE": ("note", "Note"),
 }
 
 _ADMONITION_TYPES_PATTERN = "|".join(_ADMONITION_TYPES)
@@ -39,13 +39,12 @@ def _p_to_callout(match: re.Match) -> str:
     """Convert a single <p>[!TYPE] ...</p> into a callout div."""
     admonition_type = match.group(1).upper()
     body = match.group(2).strip()
-    css_class, icon, label = _ADMONITION_TYPES[admonition_type]
+    css_class, label = _ADMONITION_TYPES[admonition_type]
     return (
         f'<div class="callout callout-{css_class}">'
-        f'<span class="callout-icon">{icon}</span>'
-        f'<div class="callout-content">'
-        f"<strong>{label}:</strong> {body}"
-        f"</div></div>"
+        f'<p class="callout-label">{label}</p>'
+        f'<div class="callout-content">{body}</div>'
+        f"</div>"
     )
 
 

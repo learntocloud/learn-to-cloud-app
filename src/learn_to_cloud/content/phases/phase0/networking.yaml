@@ -3,16 +3,6 @@ uuid: 98926657-c293-4b61-b361-a9ac71f4af82
 slug: networking
 name: What is Computer Networking
 description: Computer networking is how data moves across the internet and within cloud environments. Understanding the basics is crucial.
-learning_objectives:
-- uuid: 57d1440e-c044-48d6-8fe3-c2aca4f63d24
-  text: Describe how data moves between devices across local and internet networks.
-  order: 1
-- uuid: ee77bb6b-1b27-4e58-b825-df98b0bf603e
-  text: Explain the role of IP addresses and DNS in finding and reaching services.
-  order: 2
-- uuid: 361aaabc-aaa6-498f-b85b-ba8eca32c36c
-  text: Relate networking fundamentals to cloud deployment and troubleshooting tasks.
-  order: 3
 learning_steps:
 - uuid: 1cdc0f85-661d-4b68-a504-8b6bfee9beb3
   order: 1

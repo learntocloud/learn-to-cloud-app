@@ -1,6 +1,12 @@
 {% extends "base.html" %}
+{% set footer_in_sidebar = with_sidebar | default(true) %}
 
 {% block content %}
+{% set show_sidebar = with_sidebar | default(true) %}
+{% if show_sidebar %}
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-14">
+<div class="min-w-0">
+{% endif %}
 {# Page header: breadcrumb + title + optional description/progress #}
 <div class="mb-10">
     {% block breadcrumb %}{% endblock %}
@@ -9,4 +15,9 @@
 
 {# Page body #}
 {% block page_body %}{% endblock %}
+{% if show_sidebar %}
+</div>
+{% include "partials/sidebar.html" %}
+</div>
+{% endif %}
 {% endblock %}

@@ -3,16 +3,6 @@ uuid: 053f8cec-000a-4332-b2a2-9db7f18f3711
 slug: prepare-to-learn
 name: Prepare to Learn
 description: Before you learn anything technical, you need to set yourself up for success. That means committing to one path, eliminating distractions, and learning how to actually learn. Most people restart their journey every time they watch a new roadmap video — this topic exists so you don't become one of them.
-learning_objectives:
-- uuid: 5b2e06d9-55df-4384-ae83-0f98e1bbd57c
-  text: Commit to a single learning path and stop consuming surface-level roadmap content.
-  order: 1
-- uuid: 6eaf4290-f527-4b85-9ef7-39405c300006
-  text: Remove digital distractions from your phone and browser that fragment your focus.
-  order: 2
-- uuid: aec2606d-e81c-4afc-a628-e1a4b847587c
-  text: Understand how learning actually works and build a structured study routine.
-  order: 3
 learning_steps:
 - uuid: 02b540ac-614f-4e08-85a2-64d2c159fc20
   order: 1

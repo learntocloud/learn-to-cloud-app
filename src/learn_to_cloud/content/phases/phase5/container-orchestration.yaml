@@ -3,16 +3,6 @@ uuid: 74cb89f5-c79a-4939-94dd-6b28d32801f2
 slug: container-orchestration
 name: Container Orchestration - Kubernetes
 description: As applications grow in complexity, managing containers manually becomes challenging. Kubernetes (K8s) is an open-source container orchestration platform that automates the deployment, scaling, and management of containerized applications. It's widely used in modern cloud-native environments to ensure applications are highly available, scalable, and resilient.
-learning_objectives:
-- uuid: 3d5e623c-ba40-420d-8c56-6cc8036a546f
-  text: Understand Kubernetes architecture and key workload/resource abstractions.
-  order: 1
-- uuid: 9ef9a5d7-1a01-4e55-ac50-da721c53af12
-  text: Deploy and expose applications using Kubernetes manifests and core commands.
-  order: 2
-- uuid: 963dac44-26ee-4c83-a889-1de462b70735
-  text: Evaluate local and managed Kubernetes options for real deployment scenarios.
-  order: 3
 learning_steps:
 - uuid: 8e7e6fa0-0f31-4ffc-9366-af4b2f6c2e40
   order: 1

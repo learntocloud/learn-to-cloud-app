@@ -386,13 +386,6 @@ def _collect_uuids(phases: tuple[Phase, ...]) -> list[tuple[str, str]]:
                 )
         for topic in phase.topics:
             items.append((str(topic.uuid), f"topic[{topic.slug}]"))
-            for obj in topic.learning_objectives:
-                items.append(
-                    (
-                        str(obj.uuid),
-                        f"topic[{topic.slug}].objectives[{obj.uuid}]",
-                    )
-                )
             for step in topic.learning_steps:
                 items.append(
                     (

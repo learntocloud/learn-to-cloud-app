@@ -3,13 +3,6 @@ uuid: a6af5633-1cb8-49f3-9632-3e21fb84e69b
 slug: job-search-capstone
 name: Get Ready to Apply
 description: This is where everything comes together. Get comfortable talking about the work that is genuinely yours, set up a simple job search routine if it helps you stay consistent, then answer your readiness reflection. The reflection is the one graded check in this phase.
-learning_objectives:
-- uuid: e12e1374-2c39-49eb-919b-c225d29f61c9
-  text: Get comfortable talking about the work that is genuinely yours.
-  order: 1
-- uuid: 1bf858dc-41aa-4d6c-be6a-a6cdff162caa
-  text: Be ready to apply, and submit your readiness reflection.
-  order: 2
 learning_steps:
 - uuid: 4a272641-6301-44ab-80bb-925bae1234c3
   order: 1

@@ -6,7 +6,7 @@ A **Phase is Complete** when ALL requirements are met:
 1. All **Learning Steps** are completed.
 2. All **Hands-on Requirements** are verified successfully.
 
-This drives: profile stats and dashboard progress.
+This drives: profile stats and the progress shown on the home page.
 
 ## Content Access
 
@@ -17,14 +17,17 @@ for the next phase unlock.
 
 Learning and verification use separate page spaces:
 
+- `/` lists every phase and topic. Signed-in learners also see a Continue
+  link and each phase's progress.
 - `/phase/{phase}` contains curriculum topics and learning progress.
-- `/verifications` summarizes hands-on progress across phases.
 - `/verifications/phase/{phase}` contains submissions, active checks, and
   paginated learner-safe attempt and feedback history for that phase.
 
 Topic pages hold the learning checklist, with one completion checkbox per step.
 Lesson steps open on their own page. The lesson footer marks the lesson
 complete and moves to the next step in the topic.
+Topic, lesson, and verification pages end with the phase's numbered
+contents, with the current page marked.
 
 ## Progress Calculation
 

@@ -3,16 +3,6 @@ uuid: 1d920a98-5f15-4312-8fd1-39a32338b42f
 slug: genai-apis
 name: Generative AI APIs
 description: Generative AI and Large Language Models (LLMs) are transforming how we build applications. In this topic, you'll learn the OpenAI Responses API through standalone Python exercises, handle structured output and common failures, and then apply those skills to your Journal API using a compatible live model endpoint.
-learning_objectives:
-- uuid: 3a23023a-af15-4252-8ec8-bbf11f317b51
-  text: Understand core LLM API patterns including instructions, inputs, parameters, and structured outputs.
-  order: 1
-- uuid: 6cf52985-3c09-4695-92ff-111500551b5f
-  text: Configure provider credentials and an OpenAI Responses API-compatible endpoint without exposing secrets.
-  order: 2
-- uuid: 33f17190-b658-40a0-b2aa-99474e1d84bb
-  text: Validate a live model response that you can integrate into the Journal API analysis workflow.
-  order: 3
 learning_steps:
 - uuid: bf840bef-8dad-4734-bbed-349753bc33b1
   order: 1

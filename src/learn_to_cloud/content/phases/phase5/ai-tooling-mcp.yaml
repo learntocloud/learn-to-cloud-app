@@ -3,16 +3,6 @@ uuid: 9ed2b936-3240-4986-9b4b-aa67178ad3dd
 slug: ai-tooling-mcp
 name: AI Tooling & MCP
 description: Modern DevOps workflows increasingly integrate AI-powered tools. The Model Context Protocol (MCP) provides a standard way for AI assistants to interact with external services through containerized servers. In this topic, you'll learn what MCP is, set up MCP servers in VS Code, and use GitHub Copilot to query your CI/CD pipelines and cloud telemetry.
-learning_objectives:
-- uuid: b5570b5b-f2ad-4e38-9291-3656cc8bac0e
-  text: Explain the Model Context Protocol and how it connects AI assistants to external tools.
-  order: 1
-- uuid: 0cb0549f-323c-456e-971a-36130f4fb9c3
-  text: Set up and configure MCP servers in VS Code for use with GitHub Copilot.
-  order: 2
-- uuid: d7330d07-3302-4d3c-9ec8-8879e60fb907
-  text: Use GitHub Copilot with MCP to query CI/CD workflows and cloud telemetry data.
-  order: 3
 learning_steps:
 - uuid: 2ce3e3da-fcf0-47f7-919d-af08f235d630
   order: 1

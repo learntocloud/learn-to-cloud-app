@@ -3,16 +3,6 @@ uuid: 8ae1dfb6-626c-424c-b57d-b86a82eafb30
 slug: database-deployment
 name: Database Deployment & Configuration
 description: Compare managed and self-hosted PostgreSQL, then deploy a private database tier with database-level and network-level access controls. This builds on Phase 3 database fundamentals and prepares the database used by the Phase 4 capstone.
-learning_objectives:
-- uuid: 43076020-3783-4f18-8a59-c87d723e49e0
-  text: Understand PostgreSQL deployment fundamentals in cloud environments.
-  order: 1
-- uuid: 4a336d46-8248-4430-ac39-dd9e03588fc8
-  text: Configure database access controls for private, least-exposed connectivity.
-  order: 2
-- uuid: 5c303b3f-b97c-4adb-be3f-e573aca6ac66
-  text: Validate secure application-to-database connectivity in a realistic deployment pattern.
-  order: 3
 learning_steps:
 - uuid: 6444cced-1a5f-45e5-bb80-6836b34e41a7
   order: 1

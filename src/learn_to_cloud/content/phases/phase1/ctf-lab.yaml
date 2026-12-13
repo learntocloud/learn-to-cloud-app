@@ -2,28 +2,18 @@
 uuid: 3fa502ac-3a8e-4878-9f82-516785b4bcbc
 slug: ctf-lab
 name: 'Capstone: Linux CTF Lab'
-description: Time to put your Linux skills to the test! Complete 18 progressive Capture The Flag challenges covering file navigation, permissions, networking, and more. The curriculum may not have covered everything you need — that's intentional. Researching what you don't know is part of the job.
-learning_objectives:
-- uuid: 9a98bb7e-ab14-4591-9321-011958ca7d1d
-  text: Deploy and configure the Linux CTF lab environment successfully.
-  order: 1
-- uuid: 78e39df3-a143-4ad2-ba5c-078902a45d4d
-  text: Complete the progressive Linux CTF challenges using command-line problem solving.
-  order: 2
-- uuid: 6f5e9b0d-7140-41b2-adc4-dba34d9e5cd6
-  text: Demonstrate practical Linux troubleshooting, permissions, and networking skills.
-  order: 3
+description: "Time to test what you learned. 18 Capture The Flag challenges cover files, permissions, networking, and more. Some need things the lessons did not teach. That is on purpose. Researching what you do not know is part of the job."
 learning_steps:
 - uuid: 09fdb96c-4084-40ae-9900-0896ff778d00
   order: 1
   action: 'Practice:'
   title: Linux CTFs Repository
   url: https://github.com/learntocloud/linux-ctfs
-  description: 'The repository README has everything you need: setup instructions for AWS/Azure/GCP, challenge descriptions, and tips. Follow the instructions there to deploy and complete the challenges.'
+  description: "Everything you need is in the README: setup for AWS, Azure, and GCP, the challenges, and hints. Deploy the lab and work through it."
   slug: phase1-topic6-practice-linux-ctfs-repository
 - uuid: d99e13fa-cc35-472b-8dcc-c106cb4bf4b5
   order: 2
   action: 'Reflect:'
   title: Share Your Progress
-  description: When you've completed the CTF challenges, share your experience on LinkedIn or the Learn to Cloud community to celebrate your progress and help others.
+  description: "When you finish, share it on LinkedIn or in the Learn to Cloud community. It is worth celebrating, and it shows the next learner it can be done."
   slug: phase1-topic6-reflect-share-your-progress

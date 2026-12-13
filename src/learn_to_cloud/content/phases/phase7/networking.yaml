@@ -3,13 +3,6 @@ uuid: 7204db15-b6cf-4908-adc7-ea45b227753f
 slug: networking
 name: Build Your Network
 description: Networking helps you practice your story, meet people in the industry, and create opportunities beyond online applications. Get your introduction ready first, then go put it to use in a real conversation.
-learning_objectives:
-- uuid: 2a4f955a-e5a5-4cec-a813-2900fd1e4d42
-  text: Practice talking about your technical skills and experience with other people.
-  order: 1
-- uuid: 48a46959-72cb-4e58-8606-17f46e45ac40
-  text: Build relationships in the tech community, both in person and online.
-  order: 2
 learning_steps:
 - uuid: 084a7831-8433-400e-9d32-4a6dab14f7bb
   order: 1

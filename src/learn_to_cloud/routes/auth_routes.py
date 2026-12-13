@@ -168,7 +168,7 @@ async def callback(request: Request) -> RedirectResponse:
 
     request.session.pop("user_id", None)
     request.session.pop("github_username", None)
-    response = RedirectResponse(url="/dashboard", status_code=302)
+    response = RedirectResponse(url="/", status_code=302)
     issue_cookie(request, response, issued.token, issued.expires_at)
     logger.info("auth.login.success")
     log_pruned(issued)

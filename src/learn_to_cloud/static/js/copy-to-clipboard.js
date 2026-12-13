@@ -48,18 +48,16 @@ document.addEventListener('alpine:init', () => {
                 pre.style.position = 'relative';
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'copy-btn absolute top-2 right-2 p-1 rounded-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300';
+                btn.className = 'copy-btn absolute top-3 right-3 px-1 rounded-sm';
                 btn.setAttribute('aria-label', 'Copy code to clipboard');
-                btn.innerHTML = '📋';
+                btn.textContent = 'Copy';
                 btn.addEventListener('click', () => {
                     const code = pre.querySelector('code');
                     const text = code ? code.textContent : pre.textContent;
                     copyText(text).then(() => {
-                        btn.innerHTML = '✓';
-                        btn.classList.add('text-green-500');
+                        btn.textContent = 'Copied';
                         setTimeout(() => {
-                            btn.innerHTML = '📋';
-                            btn.classList.remove('text-green-500');
+                            btn.textContent = 'Copy';
                         }, 2000);
                     });
                 });

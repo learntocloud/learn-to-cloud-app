@@ -3,16 +3,6 @@ uuid: e4c55c80-e6f1-4a09-ba10-0ab7868464e5
 slug: python
 name: Python Basics
 description: Python is the most popular programming language in cloud engineering. Work through Python Crash Course chapter by chapter to build a solid foundation.
-learning_objectives:
-- uuid: 6a322426-8484-44da-ba72-4cc8221237c2
-  text: Build fluency with Python syntax, data structures, control flow, and functions.
-  order: 1
-- uuid: aab53dcf-7336-4f64-8920-a5ade2f3a311
-  text: Apply foundational practices like testing, file handling, and error management.
-  order: 2
-- uuid: 124e13ca-2dd5-469c-bfcc-d9a163bedc79
-  text: Prepare for API development by applying Python fundamentals to structured data, modular code, and problem solving.
-  order: 3
 learning_steps:
 - uuid: b1054be1-5fec-4cb1-8c25-d0805bdea97d
   order: 1
