@@ -220,14 +220,13 @@ class TestGetAllPhases:
 
     def test_phase5_aws_observability_link_uses_current_adot_guide(self):
         phase5 = next(phase for phase in get_all_phases() if phase.slug == "phase5")
-        step = next(
-            lesson
-            for lesson in phase5.lessons
-            if lesson.title == "Export Telemetry to Your Cloud Provider"
+        lesson = next(
+            lesson for lesson in phase5.lessons if lesson.slug == "cloud-monitoring"
         )
-        aws_option = next(option for option in step.options if option.provider == "aws")
+        guide = "https://aws-otel.github.io/docs/getting-started/x-ray"
 
-        assert aws_option.url == "https://aws-otel.github.io/docs/getting-started/x-ray"
+        assert lesson.markdown is not None
+        assert f"[AWS Distro for OpenTelemetry]({guide})" in lesson.markdown
 
     def test_empty_directory(self, tmp_path: Path):
         with patch(

@@ -2,8 +2,8 @@
 uuid: 9f4fb0fa-407b-4fe5-9020-dc9c6b44f9e0
 slug: phase5
 name: DevOps Fundamentals
-description: This phase covers DevOps fundamentals - the practices and tools that enable teams to deliver software faster and more reliably. You'll learn containerization, CI/CD pipelines, Infrastructure as Code, container orchestration, and how to instrument your application with OpenTelemetry for cloud-native monitoring.
-short_description: Master Docker containers, Kubernetes orchestration, CI/CD pipelines, Terraform IaC, and OpenTelemetry observability with your cloud provider.
+description: In Phase 4, you got your Journal API running in the cloud. Now you fix a bug. How much of that deployment do you have to do all over again? We will use a small package tracking API to work through a release, break a few things, and figure out what went wrong. Then you will automate releases for your Journal API.
+short_description: Build and deploy the Journal API with Docker, GitHub Actions, Terraform, and Kubernetes. Monitor it with OpenTelemetry.
 order: 5
 estimated_learning_time:
   minimum_hours: 24
@@ -11,434 +11,104 @@ estimated_learning_time:
 estimated_project_time:
   minimum_hours: 16
   maximum_hours: 30
-project_summary: Add containers, CI/CD, Infrastructure as Code, orchestration, and observability to the deployed Journal API.
-completion_summary: You containerized, automated, provisioned, deployed, and instrumented your application using modern DevOps practices.
+project_summary: Automate a Journal API release from a push to main. Show which commit is running and how you would investigate a slow request.
+completion_summary: You automated delivery of the Journal API and traced requests through the running service.
 prerequisites:
 - Completion of Phase 4
 - A deployed Journal API
 - GitHub Actions and cloud platform access
 cost_note: Cloud and container resources may incur charges. Follow cleanup steps when exercises are complete.
 required_for_graduation: true
-lessons:
-- action: Read
-  title: What is Containerization?
-  url: https://github.com/resources/articles/containerization
-- action: Read
-  title: Containerization vs Virtualization
-  url: https://kodekloud.com/blog/virtualization-vs-containerization/
-- action: Watch
-  title: What is Docker?
-  url: https://youtu.be/3c-iBn73dDE
-- action: Explore
-  title: What is a Container Registry?
-  url: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/
-- action: Practice
-  description: 'Write a Dockerfile for your Journal API. Use the sample below as a reference:'
-  code: 'FROM python:3.11-slim
-
-
-    WORKDIR /app
-
-
-    COPY requirements.txt .
-
-    RUN pip install --no-cache-dir -r requirements.txt
-
-
-    COPY . .
-
-
-    EXPOSE 8000
-
-
-    CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]'
-  title: Write a Dockerfile for your Journal API
-- action: Practice
-  description: Build the Docker image from your Dockerfile and run it locally. Test that your Journal API works correctly inside the container.
-  title: Build and run your container locally
-- action: Practice
-  description: 'Tag your image and push it to a container registry. Follow the guide for your cloud provider:'
-  options:
-  - provider: azure
-    title: Azure Container Registry
-    url: https://learn.microsoft.com/training/modules/deploy-use-azure-container-registry/
-    description: Push images to Azure Container Registry
-  - provider: aws
-    title: AWS ECR
-    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html
-    description: Push images to Amazon Elastic Container Registry
-  - provider: gcp
-    title: Google Container Registry
-    url: https://www.youtube.com/watch?v=D1_FC6pGutQ
-    description: Push images to Google Container Registry
-  title: Push your image to a container registry
-- action: Read
-  title: Docker Troubleshooting
-  url: https://docs.docker.com/engine/daemon/troubleshoot/
-- action: Read
-  title: Understand CI/CD
-  url: https://www.jetbrains.com/teamcity/ci-cd-guide/continuous-integration-vs-delivery-vs-deployment/
-- action: Read
-  title: Learn about GitHub Actions
-  url: https://docs.github.com/actions/get-started/understand-github-actions
-- action: Practice
-  description: The Journal Starter already includes `.github/workflows/ci.yml`. Review its triggers, jobs, service container, and test commands so you understand how it validates pushes and pull requests. Use this existing workflow as the foundation for the Docker image build and deployment steps that follow; do not create a separate CI workflow.
-  title: Review the existing GitHub Actions workflow
-- action: Practice
-  description: >-
-    Extend `.github/workflows/ci.yml` rather than replacing its tests. Name the
-    existing test job `test` and add a `build` job that depends on it with
-    `needs: test`. Build your Docker image and publish it to your container
-    registry with a commit-specific tag. Use exact job IDs and matching
-    display names (`name: test` and `name: build`). Keep registry credentials
-    out of source control. In the capstone, you will add a `deploy` job with
-    `needs: build` to deploy that image to Kubernetes and confirm rollout.
-  title: Add Docker image build and push to your workflow
-- action: Practice
-  description: Push a commit and verify that your workflow runs successfully in the GitHub Actions tab. Fix any issues until you have a green build.
-  title: Verify a successful workflow run
-- action: Watch
-  description: 'Choose one cloud tutorial and follow the full workflow:'
-  options:
-  - provider: azure
-    title: Azure Terraform Example
-    url: https://youtu.be/HdMB2YCtVr4
-    description: Video walkthrough of Terraform with Azure
-  - provider: aws
-    title: AWS Terraform Example
-    url: https://youtu.be/P4A62b1dkJE
-    description: Video walkthrough of Terraform with AWS
-  - provider: gcp
-    title: GCP Terraform Example
-    url: https://youtu.be/VCayKl82Lt8
-    description: Video walkthrough of Terraform with GCP
-  title: Watch a cloud-specific Terraform tutorial
-- action: Practice
-  description: 'Use the provider docs for your selected cloud to confirm resource arguments and defaults:'
-  options:
-  - provider: azure
-    title: Azure Provider
-    url: https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs
-    description: Terraform provider for Microsoft Azure
-  - provider: aws
-    title: AWS Provider
-    url: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
-    description: Terraform provider for Amazon Web Services
-  - provider: gcp
-    title: GCP Provider
-    url: https://registry.terraform.io/providers/hashicorp/google/latest/docs
-    description: Terraform provider for Google Cloud Platform
-  title: Cloud-Specific Providers
-- action: Practice
-  description: Write a Terraform configuration file that creates a virtual machine on your cloud provider with a security group allowing SSH access.
-  title: Write a Terraform config to create a VM
-- action: Practice
-  description: Initialize Terraform with `terraform init`, preview your changes with `terraform plan`, then create the resources with `terraform apply`. Verify the resources exist in your cloud console.
-  title: Run terraform init, plan, and apply
-- action: Practice
-  description: Run `terraform destroy` to remove all resources you created, and verify cleanup in your cloud console.
-  title: Clean up with terraform destroy
-- action: Read
-  title: Terraform Best Practices
-  url: https://www.terraform-best-practices.com/
-- action: Read
-  title: Kubernetes Overview
-  url: https://kubernetes.io/docs/concepts/overview/
-- action: Read
-  title: Kubernetes Components
-  url: https://kubernetes.io/docs/concepts/overview/components/
-- action: Practice
-  description: Install Minikube or Kind on your local machine to run a local Kubernetes cluster for development. Verify your cluster is running with `kubectl cluster-info`.
-  title: Set up a local Kubernetes cluster
-  url: https://minikube.sigs.k8s.io/docs/start/
-- action: Read
-  description: 'Now that you have a cluster running, familiarize yourself with these essential kubectl commands:'
-  code: '# View cluster information
-
-    kubectl cluster-info
-
-
-    # List all nodes in the cluster
-
-    kubectl get nodes
-
-
-    # Deploy an application
-
-    kubectl apply -f deployment.yaml
-
-
-    # View running pods
-
-    kubectl get pods
-
-
-    # View logs of a pod
-
-    kubectl logs <pod-name>
-
-
-    # Delete a resource
-
-    kubectl delete -f deployment.yaml'
-  title: Essential kubectl commands
-- action: Practice
-  description: 'Create a Kubernetes deployment YAML file for your Journal API and apply it with `kubectl apply -f deployment.yaml`. Verify pods are running with `kubectl get pods`. Use this sample as a starting point:'
-  code: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: journal-api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: journal-api\n  template:\n    metadata:\n      labels:\n        app: journal-api\n    spec:\n      containers:\n      - name: journal-api\n        image: your-registry/journal-api:latest\n        ports:\n        - containerPort: 8000"
-  title: Deploy your Journal API locally
-- action: Practice
-  description: Expose your deployment with `kubectl expose deployment journal-api --type=NodePort --port=8000` and access the application in your browser using the NodePort.
-  title: Expose your deployment and access it in a browser
-- action: Read
-  description: 'Most cloud providers offer managed Kubernetes services that handle control plane management for you:'
-  options:
-  - provider: azure
-    title: Azure AKS
-    url: https://learn.microsoft.com/azure/aks/
-    description: "Azure Kubernetes Service: managed Kubernetes on Azure"
-  - provider: aws
-    title: AWS EKS
-    url: https://aws.amazon.com/eks/
-    description: "Amazon Elastic Kubernetes Service: managed Kubernetes on AWS"
-  - provider: gcp
-    title: Google GKE
-    url: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview
-    description: "Google Kubernetes Engine: managed Kubernetes on GCP"
-  title: Managed Kubernetes Services
-- action: Practice
-  description: 'Follow the quickstart for your cloud provider to provision a managed Kubernetes cluster and deploy your Journal API to it:'
-  options:
-  - provider: azure
-    title: Quickstart - Deploy an AKS cluster
-    url: https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli
-    description: Provision and validate an AKS cluster from the command line.
-  - provider: aws
-    title: Create an EKS cluster - getting started
-    url: https://docs.aws.amazon.com/eks/latest/userguide/getting-started-console.html
-    description: Launch your first Amazon EKS cluster and verify node health.
-  - provider: gcp
-    title: Deploy a GKE cluster
-    url: https://docs.cloud.google.com/kubernetes-engine/docs/learn/cymbal-books/lp1/containerize
-    description: Create and validate a Google Kubernetes Engine cluster quickly.
-  title: Deploy to a managed Kubernetes cluster
-- action: Practice
-  title: Delete the managed cluster
-  description: Delete the cluster and its associated resources now. Managed clusters cost money while they run, and the capstone creates a new cluster with Terraform.
-- action: Read
-  description: Start with your provider's monitoring platform and understand how logs, metrics, traces, dashboards, and alerts are organized.
-  options:
-  - provider: azure
-    title: Azure Monitor Overview
-    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview
-    description: Learn Azure's monitoring architecture, signals, and core capabilities.
-  - provider: aws
-    title: Amazon CloudWatch Overview
-    url: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html
-    description: Review AWS monitoring fundamentals for metrics, logs, alarms, and dashboards.
-  - provider: gcp
-    title: Google Cloud Monitoring Overview
-    url: https://docs.cloud.google.com/monitoring/docs/monitoring-overview
-    description: Understand how Cloud Monitoring collects and visualizes service telemetry.
-  title: Learn your provider's monitoring platform
-- action: Read
-  title: Monitoring vs Observability
-  url: https://www.ibm.com/think/topics/observability-vs-monitoring
-- action: Read
-  title: What is OpenTelemetry?
-  url: https://opentelemetry.io/docs/what-is-opentelemetry/
-- action: Read
-  title: 'OpenTelemetry Concepts: Signals'
-  url: https://opentelemetry.io/docs/concepts/signals/
-- action: Read
-  title: OpenTelemetry Python SDK
-  url: https://opentelemetry.io/docs/languages/python/
-- action: Read
-  title: Aspire Dashboard
-  url: https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/overview
-- action: Practice
-  title: Instrument Your FastAPI App with OpenTelemetry
-  description: 'Add OpenTelemetry instrumentation to your Journal API. Install the core packages and the FastAPI auto-instrumentation library, then configure tracing, metrics, and log correlation. You should be able to see traces for incoming HTTP requests and custom spans for key operations.'
-  checklist:
-  - 'Install packages: `opentelemetry-api`, `opentelemetry-sdk`, `opentelemetry-instrumentation-fastapi`'
-  - Configure a `TracerProvider` with a `Resource` that identifies your service name
-  - Configure a `MeterProvider` for custom metrics
-  - Call `FastAPIInstrumentor.instrument_app(app)` to auto-instrument routes
-  - 'Add at least one custom span (e.g., around a database call) using `tracer.start_as_current_span()`'
-  - 'Add at least one custom metric (e.g., a counter for journal entries created)'
-  - Connect your Python logger to the OTel log pipeline so structured logs are correlated with traces
-  url: https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/fastapi/fastapi.html
-- action: Practice
-  title: Verify Telemetry Locally with Aspire Dashboard
-  description: 'Run Aspire Dashboard locally, point your Journal API at its OTLP endpoint, and confirm your instrumentation works before sending telemetry to your cloud provider.'
-  checklist:
-  - 'Run the standalone dashboard: `docker run --rm -it -p 18888:18888 -p 4317:18889 -p 4318:18890 -d --name aspire-dashboard mcr.microsoft.com/dotnet/aspire-dashboard:latest`'
-  - 'Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` for your local app'
-  - Start the Journal API and send requests to several routes, including at least one route that returns an error
-  - Open `http://localhost:18888` and confirm requests appear as traces
-  - Confirm logs include trace context and that your custom metric appears in the dashboard
-- action: Practice
-  title: Export Telemetry to Your Cloud Provider
-  description: 'Connect your OpenTelemetry pipeline to your cloud provider''s monitoring backend so logs, traces, and metrics are visible in the cloud console. Follow the guide for your provider:'
-  options:
-  - provider: azure
-    title: Azure Monitor OpenTelemetry (Python)
-    url: https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable?tabs=python
-    description: 'Install `azure-monitor-opentelemetry` and configure it with your Application Insights connection string. Traces, metrics, and logs will appear in the Azure portal under Application Insights.'
-  - provider: aws
-    title: AWS Distro for OpenTelemetry (Python)
-    url: https://aws-otel.github.io/docs/getting-started/x-ray
-    description: 'Use the AWS Distro for OpenTelemetry (ADOT) to export traces to AWS X-Ray and metrics to CloudWatch. Install the `opentelemetry-exporter-otlp` package and configure the ADOT Collector as your OTLP endpoint.'
-  - provider: gcp
-    title: Google Cloud OpenTelemetry (Python)
-    url: https://cloud.google.com/trace/docs/setup/python-ot
-    description: 'Install `opentelemetry-exporter-gcp-trace` and `opentelemetry-exporter-gcp-monitoring` to export traces to Cloud Trace and metrics to Cloud Monitoring.'
-- action: Practice
-  title: Verify Telemetry in Your Cloud Console
-  description: 'After instrumenting your app and configuring the exporter, send a few requests to your Journal API and verify the telemetry appears in your cloud console:'
-  checklist:
-  - 'Confirm traces are visible (Azure: Application Insights → Transaction search, AWS: X-Ray → Traces, GCP: Cloud Trace → Trace list)'
-  - 'Confirm metrics are visible (Azure: Application Insights → Metrics, AWS: CloudWatch → Metrics, GCP: Cloud Monitoring → Metrics Explorer)'
-  - 'Confirm logs are correlated with trace IDs (Azure: Application Insights → Logs, AWS: CloudWatch Logs, GCP: Cloud Logging)'
-- action: Practice
-  title: Query Your Telemetry
-  description: 'Use your provider''s query tool to investigate real application behavior. For Azure, write KQL in Log Analytics or Application Insights Logs. For AWS, use CloudWatch Logs Insights. For GCP, use Logs Explorer and Metrics Explorer.'
-  checklist:
-  - Find failed requests from the last hour
-  - Show request count by route or endpoint
-  - Show slow requests or p95 request duration
-  - Find recent exceptions
-  - Correlate one log entry with the trace/request that produced it
-- action: Practice
-  title: Build a Dashboard and Alert
-  description: 'Create a small production-style dashboard and one actionable alert from your telemetry. Keep it simple and focused on signals an on-call engineer would actually use.'
-  checklist:
-  - Add request count
-  - Add error count or error rate
-  - Add average or p95 latency
-  - Add recent exceptions or failed requests
-  - Create one alert for repeated 5xx responses, high latency, or another user-impacting symptom
-- action: Practice
-  title: Write a Short Incident Note
-  description: 'Trigger or find a small issue in your telemetry and write a short note explaining what happened, how you detected it, which query or dashboard helped, and what alert would catch it next time.'
-- action: Read
-  title: What is MCP (Model Context Protocol)?
-  url: https://modelcontextprotocol.io/docs/getting-started/intro
-- action: Read
-  title: GitHub Copilot Agent Mode
-  url: https://github.blog/ai-and-ml/github-copilot/agent-mode-101-all-about-github-copilots-powerful-mode/
-- action: Practice
-  title: Install the GitHub MCP Server in VS Code
-  url: https://github.com/github/github-mcp-server
-  description: Follow the setup instructions to add the GitHub MCP server to your VS Code configuration. Create a GitHub Personal Access Token, configure the server in your .vscode/mcp.json, and verify the server starts successfully.
-- action: Practice
-  title: Query Your CI/CD with GitHub MCP
-  description: Open GitHub Copilot in agent mode and ask it to review your latest GitHub Actions workflow run. For example, try prompts like "Review my latest workflow run and summarize any failures" or "What's the status of my most recent CI pipeline?" Confirm that Copilot uses the GitHub MCP server tools to fetch and analyze the results.
-- action: Read
-  title: Cloud Provider MCP Servers
-  description: Read about your cloud provider's MCP server and how it lets GitHub Copilot query monitoring data, inspect resources, and troubleshoot deployments.
-  options:
-  - provider: azure
-    title: Azure MCP Server
-    url: https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md
-    description: The Azure MCP server exposes tools for querying App Insights, managing resources, checking deployments, and running KQL queries, all from GitHub Copilot.
-  - provider: aws
-    title: AWS MCP Servers
-    url: https://github.com/awslabs/mcp
-    description: AWS Labs MCP servers for CloudWatch logs, CDK infrastructure, and AWS documentation, enabling GitHub Copilot to query and manage AWS resources.
-  - provider: gcp
-    title: Google Cloud MCP Servers
-    url: https://github.com/google/mcp
-    description: Google Cloud MCP servers for querying Cloud Monitoring, managing GCP resources, and interacting with Google Cloud services through GitHub Copilot.
-- action: Practice
-  title: Query Cloud Telemetry with MCP
-  description: Install and configure your cloud provider's MCP server in VS Code, then use GitHub Copilot to query the monitoring data from the resources you deployed earlier in this phase.
-  options:
-  - provider: azure
-    title: "Azure MCP: Query App Insights"
-    url: https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md
-    description: Install the Azure MCP server, authenticate with your Azure account, and ask Copilot to query App Insights for recent errors, list your resource groups, or run a KQL query against your deployed application.
-  - provider: aws
-    title: "AWS MCP: Query CloudWatch"
-    url: https://github.com/awslabs/mcp
-    description: Install the AWS MCP servers, authenticate with your AWS credentials, and ask Copilot to query CloudWatch for recent log events, errors, or metrics from your deployed application.
-  - provider: gcp
-    title: "GCP MCP: Query Cloud Monitoring"
-    url: https://github.com/google/mcp
-    description: Install the Google Cloud MCP servers, authenticate with your GCP account, and ask Copilot to query Cloud Monitoring for metrics, logs, or errors from your deployed application.
-- action: Read
-  title: Agent Skills in VS Code
-  url: https://code.visualstudio.com/docs/copilot/customization/agent-skills
-- action: Practice
-  title: Create a Capstone Preflight Check Skill
-  description: Create an Agent Skill at `.github/skills/preflight-check/SKILL.md` that validates your capstone project is submission-ready. The skill should instruct Copilot to run bash commands that check for required files, verify the Docker build, run terraform validate, and confirm Kubernetes manifests are valid YAML. Then trigger it by asking Copilot to run the preflight check and fix any issues it finds.
-- action: Build
-  title: Containerize the Application
-  description: Package your Journal API as a Docker image that you can run locally and deploy to Kubernetes.
-  checklist:
-  - Use a suitable Python base image and reproducible dependency installation.
-  - Keep secrets and unnecessary files out of the image.
-  - Configure the container to start the API and accept traffic on port 8000.
-  - "Pass the commit SHA into the image (for example, a `GIT_SHA` build argument set from `github.sha`) and add `GET /version` returning `{\"commit\": \"<full commit SHA>\"}` so anyone can see which commit is running."
-- action: Build
-  title: Infrastructure as Code
-  description: Use Terraform to provision the infrastructure needed to run your containerized application on your chosen cloud provider.
-  checklist:
-  - Provision a container registry, managed Kubernetes cluster, and managed PostgreSQL database.
-  - Configure the permissions and networking needed to pull images and connect to the database.
-  - Initialize the database schema and protect credentials and Terraform state.
-- action: Build
-  title: CI/CD Pipeline
-  description: Extend `.github/workflows/ci.yml` from the CI/CD topic so pushes to `main` test, build, and deploy your application.
-  checklist:
-  - "**`test`** - Run linting and tests with the dependencies they need."
-  - "**`build`** - Use `needs: test` to build and publish a commit-tagged container image after tests pass."
-  - "**`deploy`** - Use `needs: build` to deploy that image to Kubernetes and wait for rollout to succeed."
-  - "Use these exact job IDs and display names (`name: test`, `name: build`, `name: deploy`), with one of each and no matrix suffixes."
-  - "Give `deploy` an environment named `production` whose `url` is your public HTTPS API address (`environment: {name: production, url: https://...}`). GitHub then records each deployment against the commit it shipped."
-  - Use secure cloud authentication and keep credentials out of the repository.
-  tips:
-  - type: note
-    text: Choose the actions and commands that fit your deployment. Your registry does not need to be public for verification.
-- action: Build
-  title: Container Orchestration
-  description: >-
-    Write Kubernetes YAML manifests to deploy and expose your containerized
-    application. Apply them from the pipeline using `kubectl`.
-  checklist:
-  - Create a Deployment using the image published by your pipeline and a Service for the API.
-  - Expose the API publicly over HTTPS with an Ingress and a TLS certificate, for example from cert-manager and Let's Encrypt. If you don't own a domain, a free wildcard DNS name such as `sslip.io` works.
-  - Supply application configuration securely without committing real credentials.
-  - Configure health probes and make the deploy job fail if rollout does not succeed.
-- action: Build
-  title: Monitoring & Observability
-  description: Instrument your Journal API with OpenTelemetry so that logs, traces, and metrics are exported to your cloud provider's monitoring platform. This builds on the basic logging you added in Phase 3 by connecting all three telemetry signals into a unified, cloud-native observability pipeline. This step is not auto-verified but is essential for production readiness.
-  checklist:
-  - 'Install OpenTelemetry packages: `opentelemetry-api`, `opentelemetry-sdk`, `opentelemetry-instrumentation-fastapi`'
-  - Configure a `TracerProvider` and `MeterProvider` with a `Resource` identifying your service
-  - Call `FastAPIInstrumentor.instrument_app(app)` to auto-instrument HTTP requests
-  - 'Add at least one custom span (e.g., around a database or LLM call) and one custom metric (e.g., entries created counter)'
-  - Verify telemetry locally with an OTLP-compatible tool such as Aspire Dashboard before sending it to the cloud
-  - 'Install your provider''s OTel exporter (`azure-monitor-opentelemetry`, `opentelemetry-exporter-otlp` for AWS/ADOT, or `opentelemetry-exporter-gcp-trace`/`opentelemetry-exporter-gcp-monitoring`)'
-  - Configure the exporter so traces, metrics, and logs are sent to your cloud console (Azure Application Insights, AWS X-Ray + CloudWatch, or GCP Cloud Trace + Cloud Monitoring)
-  - Query your telemetry in your provider's tool (Azure KQL, CloudWatch Logs Insights, or GCP Logs Explorer)
-  - Build a small dashboard with request count, error rate, latency, and recent exceptions
-  - Create one alert for repeated 5xx responses, high latency, or another user-impacting symptom
-- action: Build
-  title: Review Your Delivery Setup
-  description: >-
-    Confirm that your Docker image, Terraform infrastructure, Kubernetes
-    manifests, and delivery pipeline work together. Document how to deploy,
-    observe, and troubleshoot the application. Apart from the workflow path
-    and job names used for verification, organize the files to suit your project.
-  tips:
-  - type: note
-    text: >-
-      Automated verification uses run and job results, the `production`
-      deployment recorded by your `deploy` job, and one `GET /version` request
-      to your live API. It does not read source files, commands, or logs, or
-      use AI review. Implementing these practices well remains your
-      responsibility.
 hands_on_verification:
   file: lessons/verification.md
   requirements:
   - devops-implementation
+lessons:
+- action: Read
+  title: Docker images and containers
+  file: lessons/images-and-containers.md
+  slug: images-and-containers
+- action: Practice
+  title: Write a Dockerfile for a FastAPI app
+  file: lessons/dockerfile.md
+  slug: dockerfile
+- action: Practice
+  title: Run and troubleshoot a container
+  file: lessons/run-a-container.md
+  slug: run-a-container
+- action: Practice
+  title: Push and pull images with a container registry
+  file: lessons/container-registries.md
+  slug: container-registries
+- action: Read
+  title: Continuous integration, delivery, and deployment
+  file: lessons/ci-and-cd.md
+  slug: ci-and-cd
+- action: Practice
+  title: Run tests with GitHub Actions
+  file: lessons/github-actions.md
+  slug: github-actions
+- action: Practice
+  title: Build an image after the tests pass
+  file: lessons/build-after-tests.md
+  slug: build-after-tests
+- action: Read
+  title: Deployment environments and cloud access
+  file: lessons/deployment-environments.md
+  slug: deployment-environments
+- action: Read
+  title: Terraform providers and resource dependencies
+  file: lessons/terraform-dependencies.md
+  slug: terraform-dependencies
+- action: Practice
+  title: Provision a private network with Terraform
+  file: lessons/terraform-network.md
+  slug: terraform-network
+- action: Practice
+  title: Find drift and protect Terraform state
+  file: lessons/terraform-state.md
+  slug: terraform-state
+- action: Read
+  title: Kubernetes clusters, nodes, and Pods
+  file: lessons/kubernetes-clusters.md
+  slug: kubernetes-clusters
+- action: Practice
+  title: Run two replicas in a local Kubernetes cluster
+  file: lessons/kubernetes-deployments.md
+  slug: kubernetes-deployments
+- action: Practice
+  title: Connect to Pods through a Service
+  file: lessons/kubernetes-services.md
+  slug: kubernetes-services
+- action: Practice
+  title: Test a rollout and undo a failed release
+  file: lessons/kubernetes-rollouts.md
+  slug: kubernetes-rollouts
+- action: Practice
+  title: Deploy to a managed cluster and plan HTTPS access
+  file: lessons/managed-kubernetes.md
+  slug: managed-kubernetes
+- action: Read
+  title: Metrics, logs, and traces
+  file: lessons/telemetry-signals.md
+  slug: telemetry-signals
+- action: Practice
+  title: Trace FastAPI requests with OpenTelemetry
+  file: lessons/trace-requests.md
+  slug: trace-requests
+- action: Practice
+  title: Add a custom span and metric
+  file: lessons/custom-telemetry.md
+  slug: custom-telemetry
+- action: Practice
+  title: Investigate slow requests and set an alert
+  file: lessons/cloud-monitoring.md
+  slug: cloud-monitoring
+- action: Practice
+  title: Check a workflow run and cloud logs with MCP
+  file: lessons/mcp-tools.md
+  slug: mcp-tools
+- action: Practice
+  title: Write an Agent Skill to check a release
+  file: lessons/release-checks.md
+  slug: release-checks
