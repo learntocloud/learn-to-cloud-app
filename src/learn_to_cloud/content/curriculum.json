@@ -1,6 +1,6 @@
 {
   "artifact_schema_version": 2,
-  "content_hash": "1c21516ba13a10f3bbe7441822328430de41f219897d754c074f2f47a53a063a",
+  "content_hash": "ea464bced1c206d3e530e2ae23c7ccf739e9f6ecba9c937c233cc04c2f938bbe",
   "curriculum_version": 43,
   "phases": [
     {
@@ -16,6 +16,8 @@
         "minimum_hours": 1.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Create a public repository whose name matches your GitHub username, initialize\nit with a `README.md`, and add a short introduction to the profile README that\nGitHub displays on your account. Use the same GitHub account for all of your\nLearn to Cloud verification work.\n\nFollow GitHub's guide if you have not set up a profile README before:\n[Managing your profile README](https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme).\n\nOnce your profile README is live, submit your verification below.\n",
         "requirement_slugs": [
           "profile-readme"
         ],
@@ -166,19 +168,6 @@
           "tips": [],
           "title": "Explore cloud engineering",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Create a public repository whose name exactly matches your GitHub username, initialize it with a README, and add a short introduction to the profile README that GitHub displays on your account. Use the same account for your Learn to Cloud verification work.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Create your GitHub profile README",
-          "url": "https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme"
         }
       ],
       "name": "Starting from Zero",
@@ -206,6 +195,8 @@
         "minimum_hours": 4.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork and deploy the [Linux CTF lab](https://github.com/learntocloud/linux-ctfs)\nand solve all 18 challenges.\n\nFollow the setup instructions in the repository README, solve each challenge to\ncollect the completion token, and submit both your fork and token below.\n",
         "requirement_slugs": [
           "linux-ctfs-fork",
           "linux-ctfs-token"
@@ -514,19 +505,6 @@
           "tips": [],
           "title": "Compressing and Archiving",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy the Linux CTF lab and solve the challenges",
-          "url": "https://github.com/learntocloud/linux-ctfs"
         }
       ],
       "name": "Linux and Bash",
@@ -555,6 +533,8 @@
         "minimum_hours": 3.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork and deploy the [Networking lab](https://github.com/learntocloud/networking-lab)\nand solve the troubleshooting scenarios.\n\nFollow the instructions in the repository README to diagnose each broken\nnetwork, collect your completion token, and submit both your fork and token\nbelow.\n",
         "requirement_slugs": [
           "networking-lab-fork",
           "networking-lab-token"
@@ -870,19 +850,6 @@
           "tips": [],
           "title": "Inspect Network Traffic",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": null,
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Deploy the networking lab and solve the scenarios",
-          "url": "https://github.com/learntocloud/networking-lab"
         }
       ],
       "name": "Networking Fundamentals",
@@ -910,6 +877,8 @@
         "minimum_hours": 12.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Fork the [Journal Starter Repository](https://github.com/learntocloud/journal-starter)\nand complete its README chapters in order.\n\nOnce your implementation passes the checks on `main`, submit your fork below.\n",
         "requirement_slugs": [
           "journal-api-implementation"
         ],
@@ -1277,19 +1246,6 @@
           "tips": [],
           "title": "Handle API failures",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Fork the Journal Starter and complete its README chapters in order.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Journal Starter Repository",
-          "url": "https://github.com/learntocloud/journal-starter"
         }
       ],
       "name": "Programming Fundamentals",
@@ -1318,6 +1274,8 @@
         "minimum_hours": 12.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Deploy your Journal API publicly on AWS, Azure, or Google Cloud. Choose the\nservices and deployment tools yourself. A two-tier application and database\narchitecture is sufficient; no frontend is required.\n\n## Meet the deployment constraints\n\n1. Expose the API over public HTTPS with a trusted certificate.\n2. Keep PostgreSQL on a separate private tier that accepts connections from the\n   application tier, not the public internet.\n3. Keep management ports private, require authenticated administrative access,\n   and keep credentials out of source control and logs.\n4. Keep the service running after your administrative session ends and preserve\n   journal data across application restarts.\n5. Preserve the completed Journal API behavior, including CRUD operations and\n   analysis through a live AI service.\n6. Estimate costs and configure budget alerts before provisioning.\n\n> [!WARNING]\n> The Journal API has no user authentication or data isolation. Use only test\n> data and do not store personal or sensitive journal content.\n\n## Submission contract\n\nSubmit your public HTTPS base URL below. The verifier makes these requests\nwithout authentication headers and requires direct JSON responses without\nredirects:\n\n1. `POST /entries` accepts `work`, `struggle`, and `intention` and returns HTTP\n   200 or 201 with a non-empty string `id`, either at the top level or inside\n   an `entry` object.\n2. `POST /entries/{id}/analyze` returns HTTP 200 within 30 seconds with the\n   matching `entry_id`, a `sentiment` of `positive`, `negative`, or `neutral`,\n   a non-empty `summary`, and a non-empty `topics` list of non-empty strings.\n\n> [!TIP]\n> Automated verification checks entry creation and the analysis response\n> contract, not your architecture, database isolation, other CRUD operations,\n> or whether a real model produced the response. You are responsible for\n> demonstrating the remaining requirements.\n\n> [!WARNING]\n> Each request runs once without automatic retries. Analysis through your live\n> model may incur a charge. The created entry stays in your journal; the\n> verifier does not list or delete entries.\n\n## Record deployment evidence and clean up\n\nAfter verification passes, update your Journal Starter README with the details\nfrom this deployment:\n\n1. Add an architecture diagram showing public, private, and administrative\n   traffic paths.\n2. Record the services you selected, expected cost, access controls, AI model\n   and safety controls, and evidence that each deployment constraint passed.\n3. Identify one limitation you would address before using the system in\n   production.\n4. Delete resources you do not need for Phase 5 and check your billing dashboard\n   for unexpected charges.\n",
         "requirement_slugs": [
           "deployed-journal-api"
         ],
@@ -1557,74 +1515,6 @@
           "tips": [],
           "title": "Run the Journal API over public HTTPS",
           "url": null
-        },
-        {
-          "action": "build",
-          "checklist": [
-            "Expose the API over public HTTPS with a trusted certificate.",
-            "Keep PostgreSQL on a separate private tier that accepts connections from the application tier but not the public internet.",
-            "Keep management ports private, require authenticated administrative access, and keep credentials out of source control and logs.",
-            "Keep the service running after your administrative session ends and preserve journal data across application restarts.",
-            "Preserve the completed Journal API behavior, including CRUD operations and analysis through a live AI service.",
-            "Estimate costs and configure budget alerts before provisioning."
-          ],
-          "code": null,
-          "description": "Choose the services and deployment tools yourself. A two-tier application and database architecture is sufficient; no frontend is required.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "The Journal API has no user authentication or data isolation. Use only test data and do not store personal or sensitive journal content.",
-              "type": "warning"
-            }
-          ],
-          "title": "Meet the deployment constraints",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "`POST /entries` accepts `work`, `struggle`, and `intention` and returns HTTP 200 or 201 with a non-empty string `id`, either at the top level or inside an `entry` object.",
-            "`POST /entries/{id}/analyze` returns HTTP 200 within 30 seconds with the matching `entry_id`, a `sentiment` of `positive`, `negative`, or `neutral`, a non-empty `summary`, and a non-empty `topics` list of non-empty strings."
-          ],
-          "code": null,
-          "description": "Submit your public HTTPS base URL. The verifier makes these requests without authentication headers and requires direct JSON responses without redirects.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Automated verification checks entry creation and the analysis response contract, not your architecture, database isolation, other CRUD operations, or whether a real model produced the response. You are responsible for demonstrating the remaining requirements.",
-              "type": "tip"
-            },
-            {
-              "text": "Each request runs once without automatic retries. Analysis through your live model may incur a charge. The created entry stays in your journal; the verifier does not list or delete entries.",
-              "type": "warning"
-            }
-          ],
-          "title": "Submit your deployment",
-          "url": null
-        },
-        {
-          "action": "reflect",
-          "checklist": [
-            "Add an architecture diagram showing public, private, and administrative traffic paths.",
-            "Record the services you selected, expected cost, access controls, AI model and safety controls, and evidence that each deployment constraint passed.",
-            "Identify one limitation you would address before using the system in production.",
-            "Delete resources you do not need for Phase 5 and check your billing dashboard for unexpected charges."
-          ],
-          "code": null,
-          "description": "Update your Journal Starter README with only the information created by this deployment.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Record deployment evidence and clean up",
-          "url": null
         }
       ],
       "name": "Cloud Platform Fundamentals",
@@ -1653,6 +1543,8 @@
         "minimum_hours": 16.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Push your completed DevOps implementation to your fork and submit it below\nafter the workflow run finishes, while your live HTTPS app is running.\n\n## What verification checks\n\n- The latest run of `.github/workflows/ci.yml` must succeed on your current\n  `main` commit, with exactly one successful job named `test`, `build`, and\n  `deploy`. A failed, skipped, or missing job does not pass.\n- The `deploy` job must record a successful `production` deployment over HTTPS,\n  and `GET /version` at that environment's URL must return your current `main`\n  commit.\n\n> [!NOTE]\n> Automated verification uses run and job results, the `production` deployment\n> recorded by your `deploy` job, and one `GET /version` request to your live\n> API. It does not read source files, commands, or logs, or use AI review.\n> Implementing these practices well remains your responsibility.\n\n> [!NOTE]\n> Choose **Re-run all jobs** if you rerun a workflow. Verification reads only\n> the latest attempt, so rerunning just failed jobs may leave required jobs\n> missing.\n\n## Clean up your cloud resources\n\nAfter you submit your repository for hands-on verification and receive a\npassing result, delete all cloud resources:\n\n1. Kubernetes clusters\n2. Container registries\n3. Terraform-provisioned infrastructure (`terraform destroy`)\n4. Any other billable resources\n\n> [!TIP]\n> Check your cloud console to confirm nothing is still running.\n",
         "requirement_slugs": [
           "devops-implementation"
         ],
@@ -2627,47 +2519,6 @@
           ],
           "title": "Review Your Delivery Setup",
           "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Push your completed implementation to your fork. The latest run of `.github/workflows/ci.yml` must succeed on your current `main` commit, with exactly one successful job named `test`, `build`, and `deploy`. A failed, skipped, or missing job does not pass. The `deploy` job must record a successful `production` deployment, and `GET /version` at that environment's URL must return your current `main` commit. Submit your fork for verification after the run finishes, while the app is running.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Choose Re-run all jobs if you rerun a workflow. Verification reads only the latest attempt, so rerunning just failed jobs may leave required jobs missing.",
-              "type": "note"
-            }
-          ],
-          "title": "Submit the DevOps capstone for verification",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "Kubernetes clusters",
-            "Container registries",
-            "Terraform-provisioned infrastructure (`terraform destroy`)",
-            "Any other billable resources"
-          ],
-          "code": null,
-          "description": "After you have submitted your repo for hands-on verification and received a passing result, delete all cloud resources.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Check your cloud console to confirm nothing is still running.",
-              "type": "tip"
-            }
-          ],
-          "title": "Clean up your cloud resources",
-          "url": null
         }
       ],
       "name": "DevOps Fundamentals",
@@ -3241,6 +3092,8 @@
         "minimum_hours": 3.0
       },
       "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "This is the one graded check in this phase. Answer the three reflection\nquestions below in your own words, using the stories, role research, and\nuniqueness statement you built earlier. Be specific and honest so it reflects\nreal readiness.\n\n1. **Write a real behavioral story.** Use one of the stories you outlined, with\n   situation, action, and result.\n2. **Name a target role and your gaps.** Be specific about the skills you have\n   and the ones you are closing.\n3. **Describe a project you love.** Use the one from your uniqueness statement\n   that you are genuinely excited to talk about.\n\n> [!NOTE]\n> The reviewer receives your complete submitted text, not a shortened excerpt.\n> No GitHub files are read for this reflection. If an internal evidence limit\n> prevents grading, your work has not been judged as failed. Report the service\n> issue rather than shrinking or splitting valid answers; retrying unchanged\n> may not help.\n\n## You finished Learn to Cloud\n\nPause and recognize what you finished: foundations, deployment, automation,\nsecurity, and communication of real project work.\n\nFrom here, persistence matters most. Keep applying, networking, and practicing.\nYou have the skills and proof of work to support your next step.\n",
         "requirement_slugs": [
           "career-reflection"
         ],
@@ -3529,41 +3382,6 @@
           "slug": null,
           "tips": [],
           "title": "Set up a job search routine (optional)",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Write a real behavioral story.** Use one of the stories you outlined, with situation, action, and result",
-            "**Name a target role and your gaps.** Be specific about the skills you have and the ones you're closing",
-            "**Describe a project you love.** The one from your uniqueness statement that you're genuinely excited to talk about"
-          ],
-          "code": null,
-          "description": "This is the one graded check in this phase. Answer the three reflection questions in your own words, using the stories, role research, and uniqueness statement you built earlier. Be specific and honest so it reflects real readiness.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "The reviewer receives your complete submitted text, not a shortened excerpt. No GitHub files are read for this reflection. If an internal evidence limit prevents grading, your work has not been judged as failed. Report the service issue rather than shrinking or splitting valid answers; retrying unchanged may not help.",
-              "type": "note"
-            }
-          ],
-          "title": "Submit your readiness reflection",
-          "url": null
-        },
-        {
-          "action": "reflect",
-          "checklist": [],
-          "code": null,
-          "description": "Pause and recognize what you finished: foundations, deployment, automation, security, and communication of real project work.\n\nFrom here, persistence matters most. Keep applying, networking, and practicing. You have the skills and proof of work to support your next step.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "You finished Learn to Cloud",
           "url": null
         }
       ],

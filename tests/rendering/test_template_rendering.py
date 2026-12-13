@@ -100,7 +100,7 @@ def test_lesson_report_link_opens_content_form_without_javascript():
         phase=SimpleNamespace(order=1, name="Linux", lessons=[lesson]),
         phase_id=1,
         lesson_number=1,
-        next_link={"name": "Phase 1 verification", "url": "/verifications/phase/1"},
+        next_link={"name": "Phase 1 verification", "url": "/phase/1/verification"},
     )
 
     (link,) = _report_links(html)
@@ -108,7 +108,7 @@ def test_lesson_report_link_opens_content_form_without_javascript():
     assert link["data-issue-title"] == "Issue with File permissions"
     assert 'href="/phase/1#lesson-1"' in html
     assert "Lesson 1 of 1" in html
-    assert 'href="/verifications/phase/1"' in html
+    assert 'href="/phase/1/verification"' in html
 
 
 @pytest.mark.unit
@@ -808,7 +808,7 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
         has_verification=True,
     )
 
-    assert 'href="/verifications/phase/4"' in html
+    assert 'href="/phase/4/verification"' in html
     assert "1/2 verified" in html
     assert 'hx-post="/htmx/github/submit"' not in html
 
@@ -930,8 +930,8 @@ def test_phase_verification_renders_paginated_safe_attempt_history():
     assert "No health endpoint was found." in html
     assert "Add GET /health." in html
     assert "submitted-token-value" not in html
-    assert 'href="/verifications/phase/3?history_page=1"' in html
-    assert 'href="/verifications/phase/3?history_page=3"' in html
+    assert 'href="/phase/3/verification?history_page=1"' in html
+    assert 'href="/phase/3/verification?history_page=3"' in html
     assert "<details open>" in html
 
 

@@ -20,6 +20,7 @@ prerequisites:
 cost_note: The project can be completed locally. Optional external AI APIs may have usage charges.
 required_for_graduation: true
 hands_on_verification:
+  file: lessons/verification.md
   requirements:
   - journal-api-implementation
 lessons:
@@ -131,7 +132,3 @@ lessons:
   title: Handle API failures
   file: lessons/api-failures.md
   slug: api-failures
-- action: Practice
-  title: Journal Starter Repository
-  url: https://github.com/learntocloud/journal-starter
-  description: Fork the Journal Starter and complete its README chapters in order.

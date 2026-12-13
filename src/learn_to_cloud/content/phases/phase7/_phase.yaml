@@ -172,27 +172,7 @@ lessons:
     | Role | Company | Date applied | Status | Next follow-up |
     | --- | --- | --- | --- | --- |
     |  |  |  |  |  |
-- action: Practice
-  title: Submit your readiness reflection
-  description: This is the one graded check in this phase. Answer the three reflection questions in your own words, using the stories, role research, and uniqueness statement you built earlier. Be specific and honest so it reflects real readiness.
-  checklist:
-  - "**Write a real behavioral story.** Use one of the stories you outlined, with situation, action, and result"
-  - "**Name a target role and your gaps.** Be specific about the skills you have and the ones you're closing"
-  - "**Describe a project you love.** The one from your uniqueness statement that you're genuinely excited to talk about"
-  tips:
-  - type: note
-    text: >-
-      The reviewer receives your complete submitted text, not a shortened
-      excerpt. No GitHub files are read for this reflection. If an internal
-      evidence limit prevents grading, your work has not been judged as failed.
-      Report the service issue rather than shrinking or splitting valid answers;
-      retrying unchanged may not help.
-- action: Reflect
-  title: You finished Learn to Cloud
-  description: |-
-    Pause and recognize what you finished: foundations, deployment, automation, security, and communication of real project work.
-
-    From here, persistence matters most. Keep applying, networking, and practicing. You have the skills and proof of work to support your next step.
 hands_on_verification:
+  file: lessons/verification.md
   requirements:
   - career-reflection

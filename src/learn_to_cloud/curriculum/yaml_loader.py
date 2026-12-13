@@ -62,6 +62,10 @@ def _validate_lessons_payload(lessons: object, phase_slug: str) -> None:
             raise ContentValidationError(
                 f"phase '{phase_slug}': invalid lesson slug {slug!r}"
             )
+        if slug == "verification":
+            raise ContentValidationError(
+                f"phase '{phase_slug}': lesson slug 'verification' is reserved"
+            )
         if slug in seen_slugs:
             raise ContentValidationError(
                 f"phase '{phase_slug}': duplicate lesson slug '{slug}'"
@@ -190,6 +194,13 @@ def _build_phase(
 
     hov = data.get("hands_on_verification")
     if isinstance(hov, dict):
+        if "markdown" in hov:
+            raise ContentValidationError(
+                f"phase '{phase_slug}': verification markdown is generated, "
+                "not authored"
+            )
+        if "file" in hov:
+            hov["markdown"] = _read_lesson_markdown(meta_file, hov["file"])
         requirement_slugs: list[str] = hov.get("requirements", []) or []
         if not all(isinstance(s, str) for s in requirement_slugs):
             raise ContentValidationError(

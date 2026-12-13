@@ -635,6 +635,30 @@
     "PhaseHandsOnVerificationOverview": {
       "description": "High-level hands-on verification overview for a phase (public summary).",
       "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Markdown"
+        },
         "requirement_slugs": {
           "items": {
             "type": "string"

@@ -17,10 +17,17 @@
         {{ status_pill("Locked", "warning") }}
         {% endif %}
     </div>
-    {% if phase_progress.verification.requirements_required > 0 %}
-    <p class="page-meta">{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified</p>
-    {% endif %}
+    <p class="page-meta">
+        {% if lesson_number and total_lessons %}Lesson {{ lesson_number }} of {{ total_lessons }}{% if phase_progress.verification.requirements_required > 0 %} &middot; {% endif %}{% endif %}
+        {% if phase_progress.verification.requirements_required > 0 %}{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified{% endif %}
+    </p>
 </header>
+
+{% if phase.hands_on_verification and phase.hands_on_verification.markdown %}
+<article class="lesson-content mt-8" x-data="proseCopyButtons">
+    {{ phase.hands_on_verification.markdown | md | safe }}
+</article>
+{% endif %}
 
 {% if requirements %}
 <section class="mt-10" aria-label="Requirements">
@@ -35,7 +42,7 @@
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Phase {{ prerequisite_phase_id }} verification required</p>
                 <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
                     Complete every hands-on verification in
-                    <a href="/verifications/phase/{{ prerequisite_phase_id }}" class="text-link">Phase {{ prerequisite_phase_id }}</a>
+                    <a href="/phase/{{ prerequisite_phase_id }}/verification" class="text-link">Phase {{ prerequisite_phase_id }}</a>
                     before submitting here.
                 </p>
             </div>
@@ -125,12 +132,12 @@
     {% if history.has_previous or history.has_next %}
     <nav class="mt-6 flex flex-wrap items-center justify-between gap-4" aria-label="Attempt history pages">
         {% if history.has_previous %}
-        <a href="/verifications/phase/{{ phase.order }}?history_page={{ history.page - 1 }}" class="text-link">Newer attempts</a>
+        <a href="/phase/{{ phase.order }}/verification?history_page={{ history.page - 1 }}" class="text-link">Newer attempts</a>
         {% else %}
         <span></span>
         {% endif %}
         {% if history.has_next %}
-        <a href="/verifications/phase/{{ phase.order }}?history_page={{ history.page + 1 }}" class="text-link">Older attempts</a>
+        <a href="/phase/{{ phase.order }}/verification?history_page={{ history.page + 1 }}" class="text-link">Older attempts</a>
         {% endif %}
     </nav>
     {% endif %}
@@ -138,7 +145,7 @@
     <div class="mt-6">
         <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">No completed attempts yet. Your results and allowed feedback will appear here after verification finishes.</p>
         {% if history.has_previous %}
-        <a href="/verifications/phase/{{ phase.order }}?history_page={{ history.page - 1 }}" class="text-link mt-3">View newer attempts</a>
+        <a href="/phase/{{ phase.order }}/verification?history_page={{ history.page - 1 }}" class="text-link mt-3">View newer attempts</a>
         {% endif %}
     </div>
     {% endif %}

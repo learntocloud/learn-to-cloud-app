@@ -19,6 +19,7 @@ prerequisites:
 cost_note: Free. This phase does not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
+  file: lessons/verification.md
   requirements:
   - profile-readme
 lessons:
@@ -69,7 +70,3 @@ lessons:
   title: Explore cloud engineering
   file: lessons/cloud-engineer.md
   slug: explore-cloud-engineering
-- action: Practice
-  title: Create your GitHub profile README
-  url: https://docs.github.com/account-and-profile/how-tos/profile-customization/managing-your-profile-readme
-  description: Create a public repository whose name exactly matches your GitHub username, initialize it with a README, and add a short introduction to the profile README that GitHub displays on your account. Use the same account for your Learn to Cloud verification work.

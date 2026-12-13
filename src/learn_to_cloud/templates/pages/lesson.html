@@ -4,7 +4,7 @@
 {% block page_header %}
 <p class="eyebrow"><a href="/phase/{{ phase.order }}#lesson-{{ lesson_number }}" class="hover:text-gray-950 dark:hover:text-gray-50">Phase {{ phase.order }} &middot; {{ phase.name }}</a></p>
 <h1 class="page-title mt-3">{{ lesson.title }}</h1>
-<p class="page-meta">Lesson {{ lesson_number }} of {{ phase.lessons | length }}</p>
+<p class="page-meta">Lesson {{ lesson_number }} of {{ total_lessons or (phase.lessons | length) }}</p>
 {% endblock %}
 
 {% block page_body %}

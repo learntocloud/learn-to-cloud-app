@@ -89,7 +89,7 @@ const eventType = process.argv[3];
 const script = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .find(match => match[1].includes("function decorateIssueLink"))[1];
 const content = template === "content_problem.yml";
-const pagePath = content ? "/phase/1/terminal" : "/verifications/phase/3";
+const pagePath = content ? "/phase/1/terminal" : "/phase/3/verification";
 const context = content ? "phase=1, lesson=terminal" : "requirement=ci-status";
 const initialUrl = "https://github.com/learntocloud/learn-to-cloud-app/issues/new"
   + "?template=" + template + "&labels=bug&body=obsolete";

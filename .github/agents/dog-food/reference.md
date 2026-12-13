@@ -21,7 +21,7 @@ rendered, not the full definition of working.
 |------|-----|-------------------|
 | Home (signed in) | `/` | Continue link, phase progress, username |
 | Account | `/account` | Navigation, main content, account settings |
-| Phase verification | `/verifications/phase/{N}` | Requirement cards and attempt history |
+| Phase verification | `/phase/{N}/verification` | Requirement cards and attempt history |
 | Phase 0 | `/phase/0` | Navigation, main content, no server error |
 | Phase 1 | `/phase/1` | Navigation, lesson list, lesson links |
 | Phase 2 | `/phase/2` | Navigation, main content, no server error |

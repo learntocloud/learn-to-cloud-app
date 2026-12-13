@@ -77,6 +77,13 @@ class TestValidateLessonsPayload:
         with pytest.raises(ContentValidationError, match="duplicate"):
             _validate_lessons_payload(lessons, "phase0")
 
+    def test_rejects_reserved_verification_slug(self):
+        lessons = [
+            {"title": "Verify", "file": "verification.md", "slug": "verification"}
+        ]
+        with pytest.raises(ContentValidationError, match="reserved"):
+            _validate_lessons_payload(lessons, "phase0")
+
     def test_rejects_authored_markdown(self):
         lessons = [{"title": "Intro", "markdown": "not from a file"}]
         with pytest.raises(ContentValidationError, match="generated, not authored"):
