@@ -87,6 +87,7 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 **Notes:**
 - The API does not start local dependencies for you. Run `docker compose up -d db aspire-dashboard` first.
 - Manage dependencies with `docker compose start` / `docker compose stop`.
+- In the GitHub Copilot app, `.github/github-app.yml` sets up each new worktree. It links `.env` to the main checkout's `.env`, runs `uv sync`, and starts `db` if nothing listens on port 55432.
 
 | Service | URL |
 |---------|-----|
