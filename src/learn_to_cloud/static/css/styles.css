@@ -1720,6 +1720,7 @@
     padding-inline: var(--spacing);
     font-family: var(--font-mono);
     font-size: 0.875em;
+    overflow-wrap: anywhere;
     color: var(--color-gray-900);
     &:where(.dark, .dark *) {
       background-color: color-mix(in srgb, #fff 10%, transparent);
