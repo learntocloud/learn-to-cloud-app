@@ -13,12 +13,10 @@ Architecture follows best practices from:
 import os
 import socket
 
-from sqlalchemy.engine import make_url
+from tests.support.databases import app_database_url
 
-os.environ.setdefault(
-    "DATABASE__URL",
-    "postgresql+asyncpg://postgres:postgres@127.0.0.1:55432/test_learn_to_cloud",
-)
+# Point all in-process and subprocess consumers at this run's database.
+os.environ["DATABASE__URL"] = app_database_url()
 os.environ.setdefault("GITHUB__TOKEN", "test_github_token")
 os.environ.setdefault("LABS__VERIFICATION_SECRET", "test_ctf_secret_must_be_32_chars!")
 os.environ.setdefault("ENVIRONMENT", "development")
@@ -35,6 +33,7 @@ from collections.abc import AsyncGenerator
 import pytest
 import pytest_asyncio
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -53,31 +52,21 @@ from learn_to_cloud.core.config import (
     WebSettings,
 )
 from learn_to_cloud.core.database import Base
+from tests.support.databases import (
+    create_database,
+    database_name,
+    drop_database,
+    drop_stale_databases,
+)
+
+TEST_DATABASE_URL = os.environ["DATABASE__URL"]
+_TEST_DB_NAME = database_name("app")
+_DB_HOST = make_url(TEST_DATABASE_URL).host
+_DB_PORT = make_url(TEST_DATABASE_URL).port
 
 # =============================================================================
 # Test Settings
 # =============================================================================
-
-
-def _build_test_database_url() -> tuple[str, str, int]:
-    """Derive test DB URL from the configured database env var.
-
-    Returns (test_url, host, port). The test database is always
-    'test_learn_to_cloud' regardless of what DATABASE__URL specifies.
-    """
-
-    raw = os.environ.get(
-        "DATABASE__URL",
-        "postgresql+asyncpg://postgres:postgres@127.0.0.1:55432/test_learn_to_cloud",
-    )
-    url = make_url(raw)
-    host = url.host or "localhost"
-    port = url.port or 5432
-    test_url = url.set(database="test_learn_to_cloud", host=host, port=port)
-    return test_url.render_as_string(hide_password=False), host, port
-
-
-TEST_DATABASE_URL, _DB_HOST, _DB_PORT = _build_test_database_url()
 
 
 @pytest.fixture(scope="session")
@@ -126,29 +115,12 @@ def _check_db_available() -> bool:
 
 @pytest_asyncio.fixture(scope="session")
 async def test_engine() -> AsyncGenerator[AsyncEngine]:
-    """Create test database engine.
-
-    Creates the test database if it doesn't exist and sets up tables once
-    per test session for faster runs.
-    """
+    """Create this run's test database and its tables once per session."""
     if not _check_db_available():
         pytest.fail("PostgreSQL not available - is the database running?")
 
-    admin_url = TEST_DATABASE_URL.rsplit("/", 1)[0] + "/postgres"
-    admin_engine = create_async_engine(
-        admin_url,
-        poolclass=NullPool,
-        isolation_level="AUTOCOMMIT",
-    )
-
-    async with admin_engine.connect() as conn:
-        result = await conn.execute(
-            text("SELECT 1 FROM pg_database WHERE datname = 'test_learn_to_cloud'")
-        )
-        if not result.scalar():
-            await conn.execute(text("CREATE DATABASE test_learn_to_cloud"))
-
-    await admin_engine.dispose()
+    await drop_stale_databases()
+    await create_database(_TEST_DB_NAME)
 
     engine = create_async_engine(
         TEST_DATABASE_URL,
@@ -156,16 +128,13 @@ async def test_engine() -> AsyncGenerator[AsyncEngine]:
         echo=False,
     )
 
-    # Reset to a clean slate so tables dropped from current metadata (e.g.
-    # across branch switches) cannot linger as orphans and block FK chains.
     async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
         await conn.run_sync(Base.metadata.create_all)
 
     yield engine
 
     await engine.dispose()
+    await drop_database(_TEST_DB_NAME)
 
 
 @pytest_asyncio.fixture(scope="function")
