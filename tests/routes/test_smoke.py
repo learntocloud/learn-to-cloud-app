@@ -334,6 +334,29 @@ class TestAuthPageSmoke:
             response = await auth_client.get("/phase/1")
         assert response.status_code == 200
 
+    async def test_phase7_renders_self_review_without_verification(
+        self, auth_client: AsyncClient
+    ):
+        """Phase 7 omits in-app verification and serves the self-review lesson."""
+        detail = PhaseProgress(
+            verification=VerificationProgress(
+                requirements_verified=0, requirements_required=0
+            ),
+        )
+        with patch(
+            "learn_to_cloud.routes.pages_routes.fetch_phase_progress",
+            return_value=detail,
+        ):
+            phase_response = await auth_client.get("/phase/7")
+        assert phase_response.status_code == 200
+        assert 'id="verification-section"' not in phase_response.text
+        assert 'href="/phase/7/review-your-readiness"' in phase_response.text
+
+        lesson_response = await auth_client.get("/phase/7/review-your-readiness")
+        assert lesson_response.status_code == 200
+        assert "<pre><code" in lesson_response.text
+        assert "/phase/7/verification" not in lesson_response.text
+
     async def test_phase_verification_page_shows_feedback(
         self, auth_client: AsyncClient
     ):

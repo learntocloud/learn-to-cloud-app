@@ -17,10 +17,6 @@ prerequisites:
 - Completion of the technical curriculum through Phase 6
 - Access to your completed project repositories
 required_for_graduation: false
-hands_on_verification:
-  file: lessons/verification.md
-  requirements:
-  - career-reflection
 lessons:
 - action: Reflect
   title: Find your own work
@@ -66,3 +62,7 @@ lessons:
   title: Set up a job search routine (optional)
   file: lessons/job-search-routine.md
   slug: job-search-routine
+- action: Reflect
+  title: Review your job-search readiness
+  file: lessons/review-your-readiness.md
+  slug: review-your-readiness
