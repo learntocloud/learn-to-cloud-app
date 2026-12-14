@@ -52,7 +52,7 @@
 <p class="mt-12 text-sm leading-6 text-gray-600 dark:text-gray-300">Lessons for this phase are being prepared.</p>
 {% endif %}
 
-{% if phase_progress and phase_progress.status == 'completed' %}
+{% if phase_progress and phase_progress.is_complete %}
 {% include "partials/phase_complete_next.html" %}
 {% endif %}
 </div>

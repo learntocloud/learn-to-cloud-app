@@ -9,9 +9,9 @@ if TYPE_CHECKING:
 
 
 def build_next_link(
-    phase: Phase, index: int, *, has_verification: bool
+    phase: Phase, index: int, *, has_verification: bool, is_last_phase: bool
 ) -> dict[str, str]:
-    """Return the link after a lesson: the next lesson, then verification."""
+    """Return the link after a lesson: next lesson, verification, or the end."""
     if index + 1 < len(phase.lessons):
         lesson = phase.lessons[index + 1]
         if lesson.has_page:
@@ -24,4 +24,6 @@ def build_next_link(
             "name": f"Phase {phase.order} verification",
             "url": f"/phase/{phase.order}/verification",
         }
+    if is_last_phase:
+        return {"name": "You’re done", "url": "/done"}
     return {"name": phase.name, "url": f"/phase/{phase.order}"}

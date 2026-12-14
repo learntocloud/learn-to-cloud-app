@@ -21,7 +21,6 @@ from learn_to_cloud.models import (
 from learn_to_cloud.schemas.curriculum import PhaseOverview
 from learn_to_cloud.schemas.progress import (
     PhaseProgress,
-    PhaseProgressData,
     UserProgress,
     VerificationProgress,
 )
@@ -74,13 +73,12 @@ class TestBuildPhaseSummary:
 
     def test_with_progress(self):
         phase = _make_phase(1)
-        progress_data = PhaseProgressData(
+        progress = PhaseProgress(
             verification=VerificationProgress(
                 requirements_verified=1, requirements_required=1
             ),
-            status="in_progress",
         )
-        result = _build_phase_summary(phase, progress_data)
+        result = _build_phase_summary(phase, progress)
         assert result.progress is not None
         assert result.progress.verification.requirements_verified == 1
 
@@ -115,13 +113,6 @@ class TestGetDashboardDataAuthenticated:
             },
             total_phases=2,
         )
-        progress_data = PhaseProgressData(
-            verification=VerificationProgress(
-                requirements_verified=0, requirements_required=1
-            ),
-            status="not_started",
-        )
-
         with (
             patch(
                 "learn_to_cloud.services.dashboard_service.get_curriculum_overview",
@@ -132,11 +123,6 @@ class TestGetDashboardDataAuthenticated:
                 "learn_to_cloud.services.dashboard_service.fetch_user_progress",
                 autospec=True,
                 return_value=user_progress,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
-                autospec=True,
-                return_value=progress_data,
             ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
@@ -154,13 +140,6 @@ class TestGetDashboardDataAuthenticated:
             },
             total_phases=2,
         )
-        progress_data = PhaseProgressData(
-            verification=VerificationProgress(
-                requirements_verified=0, requirements_required=1
-            ),
-            status="in_progress",
-        )
-
         with (
             patch(
                 "learn_to_cloud.services.dashboard_service.get_curriculum_overview",
@@ -171,11 +150,6 @@ class TestGetDashboardDataAuthenticated:
                 "learn_to_cloud.services.dashboard_service.fetch_user_progress",
                 autospec=True,
                 return_value=user_progress,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
-                autospec=True,
-                return_value=progress_data,
             ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
@@ -194,13 +168,6 @@ class TestGetDashboardDataAuthenticated:
             },
             total_phases=1,
         )
-        progress_data = PhaseProgressData(
-            verification=VerificationProgress(
-                requirements_verified=1, requirements_required=1
-            ),
-            status="completed",
-        )
-
         with (
             patch(
                 "learn_to_cloud.services.dashboard_service.get_curriculum_overview",
@@ -211,11 +178,6 @@ class TestGetDashboardDataAuthenticated:
                 "learn_to_cloud.services.dashboard_service.fetch_user_progress",
                 autospec=True,
                 return_value=user_progress,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
-                autospec=True,
-                return_value=progress_data,
             ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)
@@ -234,13 +196,6 @@ class TestGetDashboardDataAuthenticated:
             },
             total_phases=2,
         )
-        progress_data = PhaseProgressData(
-            verification=VerificationProgress(
-                requirements_verified=0, requirements_required=1
-            ),
-            status="in_progress",
-        )
-
         with (
             patch(
                 "learn_to_cloud.services.dashboard_service.get_curriculum_overview",
@@ -251,11 +206,6 @@ class TestGetDashboardDataAuthenticated:
                 "learn_to_cloud.services.dashboard_service.fetch_user_progress",
                 autospec=True,
                 return_value=user_progress,
-            ),
-            patch(
-                "learn_to_cloud.services.dashboard_service.phase_progress_to_data",
-                autospec=True,
-                return_value=progress_data,
             ),
         ):
             result = await get_dashboard_data(db=AsyncMock(), user_id=42)

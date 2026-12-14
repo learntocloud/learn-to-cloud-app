@@ -11,25 +11,22 @@ from learn_to_cloud.schemas.curriculum import PhaseOverview
 from learn_to_cloud.schemas.progress import (
     ContinuePhaseData,
     DashboardData,
-    PhaseProgressData,
+    PhaseProgress,
     PhaseSummaryData,
 )
-from learn_to_cloud.services.progress_service import (
-    fetch_user_progress,
-    phase_progress_to_data,
-)
+from learn_to_cloud.services.progress_service import fetch_user_progress
 
 
 def _build_phase_summary(
     phase: PhaseOverview,
-    progress_data: PhaseProgressData | None,
+    progress: PhaseProgress | None,
 ) -> PhaseSummaryData:
     """Build PhaseSummaryData from a PhaseOverview and computed progress."""
     return PhaseSummaryData(
         order=phase.order,
         name=phase.name,
         required_for_graduation=phase.required_for_graduation,
-        progress=progress_data,
+        progress=progress,
     )
 
 
@@ -45,9 +42,7 @@ async def get_dashboard_data(
     phase_summaries = [
         _build_phase_summary(
             phase,
-            phase_progress_to_data(progress)
-            if (progress := user_progress.phases.get(phase.order))
-            else None,
+            user_progress.phases.get(phase.order),
         )
         for phase in phases
     ]

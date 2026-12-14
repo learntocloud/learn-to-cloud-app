@@ -178,9 +178,9 @@ class TestHomePage:
         assert 'href="/dashboard"' not in main
 
     @staticmethod
-    def _progress(*, status, verified=(0, 0)) -> SimpleNamespace:
+    def _progress(*, is_complete, verified=(0, 0)) -> SimpleNamespace:
         return SimpleNamespace(
-            status=status,
+            is_complete=is_complete,
             verification=SimpleNamespace(
                 requirements_verified=verified[0], requirements_required=verified[1]
             ),
@@ -198,10 +198,10 @@ class TestHomePage:
                 destination_url="/phase/1", label="Phase 1: Linux"
             ),
             phases=[
-                SimpleNamespace(order=0, progress=self._progress(status="completed")),
+                SimpleNamespace(order=0, progress=self._progress(is_complete=True)),
                 SimpleNamespace(
                     order=1,
-                    progress=self._progress(status="in_progress", verified=(1, 2)),
+                    progress=self._progress(is_complete=False, verified=(1, 2)),
                 ),
             ],
         )
@@ -217,6 +217,19 @@ class TestHomePage:
         assert main.count(">Complete<") == 1
         assert "1/2 verified" not in main
         assert 'href="/dashboard"' not in main
+
+    def test_graduate_is_linked_to_done_page(self):
+        html = _render(
+            "pages/home.html",
+            phases=[SimpleNamespace(order=0, name="Zero")],
+            dashboard=SimpleNamespace(
+                is_program_complete=True, continue_phase=None, phases=[]
+            ),
+        )
+        main = html.split("<main", 1)[1].split("</main>", 1)[0]
+
+        assert "You completed the program." in main
+        assert 'href="/done"' in main
 
     def test_new_learner_is_pointed_at_first_phase(self):
         html = _render(
@@ -791,7 +804,7 @@ class TestPhaseVerificationCardStates:
 @pytest.mark.unit
 def test_phase_page_links_to_verification_workspace_without_rendering_form():
     phase_progress = SimpleNamespace(
-        status="in_progress",
+        is_complete=False,
         verification=SimpleNamespace(
             requirements_required=2,
             requirements_verified=1,
@@ -834,7 +847,7 @@ def test_phase_page_marks_locked_verification_row():
             lessons=[],
         ),
         phase_progress=SimpleNamespace(
-            status="in_progress",
+            is_complete=False,
             verification=SimpleNamespace(
                 requirements_required=2,
                 requirements_verified=0,
@@ -858,7 +871,7 @@ def test_phase_page_lists_every_lesson():
         "pages/phase.html",
         phase=phase,
         phase_progress=SimpleNamespace(
-            status="not_started",
+            is_complete=False,
             verification=SimpleNamespace(
                 requirements_required=2,
                 requirements_verified=0,

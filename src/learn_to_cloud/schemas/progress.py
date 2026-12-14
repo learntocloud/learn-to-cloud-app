@@ -35,11 +35,23 @@ class VerificationProgress(FrozenModel):
         )
 
 
-class PhaseProgressData(FrozenModel):
-    """Progress status for a phase (service-layer response model)."""
+class PhaseProgress(FrozenModel):
+    """User's progress for a single phase.
+
+    A phase is complete when it has verification requirements and every one
+    has a succeeded attempt. Reading lessons does not count toward completion.
+    """
 
     verification: VerificationProgress
-    status: str  # "not_started", "in_progress", "completed"
+
+    @computed_field
+    @property
+    def is_complete(self) -> bool:
+        """A phase with no verification requirements is never complete."""
+        return (
+            self.verification.requirements_required > 0
+            and self.verification.is_complete
+        )
 
 
 class PhaseSummaryData(FrozenModel):
@@ -54,7 +66,7 @@ class PhaseSummaryData(FrozenModel):
     order: int
     name: str
     required_for_graduation: bool = True
-    progress: PhaseProgressData | None = None
+    progress: PhaseProgress | None = None
 
 
 class ContinuePhaseData(FrozenModel):
@@ -77,39 +89,6 @@ class DashboardData(FrozenModel):
     is_program_complete: bool
     continue_phase: ContinuePhaseData | None = None
     optional_phases: list[PhaseSummaryData] = Field(default_factory=list)
-
-
-class PhaseProgress(FrozenModel):
-    """User's progress for a single phase.
-
-    A phase is complete when every current verification requirement has a
-    succeeded attempt. Reading lessons does not count toward completion.
-    """
-
-    verification: VerificationProgress
-
-    @computed_field
-    @property
-    def is_complete(self) -> bool:
-        """Phase is complete when its verification is complete."""
-        return self.verification.is_complete
-
-    @computed_field
-    @property
-    def status(self) -> str:
-        """Phase status: ``not_started``, ``in_progress``, or ``completed``.
-
-        A phase with zero requirements is ``not_started``: labelling that
-        trivial completion as "complete" would misrepresent a phase the
-        learner has not touched.
-        """
-        if self.verification.requirements_required == 0:
-            return "not_started"
-        if self.is_complete:
-            return "completed"
-        if self.verification.requirements_verified > 0:
-            return "in_progress"
-        return "not_started"
 
 
 class UserProgress(FrozenModel):

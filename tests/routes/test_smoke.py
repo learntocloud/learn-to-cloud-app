@@ -43,7 +43,6 @@ from learn_to_cloud.schemas.curriculum import LessonOverview, PhaseOverview
 from learn_to_cloud.schemas.progress import (
     DashboardData,
     PhaseProgress,
-    PhaseProgressData,
     PhaseSummaryData,
     VerificationProgress,
 )
@@ -79,11 +78,10 @@ def _fake_dashboard() -> DashboardData:
             PhaseSummaryData(
                 order=1,
                 name="Phase 1",
-                progress=PhaseProgressData(
+                progress=PhaseProgress(
                     verification=VerificationProgress(
                         requirements_verified=0, requirements_required=2
                     ),
-                    status="not_started",
                 ),
             ),
         ],
