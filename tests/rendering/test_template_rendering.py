@@ -533,8 +533,18 @@ class TestPhaseVerificationLocked:
         assert 'id="requirement-security-scanning"' in html
         assert "Enable Security Scanning" in html
         assert 'data-verification-state="passed"' in html
-        # The gating banner still appears for the phase overall.
-        assert "Phase 5 verification required" in html
+        # The gating explainer still appears for the phase overall.
+        assert "Submissions open after Phase 5 is verified" in html
+
+    def test_lock_explainer_precedes_capstone_markdown(self):
+        """The explainer sits in the header, above long capstone instructions."""
+        req = _requirement("ci-status", "CI Status")
+
+        html = self._render_phase([req], {})
+
+        assert "data-verification-lock" in html
+        assert html.index("data-verification-lock") < html.index("</header>")
+        assert 'href="/phase/5/verification"' in html
 
     def test_unvalidated_requirement_stays_locked_when_gated(self):
         """A not-yet-validated requirement keeps the padlock row."""
@@ -810,6 +820,35 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
     assert 'href="/phase/4/verification"' in html
     assert "1/2 verified" in html
     assert 'hx-post="/htmx/github/submit"' not in html
+
+
+@pytest.mark.unit
+def test_phase_page_marks_locked_verification_row():
+    html = _render(
+        "pages/phase.html",
+        phase=SimpleNamespace(
+            name="Phase 5",
+            description="",
+            order=5,
+            required_for_graduation=True,
+            lessons=[],
+        ),
+        phase_progress=SimpleNamespace(
+            status="in_progress",
+            verification=SimpleNamespace(
+                requirements_required=2,
+                requirements_verified=0,
+                percentage=0,
+                is_complete=False,
+            ),
+        ),
+        has_verification=True,
+        verification_locked=True,
+        prerequisite_phase_id=4,
+    )
+
+    assert "Opens after Phase 4" in html
+    assert "0/2 verified" not in html
 
 
 @pytest.mark.unit

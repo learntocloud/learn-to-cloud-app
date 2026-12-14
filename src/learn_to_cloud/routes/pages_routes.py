@@ -30,6 +30,7 @@ from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.services.community_service import get_community_page_data
 from learn_to_cloud.services.dashboard_service import get_dashboard_data
 from learn_to_cloud.services.progress_service import fetch_phase_progress
+from learn_to_cloud.services.requirements import is_phase_verification_locked
 from learn_to_cloud.services.sessions_service import (
     CurrentAccount,
     OptionalCurrentAccount,
@@ -152,6 +153,13 @@ async def phase_page(
         )
 
     detail = await fetch_phase_progress(db, account.id, phase)
+    has_verification = _has_verification(phase)
+    verification_locked, prerequisite_phase_id = False, None
+    if has_verification and not detail.verification.is_complete:
+        (
+            verification_locked,
+            prerequisite_phase_id,
+        ) = await is_phase_verification_locked(db, account.id, phase.order)
     next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
         account, phase
     )
@@ -164,7 +172,9 @@ async def phase_page(
             user=account,
             phase=phase,
             phase_progress=detail,
-            has_verification=_has_verification(phase),
+            has_verification=has_verification,
+            verification_locked=verification_locked,
+            prerequisite_phase_id=prerequisite_phase_id,
             next_phase=next_phase,
             next_phase_start_url=next_phase_start_url,
             phase_transition_id=phase_transition_id,
