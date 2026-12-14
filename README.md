@@ -86,7 +86,9 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 - Manage dependencies with `docker compose start` / `docker compose stop`.
 - Copilot's `sessionEnd` hook runs `scripts/dev_server.py stop`. It stops the dev server started from that worktree, so the port is free for other sessions.
 - Copilot's `sessionStart` hook runs `bash scripts/setup.sh`. To retry, select **Run > Setup** in the app or run the command in a terminal.
-- Setup preserves an existing `.env`. Otherwise, it links the main checkout's `.env` if available or copies `.env.example` into the worktree. It runs `uv sync --locked` and starts PostgreSQL (55432) and the Aspire Dashboard (18888) only if their respective ports are free.
+- Setup preserves an existing `.env`. Otherwise, it links the main checkout's `.env` if available or copies `.env.example` into the worktree. It runs `uv sync --locked` and starts PostgreSQL (55432) and the Aspire Dashboard (18888) only if their respective ports are free. Then it runs `alembic upgrade head`. In a development `.env` without `LABS__VERIFICATION_SECRET`, it adds the local lab token secret.
+- All worktrees share one Compose project, `learn-to-cloud`, and one database volume. Older setups made one volume per worktree. To list them, run `docker volume ls --filter name=_postgres_data`. To remove one that you no longer need, run `docker volume rm <name>`. Do not remove `learn-to-cloud_postgres_data`.
+- Before a dog-food run, `uv run poe dogfood-preflight` checks the local environment and creates the local dog-food user. Set `DOGFOOD_GITHUB_USERNAME` and `DOGFOOD_GITHUB_ID` to use a GitHub account other than the default.
 
 | Service | URL |
 |---------|-----|

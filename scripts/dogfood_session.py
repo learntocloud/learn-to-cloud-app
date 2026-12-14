@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import os
 import sys
+from collections.abc import Mapping
+from typing import NamedTuple
 
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
@@ -15,6 +18,23 @@ from learn_to_cloud.core.config import WebSettings, get_web_settings
 from learn_to_cloud.core.session_cookies import AUTH_COOKIE_NAME
 from learn_to_cloud.models import User
 from learn_to_cloud.services.sessions_service import issue_session
+
+DEFAULT_GITHUB_USERNAME = "madebygps"
+DEFAULT_GITHUB_ID = 6733686
+
+
+class Identity(NamedTuple):
+    github_username: str
+    user_id: int
+
+
+def dogfood_identity(environ: Mapping[str, str] | None = None) -> Identity:
+    """Return the dog-food identity from DOGFOOD_GITHUB_USERNAME and _ID."""
+    environ = os.environ if environ is None else environ
+    return Identity(
+        github_username=environ.get("DOGFOOD_GITHUB_USERNAME", DEFAULT_GITHUB_USERNAME),
+        user_id=int(environ.get("DOGFOOD_GITHUB_ID", DEFAULT_GITHUB_ID)),
+    )
 
 
 def validate_local_target(settings: WebSettings) -> None:
@@ -48,7 +68,7 @@ async def generate_cookie(
             query = select(User).where(
                 User.id == user_id
                 if user_id is not None
-                else User.github_username == "madebygps"
+                else User.github_username == dogfood_identity().github_username
             )
             user = await db.scalar(query)
             if user is None:

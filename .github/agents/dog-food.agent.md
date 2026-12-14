@@ -58,6 +58,22 @@ more useful than a confident summary of two pages.
 
 Run commands with Bash from the current repository root.
 
+Run the preflight first:
+
+```bash
+uv run poe dogfood-preflight
+```
+
+It checks the database, migrations, the dog-food user, the lab secret, and the
+Chromium build, and creates the local dog-food user when it is missing. It also
+reports Azure sign-in and `GITHUB__TOKEN`, which are optional. If it exits with
+an error, report each `MISSING` line with its fix, and stop. These are
+environment gaps, not product defects.
+
+The last output line is JSON. Use its `github_username` and `user_id` for every
+step below: the session, token minting, and resets. Do not use any other
+identity.
+
 Always redirect server output to a log file. The browser only ever shows a
 generic error page for a server fault; the traceback that explains it lands in
 the process output. Capturing it is what makes a report actionable instead of
@@ -100,13 +116,7 @@ Use the Playwright Python API through `uv run --with playwright`. This keeps the
 dependency out of the project manifests and out of the system Python. Never
 `pip install` into the workspace to get a browser.
 
-Fetch the browser build once per session; it is a no-op when already cached:
-
-```bash
-uv run --with playwright playwright install chromium
-```
-
-Then drive the browser from a script, for example:
+The preflight confirms the browser build. Drive the browser from a script, for example:
 
 ```bash
 uv run --with playwright python .dogfood/drive.py
@@ -125,7 +135,7 @@ cookie, listeners, and page state in one browser context that you control.
 Generate the local session:
 
 ```bash
-uv run python scripts/dogfood_session.py
+uv run python scripts/dogfood_session.py <user_id>
 ```
 
 Set the returned cookie on the browser **context** with
@@ -136,7 +146,8 @@ confirm you are signed in.
 If session generation or authentication fails, record it as a defect with the
 script's error output, and continue against public pages only.
 
-The helper commits an opaque session for an existing local account. It requires
+The helper commits an opaque session for an existing local account. The
+preflight creates that account. It requires
 development settings and a loopback database; it refuses production targets and
 does not invent a fallback user. Signed identity cookies cannot authenticate.
 Treat the returned cookie as a credential: consume it directly in the browser
@@ -182,7 +193,8 @@ The Phase 6–7 rubric checks use Azure AI Foundry through
 deployment plus a signed-in Azure identity. Deterministic and token checks in
 Phases 0–5 do not require this LLM authentication.
 
-Before submitting a requirement that uses LLM grading, check:
+The preflight reports Azure sign-in as `azure`. Before submitting a requirement
+that uses LLM grading, check again:
 
 ```bash
 az account show --output none && echo "azure ok"
@@ -204,15 +216,13 @@ do not need a real one: mint a locally valid token instead of asking the user
 for it.
 
 ```bash
-LABS__VERIFICATION_SECRET=local_dev_secret_at_least_32_chars \
-  uv run python scripts/mint_lab_token.py --lab ctf --username <github_username>
-LABS__VERIFICATION_SECRET=local_dev_secret_at_least_32_chars \
-  uv run python scripts/mint_lab_token.py --lab networking --provider azure \
-    --username <github_username>
+uv run python scripts/mint_lab_token.py --lab ctf --username <github_username>
+uv run python scripts/mint_lab_token.py --lab networking --provider azure \
+  --username <github_username>
 ```
 
-The username must match the signed-in dogfood user or verification rejects the
-token. These tokens are signed with the local development secret and are
+Use the `github_username` from the preflight. Verification rejects a token for
+any other user. The script and the API both read the local secret from `.env`. These tokens are signed with the local development secret and are
 worthless anywhere else.
 
 ### Run the submission
@@ -222,7 +232,7 @@ worthless anywhere else.
    ```bash
    uv run python scripts/reset_local_submissions.py \
      --requirement-slug <requirement-slug> \
-     --user-id 6733686 \
+     --user-id <user_id> \
      --yes
    ```
 

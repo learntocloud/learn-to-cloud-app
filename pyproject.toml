@@ -135,6 +135,10 @@ cmd = "python scripts/dev_server.py start"
 help = "Stop the API dev server started from this worktree"
 cmd = "python scripts/dev_server.py stop"
 
+[tool.poe.tasks.dogfood-preflight]
+help = "Check the local dog-food environment and ensure the dog-food user exists"
+cmd = "python scripts/dogfood_preflight.py"
+
 [tool.poe.tasks.static]
 help = "Run all static checks (lint, format, type-check, migration SQL, file hygiene) via prek"
 # Include untracked files; `prek run --all-files` checks only tracked files.

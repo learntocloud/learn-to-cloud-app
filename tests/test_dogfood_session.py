@@ -94,3 +94,55 @@ async def test_database_failure_is_not_silenced(test_settings):
         pytest.raises(RuntimeError, match="database unavailable"),
     ):
         await dogfood.generate_cookie(42, settings=test_settings)
+
+
+_PREFLIGHT_PATH = _PATH.with_name("dogfood_preflight.py")
+_PREFLIGHT_SPEC = importlib.util.spec_from_file_location(
+    "dogfood_preflight", _PREFLIGHT_PATH
+)
+assert _PREFLIGHT_SPEC is not None and _PREFLIGHT_SPEC.loader is not None
+preflight = importlib.util.module_from_spec(_PREFLIGHT_SPEC)
+_PREFLIGHT_SPEC.loader.exec_module(preflight)
+
+
+@pytest.mark.unit
+def test_identity_has_one_overridable_source():
+    assert dogfood.dogfood_identity({}) == dogfood.Identity("madebygps", 6733686)
+    assert dogfood.dogfood_identity(
+        {"DOGFOOD_GITHUB_USERNAME": "learner", "DOGFOOD_GITHUB_ID": "7"}
+    ) == dogfood.Identity("learner", 7)
+
+
+@pytest.mark.integration
+async def test_preflight_creates_user_once_for_session_generation(
+    test_engine, test_settings
+):
+    identity = dogfood.Identity("madebygps", 42)
+    assert (await preflight.ensure_user(test_engine, identity)).detail == (
+        "created madebygps"
+    )
+    assert (await preflight.ensure_user(test_engine, identity)).ok
+    assert (await dogfood.generate_cookie(settings=test_settings))["user_id"] == 42
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("identity", "message"),
+    [
+        (dogfood.Identity("madebygps", 7), "DOGFOOD_GITHUB_ID"),
+        (dogfood.Identity("someone-else", 42), "DOGFOOD_GITHUB_USERNAME"),
+    ],
+)
+async def test_preflight_never_rewrites_a_mismatched_account(
+    test_engine, identity, message
+):
+    maker = async_sessionmaker(test_engine, expire_on_commit=False)
+    async with maker() as db, db.begin():
+        db.add(User(id=42, github_username="madebygps"))
+    check = await preflight.ensure_user(test_engine, identity)
+    assert not check.ok
+    assert message in check.detail
+    async with maker() as db:
+        user = await db.get(User, 42)
+    assert user is not None
+    assert user.github_username == "madebygps"

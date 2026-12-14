@@ -25,3 +25,9 @@ port_open 18888 || services+=(aspire-dashboard)
 if (( ${#services[@]} )); then
     docker compose -p learn-to-cloud up -d --wait "${services[@]}"
 fi
+
+if grep -q '^ENVIRONMENT=development$' .env && ! grep -q '^LABS__VERIFICATION_SECRET=' .env; then
+    printf '\n# Local-only lab token secret used by scripts/mint_lab_token.py\nLABS__VERIFICATION_SECRET=local_dev_secret_at_least_32_chars\n' >> .env
+fi
+
+uv run --no-sync alembic upgrade head
