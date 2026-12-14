@@ -150,7 +150,8 @@ def start(root: Path = _ROOT) -> int:
     stopped = stop(root)
     if stopped:
         print(
-            f"Stopped the previous dev server for this worktree ({len(stopped)} processes)."
+            "Stopped the previous dev server for this worktree "
+            f"({len(stopped)} processes)."
         )
     port = pick_port()
     if port != FIRST_PORT:

@@ -43,7 +43,7 @@ def test_stop_ends_recorded_process_group(tmp_path):
         [
             sys.executable,
             "-c",
-            f"import subprocess, sys; subprocess.Popen({_SLEEPER!r}); import time; time.sleep(60)",
+            f"import subprocess, time; subprocess.Popen({_SLEEPER!r}); time.sleep(60)",
         ],
         cwd=tmp_path,
         start_new_session=True,
