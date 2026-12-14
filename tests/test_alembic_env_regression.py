@@ -25,47 +25,28 @@ from collections.abc import Iterator
 from importlib.resources import files
 from pathlib import Path
 
-import asyncpg
 import pytest
-from sqlalchemy import make_url
+
+from tests.support.databases import (
+    create_database,
+    database_name,
+    drop_database,
+    server_url,
+)
 
 _PRODUCTION_ENV_PY = Path(str(files("learn_to_cloud").joinpath("migrations", "env.py")))
-_REGRESSION_DB = "test_alembic_env_regression"
+_REGRESSION_DB = database_name("envreg")
 
 pytestmark = pytest.mark.integration
 
 
-def _base_url():
-    return make_url(
-        os.environ.get(
-            "DATABASE__URL",
-            "postgresql+asyncpg://postgres:postgres@127.0.0.1:55432/learntocloud",
-        )
-    )
-
-
-async def _recreate_regression_db(*, create: bool) -> None:
-    url = _base_url()
-    conn = await asyncpg.connect(
-        user=url.username,
-        password=url.password,
-        host=url.host,
-        port=url.port,
-        database="postgres",
-    )
-    try:
-        await conn.execute(f"DROP DATABASE IF EXISTS {_REGRESSION_DB} WITH (FORCE)")
-        if create:
-            await conn.execute(f"CREATE DATABASE {_REGRESSION_DB}")
-    finally:
-        await conn.close()
-
-
 @pytest.fixture()
 def regression_db_url() -> Iterator[str]:
-    asyncio.run(_recreate_regression_db(create=True))
-    yield _base_url().set(database=_REGRESSION_DB).render_as_string(hide_password=False)
-    asyncio.run(_recreate_regression_db(create=False))
+    asyncio.run(create_database(_REGRESSION_DB))
+    yield (
+        server_url().set(database=_REGRESSION_DB).render_as_string(hide_password=False)
+    )
+    asyncio.run(drop_database(_REGRESSION_DB))
 
 
 def _write_fixture_project(root: Path) -> None:

@@ -130,7 +130,7 @@ deleted migrations and runs squawk on added ones. Its exclusions and rationale l
 [`.squawk.toml`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/.squawk.toml).
 A clean lint result is not approval of every operation.
 
-The migration suite recreates its dedicated `test_alembic_migrations` database.
+The migration suite creates and drops a dedicated database for each pytest run.
 It covers the chain, head, model/schema agreement, and every downgrade. Add
 representative data and runtime-role coverage for your change while it rolls
 out; remove revision-specific tests once production is past that revision.

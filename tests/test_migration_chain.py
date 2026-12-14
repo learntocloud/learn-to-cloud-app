@@ -12,9 +12,7 @@ See: https://github.com/learntocloud/learn-to-cloud-app/issues/439
 from __future__ import annotations
 
 import asyncio
-import os
 
-import asyncpg
 import pytest
 from pytest_alembic.config import Config as PytestAlembicConfig
 from pytest_alembic.tests import (
@@ -23,13 +21,18 @@ from pytest_alembic.tests import (
     test_up_down_consistency,
     test_upgrade,
 )
-from sqlalchemy import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from learn_to_cloud import migrations
+from tests.support.databases import (
+    create_database,
+    database_name,
+    drop_database,
+    server_url,
+)
 
-MIGRATION_DB = "test_alembic_migrations"
+MIGRATION_DB = database_name("migrations")
 
 pytestmark = pytest.mark.integration
 
@@ -40,37 +43,6 @@ __all__ = [
     "test_model_definitions_match_ddl",
     "test_up_down_consistency",
 ]
-
-
-def _base_url():
-    return make_url(
-        os.environ.get(
-            "DATABASE__URL",
-            "postgresql+asyncpg://postgres:postgres@127.0.0.1:55432/learntocloud",
-        )
-    )
-
-
-async def _recreate_migration_db(*, create: bool) -> None:
-    url = _base_url()
-    conn = await asyncpg.connect(
-        user=url.username,
-        password=url.password,
-        host=url.host,
-        port=url.port,
-        database="postgres",
-    )
-    try:
-        await conn.execute(
-            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
-            "WHERE datname = $1 AND pid <> pg_backend_pid()",
-            MIGRATION_DB,
-        )
-        await conn.execute(f"DROP DATABASE IF EXISTS {MIGRATION_DB}")
-        if create:
-            await conn.execute(f"CREATE DATABASE {MIGRATION_DB}")
-    finally:
-        await conn.close()
 
 
 # ------------------------------------------------------------------ #
@@ -94,10 +66,10 @@ def alembic_engine():
     NullPool keeps connections from leaking across the event loops that
     pytest-alembic and env.py each create with ``asyncio.run``.
     """
-    asyncio.run(_recreate_migration_db(create=True))
+    asyncio.run(create_database(MIGRATION_DB))
     engine = create_async_engine(
-        _base_url().set(database=MIGRATION_DB), poolclass=NullPool
+        server_url().set(database=MIGRATION_DB), poolclass=NullPool
     )
     yield engine
     asyncio.run(engine.dispose())
-    asyncio.run(_recreate_migration_db(create=False))
+    asyncio.run(drop_database(MIGRATION_DB))
