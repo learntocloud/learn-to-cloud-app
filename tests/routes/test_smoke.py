@@ -227,7 +227,7 @@ class TestPublicPageSmoke:
         assert response.status_code == 301
         assert response.headers["location"] == location
 
-    @pytest.mark.parametrize("path", ["/faq", "/privacy", "/terms"])
+    @pytest.mark.parametrize("path", ["/faq", "/privacy", "/terms", "/done"])
     async def test_public_page_renders(self, anon_client: AsyncClient, path: str):
         response = await anon_client.get(path)
         assert response.status_code == 200

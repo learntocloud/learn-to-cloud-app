@@ -878,6 +878,22 @@ def test_required_curriculum_completion_offers_optional_job_prep():
 
 
 @pytest.mark.unit
+def test_final_phase_completion_links_to_done_page():
+    phase = get_all_phases_from_yaml()[-1]
+
+    html = _render(
+        "partials/phase_complete_next.html",
+        phase=phase,
+        next_phase=None,
+        next_phase_start_url=None,
+    )
+
+    assert f"Phase {phase.order} complete." in html
+    assert 'href="/done"' in html
+    assert "/#curriculum" not in html
+
+
+@pytest.mark.unit
 def test_phase_verification_renders_paginated_safe_attempt_history():
     requirement = _requirement("journal-api", "Journal API")
     history_item = SimpleNamespace(
