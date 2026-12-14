@@ -71,13 +71,11 @@ You call the class like a function, and Python runs `__init__`. You do not
 pass `self`. Each instance keeps its own attributes, so tagging `tests` does
 not touch `docs`. You read and change attributes with a dot.
 
-## Properties, static methods, and class methods
+## Properties and static methods
 
-Three decorators change how a method behaves. Save this as `board.py`:
+Two decorators change how a method behaves. Save this as `board.py`:
 
 ```python
-from typing import Self
-
 from task import Task
 
 
@@ -98,37 +96,21 @@ class TaskBoard:
             raise RuntimeError("Call open() before using the board")
         return self._tasks
 
-    @property
-    def remaining(self) -> int:
-        return len([task for task in self.tasks if not task.done])
-
     @staticmethod
     def clean_title(text: str) -> str:
         return " ".join(text.split()).capitalize()
 
-    @classmethod
-    def from_titles(cls, name: str, titles: list[str]) -> Self:
-        board = cls(name)
-        board.open()
-        for title in titles:
-            board.tasks.append(Task(cls.clean_title(title)))
-        return board
 
-
-board = TaskBoard.from_titles("Week 1", ["  write   TESTS", "read the docs"])
-board.tasks[0].done = True
+board = TaskBoard("Week 1")
+board.open()
+board.tasks.append(Task(TaskBoard.clean_title("  write   TESTS")))
 print([task.title for task in board.tasks])
-print(board.remaining)
-print(TaskBoard.clean_title("  ship   it "))
 
-empty = TaskBoard("Week 2")
-print(empty.remaining)
+TaskBoard("Week 2").tasks
 ```
 
 ```output
-['Write tests', 'Read the docs']
-1
-Ship it
+['Write tests']
 Traceback (most recent call last):
   ...
 RuntimeError: Call open() before using the board
@@ -136,69 +118,59 @@ RuntimeError: Call open() before using the board
 
 | Decorator | First parameter | Use it for |
 | --- | --- | --- |
-| `@property` | `self` | A method you read like an attribute: `board.remaining`, with no `()`. |
+| `@property` | `self` | A method you read like an attribute: `board.tasks`, with no `()`. |
 | `@staticmethod` | none | A helper that belongs with the class but needs no object. |
-| `@classmethod` | `cls`, the class itself | Code that works on the class, such as another way to build an instance. |
+| `@classmethod` | `cls`, the class itself | Code that works on the class. You see it under Pydantic's `@field_validator`. |
 
 A leading underscore, as in `_tasks`, means "private: use it only inside this
 class". Python does not enforce it. The `tasks` property is the public way in.
-It checks that the board is ready and fails with a clear message if not. The
-Exceptions lesson covers `raise`.
+It fails with a clear message if the board is not open. The starter's
+`PostgresDB.pool` works the same way.
 
-`Self` in `-> Self` means "an instance of this class". `from_titles` calls
-`cls(name)` instead of `TaskBoard(name)`, so it also works for child classes.
+You also see `-> Self` in the starter. `Self` from `typing` means "an instance
+of this class".
 
-## Inheritance and super()
+## Inheritance
 
 A new class can build on an existing one. The new class is the **child**, and
 it gets every attribute and method of the **parent**. Save this as
-`recurring.py`:
+`urgent.py`:
 
 ```python
 from task import Task
 
 
-class RecurringTask(Task):
-    """A task that comes back every few days."""
-
-    def __init__(self, title: str, every_days: int, priority: str = "medium") -> None:
-        super().__init__(title, priority)
-        self.every_days = every_days
+class UrgentTask(Task):
+    """A task that must be done first."""
 
     def summary(self) -> str:
-        """Return the parent summary plus the schedule."""
-        return f"{super().summary()} every {self.every_days} days"
+        return f"URGENT {super().summary()}"
 
 
-review = RecurringTask("Review notes", 7)
-review.add_tag("habit")
-print(review.summary())
-print(review.tags)
-print(isinstance(review, Task))
+fix = UrgentTask("Fix prod", "high")
+fix.add_tag("oncall")
+print(fix.summary())
+print(isinstance(fix, Task))
 ```
 
 ```output
-[ ] Review notes (medium) every 7 days
-['habit']
+URGENT [ ] Fix prod (high)
 True
 ```
 
-The parent goes in parentheses after the class name. `super()` gives you the
-parent's version of a method. The child's `__init__` calls the parent's
-`__init__` first, so `title`, `tags`, and the rest get set up. Then it adds
-`every_days`.
-
-`add_tag` comes from the parent unchanged. `summary` is **overridden**: the
-child defines its own version and reuses the parent's through
-`super().summary()`. `isinstance` confirms a `RecurringTask` is also a `Task`.
+The parent goes in parentheses after the class name. `UrgentTask` gets
+`__init__` and `add_tag` from `Task` unchanged. It **overrides** `summary` with
+its own version, and `super().summary()` calls the parent's version.
+`isinstance` confirms an `UrgentTask` is also a `Task`.
 
 ## Classes you inherit from libraries
 
 Most classes in the starter inherit from a library class. In
 `class EntryCreate(BaseModel)`, `EntryCreate` is a child of Pydantic's
-`BaseModel`. Its attributes
-are declared with type hints, and `BaseModel` supplies `__init__` and the
-validation. The Request bodies lesson covers Pydantic models in depth.
+`BaseModel`. Its attributes are declared with type hints, and `BaseModel`
+supplies `__init__` and the validation. One model can also inherit from
+another to add fields. The Request bodies lesson covers Pydantic models in
+depth.
 
 ## Find this in the starter
 
@@ -208,9 +180,5 @@ validation. The Request bodies lesson covers Pydantic models in depth.
 - `api/config.py`: each `@field_validator` sits on a `@classmethod`, so its first parameter is `cls`.
 - `api/models/entry.py`: `class Entry(BaseModel)` and the other models inherit from `BaseModel`.
 
-Look back at `TaskBoard.tasks` and compare it with `PostgresDB.pool` in
-the starter: wrapping a private `_pool` attribute in a `@property` lets
-every caller read `self.pool` cleanly while failing fast with a clear
-`RuntimeError` if nobody opened it first. Next, use abstract base
-classes to define an interface that lets your service layer work with
-any store.
+Next, use abstract base classes to define an interface that lets your service
+layer work with any store.

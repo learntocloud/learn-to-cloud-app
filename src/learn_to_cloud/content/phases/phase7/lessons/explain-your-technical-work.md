@@ -1,12 +1,62 @@
 "Walk me through something you built." It sounds like the easiest
-question in the interview. Then you start talking, jump from the
-database to the pipeline to a bug you hit, and the interviewer is
-lost by the second minute.
+question in the interview. Then you jump from the database to the
+pipeline to a bug you hit, and the interviewer is lost by the second
+minute. Or you say you used Terraform, and they ask, "What happens
+if two people run `terraform apply` at the same time?"
 
-Technical interviews for cloud roles often ask you to explain a
-system out loud, sometimes on a whiteboard. Some ask you to
+Interviewers ask one level deeper to see whether you understand a
+tool or only followed the steps. Some ask you to draw a system or
 troubleshoot one live. You built these systems already. This lesson
-is about explaining them in an order someone else can follow.
+puts them into words in an order someone else can follow.
+
+## Write a note for each tool
+
+Open the output from `count_skills.py`. Pick the skills that showed
+up in at least half of your listings, plus anything in your
+`favorites/` listings that the script missed. Create
+`~/job-search/tech-notes.md` and answer the same four questions for
+each tool:
+
+```markdown
+## Terraform
+
+- What it is: (one sentence, no jargon you cannot explain)
+- Why teams use it: (the problem it solves)
+- Where I used it: (phase, project, and what I built with it)
+- One level deeper: (a question an interviewer could ask next, and my answer)
+```
+
+The first two lines show you understand the tool. The third line
+proves you have touched it. The fourth line is where interviews are
+won.
+
+For Terraform, a good "one level deeper" question is the
+`terraform apply` one above. The Terraform state lesson in Phase 5
+answers it: a remote backend with locking stops two runs from
+writing the same state at once. For Docker, it might be the difference between an
+image and a container. For Kubernetes, it might be what a readiness
+probe does during a rollout. Go back to the lessons where you used
+each tool. Your notes and commit history are your study guide.
+
+## Be honest about gaps
+
+Some listings will name tools you have not used. Do not bluff. An
+experienced interviewer can tell within two follow-up questions, and
+a caught bluff costs you more than an honest gap.
+
+Instead, connect the gap to something you know:
+
+```text
+I haven't used Ansible in production. In Phase 4, I configured a VM
+by hand with a systemd service and Caddy, and I used Terraform to
+provision infrastructure, so I understand the problem it solves. In a
+lab, I'd write a playbook that repeats that VM setup.
+```
+
+That answer is honest, shows related experience, and shows how you
+learn. Add a short gap answer like this to `tech-notes.md` for any
+tool you have not used yet. Then go close the gap if it shows up on
+most of your listings.
 
 ## Draw your Phase 4 deployment from memory
 
@@ -24,7 +74,8 @@ API deployment you built in Phase 4. Include:
 Now explain it out loud by following one request from the user's
 browser to the database and back. Following a request gives you a
 natural order. It also shows the interviewer you understand how the
-pieces connect, not just which pieces exist.
+pieces connect, not just which pieces exist. Use the same order for
+the 5-minute version of your project story.
 
 Then check your drawing against your Terraform code, your CLI
 history, and your notes. Your cloud resources are gone after Phase 6,
@@ -33,9 +84,9 @@ something an interviewer could ask about.
 
 ## Prepare for the follow-up questions
 
-Interviewers ask "why" after almost every box you draw. For each part
-of your diagram, write one sentence in `~/job-search/tech-notes.md`
-answering questions like these:
+Interviewers ask "why" after almost every box you draw. Answer
+these out loud. Add any you cannot answer as a "one level deeper"
+line in `tech-notes.md`:
 
 - Why is the database on a private subnet?
 - What would you change to handle ten times the traffic?
@@ -118,11 +169,40 @@ Practice this one with a friend. Have them pick a layer in secret and
 answer "it works" or "it fails" to each check you describe. See how
 quickly you can find the broken layer.
 
-Explaining your work is easier when people already know who you are.
-Next, you will write a short introduction you can use in interviews
-and at events.
+## Practice without help
+
+Close your notes. Pick a random tool and explain it out loud:
+
+```bash
+grep '^## ' ~/job-search/tech-notes.md | sort -R | head -n 1
+```
+
+```output
+## Kubernetes
+```
+
+Talk through all four questions without looking. If you stall, that
+is the line to study. Run the command again for the next tool.
+
+Practice without autocomplete and without AI. In a live interview,
+you will usually have neither.
+
+> [!IMPORTANT]
+> AI policies differ by company and by round. Some companies ban AI
+> during interviews and disqualify candidates who use it. Others
+> provide an AI tool in specific rounds. Many encourage AI for
+> preparation. If a company has not told you a round allows AI,
+> assume it does not, and ask your recruiter before the interview.
+
+Using AI to prepare is a good idea. Ask it to quiz you on a tool
+from your list, or to ask you a follow-up question about your answer.
+Just make sure the words you say in the interview are your own.
+
+Now you can explain your work. Next, you will take it somewhere
+people will ask about it.
 
 ## Go deeper
 
 - [What happens when you type a URL into your browser?](https://github.com/alex/what-happens-when)
-- [Getting a Gig: Selling Them](https://github.com/cassidoo/getting-a-gig/blob/main/README.md#selling-them)
+- [Getting a Gig: Your Skills](https://github.com/cassidoo/getting-a-gig/blob/main/README.md#your-skills)
+- [Anthropic's guidance on candidates' AI usage](https://www.anthropic.com/candidate-ai-guidance)

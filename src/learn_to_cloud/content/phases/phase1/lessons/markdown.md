@@ -83,7 +83,7 @@ cd demo
 The language name turns on syntax highlighting. Use `bash` for shell
 commands, `python` for Python, and `yaml` for YAML.
 
-## Add tables and alerts
+## Add tables
 
 Use a table when you are comparing things. Do not use one just to make text
 look organized.
@@ -98,23 +98,6 @@ look organized.
 Pipes separate the columns. The row of dashes separates the header from the
 data. The columns do not have to line up, but aligned columns are easier to
 read as plain text.
-
-GitHub alerts call out important information:
-
-```markdown
-> [!NOTE]
-> Useful information that the reader should notice.
-
-> [!WARNING]
-> Information that can prevent a problem.
-```
-
-GitHub also supports `[!TIP]`, `[!IMPORTANT]`, and `[!CAUTION]`. Use them
-sparingly. If everything is a warning, nothing is.
-
-> [!NOTE]
-> Alerts are a GitHub feature. Other viewers, including the default VS Code
-> preview, may show them as plain blockquotes.
 
 ## Practice
 

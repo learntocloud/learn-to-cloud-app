@@ -60,14 +60,6 @@ apps send mail on 587 through an email service.
 These are defaults, not laws. Anyone can run SSH on port 2222. The port only
 tells you what is *likely* there.
 
-## Why low ports need root
-
-On Linux, only `root` can listen on a port below 1024. The idea is old. A
-client could trust that a service on a low port was started by the admin,
-not by some random user. Today it is mostly a nuisance, but it is still the
-default. It is why web servers start as root and then drop privileges, and
-why dev servers use 8000 or 8080.
-
 ## Try it
 
 Your system keeps a list of well-known ports in `/etc/services`. Search it:
@@ -80,36 +72,7 @@ grep -w 6379 /etc/services
 You see lines like `ssh 22/tcp` and `postgresql 5432/tcp`. Tools like `ss`
 use this file to turn numbers into names.
 
-Now run a real listener. In a practice directory, start a small web server:
+On Linux, only `root` can listen on a port below 1024 by default. That is why
+dev servers use ports like 8000 or 8080.
 
-```bash
-mkdir -p ~/ports-practice
-cd ~/ports-practice
-python3 -m http.server 8000
-```
-
-It prints `Serving HTTP on 0.0.0.0 port 8000`. Leave it running. In a second
-terminal, ask for the headers:
-
-```bash
-curl -I localhost:8000
-ss -tln
-```
-
-`curl -I` returns `HTTP/1.0 200 OK` and a `Server: SimpleHTTP` line. `ss -tln`
-lists listening TCP sockets, and you will find `0.0.0.0:8000`. On macOS, use
-`lsof -iTCP -sTCP:LISTEN` instead of `ss`.
-
-Stop the server with `Ctrl+C`. Then try port 80 as a normal user:
-
-```bash
-python3 -m http.server 80
-```
-
-On Linux it fails with `PermissionError: [Errno 13] Permission denied`. That
-is the low port rule. Recent macOS versions allow it, so you may not see the
-error there. Clean up with `cd ~` and `rm -r ~/ports-practice`.
-
-Now that you can recognize the common ports (22, 53, 80, 443, 3306,
-3389, 5432, 6379, 8080) and explain how clients pick ephemeral ports,
-look at how firewalls filter traffic to and from those ports.
+Next, look at how firewalls filter traffic to and from these ports.

@@ -43,12 +43,17 @@ GET /parcels/{number}                     5,000 ms
 Where would you look first? A faster database query could save
 at most 12 milliseconds on this request.
 
-## Find the event
+## Connect the signals
 
-In Phase 3, you used a **log** to record an event. A trace ID lets
-you find the events for one request among thousands of others.
-Look for a message from the shipping client with the same trace ID.
-Did it have to retry?
+In Phase 3, you wrote **logs** with Python's `logging` module. Each
+log records one event. A busy API writes thousands of them a minute.
+A **trace ID** ties the logs for one request to its trace. Take the
+trace ID from the slow request. Look for a message from the shipping
+client with the same ID. Did it have to retry?
+
+Each signal answers a different question. The metric tells you how
+many people waited. The trace shows where the time went. The log
+tells you what happened inside that slow operation.
 
 Metrics, traces, and logs are **telemetry**. Monitoring tells you
 when a measurement crosses a threshold you set. Observability lets

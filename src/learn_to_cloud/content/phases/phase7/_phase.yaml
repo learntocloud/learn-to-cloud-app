@@ -22,42 +22,30 @@ lessons:
   title: Find your own work
   file: lessons/find-your-own-work.md
   slug: find-your-own-work
-- action: Reflect
-  title: Write your uniqueness statement
-  file: lessons/write-your-uniqueness-statement.md
-  slug: write-your-uniqueness-statement
 - action: Practice
   title: Research target roles
   file: lessons/research-target-roles.md
   slug: research-target-roles
 - action: Practice
+  title: Write your uniqueness statement and introduction
+  file: lessons/write-your-uniqueness-statement.md
+  slug: write-your-uniqueness-statement
+- action: Practice
   title: Tailor your resume
   file: lessons/tailor-your-resume.md
   slug: tailor-your-resume
 - action: Practice
-  title: Prepare your stories
+  title: Prepare your stories and project story
   file: lessons/prepare-your-stories.md
   slug: prepare-your-stories
-- action: Practice
-  title: Talk about the tech
-  file: lessons/talk-about-the-tech.md
-  slug: talk-about-the-tech
 - action: Practice
   title: Explain your technical work
   file: lessons/explain-your-technical-work.md
   slug: explain-your-technical-work
 - action: Practice
-  title: Write your introduction
-  file: lessons/write-your-introduction.md
-  slug: write-your-introduction
-- action: Practice
   title: Attend a tech event
   file: lessons/attend-a-tech-event.md
   slug: attend-a-tech-event
-- action: Practice
-  title: Tell your project story
-  file: lessons/tell-your-project-story.md
-  slug: tell-your-project-story
 - action: Practice
   title: Set up a job search routine (optional)
   file: lessons/job-search-routine.md

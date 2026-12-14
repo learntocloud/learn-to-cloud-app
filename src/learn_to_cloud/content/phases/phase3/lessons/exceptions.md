@@ -232,12 +232,8 @@ Your program keeps going in a broken state, and you never see why.
 
 - `api/services/llm_service.py`: `class InvalidAnalysisResponseError(ValueError)` is a custom exception with only a docstring.
 - `api/services/llm_service.py`: the `try`/`finally` in `analyze_journal_entry` closes the client the function created, even when the request fails.
-- `api/routers/journal_router.py`: `analyze_entry` catches `APITimeoutError` and `RateLimitError` before their parent `OpenAIError`, and `except Exception` comes last.
-- `api/routers/journal_router.py`: each `except` clause inside `analyze_entry` translates a provider error with `raise HTTPException(...) from e`, so the log keeps the original cause.
+- `api/routers/journal_router.py`: `analyze_entry` catches `APITimeoutError` and `RateLimitError` before their parent `OpenAIError`, and `except Exception` comes last. Each clause ends with `raise HTTPException(...) from e`.
 - `api/repositories/postgres_repository.py`: the `pool` property raises `RuntimeError` with a message that says how to fix the problem.
 
-Keep those three habits when you handle errors: read tracebacks from the
-bottom up, put specific subclasses like `InvalidTaskError` above parent
-classes like `ValueError`, and use `raise ... from` with `finally`
-cleanup so you never lose the real cause or leak an open client. Next,
-organize these growing files into Python packages and modules.
+The Handling errors lesson turns these exceptions into HTTP status codes.
+Next, organize these growing files into Python packages and modules.

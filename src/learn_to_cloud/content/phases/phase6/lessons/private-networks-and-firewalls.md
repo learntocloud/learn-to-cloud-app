@@ -1,104 +1,87 @@
-In Phase 4, you placed PostgreSQL in a private subnet. Did a
-temporary public IP or an open firewall rule stay behind while you
-were debugging?
+In Phase 4, you put PostgreSQL in a private subnet and proved your
+laptop could not reach it. Since then, you added Kubernetes, a
+Gateway, and a delivery pipeline. Did a temporary public IP or an
+open firewall rule stay behind while you were debugging?
 
-Never trust a firewall rule you have not tested from both sides. A
+Never trust a firewall rule you have not tested recently. A
 database exposed on port `5432` to `0.0.0.0/0` gets scanned by
-automated bots within minutes of going live.
+automated bots within minutes. In this lesson, you check your
+network the way an attacker would, then confirm the result in
+network flow logs.
 
-## What private isolation requires
+## Probe from the outside
 
-Good network isolation uses two layers so a single mistake does
-not expose your data:
+Run these checks against your current deployment:
 
-1. **No public address.** The database lives in a private subnet
-   (or behind a private endpoint) with no public IP attached.
-2. **Narrow inbound rules.** The database firewall accepts TCP
-   port `5432` only from the API subnet's CIDR range (or the API's
-   security group), not from the entire internet or every subnet in
-   your virtual network.
-3. **Encrypted connections in transit.** Even inside a private
-   network, require TLS (`sslmode=require` in PostgreSQL) so
-   credentials and query results are not sent in plaintext between
-   hosts.
+1. **Public address.** Confirm the database VM or managed
+   PostgreSQL instance has public access disabled and no public IP
+   attached.
+2. **Firewall rules.** Confirm inbound port `5432` allows only your
+   API subnet CIDR (or API security group or private endpoint). Look
+   for any `0.0.0.0/0` or `*` source.
+3. **Outside test.** From your laptop, try to connect to port
+   `5432`. It must time out or fail to resolve.
+4. **Inside test.** From your API VM or Kubernetes Pod, connect to
+   the database. It must succeed, with `sslmode=require`.
 
-## Practice two-sided isolation with Docker
+If the outside test connects, look for a leftover `0.0.0.0/0` rule
+or a managed database "allow public access" toggle that was turned
+on during setup.
 
-You can practice the exact same mental model locally before
-checking your cloud account. Docker's `--internal` flag creates a
-network with no route to the outside world.
+## See the blocked traffic in flow logs
 
-Create the private network and start a small TCP listener on port
-`5432` with no published host ports:
+A failed connection from your laptop proves the rule works today.
+It does not tell you who else tried. Application logs cannot help,
+because a packet that the firewall drops never reaches your app.
+**Network flow logs** record that traffic.
 
-```bash
-docker network create --internal lab-private
-docker run -d --name lab-db --network lab-private python:3.14-slim \
-  python -c "import socket; s=socket.socket(); s.bind(('0.0.0.0', 5432)); s.listen(); c, _ = s.accept(); c.sendall(b'db-ready\n'); c.close()"
-```
+| Provider | Flow log service |
+| --- | --- |
+| AWS | VPC Flow Logs |
+| Azure | Virtual Network (VNet) Flow Logs |
+| Google Cloud | VPC Flow Logs |
 
-First, check that nothing is published to your host:
+On Azure, use VNet Flow Logs. Microsoft blocked new Network
+Security Group (NSG) flow logs in June 2025 and retires them in
+September 2027.
 
-```bash
-docker port lab-db
-```
+Each record holds the source and destination IP and port, the
+protocol, the action (`ACCEPT` or `REJECT`/denied), and packet and
+byte counts. Flow logs are metadata only. They do not store HTTP
+paths, SQL queries, or TLS payloads.
 
-Empty output means no port on your machine forwards to `lab-db`.
+1. Turn on flow logs for the subnet or VNet that holds your
+   database.
+2. Run your outside test again.
+3. Wait a few minutes, then filter the flow logs by your database
+   IP and port `5432`.
 
-Second, try to connect from outside the private network (using
-Docker's default bridge network):
+You should find the following:
 
-```bash
-docker run --rm python:3.14-slim \
-  python -c "import socket; socket.create_connection(('lab-db', 5432), timeout=3)"
-```
+- **Your probe denied, or no record at all.** With a private
+  address and no public IP, the probe may never reach the network.
+- **`ACCEPT` records only from your API subnet.** An `ACCEPT` from
+  any other source means a rule is too wide.
+- **No large outbound byte counts to unfamiliar public IPs.** That
+  pattern can mean a compromised container is sending data out.
 
-That connection fails. The outside container cannot even resolve
-or reach `lab-db`.
+If your API times out on the database, check for `REJECT` records
+from the API subnet. That points to a firewall rule problem, not a
+database bug.
 
-Third, connect from a container attached to `lab-private`:
+> [!NOTE]
+> Flow logs add storage and ingestion charges that grow with
+> traffic. In a lab account, enable them only on the subnet you
+> investigate, set a short retention period, and turn them off when
+> you clean up.
 
-```bash
-docker run --rm --network lab-private python:3.14-slim \
-  python -c "import socket; s=socket.create_connection(('lab-db', 5432), timeout=3); print(s.recv(64).decode().strip())"
-```
-
-```output
-db-ready
-```
-
-Clean up the practice container and network:
-
-```bash
-docker rm -f lab-db
-docker network rm lab-private
-```
-
-## Run the same check in your cloud account
-
-When you harden your Journal API later in this phase, verify all
-four items in your cloud provider:
-
-- **Public IP:** Confirm the database VM or managed PostgreSQL
-  instance has public access disabled and no public IP attached.
-- **Firewall rules:** Confirm inbound port `5432` allows only your
-  API subnet CIDR (or API security group / private endpoint).
-- **Outside test:** Attempt a connection to port `5432` from your
-  local machine. It must time out or fail to resolve.
-- **Inside test:** Connect from your API VM or Kubernetes Pod. It
-  must succeed.
-
-If your outside test connects, check for a leftover `0.0.0.0/0`
-rule or a managed database "allow public access" toggle that was
-turned on during initial setup.
-
-Your database is off the public internet, and your API enforces
-HTTPS. What about hostile HTTP traffic aimed directly at your
-public API endpoint? We will look at Web Application Firewalls and
-DDoS protection next.
+Your database is off the public internet, and you can prove it.
+Next, we will look at hostile HTTP traffic aimed at your public API
+endpoint.
 
 ## Go deeper
 
 - [AWS VPC Security Best Practices](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-best-practices.html)
 - [Azure Network Security Best Practices](https://learn.microsoft.com/azure/security/fundamentals/network-best-practices)
 - [GCP Networking Security Best Practices](https://docs.cloud.google.com/docs/security/infrastructure/design#network-security)
+- Flow logs: [AWS VPC Flow Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html), [Azure VNet Flow Logs](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview?tabs=Americas), [GCP VPC Flow Logs](https://docs.cloud.google.com/vpc/docs/flow-logs)

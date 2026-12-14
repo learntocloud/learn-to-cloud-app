@@ -2,8 +2,8 @@ You now have local notes in VS Code, and soon you will have scripts,
 infrastructure files, and application code. Without version control, one
 bad edit can erase working code with no way back. Git records every
 change so you can see what changed, when, and why. You will install Git,
-configure your identity, work on a branch, and push your commits to
-GitHub.
+configure your identity, work on a branch, push to GitHub, and update your
+public profile README with the pull-edit-commit-push loop.
 
 ## Install Git
 
@@ -177,6 +177,40 @@ The goal is now on `main`. If Git reports a merge conflict, it has stopped
 before completing the merge. Read `git status`, resolve the marked lines in
 the file, stage the resolved file, and run `git commit`.
 
+## Authenticate with GitHub
+
+GitHub does not accept your account password for Git over HTTPS. Git needs a
+token instead. Let a credential helper create and store one for you. Pick one
+option.
+
+**Option 1: GitHub CLI (recommended).** Install `gh` with the
+[official instructions](https://github.com/cli/cli#installation) for your
+system. Then run:
+
+```bash
+gh auth login
+```
+
+Choose **GitHub.com**, then **HTTPS**. Answer **Yes** when it asks to
+authenticate Git with your GitHub credentials. Choose **Login with a web
+browser**, copy the one-time code, and paste it into the page that opens.
+Then check:
+
+```bash
+gh auth status
+```
+
+You should see that you are logged in to `github.com` with your username.
+
+**Option 2: Git Credential Manager.** Install it with the
+[official instructions](https://github.com/git-ecosystem/git-credential-manager#install).
+They cover how WSL can use the Windows install. The first time you push, Git
+opens a browser so you can sign in.
+
+> [!WARNING]
+> Never paste a token into a file, a commit, or a chat. Let `gh` or the
+> credential manager store it for you.
+
 ## Share the repository
 
 Create a new, empty repository on GitHub. Do not initialize it with a README,
@@ -192,20 +226,72 @@ git push -u origin main
 ```
 
 `origin` is a local name for the remote repository. The first push sets the
-upstream branch, so later commits can be sent with `git push`. Authenticate
-when Git prompts you, using your configured GitHub authentication method.
-Refresh the GitHub repository page and check that `notes.txt` and your commits
-appear.
+upstream branch, so later commits can be sent with `git push`. If the push
+asks for a username and password, authentication is not set up yet. Go back
+to the previous section. Refresh the GitHub repository page and check that
+`notes.txt` and your commits appear.
 
 > [!WARNING]
 > Do not put passwords, tokens, or other secrets in this repository. Git
 > history can retain committed content even after you remove it from a file.
 
-Before moving on, verify three things: `git config --list --show-origin`
-shows your name, email, `main`, and editor; `cat notes.txt` on `main`
-includes the merged goal; and GitHub shows the same file and commits. If
-your GitHub profile does not link the commits to your account, check the
+## Clone, pull, edit, and push
+
+Most of the time, the repository already exists on GitHub. Practice that loop
+on a live public repository: your GitHub profile README. Its repository has
+the same name as your username. Replace `YOUR-USERNAME` in both places:
+
+```bash
+mkdir -p ~/projects
+cd ~/projects
+git clone https://github.com/YOUR-USERNAME/YOUR-USERNAME.git
+cd YOUR-USERNAME
+git pull
+code .
+```
+
+`git clone` downloads the repository and its full history. It also sets
+`origin` and the upstream branch, so you do not need `git remote add` or
+`-u`. `git pull` gets changes from GitHub that you do not have yet. Right
+after a clone, it reports `Already up to date`. Run it anyway at the start of
+every session. You will edit files on github.com, on another computer, or with
+teammates, and a pull first prevents conflicts later.
+
+In VS Code, replace the content of `README.md` with a short bio in Markdown:
+
+- A heading with your name
+- Two or three sentences about what you are learning and why
+- A list of links to your social or professional profiles
+
+Save the file. Then review, commit, and push:
+
+```bash
+git status
+git diff
+git add README.md
+git commit -m "Update profile README with bio and links"
+git push
+```
+
+Read the diff before every commit. That is where you catch typos and files
+you did not mean to change. If the push is rejected because GitHub has
+commits you do not have, run `git pull`, resolve any conflict, and push
+again.
+
+## Check your work
+
+Before moving on, verify these things:
+
+- `git config --list --show-origin` shows your name, email, `main`, and
+  editor.
+- In `~/git-practice`, `cat notes.txt` on `main` includes the merged goal,
+  and GitHub shows the same file and commits.
+- `https://github.com/YOUR-USERNAME` shows your new bio and links.
+- `git status` in your profile repository reports that `main` is up to date
+  with `origin/main` and the working tree is clean.
+
+If your GitHub profile does not link the commits to your account, check the
 email in `git log -1` against your verified emails on GitHub.
 
-Next, you will use this same workflow on a live public repository: your
-GitHub profile README.
+Use the pull-edit-commit-push loop for every repository in this curriculum.
+Next, you will sign in to your cloud provider from the terminal.

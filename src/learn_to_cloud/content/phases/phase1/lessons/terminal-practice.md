@@ -29,30 +29,20 @@ depends on your operating system.
 ## Know where you are
 
 Most terminal mistakes come from one thing: running a command in the wrong
-place. When I connect to a new machine, I run the same three commands first:
+place. When I connect to a new machine, I run these commands first:
 
 ```bash
 whoami
 hostname
 pwd
-```
-
-`whoami` prints your user name. `hostname` prints the machine's name. `pwd`
-prints your working directory, the directory you are in right now. A new
-terminal starts in your home directory, such as `/home/yourname` or
-`/Users/yourname`.
-
-Now look around:
-
-```bash
-ls
-ls -l
 ls -la
 ```
 
-`ls` lists what is in the directory. `-l` adds permissions, owner, size, and
-date. `-a` shows everything, including hidden entries. A name that starts with
-a dot, such as `.bashrc`, is hidden, and plain `ls` skips it.
+`whoami` prints your user name. `hostname` prints the machine's name. `pwd`
+prints your working directory. A new terminal starts in your home directory,
+such as `/home/yourname` or `/Users/yourname`. `ls` lists the directory. `-l`
+adds permissions, owner, size, and date. `-a` also shows hidden entries, whose
+names start with a dot, such as `.bashrc`.
 
 > [!TIP]
 > Make `ls -la` a habit. Configuration lives in hidden files, and so do
@@ -61,12 +51,10 @@ a dot, such as `.bashrc`, is hidden, and plain `ls` skips it.
 ## Move around the filesystem
 
 Linux has one directory tree. It starts at the root, `/`. There are no drive
-letters. You do not need to memorize every directory, but these come up all
-the time on Linux servers:
+letters. These directories come up all the time on Linux servers:
 
 | Path | What it contains |
 | --- | --- |
-| `/` | The top of the tree. Every path starts here. |
 | `/home` | One home directory for each normal user. |
 | `/etc` | System-wide configuration files. |
 | `/var/log` | Logs from the system and services. |
@@ -75,74 +63,46 @@ the time on Linux servers:
 | `/opt` | Optional software from other vendors. |
 | `/proc` | Live data about processes and the kernel. |
 
-Use `cd` to move:
+Use `cd` to move, and `pwd` to check where you landed:
 
 ```bash
-cd /etc
-pwd
-cd ..
-pwd
-cd -
-cd ~
+cd /etc     # Go to an absolute path
+cd ..       # Go up one level, to the parent directory
+cd -        # Go back to the previous directory
+cd ~        # Go to your home directory (plain cd does the same)
 pwd
 ```
 
-| Command | Where it takes you |
-| --- | --- |
-| `cd ..` | Up one level, to the parent directory |
-| `cd -` | Back to the previous directory |
-| `cd ~` | Your home directory |
-
-Plain `cd` with nothing after it also takes you home.
-
 A path that starts with `/`, such as `/var/log`, is absolute. It works from
-anywhere. Any other path is relative to where you are. `cd log` only works if
-`log` is inside your working directory. When a command says "No such file or
-directory", check `pwd` first. That is the cause more often than not.
+anywhere. Any other path is relative to your working directory. When a command
+says "No such file or directory", check `pwd` first.
 
-## Create and read files
+## Work with files
 
-Make a throwaway directory for practice:
+Make a throwaway directory, then create, copy, move, and remove files in it:
 
 ```bash
 mkdir -p ~/terminal-practice/notes/day1
 cd ~/terminal-practice
-ls -R
-```
-
-`-p` creates every missing parent and does not complain if the directory
-exists. `ls -R` lists the whole tree.
-
-```bash
 touch empty.txt
 echo "Hello from the terminal" > hello.txt
 cat hello.txt
-```
-
-`touch` creates an empty file. `echo` prints text, and `>` sends it into a
-file instead of the screen. Be careful here: `>` replaces whatever was in the
-file. Use `>>` when you want to add to the end. `cat` prints the file back, so
-you should see `Hello from the terminal`.
-
-## Copy, move, and remove
-
-```bash
 cp hello.txt notes/hello-copy.txt
 mv empty.txt notes/day1/
 mv hello.txt greeting.txt
-ls -R
-```
-
-`cp` copies. `mv` moves, and it is also how you rename: move the file to a new
-name in the same directory.
-
-```bash
 rm greeting.txt
 rm -r notes/day1
 ls -R
 ```
 
-`rm` deletes a file. `rm -r` deletes a directory and everything inside it.
+- `mkdir -p` creates every missing parent and does not fail if the directory
+  exists.
+- `touch` creates an empty file.
+- `>` sends output into a file and replaces its content. `>>` adds to the end.
+- `cat` prints a file.
+- `cp` copies. `mv` moves, and it also renames.
+- `rm` deletes a file. `rm -r` deletes a directory and everything inside it.
+- `ls -R` lists the whole tree.
 
 > [!WARNING]
 > There is no recycle bin. `rm` deletes immediately. Run `pwd` and `ls`
@@ -158,36 +118,21 @@ search, still inside `~/terminal-practice`:
 echo "flag{practice}" > notes/.secret.txt
 echo "hello" > notes/readme.txt
 head -c 200000 /dev/zero > big.bin
-```
-
-Now search:
-
-```bash
 find . -name "*.txt"
-find . -type f
 find . -type f -size +100k
 find . -type f -mtime -1
-```
-
-The first command finds names that end in `.txt`, and it finds the hidden one
-too. Quote the pattern so the shell does not expand it first. `-type f`
-matches regular files, and `-type d` matches directories. `-size +100k`
-matches files over 100 KiB. `-mtime -1` matches files changed in the last
-24 hours. In the CTF, these filters turn "the flag is somewhere" into one
-short list.
-
-Now search the whole system:
-
-```bash
 find / -name "*.conf" -type f 2>/dev/null | head
 ```
 
-You cannot read many system directories, so `find` prints an error for each
-one. `2>/dev/null` throws those errors away. `head` keeps the first ten
-results.
+`-name` matches names, including hidden ones. Quote the pattern so the shell
+does not expand it first. `-type f` matches regular files, and `-type d`
+matches directories. `-size +100k` matches files over 100 KiB. `-mtime -1`
+matches files changed in the last 24 hours. In the CTF, these filters turn
+"the flag is somewhere" into one short list.
 
-You may also see `locate`. It searches a prebuilt index, so it is fast. It is
-often not installed, and the index can be stale. I reach for `find`.
+The last command searches the whole system. You cannot read many system
+directories, so `2>/dev/null` throws away the permission errors. `head` keeps
+the first ten results.
 
 ## Work faster and get help
 

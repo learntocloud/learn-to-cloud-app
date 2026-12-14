@@ -267,132 +267,40 @@ async test fails with `async def functions are not natively supported`.
 
 ## Keep tests away from real services
 
-Tests must never send real messages, charge real accounts, or delete real
-data. pytest has tools to swap those parts out for one test at a time. Save
-this as `tasks/notify.py`:
+Tests must never send real requests, charge real accounts, or delete real
+data. pytest's built-in `monkeypatch` fixture swaps a part out for one test
+and puts it back afterward. It has one method for each kind of target:
+
+| Method | Replaces | Starter example |
+| --- | --- | --- |
+| `setenv(name, value)` | An environment variable | Fake `OPENAI_API_KEY` and `DATABASE_URL` values for offline tests |
+| `setattr(module, "name", value)` | A function or other attribute | The real AI client factory |
+| `setitem(dictionary, key, value)` | One dictionary entry | The app's database dependency |
+
+Here are the last two, shortened from the starter's tests:
 
 ```python
-import os
+# tests/test_llm_service.py: use a client that talks to a fake transport.
+monkeypatch.setattr(llm_service, "_default_client", lambda: client)
 
-PREFIXES: dict[str, str] = {"high": "URGENT: "}
-
-
-def send(message: str) -> None:
-    """Post a message to the team chat service."""
-    raise RuntimeError("No chat service configured")
-
-
-def announce(title: str, priority: str = "medium") -> str:
-    """Tell the team a task is done and return the message."""
-    channel = os.environ.get("TASKS_CHANNEL", "general")
-    message = f"#{channel} {PREFIXES.get(priority, '')}{title} is done"
-    send(message)
-    return message
+# tests/conftest.py: send API requests to the test database.
+monkeypatch.setitem(app.dependency_overrides, get_database, override_database)
 ```
 
-`send` stands in for a real network call. In `tests/conftest.py`, change the
-first import to `from collections.abc import Callable, Generator` and add
-`from tasks import notify`. Then add these fixtures at the end of the file:
+The first line means `analyze_journal_entry` never builds a real OpenAI
+client. The second line means every route gets the test database instead of
+the one the app would open. Later lessons practice both: Dependency injection
+covers `dependency_overrides`, and Handle API failures builds a fake
+transport.
 
-```python
-@pytest.fixture(scope="session")
-def channel_name() -> str:
-    """Built once and shared by every test in the run."""
-    return "test-channel"
-
-
-@pytest.fixture(autouse=True)
-def offline_chat(request, monkeypatch, channel_name: str) -> None:
-    """Keep tests marked offline away from the real chat service."""
-    if "offline" not in request.keywords:
-        return
-    monkeypatch.setenv("TASKS_CHANNEL", channel_name)
-    monkeypatch.setattr(notify, "send", lambda message: None)
-
-
-@pytest.fixture
-def make_task(store: MemoryTaskStore) -> Callable[..., Task]:
-    """Return a function that adds a task to the store."""
-    made: list[Task] = []
-
-    def create(title: str, priority: str = "medium") -> Task:
-        task = Task(title, priority)
-        made.append(task)
-        store.add(f"made{len(made)}", task)
-        return task
-
-    return create
-```
+The starter's fixtures use three more pytest tools:
 
 | Tool | What it does |
 | --- | --- |
 | `scope="session"` | Builds the fixture once for the whole run instead of once per test. Use it for slow, read-only setup. |
 | `autouse=True` | Runs the fixture for every test, even tests that do not name it. |
-| `request` | A built-in fixture that describes the current test. `request.keywords` holds its markers. |
-| `monkeypatch` | A built-in fixture that replaces things for one test and puts them back afterward. |
-| A fixture that returns a function | A **factory**. Each test calls it as many times as it needs, with its own arguments. |
-
-`monkeypatch` has one method for each kind of target:
-
-- `setenv(name, value)` sets an environment variable.
-- `setattr(module, "name", value)` replaces a function or other attribute.
-- `setitem(dictionary, key, value)` replaces one dictionary entry.
-
-Add the marker to `pytest.ini`, so pytest knows the name:
-
-```text
-[pytest]
-testpaths = tests
-asyncio_mode = auto
-asyncio_default_fixture_loop_scope = function
-markers =
-    offline: never contact the real chat service
-```
-
-Save this as `tests/test_notify.py`:
-
-```python
-import pytest
-
-from tasks import notify
-from tasks.store import MemoryTaskStore
-
-pytestmark = pytest.mark.offline
-
-
-def test_announce_uses_test_channel(make_task):
-    task = make_task("Ship it")
-    assert notify.announce(task.title) == "#test-channel Ship it is done"
-
-
-def test_factory_adds_to_store(make_task, store: MemoryTaskStore):
-    first = make_task("Write tests")
-    second = make_task("Fix bug", "high")
-    assert store.get("made1") is first
-    assert store.get("made2") is second
-
-
-def test_custom_prefix(make_task, monkeypatch):
-    monkeypatch.setitem(notify.PREFIXES, "high", "!! ")
-    task = make_task("Fix prod", "high")
-    assert (
-        notify.announce(task.title, task.priority)
-        == "#test-channel !! Fix prod is done"
-    )
-
-
-def test_prefix_is_back_after_the_test():
-    assert notify.PREFIXES["high"] == "URGENT: "
-```
-
-`pytestmark` at the top of a module marks every test in the file. The
-autouse fixture sees the `offline` marker, so each test gets the test channel
-and a `send` that does nothing. A test without the marker that calls
-`announce` fails with `RuntimeError: No chat service configured`. It never
-reaches a real service by accident.
-
-Run `uv run pytest`. All 16 tests pass. The last test proves that
-`monkeypatch` restored `PREFIXES` after `test_custom_prefix`.
+| A fixture that returns a function | A **factory**. Each test calls it as many times as it needs, with its own arguments. The starter's `provider_client` works this way. |
+| Markers | `pytestmark = pytest.mark.no_db` marks every test in a file. An `autouse` fixture checks `"no_db" in request.keywords` and gives those tests fake settings. Declare each marker under `markers =` in `pytest.ini`. |
 
 ## Find this in the starter
 
@@ -402,8 +310,4 @@ Run `uv run pytest`. All 16 tests pass. The last test proves that
 - `tests/conftest.py`: `test_db` asks for `cleanup_database`, which empties the test database, yields, and empties it again.
 - `pytest.ini`: `asyncio_mode = auto` and the `no_db` and `exercise` markers.
 
-With all 16 tests passing in `tasks-app`, you have every testing pattern
-the Journal Starter uses: reading assertion diffs, cleaning up after
-`yield` in fixtures, running async tests automatically, and isolating
-offline tests with markers and `monkeypatch`. Next, put Python on the
-network by building your first FastAPI endpoints.
+Next, put Python on the network by building your first FastAPI endpoints.

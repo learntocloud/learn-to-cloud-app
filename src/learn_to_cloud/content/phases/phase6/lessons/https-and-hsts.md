@@ -1,53 +1,36 @@
-In Phase 5, you put your API behind an Ingress with a TLS
+In Phase 5, you put your API behind a Gateway with a TLS
 certificate. Try opening `http://yourdomain/version` instead of
 `https://yourdomain/version`. Does your server still answer over
 plaintext HTTP?
 
-Even if your proxy redirects `http://` to `https://`, that first
-plaintext request still crosses the network unencrypted. Someone on
-the same Wi-Fi network can intercept it before the redirect ever
-reaches the client.
+Even with a redirect, that first plaintext request crosses the
+network unencrypted. Someone on the same Wi-Fi network can
+intercept it before the redirect reaches the client.
 
 ## Lock traffic to HTTPS with HSTS
 
-To close that gap, you need two controls working together:
+You need two controls working together:
 
-1. **Refuse or redirect plaintext HTTP.** Either close port `80` in
-   your firewall so plain HTTP fails to connect, or return a `301`
-   or `308` redirect to `https://` at your reverse proxy or Ingress.
-   Never serve API responses over `http://`.
-2. **Send `Strict-Transport-Security` (HSTS).** This HTTP response
-   header tells browsers to remember that your domain is HTTPS-only
-   for a set number of seconds (for example `max-age=31536000`, one
-   year). Future visits switch to `https://` before a single packet
-   leaves the browser.
+1. **Refuse or redirect plaintext HTTP.** Either close port `80` so
+   plain HTTP fails to connect, or return a `301` or `308` redirect
+   to `https://` at your reverse proxy or Gateway. Never serve API
+   responses over `http://`.
+2. **Send `Strict-Transport-Security` (HSTS).** This response header
+   tells browsers that your domain is HTTPS-only for a set number of
+   seconds (for example `max-age=31536000`, one year). Future visits
+   switch to `https://` before a single packet leaves the browser.
 
-Browsers ignore `Strict-Transport-Security` on plain HTTP responses,
-so send it only on HTTPS responses.
+Browsers ignore HSTS on plain HTTP responses, so send it only on
+HTTPS responses.
 
 ## Add HSTS to your practice API
 
-Update `~/secure-lab/main.py` to add HSTS middleware and a
-`/version` route:
+In `~/secure-lab/main.py`, replace the `from fastapi import FastAPI`
+line with the import below. Add the middleware and `/version` route
+after `app = FastAPI(lifespan=lifespan)`:
 
 ```python
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI, Request, Response
-
-from secrets_loader import load_secret
-
-settings: dict[str, str] = {}
-
-
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    settings["api_key"] = load_secret("API_KEY")
-    yield
-    settings.clear()
-
-
-app = FastAPI(lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -61,22 +44,16 @@ async def add_hsts_header(request: Request, call_next) -> Response:
     return response
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok", "api_key_loaded": bool(settings.get("api_key"))}
-
-
 @app.get("/version")
 def version():
     return {"commit": "local-dev"}
 ```
 
-Why check `x-forwarded-proto` as well as `request.url.scheme`?
-Behind a cloud load balancer or Kubernetes Ingress, TLS usually
-terminates at the proxy. The proxy forwards plain HTTP to Uvicorn
-and attaches `X-Forwarded-Proto: https`. Without checking that
-header (or configuring your proxy itself to set HSTS), the header
-never appears in production.
+Why check `x-forwarded-proto`? Behind a cloud load balancer or
+Kubernetes Gateway, TLS terminates at the proxy. The proxy forwards
+plain HTTP to Uvicorn and adds `X-Forwarded-Proto: https`. If you do
+not check that header (or set HSTS at the proxy), the header never
+appears in production.
 
 ## Test HTTPS and HSTS locally
 
@@ -114,9 +91,8 @@ strict-transport-security: max-age=31536000
 {"commit":"local-dev"}
 ```
 
-Use `-i` (`GET` with headers) rather than `-I` (`HEAD`). FastAPI
-routes defined with `@app.get` return `405 Method Not Allowed` for
-`HEAD` requests.
+Use `-i`, not `-I`. FastAPI `@app.get` routes return
+`405 Method Not Allowed` for `HEAD` requests.
 
 Now test what happens when a client tries plain HTTP on a closed
 port (`8080`):
@@ -139,9 +115,8 @@ refuse plain HTTP to any subdomain until `max-age` expires.
 Stop Uvicorn and remove `key.pem` and `cert.pem` so they never get
 committed to Git.
 
-Encrypting traffic to your API protects the public edge. Next, we
-will verify that your database cannot be reached from the public
-internet at all.
+Next, we will verify that your database cannot be reached from the
+public internet at all.
 
 ## Go deeper
 

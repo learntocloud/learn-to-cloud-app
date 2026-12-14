@@ -1,58 +1,49 @@
 Do not pick a model from a marketing table. Test it against your real Journal
-API prompt, measure how fast and accurate it is, and see what happens when a
-safety control blocks a request.
+API prompt, and see what happens when a safety control blocks a request.
 
-## Part 1: Compare two models on your Journal API workload
+## Part 1: Test a model on your Journal API workload
 
-Pick **at least two models** (for example, two models in Microsoft Foundry,
-Amazon Bedrock, or Vertex AI, or your Phase 3 model versus a cloud-hosted
-model).
-
-Run the same three test journal entries through both models using your Journal
-API analysis prompt:
+Pick one model in Microsoft Foundry, Amazon Bedrock, or Vertex AI. Run three
+test journal entries through it with your Journal API analysis prompt:
 
 1. A clearly **positive** entry (shipped a feature, solved a tough bug).
 2. A clearly **negative** entry (blocked all day, broke staging).
 3. A **mixed / neutral** entry (routine review, steady progress, small worry).
 
-Record your results in a small comparison table:
+Record the results:
 
 | Model | Structured JSON valid? | Avg latency (s) | Input / Output cost per 1M tokens | Quota (RPM / TPM) | Notes on quality |
 | --- | --- | --- | --- | --- | --- |
-| Model A | Yes / No | | | | |
-| Model B | Yes / No | | | | |
+| Your model | Yes / No | | | | |
+
+If the results are weak, add a second model as a new row and compare.
 
 ## Part 2: Configure and test a safety control
 
-In your cloud AI platform (or provider dashboard), configure a content filter
-or guardrail for the Journal API:
+Configure one content filter or guardrail on your provider:
 
 - **Azure (Microsoft Foundry):** Open **Guardrails + controls** on your
   deployment, attach a content filter, and note the severity threshold.
-- **AWS (Amazon Bedrock):** Create a **Bedrock Guardrail** with a content
-  filter or a denied topic (for example, deny requests asking for medical or
-  financial advice), then pass its `guardrailIdentifier` and `guardrailVersion`
-  on a test request.
-- **Google Cloud (Vertex AI):** Configure **safety settings** (block thresholds
-  for harm categories) on your test request in Vertex AI Studio or the SDK.
+- **AWS (Amazon Bedrock):** Create a **Bedrock Guardrail** with a denied topic
+  (for example, financial advice). Pass its `guardrailIdentifier` and
+  `guardrailVersion` on a test request.
+- **Google Cloud (Vertex AI):** Set **safety settings** (block thresholds for
+  harm categories) on a test request in Vertex AI Studio or the SDK.
 
-Test two requests:
+Send two requests:
 
-1. **Allowed request:** a normal journal entry. Confirm you receive the normal
-   structured analysis.
-2. **Blocked request:** a prompt designed to trigger your denied topic or
-   filter (use a benign denied topic like "give me stock investment advice" if
-   you configured a topic guardrail).
+1. **Allowed:** a normal journal entry returns the normal structured analysis.
+2. **Blocked:** a prompt that triggers your filter or denied topic (for
+   example, "give me stock investment advice").
 
-Record **how the blocked response surfaces to your application**: the HTTP
-status code, error code or finish reason (`content_filter`, `GUARDRAIL_INTERVENED`,
+Record how the block reaches your application: the HTTP status code, the
+error code or finish reason (`content_filter`, `GUARDRAIL_INTERVENED`,
 `SAFETY`), and what your FastAPI error handler returns.
 
 ## Part 3: Write down your production AI configuration
 
-Choose the model you will use for the Phase 4 capstone and write down its
-configuration (you will include this in your Journal Starter README at the end
-of the phase):
+Write down the configuration of your capstone model. You will add it to your
+Journal Starter README at the end of the phase:
 
 - **Provider and model name**
 - **Endpoint type** (pay-as-you-go / on-demand, not provisioned)
@@ -66,8 +57,7 @@ of the phase):
 > endpoint ready for the capstone. If you created any provisioned deployment or
 > custom test resource with hourly billing, delete it now.
 
-Keep your two-model comparison table, blocked-request evidence, and
-production AI configuration notes for your Journal Starter README. One
-piece remains before you deploy the capstone: keeping the FastAPI
-process running after you log out and serving it over public HTTPS with
-a trusted certificate. That is next.
+Keep your results table, blocked-request evidence, and production AI
+configuration notes for your Journal Starter README. Next, keep the FastAPI
+process running after you log out and serve it over public HTTPS with a
+trusted certificate.

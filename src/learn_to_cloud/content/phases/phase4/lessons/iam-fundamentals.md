@@ -34,26 +34,21 @@ guardrails possible.
 ## Least privilege in practice
 
 Least privilege means giving an identity only the actions it needs, on only the
-resources it needs, for only as long as it needs them.
+resources it needs, for only as long as it needs them:
 
-What that looks like in real work:
-
-- **Do not use the root or global admin account for daily work.** Lock it
-  behind MFA and keep it for account-level emergencies.
+- **Keep the root or global admin account for emergencies.** Lock it behind
+  MFA and do not use it for daily work.
 - **Turn on MFA for every human login.** A leaked password without MFA is an
   instant account takeover.
-- **Prefer short-lived credentials.** SSO / Identity Center tokens expire after
-  a few hours. Long-lived access keys sit on laptops until someone commits one
-  to GitHub.
+- **Prefer short-lived credentials.** Use SSO or Identity Center sign-ins, not
+  long-lived access keys on your laptop.
 - **Scope permissions tightly.** Grant read access to one storage bucket or one
   resource group, not to the entire account or subscription.
 
 > [!NOTE]
-> In my experience, most people start by giving themselves or their app
-> `Owner`, `AdministratorAccess`, or `Contributor` "just to get it working,"
-> and never tighten it later. Start tight from the beginning. A permission
-> error tells you the exact action you are missing, which is much safer than
-> finding out in a breach that your app had admin rights.
+> Do not grant `Owner`, `AdministratorAccess`, or `Contributor` "just to get it
+> working." Start tight. A permission error names the exact action you are
+> missing.
 
 ## Further reading
 
@@ -61,9 +56,7 @@ What that looks like in real work:
 - [Getting Started with AWS IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
 - [Google Cloud IAM Overview](https://docs.cloud.google.com/iam/docs/overview)
 
-Before moving on, map the four rows of the IAM table to your chosen
-cloud (principal, permission set, scope, and binding) and keep the rule
-of thumb clear: default deny blocks everything until allowed, and an
-explicit deny always overrides an allow. Those rules cover human logins;
-next, see how a running VM authenticates to cloud services without
+Before moving on, map the four rows of the IAM table to your chosen cloud:
+principal, permission set, scope, and binding. Those rules cover human
+logins. Next, see how a running VM authenticates to cloud services without
 static keys on disk.

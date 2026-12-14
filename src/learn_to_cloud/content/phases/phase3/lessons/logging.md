@@ -223,7 +223,7 @@ uv run pytest -q test_store.py
 `record.getMessage()` fills the `%` arguments in. `caplog.text` holds all
 captured output, so the last line fails if the title ever leaks.
 
-## Log where a failure happened, not what it said
+## Log the failure type, not its message
 
 `logger.exception("...")` logs at `ERROR` and appends the full traceback. That
 includes the exception message, and the message often holds the bad input.
@@ -231,31 +231,20 @@ Save this as `failure.py`. It compares that call with a safer one:
 
 ```python
 import logging
-import traceback
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)-8s %(name)s | %(message)s")
 logger = logging.getLogger("tasks.importer")
 
 
-def parse_priority(raw: str) -> int:
-    return int(raw)
-
-
 def import_task(task_id: int, raw_priority: str) -> None:
     try:
-        parse_priority(raw_priority)
+        int(raw_priority)
     except ValueError as error:
         logger.exception("Unsafe: import failed for task %d", task_id)
-
-        frames = traceback.extract_tb(error.__traceback__)
-        locations = " -> ".join(
-            f"{frame.filename}:{frame.lineno} in {frame.name}" for frame in frames
-        )
         logger.error(
-            "Import failed for task %d (error_type=%s, locations=%s)",
+            "Import failed for task %d (error_type=%s)",
             task_id,
             type(error).__name__,
-            locations,
         )
 
 
@@ -269,42 +258,30 @@ uv run python failure.py
 ```output
 ERROR    tasks.importer | Unsafe: import failed for task 4
 Traceback (most recent call last):
-  File "/home/you/tasks-di/failure.py", line 14, in import_task
-    parse_priority(raw_priority)
-    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/home/you/tasks-di/failure.py", line 9, in parse_priority
-    return int(raw)
+  File "/home/you/tasks-di/failure.py", line 9, in import_task
+    int(raw_priority)
+    ~~~^^^^^^^^^^^^^^
 ValueError: invalid literal for int() with base 10: 'call Dr. Lee at 555-0100'
-ERROR    tasks.importer | Import failed for task 4 (error_type=ValueError, locations=/home/you/tasks-di/failure.py:14 in import_task -> /home/you/tasks-di/failure.py:9 in parse_priority)
+ERROR    tasks.importer | Import failed for task 4 (error_type=ValueError)
 ```
 
-Your paths will show your own home folder. The first record leaks a name and
-a phone number through the `ValueError` message. An error from an outside service can do the same with its response
-text.
+The first record leaks a name and a phone number through the `ValueError`
+message. An error from an outside service can do the same with its response
+text. The second record keeps safe context: the task ID and the exception
+type from `type(error).__name__`. Reproduce the bug locally to see the rest.
 
-The second record keeps only what you need to find the bug:
-
-- `error.__traceback__` is the traceback object Python attached to the
-  exception when it was raised.
-- `traceback.extract_tb(...)` turns it into a list of frames, outermost call
-  first.
-- Each frame has `filename`, `lineno`, and `name` (the function name). It also
-  has `line`, the source text, which I leave out on purpose. Source lines can
-  hold literal values too.
-- `type(error).__name__` gives the class name, `ValueError`, without its
-  message.
-
-You still know the kind of error and the exact line. Reproduce it locally to
-see the rest.
+The starter's `_log_analysis_failure` also logs code locations. It reads them
+with `traceback.extract_tb(error.__traceback__)` and keeps only each frame's
+file name, line number, and function name. It leaves out the message and the
+source lines, because both can hold literal values.
 
 ## Find this in the starter
 
 - `api/services/entry_service.py`: `logger = logging.getLogger(__name__)` at
   the top, `DEBUG` before each database call, and `INFO` only after a write
   succeeds, such as `"Entry %s created"`.
-- `api/routers/journal_router.py`, `_log_analysis_failure`: the same
-  `traceback.extract_tb(error.__traceback__)` pattern as `failure.py`. It logs
-  the exception type, request ID, and code locations at `ERROR`, but not the
+- `api/routers/journal_router.py`, `_log_analysis_failure`: logs the
+  exception type, request ID, and code locations at `ERROR`, but not the
   exception text.
 - `api/logging_config.py`, `configure_logging`: the function you complete in
   Task 3. Its docstring names the `basicConfig` behavior from the warning above.
@@ -313,8 +290,5 @@ see the rest.
 - `tests/test_logging.py`: uses `caplog` to check exact messages and to assert
   that journal text never appears in the output.
 
-Compare the two records in `failure.py` one more time: `logger.exception`
-dumped the phone number into the log, while the `extract_tb` record kept
-the error type and exact stack locations without touching the message.
-With the FastAPI side covered, the next lessons set up PostgreSQL in a
-dev container and teach you to query it from SQL and Python.
+Next, set up PostgreSQL in a dev container and learn to query it from SQL and
+Python.

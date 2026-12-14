@@ -40,13 +40,9 @@ lessons:
   file: lessons/markdown.md
   slug: communicate-using-markdown
 - action: Practice
-  title: Install and practice Git
+  title: Install Git and practice the Git workflow
   file: lessons/git-fundamentals.md
   slug: practice-git-fundamentals
-- action: Practice
-  title: Practice Git workflow
-  file: lessons/git-workflow.md
-  slug: practice-git-workflow
 - action: Practice
   title: Install and sign in to your cloud CLI
   file: lessons/cloud-cli-auth.md

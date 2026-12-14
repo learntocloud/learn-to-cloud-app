@@ -91,49 +91,9 @@ packages into `.venv`, never into the system Python.
 `uv run` always uses the project's Python and the packages in `.venv`. You
 never need to activate the environment by hand.
 
-## Try the REPL
-
-The REPL is an interactive Python prompt. REPL means read, evaluate, print,
-loop. Use it to test one line of code:
-
-```bash
-uv run python
-```
-
-```python
->>> 2 + 3
-5
->>> "tasks".upper()
-'TASKS'
->>> exit()
-```
-
-The REPL prints the value of each expression for you. A script prints
-nothing unless you call `print()`.
-
-## Write and run a script
-
-Create `hello.py` in the project folder with `nano hello.py` or your editor:
-
-```python
-import sys
-
-print("Hello from my first Python script.")
-print(f"Running on Python {sys.version_info.major}.{sys.version_info.minor}")
-```
-
-```bash
-uv run hello.py
-```
-
-```output
-Hello from my first Python script.
-Running on Python 3.14
-```
-
-`import sys` loads a module from the standard library. `sys.version_info`
-holds the version of the Python that runs your script. If you see `3.14`,
-`uv` used the right one.
+For a quick test of one line, open the REPL, Python's interactive prompt,
+with `uv run python`. It prints the value of each expression for you. Type
+`exit()` to leave.
 
 ## Add packages
 
@@ -204,7 +164,7 @@ Open the Command Palette with `Ctrl+Shift+P`. Run **Python: Select
 Interpreter**. Pick the entry that points to `./.venv/bin/python`. VS Code
 often selects it for you when it finds `.venv`.
 
-Open `hello.py`. Select the **Run Python File** button in the top-right
+Open `main.py`. Select the **Run Python File** button in the top-right
 corner of the editor. The output shows in the terminal panel.
 
 > [!WARNING]
@@ -227,7 +187,7 @@ On macOS, use `Cmd` instead of `Ctrl` for these shortcuts.
   `extensions`, the Python extension you just installed.
 
 Before you move on, check your setup in a fresh terminal: `uv --version`
-works, `uv run hello.py` prints `Running on Python 3.14`, `pyproject.toml`
+works, `uv run python --version` prints `Python 3.14`, `pyproject.toml`
 lists `httpx` and a `dev` group with `pytest`, `uv.lock` sits next to it,
 and VS Code points at `./.venv/bin/python`. Next, you will use this
 `python-practice` project to work with variables, strings, and numbers.

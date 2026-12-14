@@ -248,29 +248,13 @@ print(stored)
 A plain `model_dump()` would overwrite `title` and `content` with `None`.
 `exclude_unset=True` keeps only what the client sent.
 
-## How the starter's EntryUpdate works
-
-`EntryUpdate` in `api/models/entry.py` solves the same problem as `NotePatch`,
-with one more rule. A client may leave a field out, but may not send `null`.
-Three supplied pieces work together:
-
-- `Field(default_factory=lambda: None)` gives an omitted field the value
-  `None`, so leaving it out is allowed. Pydantic does not validate defaults, so
-  that `None` never reaches the type check or the validator. A plain `= None`
-  works the same at runtime, but it writes `"default": null` into the `/docs`
-  schema. That tells clients `null` is fine. Pydantic does not call a factory
-  when it builds the schema, so no default appears.
-- The `mode="before"` validator, `reject_null`, handles an explicit
-  `"work": null`. Sent input is always validated, so the validator sees the raw
-  `None` and raises `ValueError`. The client gets a `422`. Any other value
-  passes through to the `EntryText` checks.
-- `json_schema_input_type=EntryText` changes only the documented input type.
-  The field type is `EntryText | None`, so `/docs` would show "string or null."
-  With this argument, `/docs` shows a plain string. It changes nothing at
-  runtime. `EntryText` and the validator still do all the checking.
-
-Omitted fields are never set, so `model_dump(exclude_unset=True)` leaves them
-out, as it did for `NotePatch`.
+> [!NOTE]
+> The starter's `EntryUpdate` adds one rule: a client may leave a field out,
+> but may not send `null`. Its fields use `Field(default_factory=lambda: None)`,
+> and the `reject_null` validator raises `ValueError` for an explicit `null`.
+> `json_schema_input_type=EntryText` only changes what `/docs` shows. This
+> plumbing is supplied. You use it the same way as `NotePatch`, with
+> `model_dump(exclude_unset=True)`.
 
 If you go straight to the next lesson, leave the `--reload` server running.
 Otherwise, stop it with `Ctrl+C`.
@@ -290,12 +274,8 @@ Otherwise, stop it with `Ctrl+C`.
 - `api/routers/journal_router.py`: the `update_entry` TODO asks for
   `model_dump(exclude_unset=True)`, and now you know why.
 
-Verify all four behaviors against your running server: a valid `POST /notes`
-returns `201` with stripped title, lowercased tag, and no `owner_email`;
-a blank title returns `422` at `["body","title"]`; and `"priority": "5"`
-fails with `int_type`. Right now, though, requesting a missing note ID
-like `GET /notes/999` still crashes with an unhandled `KeyError` and a
-`500`. Next, fix that by turning missing records and failures into clean
-HTTP error responses.
+Right now, `GET /notes/999` still crashes with an unhandled `KeyError` and a
+`500`. Next, turn missing records and failures into clean HTTP error
+responses.
 
 For more detail, see the Pydantic guide to [models](https://pydantic.dev/docs/validation/latest/concepts/models/).

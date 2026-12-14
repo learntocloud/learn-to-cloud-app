@@ -1,10 +1,7 @@
-Think back to the first time you opened the Journal Starter in VS Code.
-You opened the Dev Container and Python was already there. So was `uv`.
-You could get right to work on the API.
-
-That was a decision someone made for you. Now you get to make a similar
-decision for the person who has to run your app. What do they actually
-need?
+In Phase 3, you ran PostgreSQL in a container. You pulled the
+`postgres:18` image, published a port, and kept the data in a named
+volume. Someone else built that image. Now we build one for our own
+app. What does the person who runs it actually need?
 
 ## What goes into an image?
 
@@ -13,12 +10,11 @@ app, Uvicorn needs to import the Python code. That gives us a pretty
 short list: Python, the packages the app uses, the code itself, and
 the command to start Uvicorn.
 
-We can put all of that in a Docker **image**. Git and the test suite
-were useful while we wrote the app. Uvicorn has no use for either.
+That is what goes in the **image**. Git and the test suite were useful
+while we wrote the app. Uvicorn has no use for either.
 
-A **container** is an instance of an image. Start two containers from
-one image and you get two separate processes. Each gets its own writable
-layer on top of the same read-only image.
+Each container started from that image gets its own writable layer on
+top of the same read-only image.
 
 ```text
 Container A                     Container B
@@ -32,8 +28,9 @@ Writable files for A            Writable files for B
 
 What happens if A writes an entry to a file? B cannot see it. Stop A
 and start it again, and the file is still there. Remove A and that
-writable layer goes away. This is one reason your Journal API stores
-entries in PostgreSQL outside the API container.
+writable layer goes away. That is why you gave PostgreSQL a volume in
+Phase 3. It is also why the Journal API stores entries in PostgreSQL
+outside the API container.
 
 ## How is this different from a VM?
 
@@ -45,25 +42,19 @@ You still need to pay attention to the processor. An image you build on
 an Arm laptop might not run on an x86 cloud VM. Docker calls those two
 platforms `linux/arm64` and `linux/amd64`.
 
-## See the difference
+## Check the base image
 
-Start Docker. Open a terminal on your computer, outside the Dev Container.
-On Windows, use Ubuntu on WSL with Docker Desktop integration enabled.
+Our Dockerfile will start from `python:3.14-slim`. Open a terminal on
+your computer, outside the Dev Container. On Windows, use Ubuntu on WSL.
 
 ```bash
 docker run --rm python:3.14-slim python --version
-docker image ls python
-docker ps -a --filter ancestor=python:3.14-slim
+docker image inspect python:3.14-slim --format '{{.Os}}/{{.Architecture}}'
 ```
 
-Docker downloads the image if you do not have it. Python prints its
-version and exits. `--rm` removes that container. The image stays on
-your computer. Run the first command again. Docker can reuse the image.
-
-There is a reason we ran `python --version` instead of a web server.
-Python had one thing to do. It printed the version and exited. Docker
-did exactly what we asked it to do, even though `docker ps` has
-nothing to show us now.
+Python prints its version and exits. `--rm` removes the container, but
+the image stays cached for the next lesson. The second command shows
+the platform Docker pulled for your machine.
 
 ## Go deeper
 

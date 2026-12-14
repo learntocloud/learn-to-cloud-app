@@ -1,14 +1,9 @@
-A `.env` file is convenient on your laptop. You edit one file,
-restart Uvicorn, and keep moving.
+In Phase 3, you kept secrets in a `.env` file outside Git. That
+works on a laptop. On a production server or in a container, a
+plain file has no audit trail, no version history, and no easy way
+to rotate across multiple Pods.
 
-Now picture that same `.env` file on a production VM or inside a
-container image. One missing line in `.gitignore` or `.dockerignore`
-puts your database password in Git history or a registry layer.
-Even if you keep it out of Git, a plain file on a server has no
-audit trail, no version history, and no easy way to rotate across
-multiple Pods.
-
-## What a secrets manager gives you
+## What a managed secret store gives you
 
 Every major cloud provides a managed vault for runtime secrets.
 
@@ -18,15 +13,22 @@ Every major cloud provides a managed vault for runtime secrets.
 | AWS | AWS Secrets Manager | IAM role + `boto3` SDK or CSI driver |
 | Google Cloud | Secret Manager | Service account + `google-cloud-secret-manager` SDK or CSI driver |
 
-A secrets manager encrypts values at rest, controls access with
-IAM, logs every read, and supports secret versions so you can
-rotate a password without editing files on a server.
+A secret store encrypts values at rest, controls access with IAM,
+logs every read, and keeps secret versions. Your app reads secrets
+with its workload identity, so no credential sits in the app's
+configuration.
 
-## Keep secrets out of code and logs
+## Read a secret from a mounted file
 
-Before you touch a cloud vault, build a small practice app so you
-can test how your code handles secrets. Keep this separate from
-your Journal Starter fork.
+The Kubernetes Secrets Store CSI driver mounts vault secrets as
+in-memory files in the Pod. Your app reads a file path instead of
+a plain environment variable. Anyone who can run `docker inspect`
+or read a process environment dump can see environment variables.
+A mounted file is harder to leak.
+
+Build a small practice app to test this pattern. Keep it separate
+from your Journal Starter fork. Later lessons in this phase reuse
+`~/secure-lab`.
 
 ```bash
 mkdir -p ~/secure-lab
@@ -88,29 +90,11 @@ def health():
     return {"status": "ok", "api_key_loaded": bool(settings.get("api_key"))}
 ```
 
-Notice two choices here. First, the app fails during startup if a
-required secret is missing, rather than crashing later on the first
-user request. Second, `/health` reports only a boolean. Never print
-or return a secret value in a health check, exception message, or
-log line.
+`/health` reports only a boolean. Never return a secret value in a
+health check, exception message, or log line.
 
-## Test both the failure and the mounted file
-
-Run the loader without setting `API_KEY`:
-
-```bash
-uv run python -c "from secrets_loader import load_secret; load_secret('API_KEY')"
-```
-
-```output
-RuntimeError: Missing required secret: API_KEY
-```
-
-The error names the missing setting so you can fix the deployment,
-without dumping the rest of your environment.
-
-Now create a local secret file outside your code and lock its file
-permissions to your user account:
+Create a local secret file and lock its permissions to your user
+account:
 
 ```bash
 mkdir -p /tmp/secure-lab-secrets
@@ -118,8 +102,7 @@ printf 'demo-secret-value\n' > /tmp/secure-lab-secrets/api_key
 chmod 600 /tmp/secure-lab-secrets/api_key
 ```
 
-Start the API using the file path instead of putting the secret
-value directly into an environment variable:
+Start the API with the file path, not the secret value:
 
 ```bash
 API_KEY_FILE=/tmp/secure-lab-secrets/api_key uv run uvicorn main:app --host 127.0.0.1 --port 8000
@@ -135,27 +118,34 @@ curl -s http://127.0.0.1:8000/health
 {"status":"ok","api_key_loaded":true}
 ```
 
-Why bother with a mounted file when `API_KEY=...` is shorter? On a
-host running containers, anyone who can run `docker inspect` or
-read process environment dumps can see plain environment variables.
-Kubernetes CSI drivers and cloud secret agents mount vault secrets
-as in-memory files for this reason, and your `load_secret` helper
-works with both patterns.
-
 Stop Uvicorn with `Ctrl+C` and delete `/tmp/secure-lab-secrets`
 when you finish.
 
-## What changes in production
+## Rotate without a redeploy
 
-When you deploy to the cloud, your app should fetch secrets from
-your provider's secrets manager at startup (or read them from a
-vault-backed mounted file) using its workload identity. Once that
-works, delete the `.env` file from the server. Leaving an old
-`.env` file behind is a common way retired credentials stay
-exposed.
+A secret store keeps versions. To rotate a password, add a new
+version, let the app pick it up, then disable the old version.
 
-Next, we will create a dedicated workload identity in your cloud
-account and prove it can read one secret and nothing else.
+1. Add the new value as a new secret version.
+2. Restart the Pods so the app reads the new value at startup.
+3. Confirm the app works with the new value.
+4. Disable or delete the old version.
+
+Rotate on a schedule, not only after an incident. A rotation you
+practiced is much faster during a real leak.
+
+## When a secret leaks
+
+If a secret reaches Git, a log, or a screenshot, treat it as
+compromised. Deleting the commit does not help. Rotate it first,
+then clean up. A later lesson in this phase turns that response
+into a runbook.
+
+Once production reads secrets from the vault, delete any `.env`
+file from the server. An old `.env` file is a common way retired
+credentials stay exposed.
+
+Next, we will make sure your API refuses plaintext HTTP.
 
 ## Go deeper
 

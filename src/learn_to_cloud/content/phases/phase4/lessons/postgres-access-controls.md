@@ -1,16 +1,6 @@
-A private subnet is your first wall, not your only wall. If someone compromises
-another VM inside the same network, or if a firewall rule is ever misconfigured,
-PostgreSQL's own access controls are what stop an easy takeover. That idea,
-stacking independent protections, is **defense in depth**.
-
-## The four layers protecting PostgreSQL
-
-```text
-1. Network layer     Private subnet / private endpoint + firewall (5432 from app tier only)
-2. Transport layer   TLS encryption in transit (sslmode=require)
-3. Host auth layer   pg_hba.conf (who can connect, from where, with what auth method)
-4. Database layer    Dedicated least-privilege app role (not the postgres superuser)
-```
+The private subnet keeps PostgreSQL off the internet. PostgreSQL's own
+controls decide who can log in once traffic arrives: a least-privilege role,
+host-based authentication, and required TLS.
 
 ## Never run your app as the superuser
 
@@ -59,21 +49,24 @@ Three things to notice in those two lines:
 - **`scram-sha-256`** is PostgreSQL's modern password authentication method.
   Never use `trust` (no password) or legacy `md5` on a network-reachable server.
 
-> [!NOTE]
-> Managed PostgreSQL services manage `pg_hba.conf` for you, and enforce TLS
-> (`require_secure_transport` / `rds.force_ssl`) through server parameters.
-> Check that TLS enforcement is turned on and include `?sslmode=require` in
-> your `DATABASE_URL` (or pass SSL in `asyncpg`).
+## Require TLS on managed PostgreSQL
+
+Managed services manage `pg_hba.conf` for you. You enforce TLS with a server
+setting instead:
+
+- **Azure:** `require_secure_transport` server parameter
+- **AWS:** `rds.force_ssl` parameter
+- **Google Cloud:** the instance's SSL mode (`--require-ssl` in the deploy lesson)
+
+Check that enforcement is on. Then add `?sslmode=require` to your
+`DATABASE_URL` (or pass SSL in `asyncpg`).
 
 ## Further reading
 
 - [PostgreSQL `pg_hba.conf` documentation](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html)
-- [Azure Private Endpoint overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)
-- [Amazon RDS VPC access control](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html)
-- [Cloud SQL Private IP](https://docs.cloud.google.com/sql/docs/postgres/private-ip)
+- [PostgreSQL roles and privileges](https://www.postgresql.org/docs/current/user-manag.html)
 
-Keep all four layers together when you build your database in the next
-lesson: private network firewall, TLS in transit (`hostssl` and
-`sslmode=require`), top-down `pg_hba.conf` rules, and the dedicated
-`journal_app` role instead of the `postgres` superuser. Next, provision
-and validate your private PostgreSQL tier.
+Carry these controls into the next lesson: the dedicated `journal_app` role
+instead of the `postgres` superuser, top-down `pg_hba.conf` rules, and TLS
+required on every connection (`hostssl` and `sslmode=require`). Next,
+provision and validate your private PostgreSQL tier.

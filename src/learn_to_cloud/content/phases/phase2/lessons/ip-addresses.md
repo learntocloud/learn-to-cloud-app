@@ -57,10 +57,31 @@ A few other addresses are special:
   and Google Cloud all serve VM metadata at this address. A VM can ask it for
   its own details without ever leaving the host.
 
-> [!NOTE]
-> IPv6 addresses are 128 bits, written in hex like `2001:db8::1`. IPv6 exists
-> because IPv4 ran out of addresses. Clouds support it, but most cloud
-> networks you build will still start with IPv4. Focus on IPv4 for now.
+## IPv6 in brief
+
+IPv6 exists because IPv4 ran out of addresses. An IPv6 address is 128 bits,
+written as eight groups of four hex digits, separated by colons:
+
+```text
+2001:0db8:0000:0000:0000:0000:0000:0001
+2001:db8::1
+```
+
+Both lines are the same address. You can drop leading zeros in each group.
+You can also replace one run of all-zero groups with `::`. Use `::` only once
+per address, or the length becomes ambiguous.
+
+A few patterns to recognize:
+
+- **`/64`** is the standard size for one IPv6 subnet. The first 64 bits name
+  the network. The last 64 bits name the host. Clouds hand out `/64` subnets.
+- **`fe80::`** starts a link-local address. Every IPv6 interface has one. It
+  only works on the local link, like `169.254.x.x` in IPv4.
+- **`::1`** is loopback, the IPv6 `127.0.0.1`.
+
+A dual-stack machine has both an IPv4 and an IPv6 address. A dual-stack name
+has both an `A` and an `AAAA` DNS record. Most cloud networks you build still
+start with IPv4, so this phase focuses on it.
 
 ## See your own addresses
 
@@ -71,6 +92,16 @@ ip -4 addr
 `ip -4 addr` lists every network interface and its IPv4 address. Look for two
 entries. `lo` has `127.0.0.1`. Your main interface, often `eth0` or `wlan0`,
 has something like `inet 172.20.157.25/20`. On macOS, use `ifconfig` instead.
+
+Now check IPv6:
+
+```bash
+ip -6 addr
+```
+
+`lo` has `::1`. Your main interface probably has an `inet6 fe80::...` line
+with `scope link`. If you also see an `inet6` line with `scope global`, your
+machine is dual-stack and can reach the internet over IPv6.
 
 Now ask a server on the internet which address it sees:
 
@@ -87,9 +118,8 @@ the NAT lesson.
 Check which range your private address falls in. On WSL, you will usually see
 a `172.` address. On a home network, you will usually see `192.168.`.
 
-Before moving on, pick one octet from your own IP address, convert it to
-binary by hand, and verify you can name the three private ranges on
-sight. Notice the `/20` or `/24` after your address in `ip -4 addr`:
-next, you will see how that slash number cuts a network into subnets.
+Before moving on, convert one octet of your own IP address to binary by
+hand. Notice the `/20` or `/24` after your address in `ip -4 addr`. Next,
+you will see how that slash number cuts a network into subnets.
 
 Prefer video? [IP Addresses Explained](https://www.youtube.com/watch?v=LIzTo6e4FgY) covers the same ideas.

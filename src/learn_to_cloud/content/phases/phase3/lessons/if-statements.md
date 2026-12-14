@@ -105,32 +105,10 @@ optional. It runs when nothing above it matched.
 
 ## Truthiness
 
-A condition does not have to be a comparison. Every value in Python counts
-as true or false. Empty and zero values count as false. Everything else
-counts as true:
-
-```python
-print(bool(""), bool("   "), bool("   ".strip()))
-print(bool(0), bool([]), bool(["x"]), bool(None))
-```
-
-```output
-False True False
-False False True False
-```
-
-| Counts as false | Counts as true |
-| --- | --- |
-| `False` | `True` |
-| `0`, `0.0` | `1`, `-5`, `0.1` |
-| `""` (empty string) | `"x"`, `" "` |
-| `[]` (empty list) | `["x"]` |
-| `None` | almost everything else |
-
-Look at `bool("   ")`. A string of spaces is true, because spaces are still
-characters. Strip it first if blank text should count as empty.
-
-Truthiness gives you short checks for an empty list and blank text:
+A condition does not have to be a comparison. Every value counts as true or
+false. `False`, `0`, `""`, `[]`, `{}`, and `None` count as false. Almost
+everything else counts as true, including `" "`, a string of spaces. That
+gives you short checks for an empty list and blank text:
 
 ```python
 tasks = []
@@ -151,8 +129,7 @@ Title is blank.
 ```
 
 The first check prevents the `IndexError` you saw in the Lists and loops
-lesson. `if tasks:` is the usual Python style. It reads better than
-`if len(tasks) > 0:` and does the same thing.
+lesson. Strip text first when blank text should count as empty.
 
 ## None and is None
 
@@ -262,8 +239,5 @@ differently from others.
 - `tests/test_service.py` asserts `isinstance(result, Entry)` to check the
   type a service method returned.
 
-Check the two subtler rules here before moving on: order `if`/`elif`
-branches from strictest to broadest, and reach for `is None` whenever
-`0` or `""` is a valid value that `if not value:` would misread as
-missing. Next, combine conditions with dictionaries so you can work with
-key-value records and JSON.
+Next, combine conditions with dictionaries so you can work with key-value
+records and JSON.

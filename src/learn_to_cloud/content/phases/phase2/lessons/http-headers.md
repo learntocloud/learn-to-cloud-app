@@ -3,20 +3,9 @@ what format the data is in, who is asking, whether to cache, and where to go
 next. A lot of "it works in my browser but not in my script" bugs are a
 missing or wrong header.
 
-## How headers work
-
-A header is one line: a name, a colon, and a value.
-
-```text
-Content-Type: application/json
-```
-
-Names are case-insensitive. `Content-Type` and `content-type` mean the same
-thing. HTTP/2 and HTTP/3 always send them in lowercase, so you will see both
-spellings. The order of headers rarely matters.
-
-Some headers only make sense in a request, some only in a response, and a few,
-like `Content-Type`, show up in both.
+You saw the `Name: value` format in the HTTP lesson. Names are
+case-insensitive, so `Content-Type` and `content-type` mean the same thing.
+This lesson covers the headers you will actually check when something breaks.
 
 ## Request headers
 
@@ -45,21 +34,21 @@ These are what the server sends back to describe the answer.
 | `Cache-Control` | Tells browsers and CDNs whether and how long to cache. | `Cache-Control: max-age=3600` |
 | `Set-Cookie` | Asks the client to store a cookie. | `Set-Cookie: session=abc123; HttpOnly; Secure` |
 | `Location` | The new URL for a redirect or a created resource. | `Location: /notes/42` |
-| `Server` | Names the server software. Often vague on purpose. | `Server: nginx` |
 | `Strict-Transport-Security` | Tells browsers to use HTTPS only for this site. | `Strict-Transport-Security: max-age=31536000` |
 
 `Cache-Control` deserves respect. A wrong value in front of a CDN can serve one
 user's page to another, or keep an old version live for hours after a deploy.
 
-## Custom headers
+## Proxy and custom headers
 
-Apps and cloud services add their own headers. Many start with `X-`, an old
-habit that the standards no longer require. You will see things like a request
-ID that a load balancer adds so you can trace one request across logs.
+Load balancers and proxies add their own headers. Many start with `X-`, an
+old habit that the standards no longer require. Two are worth knowing:
 
-When you build something, a custom header is a fine way to pass metadata. Do
-not use one to carry secrets you would not put in `Authorization`. The same
-rules apply.
+- **`X-Forwarded-For`** holds the original client IP. Behind a load balancer,
+  your app sees the load balancer as the client. Read this header to find the
+  real one.
+- **A request ID**, such as `X-Request-ID`. Many proxies add one. Log it, and
+  you can trace one request across every service it touched.
 
 > [!WARNING]
 > Never log the `Authorization` or `Cookie` headers. They hold live
@@ -68,19 +57,10 @@ rules apply.
 
 ## Look at real headers
 
-Fetch only the response headers with `-I`:
+Fetch the response headers from a site with security headers:
 
 ```bash
-curl -I https://httpbin.org/get
-```
-
-`-I` sends a `HEAD` request. The server answers with the same headers a `GET`
-would get, but no body. Find `content-type: application/json` in the output.
-
-Try a site with more security headers:
-
-```bash
-curl -sI https://github.com | grep -i -E 'content-type|cache-control|strict-transport-security|server'
+curl -sI https://github.com | grep -i -E 'content-type|cache-control|strict-transport-security'
 ```
 
 You should see `strict-transport-security` with a long `max-age`. That is the
@@ -103,9 +83,7 @@ behave differently in curl and in a browser.
 > request and `Content-Type` on the response first. I have lost more time to
 > that than I want to admit.
 
-Check that your `X-Demo` header echoed back from httpbin.org and that
-you can explain what `content-type`, `cache-control`, and
-`strict-transport-security` tell the browser. Keep
+Keep
 [MDN's header reference](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers)
-for lookup, and move on to TLS next to see how HTTPS encrypts all of
-those headers and proves you are talking to the right server.
+for lookup. Next, see how TLS encrypts all of those headers and proves you are
+talking to the right server.

@@ -61,6 +61,21 @@ RETIRED_LESSON_SLUGS: dict[int, dict[str, str]] = {
         "what-is-terraform": "what-is-iac",
         "terraform-init": "practice-terraform",
         "terraform-apply": "practice-terraform",
+        "practice-git-workflow": "practice-git-fundamentals",
+    },
+    2: {
+        "cloud-security-groups": "how-firewalls-work",
+        "view-active-connections": "testing-network-connectivity",
+    },
+    6: {
+        "application-access-and-identity": "threat-modeling-and-iam",
+        "network-flow-logs": "private-networks-and-firewalls",
+        "security-alerts": "audit-logging-and-threat-detection",
+    },
+    7: {
+        "write-your-introduction": "write-your-uniqueness-statement",
+        "tell-your-project-story": "prepare-your-stories",
+        "talk-about-the-tech": "explain-your-technical-work",
     },
 }
 

@@ -108,6 +108,6 @@ lessons:
   file: lessons/mcp-tools.md
   slug: mcp-tools
 - action: Practice
-  title: Write an Agent Skill to check a release
+  title: Write a release preflight check
   file: lessons/release-checks.md
   slug: release-checks

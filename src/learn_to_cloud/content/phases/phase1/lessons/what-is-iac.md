@@ -140,37 +140,17 @@ Azure and Google Cloud look the same, just with their own resource types.
 
 ## The state file
 
-Here is the part that confuses most people at first. Terraform has to remember
-which real objects belong to your configuration. It writes that down in a state
-file, `terraform.tfstate` by default. The state maps each address, like
-`aws_s3_bucket.notes`, to the ID of a real object.
+Terraform has to remember which real objects belong to your configuration. It
+writes that down in a state file, `terraform.tfstate` by default. The state
+maps each address, like `aws_s3_bucket.notes`, to the ID of a real object. On
+every run, Terraform compares your files, the state, and the real world. The
+difference tells it what to create, change, or delete.
 
-On every run, Terraform compares three things: your files, the state, and the
-real world. The difference tells it what to create, change, or delete.
+State can hold secrets in plain text, so it never goes into Git. Teams usually
+keep it in a protected remote backend, such as a storage bucket with access
+control.
 
-> [!WARNING]
-> The state file can hold secrets, such as passwords and keys, in plain text.
-> Do not commit it to Git. Teams usually keep state in a protected remote
-> backend, such as a storage bucket with access control.
-
-## The core workflow
-
-| Step | Command | What it does |
-| --- | --- | --- |
-| Write | (your editor) | Describe the resources you want in `.tf` files |
-| Init | `terraform init` | Download providers and prepare the directory |
-| Plan | `terraform plan` | Show what Terraform is about to change |
-| Apply | `terraform apply` | Make the changes after you confirm |
-| Destroy | `terraform destroy` | Delete everything in the configuration |
-
-You will loop through write, plan, and apply many times. If you take one
-habit from this lesson, make it this one: read the plan before you
-apply. The plan is your last chance to catch a mistake before it reaches
-a real account. When you finish a practice environment, destroy it so it
-stops costing money.
-
-Before you install Terraform in the next lesson, pause and trace those
-five workflow steps in order (`write`, `init`, `plan`, `apply`,
-`destroy`). Make sure you can explain why declarative IaC is idempotent
-while a shell script is not, what a provider does, and why
-`terraform.tfstate` must stay out of Git.
+In the next lesson, you will install Terraform and run its workflow: `init`,
+`plan`, `apply`, and `destroy`. Before you start, make sure you can explain
+why declarative IaC is idempotent while a shell script is not, what a provider
+does, and what the state file records.

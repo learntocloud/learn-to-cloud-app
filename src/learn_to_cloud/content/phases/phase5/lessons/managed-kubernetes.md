@@ -56,27 +56,62 @@ Check the status of the package. Stop the port forward with `Ctrl+C`.
 ## Plan the public route
 
 How would someone without `kubectl` use the API? In Phase 4, a
-reverse proxy handled HTTPS. In Kubernetes, an **Ingress** describes
-which host and path should reach a Service. An **Ingress controller**
-reads those rules and configures the proxy or load balancer.
+reverse proxy handled HTTPS. In Kubernetes, the
+[Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)
+does that job with three resources:
+
+- A **GatewayClass** names the controller that runs the proxy or
+  load balancer. Your provider usually supplies it.
+- A **Gateway** opens a listener, such as HTTPS on port `443`.
+  It also holds the TLS certificate.
+- An **HTTPRoute** sends requests for a host and path to a Service.
+
+Older guides use **Ingress** for this. The Kubernetes project froze
+the Ingress API and recommends Gateway API instead.
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tracking
+spec:
+  parentRefs:
+    - name: public-gateway
+  hostnames:
+    - tracking.example.com
+  rules:
+    - backendRefs:
+        - name: tracking
+          port: 80
+```
 
 ```text
 https://tracking.example.com/parcels/101
                |
                v
-Load balancer or proxy with a trusted TLS certificate
+Gateway: load balancer or proxy with a trusted TLS certificate
                |
                v
-       Service tracking:80
+       HTTPRoute -> Service tracking:80
                |
                v
           Ready Pod:8000
 ```
 
+Each provider has its own Gateway controller:
+
+| Provider | Gateway controller |
+| --- | --- |
+| Azure | [Application routing add-on with Gateway API](https://learn.microsoft.com/azure/aks/app-routing-gateway-api) |
+| AWS | [AWS Load Balancer Controller](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/gateway/gateway/) |
+| Google Cloud | [GKE Gateway controller](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api) |
+
+Run `kubectl get gatewayclass` on your lab cluster. An empty list
+means that no controller is installed yet. Without one, you can
+apply a valid Gateway and wait all day for an address.
+
 Draw this path for your provider. Mark where DNS points and where
-the certificate belongs. Which controller will read the Ingress?
-Without one, you can apply a perfectly valid manifest and wait
-all day for an address.
+the certificate belongs. Which GatewayClass will your Gateway use?
 
 ## Clean up
 

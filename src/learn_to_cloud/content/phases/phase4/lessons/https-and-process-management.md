@@ -58,17 +58,14 @@ stays up.
 
 ## 2. Terminate HTTPS with a trusted certificate
 
-A self-signed certificate will fail verification. The client must trust the
-certificate authority (such as Let's Encrypt or your cloud provider's managed
-certificate).
-
-You have two clean patterns:
+The verifier needs a certificate from a trusted CA, so a self-signed one
+fails (Phase 2's TLS lesson explains why). Pick one of two patterns:
 
 - **VM + reverse proxy with automatic TLS (simplest on a VM):** Point a domain
-  name (or a free subdomain / DNS record) at your VM's public IP, open ports
-  `80` and `443` in your app firewall, and put **Caddy** in front of `uvicorn`.
-  Caddy obtains and renews a Let's Encrypt certificate automatically with a
-  three-line `/etc/caddy/Caddyfile`:
+  name (or a free subdomain / DNS record) at your VM's public IP. Open ports
+  `80` and `443` in your app firewall. Put **Caddy** in front of `uvicorn`.
+  This three-line `/etc/caddy/Caddyfile` gets and renews a Let's Encrypt
+  certificate:
   ```text
   api.yourdomain.example {
       reverse_proxy 127.0.0.1:8000
@@ -102,14 +99,11 @@ Private PostgreSQL (career_journal)
 > trailing redirect path) and test `curl -i https://your-api.example.com/entries`
 > to confirm you get JSON directly instead of a `301`/`302`.
 
-## 3. Keep secrets out of Git and logs
+## 3. Keep runtime secrets out of Git and logs
 
-- Never commit `/etc/journal-api.env` or `.env` to Git.
-- Verify your systemd unit and reverse proxy logs do not print `DATABASE_URL`
-  or your AI API key (Phase 3's `SecretStr` and `Field(repr=False)` already
-  protect Python's settings printout).
-- Check `git status` before you push your updated README so no temporary key
-  or `.env` file slips in.
+Phase 3's secret hygiene still applies on the server. Never commit
+`/etc/journal-api.env`. Check that your systemd and reverse proxy logs do not
+print `DATABASE_URL` or your AI API key.
 
 Choose your HTTPS hosting pattern (a VM with `systemd` + `127.0.0.1:8000`
 behind Caddy or Nginx, or a managed HTTPS platform connected to your

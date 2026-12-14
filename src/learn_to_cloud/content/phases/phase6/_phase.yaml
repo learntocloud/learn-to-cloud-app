@@ -2,7 +2,7 @@
 uuid: 4fb2871c-ba79-4de7-933c-76bad9639f8e
 slug: phase6
 name: Securing Your Cloud Applications
-description: Your Journal API builds, tests, and deploys automatically. Now assume something goes wrong. A dependency has a bug, a credential leaks, or a firewall rule stays open. In this phase, you practice least-privilege identities, secrets management, HTTPS with HSTS, private network checks, CodeQL scanning, security alerts, and incident response, then harden your Journal API for production.
+description: Your Journal API builds, tests, and deploys automatically. Now assume something goes wrong. A dependency has a bug, a credential leaks, or a firewall rule stays open. In this phase, you practice least-privilege identities, secrets management, HTTPS with HSTS, private network checks, CodeQL scanning, SBOMs and build attestations, security alerts, and incident response, then harden your Journal API for production.
 short_description: Secure your Journal API with IAM, secrets management, network controls, monitoring, and incident response. Make it production-ready.
 order: 6
 estimated_learning_time:
@@ -23,46 +23,34 @@ hands_on_verification:
   requirements:
   - security-scanning
 lessons:
-- action: Read
-  title: IAM, least privilege, and blast radius
+- action: Practice
+  title: Threat model your app and scope its identity
   file: lessons/threat-modeling-and-iam.md
   slug: threat-modeling-and-iam
 - action: Practice
-  title: Move secrets out of .env files
+  title: Move secrets into a managed secret store
   file: lessons/secrets-management.md
   slug: secrets-management
-- action: Practice
-  title: Scope a workload identity in the cloud
-  file: lessons/application-access-and-identity.md
-  slug: application-access-and-identity
 - action: Practice
   title: Enforce HTTPS and send HSTS
   file: lessons/https-and-hsts.md
   slug: https-and-hsts
 - action: Practice
-  title: Verify private database isolation
+  title: Verify private database isolation with flow logs
   file: lessons/private-networks-and-firewalls.md
   slug: private-networks-and-firewalls
 - action: Read
   title: Web Application Firewalls and DDoS protection
   file: lessons/waf-and-ddos.md
   slug: waf-and-ddos
-- action: Read
-  title: Read network flow logs to verify firewall rules
-  file: lessons/network-flow-logs.md
-  slug: network-flow-logs
 - action: Practice
-  title: Scan code and dependencies with CodeQL and Dependabot
+  title: Scan code and dependencies, and attest your image
   file: lessons/code-and-dependency-scanning.md
   slug: code-and-dependency-scanning
-- action: Read
-  title: Track who changed what with audit logs and threat detection
+- action: Practice
+  title: Detect risky changes with audit logs and a tested alert
   file: lessons/audit-logging-and-threat-detection.md
   slug: audit-logging-and-threat-detection
-- action: Practice
-  title: Build a security alert that catches real changes
-  file: lessons/security-alerts.md
-  slug: security-alerts
 - action: Practice
   title: Write an incident response runbook for leaked credentials
   file: lessons/incident-response-runbooks.md

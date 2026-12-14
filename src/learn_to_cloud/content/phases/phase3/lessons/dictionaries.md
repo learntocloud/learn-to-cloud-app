@@ -181,8 +181,7 @@ trick to copy valid data and break one field.
 
 The Lists and loops lesson showed list comprehensions. Add `if` at the end
 to keep only some items. Use curly braces with `key: value` to build a
-dictionary, or curly braces with one value to build a set. A set holds each
-value once, with no order:
+dictionary:
 
 ```python
 update = {"status": "done", "id": "hacked", "title": "Renew cert"}
@@ -192,48 +191,25 @@ changes = {field: value for field, value in update.items() if field in allowed}
 print(changes)
 
 titles = ["Renew cert", "patch servers", "renew cert"]
-unique = {title.lower() for title in titles}
-print(len(unique))
-print(sorted(unique))
-
-print([title.upper() for title in titles if "cert" in title])
+print(len({title.lower() for title in titles}))
+print(all(title.islower() for title in titles))
 ```
 
 ```output
 {'status': 'done', 'title': 'Renew cert'}
 2
-['patch servers', 'renew cert']
-['RENEW CERT', 'RENEW CERT']
+False
 ```
 
 The dictionary comprehension drops `id`. A client should never be able to
 change a record's ID through an update, so the code keeps only the fields
-it allows. The set comprehension lowercases each title, so the two
-spellings of "renew cert" count once. `len()` of a set counts unique
-values, which is a quick way to check for duplicates. I print `sorted(unique)` because a set has no order
-you can rely on.
+it allows.
 
-## Generator expressions
-
-Leave off the brackets and you get a generator expression. It makes values
-one at a time for a function that consumes them, without building a list
-first:
-
-```python
-tasks = [{"id": "t1", "status": "done"}, {"id": "t2", "status": "open"}]
-print(all(task["status"] == "done" for task in tasks))
-print(any(task["status"] == "done" for task in tasks))
-print(", ".join(task["id"] for task in tasks))
-```
-
-```output
-False
-True
-t1, t2
-```
-
-`all()` is `True` when every value is true. `any()` is `True` when at least
-one is. You see both in test assertions.
+Curly braces with one value build a set, which holds each value once. Tests
+use `len()` of a set to check that values are unique. With no brackets at
+all, inside a call such as `all()` or `any()`, you get a generator
+expression. It feeds values one at a time. `all()` is `True` when every value
+is true, and `any()` is `True` when at least one is.
 
 ## Dictionaries and JSON
 
@@ -293,7 +269,4 @@ to `json.dumps()` when you want to read nested data.
   to copy valid data and break one field, a set comprehension to check that
   IDs are unique, and `all(...)` with a generator expression.
 
-Try a quick round-trip in the REPL: filter a task dictionary to allowed
-keys with a comprehension, serialize it with `json.dumps()`, and load it
-back with `json.loads()`. Next, package those repeated steps into
-reusable functions.
+Next, package repeated steps into reusable functions.

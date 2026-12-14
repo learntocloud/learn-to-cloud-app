@@ -27,7 +27,7 @@ Also install the **Dev Containers** extension
 Start a throwaway PostgreSQL server:
 
 ```bash
-docker run -d --name pg-quick -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 postgres:15
+docker run -d --name pg-quick -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 postgres:18
 ```
 
 Wait about five seconds. Then ask it who you are:
@@ -98,13 +98,13 @@ services:
       - ..:/workspaces/notes-db:cached
     command: sleep infinity
   postgres:
-    image: postgres:15
+    image: postgres:18
     container_name: notes-db-postgres
     ports:
       - "127.0.0.1:5432:5432"
     env_file: ["../.env"]
     volumes:
-      - notes_data:/var/lib/postgresql/data
+      - notes_data:/var/lib/postgresql
       - ../db/setup.sql:/docker-entrypoint-initdb.d/setup.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
@@ -123,7 +123,7 @@ volumes:
 | `command: sleep infinity` | Keeps the dev container running so VS Code can attach. |
 | `container_name` | A fixed name you can type in `docker exec`. |
 | `env_file` | Loads `.env`. The image reads the three `POSTGRES_` values. |
-| `volumes` | `notes_data:` is a named volume for the data. `../db/setup.sql:` mounts a file from your project. Paths are relative to the Compose file. |
+| `volumes` | `notes_data:` is a named volume for the data. PostgreSQL 18 and later images store data under `/var/lib/postgresql`. Older guides mount `/var/lib/postgresql/data`, which does not work with these images. `../db/setup.sql:` mounts a file from your project. Paths are relative to the Compose file. |
 | `healthcheck` | Runs `pg_isready` until the server accepts connections. `$$` passes a literal `$` to the shell. |
 | `depends_on` with `service_healthy` | Starts `devcontainer` only after the check passes. |
 

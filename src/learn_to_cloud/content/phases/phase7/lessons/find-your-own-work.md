@@ -65,8 +65,8 @@ too hard to read.
 ## Write it down
 
 Make a folder for everything you create in this phase. You will add
-to it in every lesson, and you will draw from it in the final
-reflection.
+to it in every lesson, and you will review it in the final
+lesson.
 
 ```bash
 mkdir -p ~/job-search
@@ -87,8 +87,9 @@ Pod is killed" is a next step you can actually take.
 
 If a row is thin, that is useful information too. A short list tells
 you where to go deeper before you start telling people about it.
-Next, you will turn the strongest row into a few honest sentences
-about what makes you different.
+Next, you will see what employers ask for. Then you will turn the
+strongest row into a few honest sentences about what makes you
+different.
 
 ## Go deeper
 

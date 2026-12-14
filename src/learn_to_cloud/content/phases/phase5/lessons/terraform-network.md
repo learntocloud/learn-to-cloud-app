@@ -1,13 +1,9 @@
-If we wanted to practice creating a network, we could use the same
-CLI commands we used in Phase 4. What I want you to practice here
-is reading a plan before you let Terraform change anything.
+In Phase 4, you built a network with CLI commands. Here we build one
+with Terraform and practice reading the plan before anything changes.
 
-We are going to create one network with one empty subnet. That is
-small enough to account for every addition in the plan. It also
-gives us a subnet we can delete later without taking down the
-Journal API.
-
-Keep this lab separate from the network that hosts your Journal API.
+We create one network with one empty subnet. That is small enough to
+account for every addition in the plan. Keep this lab separate from
+the network that hosts your Journal API.
 
 ```bash
 cd ~/parcel-api

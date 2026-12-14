@@ -21,7 +21,7 @@ az postgres flexible-server create \
   --name "$DB_SERVER" \
   --location eastus \
   --tier Burstable --sku-name Standard_B1ms \
-  --version 16 \
+  --version 18 \
   --admin-user pgadmin --admin-password "$DB_ADMIN_PASS" \
   --vnet vnet-ltc --subnet snet-db \
   --private-dns-zone "${DB_SERVER}.private.postgres.database.azure.com" \
@@ -53,7 +53,7 @@ aws rds create-db-instance \
   --region "$REGION" \
   --db-instance-identifier ltc-journal-db \
   --db-instance-class db.t4g.micro \
-  --engine postgres --engine-version 16 \
+  --engine postgres --engine-version 18 \
   --allocated-storage 20 \
   --master-username pgadmin --master-user-password "$DB_ADMIN_PASS" \
   --db-subnet-group-name ltc-db-subnets \
@@ -86,7 +86,8 @@ gcloud services vpc-peerings connect \
   --ranges=ltc-sql-range --network=ltc-vpc
 
 gcloud sql instances create ltc-journal-db \
-  --database-version=POSTGRES_16 \
+  --database-version=POSTGRES_18 \
+  --edition=ENTERPRISE \
   --tier=db-f1-micro \
   --region=us-central1 \
   --network=ltc-vpc \

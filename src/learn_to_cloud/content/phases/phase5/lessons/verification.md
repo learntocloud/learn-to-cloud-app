@@ -18,8 +18,8 @@ your Journal API with a push to `main`.
    state. Initialize the database schema. Allow the cluster to pull
    the image and the API to reach the database.
 3. Write a Deployment and a Service. Configure health probes. Supply
-   settings at runtime. Expose the API through an Ingress with a
-   trusted TLS certificate.
+   settings at runtime. Expose the API through a Gateway and an
+   HTTPRoute with a trusted TLS certificate.
 4. Extend `.github/workflows/ci.yml`. Keep the starter checks.
    Use short-lived cloud access. Make a failed rollout fail the job.
 5. Instrument the API with OpenTelemetry. Add a custom span and a
@@ -34,9 +34,8 @@ your Journal API with a push to `main`.
 
 ## Follow one commit
 
-We need to follow the same commit through three jobs. Use the job
-names below for both the ID and the display name. Do not use
-matrix suffixes.
+Follow the same commit through three jobs. Use each job name below
+as both the ID and the display name, with no matrix suffix.
 
 | Job | Depends on | What it must do |
 | --- | --- | --- |
@@ -44,29 +43,25 @@ matrix suffixes.
 | `build` | `needs: test` | Publish an image tagged with the full commit SHA. |
 | `deploy` | `needs: build` | Deploy that image to Kubernetes. Wait for the rollout to finish. |
 
-Set the `deploy` job's environment name to `production`. Set its
-`url` to your public HTTPS API base URL. GitHub uses this environment
-to record the deployment.
+Set the `deploy` job's environment name to `production` and its `url`
+to your public HTTPS API base URL. GitHub records the deployment there.
 
-Add `GET /version` to your API. Have it report the commit you built
-the image from. If you ask GitHub for the latest commit instead,
-you can get the right answer from an old Pod. That is exactly
-the problem we want to catch.
-
-Request `GET /version` at your production URL. Compare the response
-with the current `main` commit.
+Add `GET /version`. Have it report the commit you built the image
+from, not the latest commit from GitHub. Otherwise an old Pod can
+give the right answer. Compare the response with the current `main`
+commit:
 
 ```output
 {"commit": "<full commit SHA>"}
 ```
 
-In your README, explain how to deploy the app. Include the steps
-you would take to investigate a failed release.
+In your README, explain how to deploy the app and how you would
+investigate a failed release.
 
-One detail that is easy to miss: if you commit the README after
-you check `/version`, you now have a new commit on `main`. Wait
-for that release to finish. Submit your fork below while the app
-is running.
+> [!IMPORTANT]
+> A README commit is a new commit on `main`, so it triggers a new
+> release. Wait for that release to finish before you check
+> `/version`. Submit your fork below while the app is running.
 
 ## What verification checks
 
@@ -90,8 +85,8 @@ is running.
 
 ## Clean up your cloud resources
 
-After verification passes, remove the Ingress and any Services that
-created load balancers. Review `terraform plan -destroy` in your
+After verification passes, remove the Gateway, the HTTPRoute, and
+any Services that created load balancers. Review `terraform plan -destroy` in your
 project directory. Run `terraform destroy` for the project resources.
 Check the console for leftover clusters, registries, databases,
 disks, public IPs, and monitoring charges.

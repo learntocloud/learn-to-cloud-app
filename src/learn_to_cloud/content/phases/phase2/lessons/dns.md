@@ -91,10 +91,6 @@ Before the stub resolver asks DNS, a Linux machine normally checks
 testing, and confusing when someone forgets they added a line. If one machine
 resolves a name differently from everyone else, look there first.
 
-Before you open your terminal in the next lesson to watch this walk
-live with `dig`, trace the five steps for `www.example.com` in order,
-check why an old TTL keeps serving the previous IP after a change, and
-match IPv4 addresses (`A`), aliases (`CNAME`), and mail servers (`MX`)
-to their record types.
+Next, you will watch this walk live with `dig`.
 
 Prefer video? [DNS Explained](https://www.youtube.com/watch?v=27r4Bzuj5NQ) covers the same ideas.

@@ -23,12 +23,18 @@ tell it what GitHub ran on the first commit.
 
 ## Check the failed test
 
-Open `~/parcel-api` in VS Code. In the Extensions view, search for
-`@mcp github`. Check the publisher. Install the official GitHub MCP
-server. Use the sign-in prompt.
+The skill here is not a specific tool. It is giving an agent read-only
+access and checking what it did. We use Copilot in VS Code with the
+GitHub MCP server. Any agent that can connect to an MCP server works.
 
-Open Copilot Chat in Agent mode. Use the tool picker to select
-read-only tools for GitHub Actions. Replace `OWNER` with your GitHub
+> [!TIP]
+> Optional setup for VS Code: open `~/parcel-api`. In the Extensions
+> view, search for `@mcp github`. Check the publisher. Install the
+> official GitHub MCP server. Use the sign-in prompt. Setup steps
+> change often. Follow the server's README if these do not match.
+
+Open your agent's chat. Select only read-only tools for GitHub
+Actions. Replace `OWNER` with your GitHub
 username in this prompt:
 
 ```text
@@ -38,8 +44,8 @@ Give me the run URL, the commit SHA, and the first failed step.
 Which job did GitHub skip? Do not rerun the workflow.
 ```
 
-Check the tool inputs. Does the repository match yours? Follow the
-run URL. Compare the assertion failure and the skipped job with
+Check the tool inputs before you approve the call. Does the
+repository match yours? Follow the run URL. Compare the assertion failure and the skipped job with
 what you saw in the build lesson.
 
 ## Check the cloud results

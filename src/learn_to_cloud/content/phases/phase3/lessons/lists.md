@@ -56,6 +56,11 @@ True
 item at that position. `in` answers `True` or `False`: is this value in the
 list? The If statements lesson uses it in conditions.
 
+> [!NOTE]
+> `alias = original` does not copy a list. Both names point to the same list,
+> so a change through one shows through the other. Use `original.copy()` when
+> you need a separate list.
+
 ## Sort
 
 `sorted()` returns a new sorted list and leaves the original alone:
@@ -227,59 +232,24 @@ router -> service -> repository
 
 The string you call `join()` on goes between the items.
 
-## Aliasing
-
-Assigning a list to a new name does not copy it:
-
-```python
-original = ["dns", "network"]
-alias = original
-alias.append("urgent")
-print(original)
-
-copy = original.copy()
-copy.append("backup")
-print(original)
-print(copy)
-```
-
-```output
-['dns', 'network', 'urgent']
-['dns', 'network', 'urgent']
-['dns', 'network', 'urgent', 'backup']
-```
-
-`alias = original` gives the same list a second name. A change through
-either name changes the one list. `copy()` makes a new list with the same
-items. The same thing happens when you pass a list to a function: the
-function gets your list, not a copy.
-
 ## Tuples
 
-A tuple is like a list that cannot change. Use parentheses. Save this as
-`tuples.py` and run it:
+A tuple is like a list that cannot change. Use parentheses:
 
 ```python
 db_address = ("localhost", 5432)
-print(db_address[0])
 host, port = db_address
 print(f"{host}:{port}")
-db_address[1] = 5433
 ```
 
 ```output
-localhost
 localhost:5432
-Traceback (most recent call last):
-  File "/home/you/python-practice/tuples.py", line 5, in <module>
-    db_address[1] = 5433
-    ~~~~~~~~~~^^^
-TypeError: 'tuple' object does not support item assignment
 ```
 
 Use a tuple for a small, fixed group of values, such as a host and port, or
-a set of allowed field names. `host, port = db_address` is unpacking. It
-assigns each item to its own name in one line.
+a set of allowed field names. Assigning to an item, as in
+`db_address[1] = 5433`, raises a `TypeError`. `host, port = db_address` is
+unpacking. It assigns each item to its own name in one line.
 
 ## Find this in the starter
 
@@ -296,9 +266,5 @@ assigns each item to its own name in one line.
   that ends in `for _ in range(3)`, then uses `sorted(..., reverse=True)` to
   check newest-first order.
 
-Look back at the three habits from this lesson that come up constantly
-in API code: `sorted()` leaves the original list alone, `alias = original`
-shares the same list unless you call `.copy()`, and a list comprehension
-turns raw rows into clean values in one expression. Next, add `if`
-statements so your loops and lookups can react to missing or invalid
-data instead of crashing with `IndexError`.
+Next, add `if` statements so your loops and lookups can react to missing or
+invalid data instead of crashing with `IndexError`.

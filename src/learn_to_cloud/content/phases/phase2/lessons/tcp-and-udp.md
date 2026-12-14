@@ -74,24 +74,14 @@ works, because browsers fall back to HTTP/2. It just never uses HTTP/3.
 
 ## See it on your machine
 
-`ss` lists sockets. Run it in an Ubuntu terminal, native or WSL:
-
 ```bash
-ss -tn
 ss -uan
 ```
 
-`-t` shows TCP, `-u` shows UDP, `-n` shows numbers instead of names, and `-a`
-includes listening sockets. The TCP list shows connections in `ESTAB` state
-with a local and a peer address. On native Ubuntu, the UDP list often shows
-port 53 on `127.0.0.53`. That is the local DNS resolver. On macOS, use
-`netstat -an -p tcp` and `netstat -an -p udp` instead.
+`-u` shows UDP sockets. UDP has no connections, so the state is `UNCONN`, not
+`ESTAB`. On native Ubuntu, you often see port 53 on `127.0.0.53`. That is the
+local DNS resolver. On macOS, use `netstat -an -p udp` instead.
 
-Notice the trade-off you just saw in `ss`: TCP adds ordering,
-retransmission, flow control, and congestion control at the cost of a
-handshake; UDP skips all of that for speed, which is why DNS uses UDP
-port 53 (falling back to TCP 53 for large answers) and HTTP/3 runs over
-QUIC on UDP 443. Next, look closely at what happens during that TCP
-handshake and why each failure looks different.
+Next, look closely at the TCP handshake and why each failure looks different.
 
 Prefer video? [TCP and UDP Explained](https://www.youtube.com/watch?v=uwoD5YsGACg) covers the same ideas.
