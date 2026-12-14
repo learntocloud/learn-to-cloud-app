@@ -21,7 +21,6 @@ from learn_to_cloud.curriculum.reads import get_curriculum_overview
 from learn_to_cloud.schemas.curriculum import Phase, PhaseOverview
 from learn_to_cloud.schemas.progress import (
     PhaseProgress,
-    PhaseProgressData,
     UserProgress,
     VerificationProgress,
 )
@@ -121,12 +120,4 @@ async def fetch_phase_progress(
             requirements_verified=hands_on_validated,
             requirements_required=hands_on_required,
         ),
-    )
-
-
-def phase_progress_to_data(progress: PhaseProgress) -> PhaseProgressData:
-    """Convert PhaseProgress to PhaseProgressData response model."""
-    return PhaseProgressData(
-        verification=progress.verification,
-        status=progress.status,
     )

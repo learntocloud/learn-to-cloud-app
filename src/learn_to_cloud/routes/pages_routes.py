@@ -304,7 +304,12 @@ async def lesson_page(
             lesson_number=index + 1,
             total_lessons=len(phase.lessons) + (1 if has_verification else 0),
             phase_id=phase_id,
-            next_link=build_next_link(phase, index, has_verification=has_verification),
+            next_link=build_next_link(
+                phase,
+                index,
+                has_verification=has_verification,
+                is_last_phase=get_next_phase(phase.order) is None,
+            ),
         ),
     )
 

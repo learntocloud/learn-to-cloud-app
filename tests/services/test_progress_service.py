@@ -24,7 +24,6 @@ from learn_to_cloud.schemas.progress import (
 from learn_to_cloud.services.progress_service import (
     fetch_phase_progress,
     fetch_user_progress,
-    phase_progress_to_data,
 )
 from learn_to_cloud.services.requirements import RequirementIndex
 from tests.support.requirement_factories import journal_api_verifier_requirement
@@ -68,21 +67,17 @@ def test_optional_phase_does_not_block_program_completion() -> None:
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("verified", "required", "status", "is_complete"),
+    ("verified", "required", "is_complete"),
     [
-        (2, 2, "completed", True),
-        (1, 2, "in_progress", False),
-        (0, 2, "not_started", False),
+        (2, 2, True),
+        (1, 2, False),
+        (0, 2, False),
         # A phase without requirements has nothing to show as complete.
-        (0, 0, "not_started", True),
+        (0, 0, False),
     ],
 )
-def test_phase_status_follows_verification(verified, required, status, is_complete):
-    progress = _phase_progress(verified, required)
-
-    assert progress.status == status
-    assert progress.is_complete is is_complete
-    assert phase_progress_to_data(progress).status == status
+def test_phase_completion_follows_verification(verified, required, is_complete):
+    assert _phase_progress(verified, required).is_complete is is_complete
 
 
 @pytest.mark.unit
@@ -152,5 +147,5 @@ class TestFetchPhaseProgress:
             )
 
         assert result.verification.requirements_required == 0
-        assert result.status == "not_started"
+        assert result.is_complete is False
         resolve.assert_not_awaited()

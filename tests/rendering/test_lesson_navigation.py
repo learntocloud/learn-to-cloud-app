@@ -24,25 +24,38 @@ def _phase() -> Phase:
 @pytest.mark.unit
 class TestBuildNextLink:
     def test_inline_lesson_links_to_phase_anchor(self):
-        assert build_next_link(_phase(), 0, has_verification=False) == {
+        assert build_next_link(
+            _phase(), 0, has_verification=False, is_last_phase=False
+        ) == {
             "name": "Link B",
             "url": "/phase/1#lesson-2",
         }
 
     def test_page_lesson_links_to_its_page(self):
-        assert build_next_link(_phase(), 1, has_verification=False) == {
+        assert build_next_link(
+            _phase(), 1, has_verification=False, is_last_phase=False
+        ) == {
             "name": "Page C",
             "url": "/phase/1/c",
         }
 
     def test_last_lesson_goes_to_verification_when_available(self):
-        assert build_next_link(_phase(), 2, has_verification=True) == {
+        assert build_next_link(
+            _phase(), 2, has_verification=True, is_last_phase=False
+        ) == {
             "name": "Phase 1 verification",
             "url": "/phase/1/verification",
         }
 
     def test_last_lesson_returns_to_phase_without_verification(self):
-        assert build_next_link(_phase(), 2, has_verification=False) == {
+        assert build_next_link(
+            _phase(), 2, has_verification=False, is_last_phase=False
+        ) == {
             "name": "Linux and Bash",
             "url": "/phase/1",
         }
+
+    def test_last_lesson_of_last_phase_goes_to_done(self):
+        assert build_next_link(
+            _phase(), 2, has_verification=False, is_last_phase=True
+        ) == {"name": "You’re done", "url": "/done"}

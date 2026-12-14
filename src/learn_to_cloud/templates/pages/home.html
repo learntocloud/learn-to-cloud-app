@@ -22,7 +22,9 @@
         {% if dashboard %}
         <p class="text-sm text-gray-600 dark:text-gray-400">
             {% if dashboard.is_program_complete %}
-            You completed the program.
+            You completed the program. Next:
+            <a href="/done" class="quiet-link">You&rsquo;re done</a>
+            <span aria-hidden="true" class="text-gray-400">&rarr;</span>
             {% elif dashboard.continue_phase %}
             Continue:
             <a href="{{ dashboard.continue_phase.destination_url }}" class="quiet-link">{{ dashboard.continue_phase.label }}</a>
@@ -99,7 +101,7 @@
                     <span id="phase-{{ phase.order }}-title" class="font-medium text-gray-950 decoration-1 underline-offset-4 group-hover:underline dark:text-gray-50">{{ phase.name }}</span>
                 </a>
                 {% set phase_progress = progress_by_phase.get(phase.order) %}
-                {% if phase_progress and phase_progress.status == 'completed' %}
+                {% if phase_progress and phase_progress.is_complete %}
                 <span class="shrink-0 font-mono text-xs text-green-700 dark:text-green-300">Complete</span>
                 {% endif %}
                 {% if phase.lessons %}
