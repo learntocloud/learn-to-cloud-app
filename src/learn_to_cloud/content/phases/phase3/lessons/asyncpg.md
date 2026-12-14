@@ -60,7 +60,7 @@ uv run --env-file .env connect.py
 ```
 
 ```output
-PostgreSQL 15.20 (Debian 15.20-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 ```
 
 Your version and platform may differ. Every asyncpg call that talks to the
@@ -164,10 +164,12 @@ DELETE 1
 ```
 
 Your list shows the notes you have. `async with asyncpg.create_pool(...)`
-opens the pool and closes every connection when the block ends. By default it
-keeps 10 connections. `async with pool.acquire()` borrows one and gives it
-back when the block ends, even after an error. `rename_note` returns `None`
-for `nope`, because `RETURNING` gave back no row.
+opens the pool and closes every connection when the block ends. It is an async
+context manager, like `NoteStore` in the Async, context managers, and lifespan
+lesson. By default it keeps 10 connections.
+`async with pool.acquire()` borrows one and gives it back when the block ends,
+even after an error. `rename_note` returns `None` for `nope`, because
+`RETURNING` gave back no row.
 
 ## Records and JSONB
 
@@ -228,6 +230,61 @@ input into SQL, and `OR '1'='1'` matched every row. This is SQL injection.
 > Never build SQL with f-strings, `+`, or `.format()` from values a user can
 > control. Use placeholders for every value.
 
+## Transactions
+
+A transaction groups statements so they all succeed or none do. In SQL,
+`BEGIN` starts one. `COMMIT` saves every change in it. `ROLLBACK` undoes them
+all. Outside a transaction, asyncpg runs in auto-commit mode: each statement
+is saved as soon as it runs. The starter needs nothing more, because each of
+its methods runs one SQL statement.
+
+Use a transaction when one request makes two or more changes that must stay
+together. In asyncpg, `async with conn.transaction():` sends `BEGIN`. It
+commits when the block ends and rolls back if the block raises. Create
+`tx.py`:
+
+```python
+import asyncio
+import json
+import os
+
+import asyncpg
+
+INSERT = (
+    "INSERT INTO notes (id, data, created_at, updated_at) VALUES ($1, $2, now(), now())"
+)
+
+
+async def main() -> None:
+    conn = await asyncpg.connect(os.environ["DATABASE_URL"])
+    try:
+        try:
+            async with conn.transaction():
+                await conn.execute(INSERT, "tx-1", json.dumps({"title": "First"}))
+                await conn.execute(INSERT, "tx-1", json.dumps({"title": "Same ID"}))
+        except asyncpg.UniqueViolationError as e:
+            print("Rolled back:", type(e).__name__)
+        print(await conn.fetchval("SELECT count(*) FROM notes WHERE id = 'tx-1'"))
+    finally:
+        await conn.close()
+
+
+asyncio.run(main())
+```
+
+```bash
+uv run --env-file .env tx.py
+```
+
+```output
+Rolled back: UniqueViolationError
+0
+```
+
+The second insert broke the primary key, so the first insert was undone too.
+An API must not commit half of a change. Let the error leave the block, and
+return an error status to the client.
+
 ## Find this in the starter
 
 - `api/repositories/postgres_repository.py` creates the pool with
@@ -258,14 +315,8 @@ nothing else uses the port:
 docker ps --filter publish=5432
 ```
 
-The output shows only the header line.
-
-Once `connect.py` prints your server version, `notes_db.py` creates and
-renames a note through a pool with `$1` placeholders, `injection.py`
-proves why f-string SQL is unsafe, and `notes-db` is stopped cleanly,
-you have every FastAPI and PostgreSQL piece in place. Next, trace one
-real request across the starter's router, service, and repository
-layers to see how all of those pieces fit together.
+The output shows only the header line. Next, trace one real request across
+the starter's router, service, and repository layers.
 
 Want more detail? The [asyncpg API reference](https://magicstack.github.io/asyncpg/current/api/index.html)
 covers every method used here.

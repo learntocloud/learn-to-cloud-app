@@ -211,23 +211,11 @@ to build an object from a dictionary of sample data.
 
 ## Functions are values
 
-A function name without parentheses is the function itself. You can pass
-it to another function, which calls it later:
+A function name without parentheses is the function itself. You can pass it
+to other code, which calls it later. `lambda` makes a small function with no
+name, in one expression:
 
 ```python
-def shout(text: str) -> str:
-    return text.upper()
-
-
-def apply(func, value):
-    """Call func with value and return the result."""
-    return func(value)
-
-
-print(apply(shout, "ok"))
-print(apply(lambda text: text.title(), "renew cert"))
-print(shout)
-
 tasks = [
     {"title": "Patch servers", "priority": 2},
     {"title": "Renew TLS cert", "priority": 1},
@@ -238,25 +226,18 @@ print([task["title"] for task in by_priority])
 ```
 
 ```output
-OK
-Renew Cert
-<function shout at 0xffa7869e7060>
 ['Rotate keys', 'Patch servers', 'Renew TLS cert']
 ```
 
-Your memory address is different. `apply(shout, "ok")` passes `shout`, not
-`shout()`. `apply` decides when to call it.
+The part before the colon lists the parameters. The part after is the return
+value. `key=` tells `sorted()` what to sort by. A `lambda` with no parameters,
+such as `lambda: datetime.now(UTC)`, builds a fresh value each time a library
+calls it.
 
-`lambda` makes a small function with no name, in one expression. The part
-before the colon lists the parameters. The part after is the return value.
-`key=` tells `sorted()` what to sort by. `lambda: []`, with no parameters,
-is a function that returns a new empty list each time it runs. Libraries
-ask for functions like this when they need a fresh default value.
-
-Frameworks lean on this idea. You hand FastAPI a function, and FastAPI
-calls it when a request arrives. A line that starts with `@` above a `def`
-is a decorator. It passes the function to other code as soon as Python
-defines it. Later lessons explain the ones the starter uses.
+Frameworks lean on this idea. You hand FastAPI a function, and FastAPI calls
+it when a request arrives. A line that starts with `@` above a `def` is a
+decorator. It passes the function to other code as soon as Python defines it.
+Later lessons explain the ones the starter uses.
 
 > [!TIP]
 > A leading underscore, as in `_build_row`, marks a helper that only this
@@ -278,8 +259,5 @@ defines it. Later lessons explain the ones the starter uses.
 - `tests/test_models.py` builds models with `EntryCreate(**data)`, and
   `tests/test_service.py` sorts with `key=lambda e: (e.created_at, e.id)`.
 
-Keep those function patterns close: return early when a lookup finds
-nothing, use `*` when callers could mix up positional arguments, and
-unpack dictionaries with `**` when building test data. In the next
-lesson, you will dig deeper into type hints, which FastAPI and Pydantic
-read directly off your function signatures.
+Next, dig deeper into type hints, which FastAPI and Pydantic read directly
+off your function signatures.

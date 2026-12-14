@@ -83,16 +83,8 @@ that the app is slow. Keep that in mind.
 
 ## Check codes from the terminal
 
-This command prints only the status code:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://httpbin.org/status/404
-```
-
-`-s` hides the progress bar. `-o /dev/null` throws away the body.
-`-w '%{http_code}\n'` prints the code and a newline. You should see `404`.
-
-httpbin.org returns whatever code you ask for. Try a few:
+You used `curl -s -o /dev/null -w '%{http_code}\n'` in Phase 1 to print only
+the status code. httpbin.org returns whatever code you ask for. Try a few:
 
 ```bash
 for code in 200 201 301 401 403 429 503; do
@@ -115,10 +107,6 @@ go next.
 > response at all. That is a network problem, not an HTTP code. Wait and try
 > again.
 
-Once your loop echoes every expected code, drill the high-signal ones
-from memory: `401` (not authenticated), `403` (forbidden), `502` (bad
-upstream reply), `503` (unavailable or unhealthy), and `504` (upstream
-timed out). Keep
+Keep
 [MDN's status code reference](https://developer.mozilla.org/docs/Web/HTTP/Reference/Status)
-handy for the rare ones, then look at HTTP headers next to see the
-details behind those codes.
+handy for the rare codes. Next, look at the HTTP headers behind those codes.

@@ -97,8 +97,7 @@ them in the tracker and keep going. Persistence is what gets people
 through this part.
 
 Everything you built in this phase is in `~/job-search/`. The final
-lesson asks you to put three pieces of it into words and review them
-in your own AI tool.
+lesson checks that it is ready and runs one full rehearsal.
 
 ## Go deeper
 

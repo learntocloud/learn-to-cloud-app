@@ -72,7 +72,7 @@ lessons:
   file: lessons/postgres-options.md
   slug: postgres-options
 - action: Read
-  title: Layered PostgreSQL access controls
+  title: PostgreSQL roles, authentication, and TLS
   file: lessons/postgres-access-controls.md
   slug: postgres-access-controls
 - action: Practice
@@ -84,7 +84,7 @@ lessons:
   file: lessons/cloud-ai-platforms.md
   slug: cloud-ai-platforms
 - action: Practice
-  title: Compare models and test AI guardrails
+  title: Test a model and an AI guardrail
   file: lessons/test-cloud-ai.md
   slug: test-cloud-ai
 - action: Read

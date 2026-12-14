@@ -1,18 +1,12 @@
-Reading about least privilege is easy. Proving it works means testing both
-sides: the allowed action succeeds, and the forbidden action fails with an
-access-denied error.
-
-In this lab you will create a storage bucket or container, upload a test file
-as your admin identity, create a restricted read-only identity for that storage
-only, prove it can read and cannot write or delete, and clean everything up.
-
-Pick one provider and use its section. You can ignore the other two.
-
-## What you are proving
+In this lab you create a storage bucket or container and upload a test file
+as your admin identity. Then you create an identity that can only read that
+storage. You prove three results with it:
 
 1. **Read succeeds:** the restricted identity can list and download `hello.txt`.
 2. **Write fails:** uploading a new file is denied.
 3. **Delete fails:** deleting `hello.txt` is denied.
+
+Pick one provider and use its section. Clean up at the end.
 
 ## Azure
 
@@ -234,8 +228,6 @@ gcloud iam service-accounts delete "$SA_EMAIL" --quiet
 rm -f hello.txt
 ```
 
-Seeing the read succeed and both write and delete fail with an explicit
-access-denied error is what proves least privilege is enforced, not just
-assumed. Once you have deleted both the practice bucket and the test
-identity, move on to cloud virtual networks, where you will isolate your
-application tier from your database tier.
+A successful read plus two access-denied errors proves that least privilege
+is enforced, not just assumed. After you delete the practice storage and the
+test identity, move on to cloud virtual networks.

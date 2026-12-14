@@ -36,23 +36,13 @@ counts. A recorded talk does not, because you cannot meet anyone.
 ## Set a small goal
 
 Do not go in trying to get a job. Go in trying to have three good
-conversations. That goal is small enough that you can actually reach
-it, and it takes the pressure off.
+conversations. That goal is small enough to reach, and it takes the
+pressure off.
 
-Bring your short introduction from the last lesson. Most
-conversations start with "So, what do you do?" and now you have an
-answer.
-
-## Talk about tech
-
-Once you have introduced yourself, ask about them. What are they
-working on? What does their team use? What do they like about it?
-People enjoy talking about their work, and you will learn what real
-teams actually run.
-
-When it is your turn, talk about work you care about. Your project
-from `uniqueness.md` is perfect here. Enthusiasm is easy to
-remember.
+Bring the short version of your introduction and the 30-second
+version of your project story. Then ask about the other person. What
+are they working on? What does their team use? People enjoy talking
+about their work, and you will learn what real teams actually run.
 
 Before you part ways, exchange contact information. LinkedIn,
 email, or GitHub all work. If you have no way to find each other
@@ -89,9 +79,9 @@ keep it short. You do not need to ask for anything yet.
 ## Ask for a referral
 
 A referral is when someone inside a company recommends you for a
-job. It moves your resume toward the top of the pile. If someone you
-have met works at a company with a role you want, it is fine to ask.
-Make it easy for them to say yes, and easy to say no:
+job. If someone you have met works at a company with a role you
+want, it is fine to ask. Make it easy to say yes, and easy to say
+no:
 
 ```text
 Hi Sam, I saw that your team posted a Cloud Support Associate role
@@ -103,19 +93,9 @@ through. Would you be comfortable referring me? Here's my resume
 
 If someone refers you, thank them, and let them know how it goes.
 
-## Keep showing up
-
-One event rarely changes anything. Going back to the same group a
-few times is how people start to recognize you. Every few weeks, send
-a quick check-in to the people in `contacts.md`. Share an article,
-congratulate them on a new role, or tell them about something you
-built.
-
-Most of the people you meet will not have a job for you, and that is
-fine. They will know other people, and they will remember you.
-
-Every conversation at an event eventually gets to "What are you
-working on?" Next, you will get that answer ready.
+One event rarely changes anything. Go back to the same group a few
+times so people start to recognize you. The next lesson turns those
+check-ins into a weekly routine.
 
 ## Go deeper
 

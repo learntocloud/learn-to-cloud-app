@@ -131,7 +131,7 @@ Each link in the chain has one job:
 | `list_tasks` | Turn HTTP into a service call and back. |
 
 The route never knows where the store lives. The service never knows about
-HTTP. That split makes the next step possible.
+HTTP. So a test can swap the store without touching either one.
 
 ## Override a dependency in a test
 
@@ -227,9 +227,5 @@ the next test.
   which undoes the change after each test. Then it builds an `AsyncClient`
   with `ASGITransport`.
 
-Try the warning experiment once if you have not yet: delete the
-`dependency_overrides` line, watch `uv run pytest` fail because
-`ASGITransport` skips the lifespan, then restore it and watch the test
-pass again. Now that routes receive their dependencies cleanly, the next
-lesson moves environment-specific settings and secrets out of your code
-with `pydantic-settings`.
+Next, move environment-specific settings and secrets out of your code with
+`pydantic-settings`.

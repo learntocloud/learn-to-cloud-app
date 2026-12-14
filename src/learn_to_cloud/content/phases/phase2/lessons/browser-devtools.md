@@ -1,7 +1,7 @@
-Every page you open in a browser is a stack of HTTP requests. The browser's
-developer tools show each one: where it went, what came back, and how long it
-took. When a web app breaks, this is often the fastest way to see whether the
-problem is the page, the API, or the network.
+`curl` sends one request. A browser page sends dozens: the HTML, then CSS,
+JavaScript, images, and API calls that the JavaScript makes. It also caches,
+follows redirects, and sends cookies on its own. The browser's developer tools
+show all of that. When a page breaks but `curl` works, this is where you look.
 
 You need Chrome, Edge, or Firefox. The steps below use Chrome. Edge is almost
 the same, and Firefox uses similar names.
@@ -31,9 +31,8 @@ columns matter most:
 | Time | Total time for that request. |
 | Waterfall | A bar showing when the request started and finished, next to the others. |
 
-Status codes are where I look first. Anything in the `4xx` range is a client
-problem, such as a wrong path or missing login. Anything in `5xx` is a server
-problem. A red row usually means it failed, or never got a response at all.
+Status codes are where I look first. A red row usually means the request
+failed, or never got a response at all.
 
 The waterfall shows you the order. Long bars that start late are often waiting
 on something else to load first.
@@ -48,11 +47,8 @@ Click a row. A panel opens with tabs:
 - **Response.** The raw body the server returned. For an API call, this is
   usually JSON. **Preview** shows the same thing formatted.
 - **Timing.** The phases of the request: queueing, DNS lookup, initial
-  connection, SSL, waiting for the server, and content download.
-
-Timing ties straight back to this phase. A long DNS lookup points to DNS. A
-long initial connection or SSL phase points to the network or TLS. A long
-"waiting for server response" means the server itself was slow.
+  connection, SSL, waiting for the server, and content download. Read them
+  the same way as `curl -w` timing.
 
 ## Useful switches
 
@@ -71,16 +67,9 @@ Three controls at the top of the Network tab save a lot of confusion:
 
 Right-click any request and choose **Copy**, then **Copy as cURL**. On
 Windows, Chrome shows two choices; pick **Copy as cURL (bash)**. DevTools
-copies a full `curl` command with the same URL, method, and headers. Paste it
-into a terminal to replay the request outside the browser:
-
-```bash
-curl -I https://example.com
-```
-
-That is a small version. The copied one will be much longer. This is great
-for testing an API, or for showing that a failure is on the server and not in
-your browser.
+copies a full `curl` command with the same URL, method, headers, and cookies.
+Paste it into a terminal to replay the request outside the browser. This shows
+whether a failure is on the server or in your browser.
 
 > [!WARNING]
 > A copied cURL command can include your cookies and auth tokens. Anyone with
@@ -88,12 +77,8 @@ your browser.
 > the cookies (Chrome puts them after `-b`) and the `authorization` header
 > before you share it.
 
-Try that workflow once on a live page: reload with the Network tab open,
-check the main document status code, filter to Fetch/XHR, open one
-request's Headers and Timing, and copy it as cURL locally without
-sharing it. You now have the full toolkit from IP and DNS up through
-HTTP, TLS, `curl`, and DevTools. Next, put that sequence to work in the
-Networking Lab verification.
+You now have the full toolkit from IP and DNS up through HTTP, TLS, `curl`,
+and DevTools. Next, put it to work in the networking lab.
 
 For the full reference, see the
 [Chrome DevTools Network docs](https://developer.chrome.com/docs/devtools/network).

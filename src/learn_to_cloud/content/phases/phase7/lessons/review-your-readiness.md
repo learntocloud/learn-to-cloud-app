@@ -1,92 +1,86 @@
-Over this phase, you built a folder of job-search material:
-`stories.md`, your target listings, `tech-notes.md`, and
-`project-story.md`. Phase 7 has no in-app verification, because
-there is no single right way to tell your story or plan a job
-search.
+Over this phase, you built a folder of job-search material in
+`~/job-search/`. Phase 7 has no in-app verification, because there
+is no single right way to tell your story or plan a job search.
+This last lesson is a quick check and one full rehearsal. You do not
+need to write anything new.
 
-Writing is still a good test. If an answer comes out vague on the
-page, it will come out vague in an interview too. Instead of
-submitting answers here, draft them in your own words and run them
-through your own AI tool (ChatGPT, Claude, GitHub Copilot, Gemini,
-or whatever you already use) using the same review prompt and
-rubric we used.
+## Check your folder
 
-## Draft your three answers
+Open each file and confirm it is ready:
 
-Before you open an AI tool, write honest first drafts of these
-three answers yourself. Be specific. A short answer with real
-details is better than a long answer that could describe anyone.
+- [ ] `beyond-the-outline.md` has at least one row with a concrete
+  next step.
+- [ ] `uniqueness.md` passes the swap test and the link test.
+- [ ] `intro.md` has a short version, a long version, and a variant
+  for each favorite listing.
+- [ ] `listings/favorites/` holds two or three real listings.
+- [ ] Your resume is one page, matches a favorite listing, and reads
+  cleanly in `pdftotext`.
+- [ ] `stories.md` maps a story to each universal question.
+- [ ] `project-story.md` covers all five parts, and the repo README
+  and description match it.
+- [ ] `tech-notes.md` covers the skills in most of your listings,
+  with a gap answer for each tool you have not used.
+- [ ] `plan.md` has this week's goals and a follow-up date for every
+  open application.
 
-1. **Write a real behavioral story.** Pick one from `stories.md`.
-   Describe a real challenge you faced, at work, in Learn to Cloud,
-   or in a personal project. Give the situation, what you did, and
-   how it turned out. Spend most of it on what you did, and say "I,"
-   not "we."
-2. **Name a target role and your gaps.** Pick a real job you would
-   want from `listings/favorites/`. Name the skills and tools the
-   listing asks for, which ones you already have and where you used
-   them, and how you will close the rest.
-3. **Describe a project you love.** Use the project from
-   `project-story.md`. Explain what you built, why it interested
-   you, and what was hard, the way you would to an interviewer.
+If a box stays empty, go back to that lesson before you apply.
 
-## Try the review prompt in your own AI tool
+## Run one mock interview
 
-Copy the prompt below, paste your three answers at the bottom, and
-run it in your preferred AI tool:
+Pick one favorite listing. Ask a friend to play the interviewer, or
+run it alone with a timer. Answer each question out loud without
+notes:
+
+1. "Tell me about yourself." Use the long introduction for this
+   role.
+2. One universal question from `stories.md`.
+3. "Walk me through a project." Use the 5-minute project story.
+4. "Users say the site is down. What do you do?"
+5. One tool from the listing that you have not used yet.
+
+Note where you stalled. That is your study list for this week.
+
+## Get written feedback (optional)
+
+Write short answers for your behavioral story, your target role, and
+your project. Paste them at the bottom of this prompt and run it in
+your preferred AI tool:
 
 ```text
 I'm preparing to apply for entry-level cloud engineering roles. Review my
-written answers to three interview-prep questions, pasted below.
-
-Review only what I wrote. Do not assume experience, projects, roles, or intent
+written answers below. Review only what I wrote. Do not assume experience
 that I did not state. Use this rubric:
 
-1. All reflections completed — All three questions have substantive answers.
-2. Specific and personal — Each answer draws on my own experience, projects,
-   or target roles instead of giving generic advice.
-3. Concrete behavioral example — The behavioral answer describes a situation,
-   my actions, and the outcome.
-4. Target role and skills — The target-role answer names a real role and
-   specific skills I have or need to build.
-5. Specific project interest — The project answer describes a specific project
-   and why it interests me.
-6. Original and substantive — The answers are not empty, copied, placeholder,
-   or obviously low effort.
+1. All reflections completed — All three answers are substantive.
+2. Specific and personal — Each answer uses my own experience, projects,
+   or target roles, not generic advice.
+3. Concrete behavioral example — The story gives the situation, my
+   actions, and the outcome.
+4. Target role and skills — I name a real role, the skills I have, and
+   the skills I still need.
+5. Specific project interest — I describe a specific project and why it
+   interests me.
+6. Original and substantive — No empty, copied, or placeholder answers.
 
-For each of the six criteria:
-- State whether it is met or not met.
-- Give a concise explanation based only on what is written.
-- When a criterion is not met or feels vague, give concrete next steps to
-  strengthen it.
-
-Finish with a short overall summary: name what was strong, and tell me the
-single most important thing to tighten up before an interview.
-
----
+For each criterion, say met or not met, explain why, and give a next
+step if it is not met. Finish with the one thing to fix before an
+interview.
 
 ### 1. Behavioral story
-Describe a real challenge you faced, at work, in a course, or in a
-personal project. What was the situation, what did you do, and what was the
-outcome?
-
 [Paste your answer here]
 
 ### 2. Target role and gaps
-Pick a real job you'd want. What skills and tools does the listing ask for,
-which do you already have, and how will you close the gaps?
-
 [Paste your answer here]
 
 ### 3. Project you love
-Describe a project you genuinely enjoy talking about and how you'd explain it
-to an interviewer. What you built, why it interested you, and what was hard.
-
 [Paste your answer here]
 ```
 
-Once you get feedback, keep going in the same conversation. Ask the
-tool to play a hiring manager and ask two follow-up questions about
-your behavioral story or your project, or to point out any sentence
-that sounds generic. Treat its suggestions as a sounding board, not
-a script — keep the final wording in your own voice.
+Then ask the tool to play a hiring manager for your listing and ask
+one follow-up per answer. Treat its feedback as a sounding board, not
+a script. Keep the final wording in your own voice.
+
+## Go deeper
+
+- [Getting a Gig](https://github.com/cassidoo/getting-a-gig)

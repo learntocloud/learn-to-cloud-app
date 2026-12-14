@@ -24,16 +24,9 @@ the ABC the service depends on.
 
 ## Before the first request
 
-`api/main.py` sets up two things at startup. The `lifespan` function opens the
-repository and stores it on the app:
-
-```python
-async with PostgresDB(settings.database_url) as database:
-    app.state.database = database
-```
-
-Then `app.include_router(journal_router)` adds every route from the router
-file to the app. Now a request can arrive.
+In `api/main.py`, `lifespan` opens `PostgresDB` and stores it on
+`app.state.database`. `app.include_router(journal_router)` adds the routes.
+Now a request can arrive.
 
 ## Step 1: the router receives the request
 
@@ -52,16 +45,10 @@ async def create_entry(
 ) -> EntryCreatedResponse:
 ```
 
-Two things happen before the first line of the function runs:
-
-1. FastAPI validates the body against `EntryCreate`. If `work` is missing or
-   is not a string, the client gets `422`. The route handler, the service, and
-   the repository never run.
-2. FastAPI resolves `EntryServiceDependency`. It calls `get_database`, which
-   returns `request.app.state.database`. Then it calls `get_entry_service`,
-   which wraps that database in `EntryService(database)`.
-
-The router body is one line of work:
+Before the function runs, FastAPI validates the body against `EntryCreate`.
+Bad input gets `422`, and no other layer runs. Then FastAPI resolves
+`EntryServiceDependency` through `get_database` and `get_entry_service`, as in
+the Dependency injection lesson. The router body is one line of work:
 
 ```python
 created_entry = await entry_service.create_entry(entry_data)
@@ -92,9 +79,8 @@ never imports asyncpg.
 
 ## Step 3: the repository writes the row
 
-`PostgresDB.create_entry` borrows a connection with
-`async with self.pool.acquire() as conn:`. It turns the three text fields into
-one JSON string with `json.dumps`, then runs:
+`PostgresDB.create_entry` borrows a pooled connection, turns the three text
+fields into one JSON string, and runs:
 
 ```sql
 INSERT INTO entries (id, data, created_at, updated_at)
@@ -102,9 +88,7 @@ VALUES ($1, $2, $3, $4)
 RETURNING *
 ```
 
-`RETURNING *` gives back the stored row in the same round trip.
-`_entry_from_row` reads the `data` column with `json.loads` and builds an
-`Entry`.
+`_entry_from_row` turns the returned row into an `Entry`.
 
 ## Step 4: back up the stack
 
@@ -123,7 +107,7 @@ strings:
 {"detail":"Entry created successfully","entry":{"id":"702fff00-7ccc-4a30-8ca9-3dca85416831","work":"Wrote a compose file","struggle":"Healthchecks","intention":"Learn asyncpg","created_at":"2026-12-13T18:22:37.065902Z","updated_at":"2026-12-13T18:22:37.065902Z"}}
 ```
 
-## Where validation and logging live
+## Where validation, logging, and errors live
 
 Validation happens at three depths:
 
@@ -137,15 +121,8 @@ Logging of normal events lives in the service. The router logs only
 failures it turns into error responses, such as `_log_analysis_failure`. The
 repository does not log.
 
-## Why split it
-
-- **Tests:** `tests/test_service.py` builds an `EntryService` around
-  `AsyncMock(spec=DatabaseInterface)`. Those tests check the service rules
-  with no database.
-- **Swaps:** A different database needs a new class that implements
-  `DatabaseInterface`. The router and service do not change.
-- **Clear errors:** The repository returns `None` or `False` for "not found".
-  Only the router turns that into `404`, because only the router knows HTTP.
+The repository returns `None` or `False` for "not found". Only the router
+turns that into `404`, because only the router knows HTTP.
 
 ## Which layer?
 
@@ -170,10 +147,5 @@ already does this in `update_entry`.
 - `tests/test_service.py` has `AsyncMock(spec=DatabaseInterface)` in
   `test_service_generates_metadata_before_repository_call`.
 
-Check your mental map of `POST /entries` before moving on: `create_entry`
-in the router validates input and returns `201`, `EntryService.create_entry`
-generates the UUID and timestamps against `DatabaseInterface` (never
-importing `asyncpg`), and `PostgresDB.create_entry` runs `INSERT ... RETURNING *`.
-With the core API layers clear, the final three lessons cover the AI
-integration: calling a model with the Responses API, enforcing
-structured output, and handling upstream failures safely.
+The final three lessons cover the AI integration: calling a model with the
+Responses API, enforcing structured output, and handling upstream failures.

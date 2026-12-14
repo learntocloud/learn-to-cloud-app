@@ -1,14 +1,9 @@
-Everything in this phase so far, subnets, routes, NAT, firewalls, also exists
-in the cloud. The providers just give each piece a product name. This lesson
+Everything in this phase so far, subnets, routes, NAT, and firewalls, also
+exists in the cloud. The providers just give each piece a product name. This lesson
 maps the concepts to those names and walks through the design you will see
 most often. Then the networking lab will hand you a broken copy of it.
 
 ## The same ideas, different names
-
-A cloud private network is a block of private addresses that only your
-resources live in. You cut it into subnets, attach route tables, and add
-gateways and firewall rules. No cables, but the logic is the same as on a
-physical network.
 
 | Concept | AWS | Azure | Google Cloud |
 | --- | --- | --- | --- |
@@ -29,9 +24,6 @@ The differences that bite people:
   usually a public IP or NAT. Azure has also
   moved new VNets to private subnets by default. A VM there needs a public
   IP or a NAT Gateway to get out.
-- **Stateful or not.** Security groups, NSGs, and Google Cloud firewall rules
-  are stateful. Allow a request in, and the reply is allowed back out. AWS
-  network ACLs are stateless. You need a rule for each direction.
 
 ## A public and private subnet design
 
@@ -53,10 +45,6 @@ VPC / VNet 10.0.0.0/16
       firewall: allow 5432 from 10.0.1.0/24 only
 ```
 
-Each `/24` holds 256 addresses. Providers reserve a few in each subnet, so
-you get slightly fewer to use. AWS and Azure reserve five. Google Cloud
-reserves four.
-
 Walk through the traffic:
 
 - A user hits the web VM on `443`. The public subnet routes to the internet,
@@ -65,8 +53,7 @@ Walk through the traffic:
   `10.0.0.0/16`, so the local route handles it. The firewall allows only the
   web subnet.
 - The database downloads a security patch. Its default route sends traffic
-  to NAT. NAT swaps in a public address on the way out. Nothing on the
-  internet can start a connection back in.
+  to NAT. Nothing on the internet can start a connection back in.
 
 > [!NOTE]
 > Where the NAT sits differs by provider. In AWS, a zonal NAT gateway lives
@@ -82,14 +69,11 @@ default route. A NAT that is not attached. A firewall rule on the wrong port
 or from the wrong source range. A subnet that overlaps another one.
 
 That is exactly what the networking lab does. You get a version of this
-design with problems planted in it. Check DNS, then routes, then ports,
-then the app, and read the route tables and firewall rules in your
-provider's console or CLI to confirm what you suspect. In my experience,
-the fix is usually one line; the work is finding which line.
+design with problems planted in it. Read the route tables and firewall rules
+in your provider's console or CLI to confirm what you suspect. In my
+experience, the fix is usually one line. The work is finding which line.
 
-Close the page for a minute and sketch that public/private subnet layout
-for your chosen provider using its exact resource names, tracing how the
-private database pulls updates out without accepting inbound traffic.
-Next, we move up a layer to TCP, UDP, and ports.
+Next, you will learn the order to check each layer in when something will
+not connect.
 
 Prefer video? Pick your provider: [AWS](https://www.youtube.com/watch?v=2doSoMN2xvI) · [Azure](https://www.youtube.com/watch?v=9DuTWSvsLXM) · [Google Cloud](https://www.youtube.com/watch?v=XLaFU1t9pM8).

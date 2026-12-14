@@ -5,14 +5,13 @@ Terraform, Kubernetes manifests, and OpenTelemetry.
 If I asked you to get the parcel API ready for another release,
 how many of those checks would you remember to run?
 
-This is where I find an **Agent Skill** useful. You write down
-the instructions for a task you repeat. An MCP server can give
-the assistant tools. The skill tells it what you want it to do
-with the tools it has.
+A written **preflight check** fixes that. It lists the checks to run
+before a release and the result you expect from each one. You can
+follow it yourself, or hand it to an AI agent. An MCP server gives
+the agent tools. The checklist tells it what to do with them.
 
 ## Write a preflight check
 
-A **preflight check** looks for problems before you start a release.
 Use the parcel API to practice. You do not need a running cluster.
 
 ```bash
@@ -43,35 +42,40 @@ Report each check as passed, failed, or not run. Give the reason.
 Do not edit files, install tools, publish images, or contact a cluster.
 ```
 
-The first two fields help Copilot decide when to use the skill.
-The instructions below them describe the work. Notice how little
-of this is new. You have already done each check yourself.
+The steps and the report format are the part that lasts. Notice how
+little of this is new. You have already done each check yourself.
 
-## Test the skill
+> [!NOTE]
+> The front matter and the `.github/skills/` path are the
+> [Agent Skill](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
+> format. `name` and `description` help Copilot decide when to use the
+> skill. Other agents use other files. The checklist works the same.
 
-In VS Code, ask Copilot to run the preflight check. Review the
-commands. Compare the results with your terminal. If a tool is
-missing, the report should say which check did not run.
+## Test the check
+
+Ask your agent to run the preflight check. Review the commands.
+Compare the results with your terminal. If a tool is missing, the
+report should say which check did not run.
 
 Now change the readiness probe path in `k8s/deployment.yaml` to
 `/missing`. Save the file. Run the check again.
 
 The YAML still parses. The route still does not exist. Add a check
 that compares the probe path with the routes in `main.py`. Run the
-skill again. Look for a failure that names `/missing`. Restore
+check again. Look for a failure that names `/missing`. Restore
 `/health` when you finish.
 
-Before you use the skill in your Journal Starter fork, update the
+Before you use the check in your Journal Starter fork, update the
 file paths and test commands. Check each command yourself first.
 
 ## Why keep the workflow?
 
-You might be wondering why we still need GitHub Actions if Copilot
+You might be wondering why we still need GitHub Actions if an agent
 can run the same tests. Think back to the first time we ran `pytest`.
 That worked locally too. We still wanted the checks to run on
 every pull request, even if the person who opened it forgot.
 
-I use the skill to catch mistakes while I am working. The workflow
+I use the preflight check to catch mistakes while I am working. The workflow
 checks the commit I actually pushed.
 
 ## Go deeper

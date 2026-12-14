@@ -146,6 +146,69 @@ Also check that GitHub Actions is enabled on your fork. On a new
 fork, GitHub disables workflows by default until you turn them on
 in the **Actions** tab.
 
+## Record what is in your image and who built it
+
+CodeQL and Dependabot check your source. They do not prove which
+image runs in production or what is inside it. Two GitHub-native
+records close that gap:
+
+- A **Software Bill of Materials (SBOM)** lists every package in the
+  image.
+- A **build provenance attestation** is a signed record of the
+  repository, commit, and workflow that built the image.
+
+Give your `deploy` job these permissions:
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+```
+
+Set `IMAGE` in the job's `env` to your full registry image name
+without a tag. Add these steps after the job pushes the image. The
+`digest` step assumes you tagged the image with `$GITHUB_SHA`. If
+your push step already outputs the digest, use that output instead.
+
+```yaml
+      - name: Get image digest
+        id: digest
+        run: echo "digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA" | cut -d@ -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.digest.outputs.digest }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.digest.outputs.digest }}
+
+      - name: Attest SBOM
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.digest.outputs.digest }}
+          sbom-path: sbom.cdx.json
+```
+
+After the next deploy, sign in to your registry from your laptop.
+Set `IMAGE` and `DIGEST` in your shell, then verify both records:
+
+```bash
+gh attestation verify "oci://$IMAGE@$DIGEST" --repo <you>/journal-starter
+gh attestation verify "oci://$IMAGE@$DIGEST" --repo <you>/journal-starter \
+  --predicate-type https://cyclonedx.org/bom
+```
+
+Free GitHub plans support attestations on public repositories, such
+as your Journal Starter fork.
+
 Scanning catches bugs before deployment. Next, we look at how to
 spot suspicious changes happening inside your live cloud account.
 
@@ -156,3 +219,4 @@ spot suspicious changes happening inside your live cloud account.
 - [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)
 - [Configuring Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts)
 - [About code scanning alerts](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)
+- [Using artifact attestations to establish provenance for builds](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds)

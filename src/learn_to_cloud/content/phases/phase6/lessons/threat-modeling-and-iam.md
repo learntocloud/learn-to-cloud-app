@@ -11,32 +11,22 @@ your personal admin credentials, one bug in the API turns into full
 control of your cloud account. Security starts by shrinking what a
 single mistake can touch.
 
-## Separate humans from workloads
+## Quick IAM refresher
 
-Your personal cloud login exists so you can inspect resources,
-manage billing, and run Terraform. A running API does not need any
-of those permissions.
+Phase 4 covered IAM and workload identities. Keep three rules from
+it in mind:
 
-Give every service its own **workload identity** instead of copying
-your own keys onto a server or into a container.
+- A running app uses its own **workload identity** (managed
+  identity, IAM role, or service account), never your personal
+  login or a copied key.
+- Each identity gets only the permissions its job needs.
+- You prove a permission works and prove that anything more is
+  denied.
 
-| Provider | Workload identity | Example secret-read role |
-| --- | --- | --- |
-| Azure | Managed identity (or service principal) | `Key Vault Secrets User` |
-| AWS | IAM role | Policy allowing `secretsmanager:GetSecretValue` on one secret ARN |
-| Google Cloud | Service account | `roles/secretmanager.secretAccessor` on one secret |
+## Map the blast radius of your Journal API
 
-Workload identities issue short-lived tokens automatically. There
-is no long-lived password sitting on disk waiting to be copied.
-
-## Scope permissions to the exact job
-
-"Least privilege" is easy to say and easy to get wrong. A common
-shortcut is granting `Contributor`, `Key Vault Administrator`, or
-`secretsmanager:*` on `*` just to get a deployment working.
-
-Write down the exact operations your API performs at runtime before
-you assign a single role:
+Write down each operation your API performs at runtime before you
+change a single role:
 
 | Operation | Needs access? | What to avoid |
 | --- | --- | --- |
@@ -45,25 +35,46 @@ you assign a single role:
 | Connect to its PostgreSQL database | Yes (app database user only) | Database superuser or account-wide admin |
 | Change firewalls or IAM roles | No | Any control-plane write permission |
 
-On Azure Key Vault, use **Azure RBAC** instead of legacy vault
-access policies. RBAC lets you grant `Key Vault Secrets User` on a
-single vault or secret without handing over `Key Vault
-Administrator`. On AWS, avoid wildcards like `Resource: "*"` in
-your IAM policy. On Google Cloud, bind roles on the specific secret
-or resource rather than the whole project whenever you can.
+Now compare that table with what the identity actually has. Look
+for shortcuts such as `Contributor`, `Key Vault Administrator`, or
+`secretsmanager:*` on `*` that you granted to get a deployment
+working.
 
-## Check the control plane too
+| Provider | Secret-read role to look for |
+| --- | --- |
+| Azure | `Key Vault Secrets User` on one vault or secret, with Azure RBAC (not legacy access policies) |
+| AWS | `secretsmanager:GetSecretValue` on one secret ARN, with no `Resource: "*"` |
+| Google Cloud | `roles/secretmanager.secretAccessor` on one secret, not the whole project |
 
-Permissions are not only about what the app can read. Watch who can
-edit permissions. An identity with `Contributor` or `iam:*` on a
-resource group or account can grant itself access to secrets later,
-even if it has no direct secret-read role today.
+## Check what an attacker would try next
+
+Phase 4 proved that a read-only identity can read and cannot write.
+An attacker goes further. Test your Journal API identity for these
+three gaps:
+
+1. **Inherited roles.** Try to update or delete one of the API's
+   secrets as that identity. If it *succeeds*, look above the
+   resource. A role assigned at the subscription, account, or
+   project level overrides a tighter rule on the secret itself.
+2. **Control-plane write access.** List who can edit permissions.
+   An identity with `Contributor` or `iam:*` on a resource group or
+   account can grant itself access to secrets later, even if it has
+   no secret-read role today.
+3. **Impatient widening.** If a read fails right after you assign a
+   role, wait 60 seconds and try again. Role assignments on Azure
+   and Google Cloud take a minute to propagate. Widening the role
+   out of impatience is how admin permissions sneak into
+   production.
+
+Look for an explicit denial such as `403 Forbidden`,
+`AccessDeniedException`, or `PERMISSION_DENIED` on every action the
+API does not need.
 
 Before you move to the next lesson, list every credential your
 Phase 5 deployment uses: the database password, any AI API key,
 registry access, and cloud deploy access. Notice which ones are
 still static strings in a file or environment variable. Next, we
-will get those secrets out of `.env` files.
+will move those secrets into a managed secret store.
 
 ## Go deeper
 

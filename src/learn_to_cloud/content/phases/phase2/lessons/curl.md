@@ -81,8 +81,8 @@ You do not need `-X POST` when you use `-d`. It is harmless, but redundant.
 
 ## Check status and timing
 
-`-w` prints values after the request finishes. You already saw it for status
-codes. It also measures time, which tells you *where* a request is slow:
+`-w` prints values after the request finishes. Besides status codes, it
+measures time, which tells you *where* a request is slow:
 
 ```bash
 curl -s -o /dev/null \
@@ -126,8 +126,4 @@ address. curl still sends the right `Host` header and SNI, so TLS works. Use
 it to test a new server or one instance behind a load balancer before you
 change DNS.
 
-Keep those four habits ready for the networking lab: send JSON bodies
-with `--json` (or `-H` and `-d`), follow redirects with `-L`, cap hangs
-with `--max-time`, and use `-w` timing output to separate DNS, TCP, TLS,
-and server delays. Next, look at the browser side of those same requests
-in DevTools.
+Next, look at what the browser shows that curl does not.

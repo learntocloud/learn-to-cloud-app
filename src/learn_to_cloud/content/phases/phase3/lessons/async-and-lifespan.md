@@ -106,41 +106,14 @@ uses `asyncpg` and `AsyncOpenAI`, which are async, so its routes are
 ## Context managers: setup and cleanup
 
 Some things must be closed after you open them: files, network connections, a
-database pool. A context manager pairs the open and the close, and it runs the
-close even when an error happens.
+database pool. A context manager pairs the open and the close. A `with` block
+runs the close even when the block raises. You already used one in the Testing
+lesson: `with pytest.raises(...)`.
 
-You already used one in the Testing lesson: `with pytest.raises(...)`. If your
-notes project does not have pytest yet, run `uv add --dev pytest`. A
-`with` block calls the object's `__enter__` method at the start and its
-`__exit__` method at the end. If the block raises, `__exit__` receives the
-exception. Save this as `raises_demo.py` and run `uv run python raises_demo.py`:
-
-```python
-import pytest
-
-with pytest.raises(ValueError):
-    int("abc")
-print("still running")
-
-with pytest.raises(ValueError):
-    int("42")
-```
-
-```output
-still running
-Traceback (most recent call last):
-  ...
-Failed: DID NOT RAISE ValueError
-```
-
-In the first block, `__exit__` got the `ValueError`, saw the expected type,
-and returned `True`. A true return value tells Python to swallow the
-exception, so the script kept going. In the second block, nothing was raised,
-so `__exit__` raised `Failed` instead.
-
-The async version is `async with`, which calls `__aenter__` and `__aexit__`.
-Both are coroutines, so opening and closing can await network calls. Create
-`store.py`:
+The async version is `async with`. It calls the object's `__aenter__` method
+at the start and its `__aexit__` method at the end. Both are coroutines, so
+opening and closing can await network calls. The starter's `PostgresDB` is
+built this way. Create `store.py`:
 
 ```python
 import asyncio
@@ -170,12 +143,9 @@ class NoteStore:
 
 
 async def main() -> None:
-    async with NoteStore("demo") as store:
-        print("inside the block, open =", store.is_open)
-    print("after the block, open =", store.is_open)
-
     try:
-        async with NoteStore("crash") as store:
+        async with NoteStore("demo") as store:
+            print("inside the block, open =", store.is_open)
             raise ValueError("something broke")
     except ValueError as e:
         print("caught:", e)
@@ -192,10 +162,7 @@ uv run python store.py
 ```output
 demo: opened
 inside the block, open = True
-demo: closed (error: None)
-after the block, open = False
-crash: opened
-crash: closed (error: <class 'ValueError'>)
+demo: closed (error: <class 'ValueError'>)
 caught: something broke
 ```
 
@@ -288,11 +255,7 @@ once, before any request, and closed once, on shutdown.
 - `tests/test_lifespan.py`: `async with application.router.lifespan_context(application):`
   runs startup and shutdown inside a test.
 
-Keep the three experiments from this lesson in mind: blocking the event
-loop turned five 1-second requests into a 5-second pileup, `async with`
-closed `NoteStore` even when `ValueError` escaped, and `lifespan` opened
-the store once before the first request and closed it on `Ctrl+C`. Next,
-use FastAPI dependency injection (`Depends`) so routes receive that
-shared store cleanly and tests can swap it out.
+Next, use FastAPI dependency injection (`Depends`) so routes receive that
+shared store and tests can swap it out.
 
 For more detail, see FastAPI's page on [lifespan events](https://fastapi.tiangolo.com/advanced/events/).

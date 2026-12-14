@@ -126,15 +126,9 @@ content-type: application/json
 You `raise` an `HTTPException`. You do not `return` it. FastAPI catches it and
 puts `detail` in the JSON body, the same key it uses for its own errors.
 
-## Why `from e`
-
-You met `raise ... from` in the Exceptions lesson. Here it links the
-`HTTPException` to the original `KeyError`. A traceback then says "The above
-exception was the direct cause of the following exception." Without `from e`,
-Python says "During handling of the above exception, another exception
-occurred." That reads like a second bug inside your `except` block. Ruff's
-`B904` rule, which the Journal API enables, flags a `raise` inside `except`
-without `from`.
+`from e` keeps the original `KeyError` as the cause, as the Exceptions lesson
+showed. Ruff's `B904` rule, which the Journal API enables, flags a `raise`
+inside `except` without `from`.
 
 ## Map exceptions to status codes
 
@@ -153,13 +147,9 @@ done
 {"detail":"Search failed"} 502
 ```
 
-The `except` clauses run top to bottom, and Python uses the first one that
-matches. An `except SearchError` clause also matches its subclasses. So the
-order must go from most specific to most general. Move the `except SearchError`
-block to the top, and `?q=slow` returns `502`. The timeout never reaches its own
-clause.
-
-The final `except SearchError` catches any other search failure, but not
+The clauses go from most specific to most general, as in the Exceptions
+lesson. Move the `except SearchError` block to the top, and `?q=slow` returns
+`502`. The final `except SearchError` catches any other search failure, but not
 unrelated bugs.
 
 ## Let crashes be crashes
@@ -186,19 +176,10 @@ INFO:     127.0.0.1:40524 - "GET /search?q=broken HTTP/1.1" 502 Bad Gateway
 ```
 
 One exception message in `run_search` holds an API key. Real SDKs and
-database drivers often put URLs, keys, or user data in their error text, and
-logs get copied into tickets.
-
-The route logs the class name with `type(e).__name__`, never `str(e)`. The
-class name tells you what failed. The key goes nowhere.
-
-The log lines have no level or timestamp because you have not set up logging
-yet. The Logging lesson fixes that.
-
-> [!WARNING]
-> `logger.exception(...)` and an unhandled `500` both print the full exception
-> message and traceback. Use them only when you know the message holds no
-> secrets.
+database drivers often put URLs, keys, or user data in their error text. The
+route logs the class name with `type(e).__name__`, never `str(e)`, so the key
+goes nowhere. The `detail` sent to the client is a short, fixed message for
+the same reason. The Logging lesson adds levels and formats to these lines.
 
 Stop the server with `Ctrl+C` when you finish. The next lesson starts its
 servers fresh.
@@ -218,12 +199,8 @@ servers fresh.
 - `api/services/llm_service.py`: `InvalidAnalysisResponseError` is a custom
   exception class that the router maps to `502`.
 
-Check your running trace before moving on: `GET /notes/42` returns `404`
-with `detail`, `/search?q=slow`, `?q=busy`, and `?q=broken` return
-`504`, `503`, and `502`, and the server log records only the exception
-type rather than the secret-bearing message. Right now, though, every
-route is synchronous and blocks while waiting on external calls. Next,
-look at `async`/`await` and FastAPI's `lifespan` so one server can wait
-efficiently and manage shared connections cleanly.
+Before you move on, check three things. `GET /notes/42` returns `404`. The
+three searches return `504`, `503`, and `502`. The server log shows only the
+exception type. Next, look at `async`/`await` and FastAPI's `lifespan`.
 
 For more detail, see the FastAPI guide to [handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/).

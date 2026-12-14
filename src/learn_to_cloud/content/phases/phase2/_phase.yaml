@@ -50,14 +50,6 @@ lessons:
   title: Using dig and nslookup
   file: lessons/dig-and-nslookup.md
   slug: dig-and-nslookup
-- action: Practice
-  title: Testing Network Connectivity
-  file: lessons/connectivity.md
-  slug: testing-network-connectivity
-- action: Read
-  title: Cloud VPC Walkthrough
-  file: lessons/cloud-vpc.md
-  slug: cloud-vpc
 - action: Read
   title: TCP and UDP Explained
   file: lessons/tcp-and-udp.md
@@ -71,7 +63,7 @@ lessons:
   file: lessons/ports.md
   slug: common-port-numbers
 - action: Read
-  title: How Firewalls Work
+  title: Firewalls and Cloud Security Groups
   file: lessons/firewalls.md
   slug: how-firewalls-work
 - action: Read
@@ -79,13 +71,13 @@ lessons:
   file: lessons/load-balancers.md
   slug: how-load-balancers-work
 - action: Read
-  title: Cloud Security Groups
-  file: lessons/security-groups.md
-  slug: cloud-security-groups
+  title: Cloud VPC Walkthrough
+  file: lessons/cloud-vpc.md
+  slug: cloud-vpc
 - action: Practice
-  title: View Active Connections
-  file: lessons/active-connections.md
-  slug: view-active-connections
+  title: Troubleshoot Connectivity by Layer
+  file: lessons/connectivity.md
+  slug: testing-network-connectivity
 - action: Read
   title: How HTTP Works
   file: lessons/http.md

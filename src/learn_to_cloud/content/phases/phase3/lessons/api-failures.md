@@ -24,8 +24,7 @@ them inherit from `OpenAIError`. Errors with an HTTP status inherit from
 | none | `APIConnectionError` | DNS, network, proxy, or TLS failure. | Yes, a few times. |
 
 `APITimeoutError` is a subclass of `APIConnectionError`. `RateLimitError` is a
-subclass of `APIStatusError`. Python runs the first `except` clause that
-matches, so catch the specific class before its parent.
+subclass of `APIStatusError`. Catch each specific class before its parent.
 
 ## Set a timeout and a retry count
 
@@ -54,8 +53,8 @@ follows a `Retry-After` header of two minutes or less. It does not retry
 
 ## Map failures to status codes
 
-Your API's callers do not care which provider you use. Give each failure a
-status that says where the problem is, and a short, fixed message:
+Use the gateway codes from the Handling errors lesson. Each one says where the
+problem is:
 
 | Failure | Your API returns |
 | --- | --- |
@@ -158,9 +157,10 @@ async def triage_note(
 ```
 
 `triage.py` runs `main()` only under `if __name__ == "__main__":`, so the
-import does not start a request. `from e` keeps the original error attached
-for debugging. The `detail` never includes the provider's message or the
-note, because either can hold personal data.
+import does not start a request. The logs hold the exception class and the
+provider's `request_id`, which lets the provider's support team find your
+call. Neither the logs nor `detail` include the key, the note, or the
+provider's message, because any of them can hold personal data.
 
 ## Break it on purpose
 
@@ -375,12 +375,6 @@ to the `OpenAIError` handler and returns `502`. Put the block back. Then
 delete the status check from `check_reply()`. The `incomplete` case fails.
 Put it back.
 
-## Log without leaking
-
-Log the exception class and `request_id`. The request ID lets the provider's
-support team find your call. Never log the key, the prompt, or the exception
-message. Notes are personal data, and provider messages can quote them.
-
 > [!NOTE]
 > The starter writes `httpx.Timeout(60.0, connect=5.0)`. In the `openai`
 > version it locks, that is the same class as `openai.Timeout`. Newer `openai`
@@ -393,11 +387,8 @@ message. Notes are personal data, and provider messages can quote them.
 - `api/routers/journal_router.py` has `_log_analysis_failure()`, which logs the error type, `request_id`, and code locations, but never the exception text.
 - `tests/test_llm_service.py` has the `provider_client` fixture, which builds `AsyncOpenAI` with `max_retries=0` and an `httpx.MockTransport`, and `make_response()`, which builds a fake Responses API body.
 
-Run that final sabotage check once: remove `except RateLimitError` or
-the status check, watch the exact parametrized test fail, and put it
-back so all eight tests pass. You can now read every file in the Journal
-Starter from `pyproject.toml` to `tests/test_llm_service.py`. Next, fork
-the starter repository and build the missing parts for Phase 3
-verification.
+You can now read every file in the Journal Starter, from `pyproject.toml` to
+`tests/test_llm_service.py`. Next, fork the starter repository and build the
+missing parts for Phase 3 verification.
 
 Prefer docs? The [error codes](https://developers.openai.com/api/docs/guides/error-codes) and [rate limits](https://developers.openai.com/api/docs/guides/rate-limits) guides cover the same ideas.

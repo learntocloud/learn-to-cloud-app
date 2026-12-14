@@ -146,43 +146,25 @@ no `app` in that module. For the starter, `uv run uvicorn api.main:app` is the
 same as `from api.main import app`. It must run from the project root, so the
 `api` package is found.
 
-## Re-export names in __init__.py
+## Re-exports and aliases
 
-`__init__.py` runs the first time anything in the package is imported. You
-can use it to offer short imports. Replace `tasks/__init__.py` with this:
-
-```python
-from tasks.models import Task
-from tasks.store import MemoryTaskStore, TaskStore
-
-__all__ = ["MemoryTaskStore", "Task", "TaskStore"]
-```
-
-Now replace `main.py` with this:
+`__init__.py` runs the first time anything in the package is imported. The
+starter's `api/__init__.py` uses it to offer shorter imports:
 
 ```python
-from tasks import MemoryTaskStore
-from tasks.service import TaskService as Service
+from api.models.entry import Entry
+from api.repositories.interface_repository import DatabaseInterface
 
-service = Service(MemoryTaskStore())
-print(service.create("Run main.py"))
-print(service.create("Run it again"))
+...
+
+__all__ = ["DatabaseInterface", "Entry", "EntryService", "PostgresDB", "journal_router"]
 ```
 
-```bash
-uv run main.py
-```
-
-```output
-Loading tasks.service
-t1
-t2
-```
-
-`from tasks import MemoryTaskStore` works because `__init__.py` imported it.
-`__all__` lists the names the package offers. `as` gives an imported name a
-local alias. The starter imports a module-level `router` as `journal_router`,
-so the name says which router it is.
+Because of these imports, `from api import Entry` works as well as
+`from api.models.entry import Entry`. `__all__` lists the names the package
+offers. `as` gives an imported name a local alias. The starter imports a
+module-level `router` as `journal_router`, so the name says which router it
+is.
 
 ## pyproject.toml and uv run
 
@@ -224,8 +206,5 @@ found without activating anything.
 - `scripts/verify_llm.py`: ends with `if __name__ == "__main__":` so the check runs only when you run the script.
 - `pyproject.toml`: `dependencies` and `[dependency-groups] dev` list what `uv sync` installs.
 
-Confirm `uv run python -m tasks.service` prints `t1` and `from tasks import Task`
-works from `main.py`, and notice why `uv run tasks/service.py` failed:
-Python searches imports from the script's directory unless you run a
-module from the project root. Now that your code lives in a proper
-package, write automated tests for it with `pytest`.
+Now that your code lives in a package, write automated tests for it with
+`pytest`.

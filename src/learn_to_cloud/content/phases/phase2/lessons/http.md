@@ -115,11 +115,6 @@ headers, different spelling.
 
 In the networking lab, you will use this to tell "I cannot reach the server"
 apart from "the server answered with an error." Those are very different
-problems.
-
-Look back at your `curl -v` trace and point to the request line, a
-request header, the status line, and a response header; keep in mind why
-retrying a `POST` is riskier than retrying a `GET`. Next, learn what
-each HTTP status code tells you to check first.
+problems. Next, learn what each status code tells you to check first.
 
 Prefer video? [HTTP Crash Course & Exploration](https://www.youtube.com/watch?v=iYM2zFP3Zn0) covers the same ideas.

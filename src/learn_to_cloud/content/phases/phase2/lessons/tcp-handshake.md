@@ -25,7 +25,7 @@ Client (198.51.100.7:51514)              Server (203.0.113.10:443)
 
 The SYN counts as one byte, so each `ack` is the other side's number plus
 one. After three packets, data can flow. That is one full round trip before
-anything useful happens. This is part of why HTTP/3 moved to UDP.
+anything useful happens.
 
 ## Closing a connection
 
@@ -109,10 +109,7 @@ You also see `seq` and `ack` values, just like the diagram above.
 > [!NOTE]
 > On macOS, `-i any` may not work. Use `-i en0` instead.
 
-Those three `curl` tests gave you two distinct failure signatures:
-`Connection refused` means the server answered `SYN` with `RST` (check
-the service on that port), while a timeout means your `SYN` vanished
-(check routes and firewalls). Next, learn the common port numbers you
-will see in those connections and rules.
+Next, learn the common port numbers you will see in those connections and
+rules.
 
 Prefer video? [TCP Three-Way Handshake](https://www.youtube.com/watch?v=xMtP5ZB3wSk) covers the same ideas.

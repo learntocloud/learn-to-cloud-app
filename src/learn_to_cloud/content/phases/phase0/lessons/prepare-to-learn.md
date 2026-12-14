@@ -42,12 +42,8 @@ marathon.
 4. At the end of each session, write down what you learned and one
    question for next time.
 
+When you get stuck, you do not have to study alone.
+[Introduce yourself in the Learn to Cloud community](https://github.com/learntocloud/learn-to-cloud-app/discussions/956).
+
 Adjust the plan once you see what fits your week. Next, you will look at
 Linux, the operating system that runs most cloud servers.
-
-## Go deeper
-
-These resources are optional:
-
-- [Learning How to Learn](https://www.youtube.com/watch?v=O96fE1E-rf8)
-- [Introduce yourself in the Learn to Cloud community](https://github.com/learntocloud/learn-to-cloud-app/discussions/956)

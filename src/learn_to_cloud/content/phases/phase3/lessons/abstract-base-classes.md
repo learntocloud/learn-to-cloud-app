@@ -116,150 +116,29 @@ TypeError: Can't instantiate abstract class HalfDoneStore without an implementat
 The error happens when you create the object, not later when some request
 finally calls `get`.
 
-## What an ABC does not check
-
-That one check is all an ABC does. It only asks whether each method name is
-defined. It does not compare parameters, return types, or `async`. Save this
-as `loose.py`:
-
-```python
-from store import TaskStore
-from task import Task
-
-
-class LooseStore(TaskStore):
-    def add(self, task_id: str, task: Task) -> None:
-        pass
-
-    def get(self) -> str:
-        return "not a task"
-
-    async def delete(self, task_id: str) -> bool:
-        return True
-
-
-store = LooseStore()
-print(store.get())
-```
-
-```output
-not a task
-```
-
-Python creates the object and runs the wrong `get` without complaint. Two
-other tools catch what the ABC misses:
-
-- A type checker compares each method with the parent's hints. Run
-  `uv run pyright loose.py`. It reports that `get` and `delete` override
-  `TaskStore` "in an incompatible manner".
-- Tests check behavior: that `get` really returns `None` for a missing ID, and
-  that `delete` really reports `False` the second time. The Testing with
-  pytest lesson shows how.
-
-Use all three. The ABC catches missing methods, the type checker catches wrong
-shapes, and tests catch wrong results.
+An ABC checks only that each method name exists. It does not compare
+parameters, return types, or `async`. A type checker such as Pyright catches a
+wrong signature, and tests catch wrong results. The starter's abstract methods
+are `async def`, and Pyright reports a child class that drops the `async`.
 
 ## Code against the interface
 
-The real benefit shows up in code that *uses* a store. Save this as
-`service.py`:
+The benefit shows up in code that *uses* the interface. The starter's service
+asks for `DatabaseInterface`, not for `PostgresDB`:
 
 ```python
-from store import MemoryTaskStore, TaskStore
-from task import Task
-
-
-class TaskService:
-    """Task rules. Works with any TaskStore."""
-
-    def __init__(self, store: TaskStore) -> None:
-        self.store = store
-        self._next_id = 1
-
-    def create(self, title: str) -> str:
-        task_id = f"t{self._next_id}"
-        self._next_id += 1
-        self.store.add(task_id, Task(title.strip()))
-        return task_id
-
-    def finish(self, task_id: str) -> bool:
-        task = self.store.get(task_id)
-        if task is None:
-            return False
-        task.done = True
-        return True
-
-
-class PrintingStore(TaskStore):
-    """A stand-in store that reports every call."""
-
-    def __init__(self) -> None:
-        self.saved: dict[str, Task] = {}
-
-    def add(self, task_id: str, task: Task) -> None:
-        print(f"add({task_id!r}, {task.title!r})")
-        self.saved[task_id] = task
-
-    def get(self, task_id: str) -> Task | None:
-        print(f"get({task_id!r})")
-        return self.saved.get(task_id)
-
-    def delete(self, task_id: str) -> bool:
-        print(f"delete({task_id!r})")
-        return self.saved.pop(task_id, None) is not None
-
-
-real = TaskService(MemoryTaskStore())
-real_id = real.create("  Write tests ")
-print(real.finish(real_id), real.finish("t99"))
-
-fake = TaskService(PrintingStore())
-fake_id = fake.create("Read the docs")
-print(fake.finish(fake_id))
+class EntryService:
+    def __init__(self, db: DatabaseInterface) -> None:
+        self.db = db
 ```
 
-```output
-True False
-add('t1', 'Read the docs')
-get('t1')
-True
-```
-
-`TaskService` asks for a `TaskStore`, not a `MemoryTaskStore`. It only calls
-`add`, `get`, and `delete`. You hand it any store, and its code does not
-change. This is how real projects are wired:
-
-- Production passes a store that talks to PostgreSQL.
-- Tests pass a fast fake store that needs no database.
-- A move to another database means one new child class, not edits all over the
-  code.
-
-Passing a dependency into `__init__` like this is the idea behind the
-Dependency injection lesson.
-
-> [!NOTE]
-> The starter's abstract methods are `async def`. A child class must define
-> each one. Python does not check that the child also uses `async def`, but
-> Pyright does. The Async, context
-> managers, and lifespan lesson explains `async`.
-
-## ABCs you already use
+`EntryService` only calls the methods the interface lists. Production passes a
+`PostgresDB`. Tests pass a fake that needs no database. The Dependency
+injection lesson shows how to pass in that fake.
 
 The standard library has ABCs too. `collections.abc.Mapping` describes any
-read-only, dictionary-like object:
-
-```python
-from collections.abc import Mapping
-
-print(isinstance({}, Mapping), isinstance([], Mapping))
-```
-
-```output
-True False
-```
-
-A parameter hinted `Mapping[str, str]` says "give me something dict-like; I
-only read it". A plain `dict` qualifies.
+read-only, dictionary-like object. A parameter hinted `Mapping[str, str]` says
+"give me something dict-like; I only read it." A plain `dict` qualifies.
 
 ## Find this in the starter
 
@@ -269,9 +148,5 @@ only read it". A plain `dict` qualifies.
 - `api/routers/journal_router.py`: `get_database` is declared to return `DatabaseInterface`.
 - `api/repositories/interface_repository.py`: `update_entry` takes `changes: Mapping[str, str]`.
 
-Notice how all three safeguards fit together: the ABC rejects a subclass
-missing a method name at creation time, Pyright rejects mismatched
-signatures or missing `async`, and tests check the actual behavior. That
-is why `EntryService` accepts a `DatabaseInterface` instead of
-`PostgresDB`. Next, look at exceptions so your classes and services can
-report failures cleanly instead of crashing.
+Next, look at exceptions so your classes and services can report failures
+cleanly instead of crashing.

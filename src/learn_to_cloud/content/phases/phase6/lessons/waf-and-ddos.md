@@ -44,34 +44,25 @@ replace:
 Treat a WAF as defense in depth. If a bug slips into your app, the
 WAF buys you time while you ship a real fix.
 
-## Baseline vs advanced DDoS protection
+## DDoS protection
 
 A **Distributed Denial of Service (DDoS)** attack tries to exhaust
-your bandwidth, connections, or CPU so legitimate users cannot
-reach your API.
-
-Every major cloud provider includes automatic, free network-layer
-DDoS mitigation by default:
-
-| Provider | Included automatically | Paid advanced tier |
-| --- | --- | --- |
-| AWS | AWS Shield Standard | AWS Shield Advanced |
-| Azure | Azure DDoS Infrastructure Protection | Azure DDoS IP Protection / Network Protection |
-| Google Cloud | Cloud Armor Standard DDoS | Cloud Armor Managed Protection Plus (Adaptive Protection) |
+your bandwidth, connections, or CPU so real users cannot reach your
+API. Every major provider includes free network-layer DDoS
+mitigation by default: AWS Shield Standard, Azure DDoS
+Infrastructure Protection, and Cloud Armor Standard.
 
 > [!WARNING]
-> Do not enable paid enterprise DDoS tiers in a personal lab
-> account. Services such as AWS Shield Advanced and Azure DDoS
-> Network Protection carry high monthly fees (often thousands of
-> dollars per month) and long commitment periods.
+> Do not enable paid DDoS tiers such as AWS Shield Advanced or Azure
+> DDoS Network Protection in a personal lab account. They cost
+> thousands of dollars per month and often require long commitments.
 
-For a small production API, combine your provider's free baseline
-DDoS protection with WAF rate limiting and sensible autoscaling
-limits so a traffic spike does not turn into a runaway cloud bill.
+For a small production API, combine the free baseline with WAF rate
+limiting and sensible autoscaling limits. That way a traffic spike
+does not turn into a runaway cloud bill.
 
-Before you add rules at the edge, how do you know which traffic is
-actually hitting your network and whether your firewall rules are
-dropping what you expect? We will look at network flow logs next.
+Next, we move into your repository itself to catch security bugs in
+your Python code and dependencies before they deploy.
 
 ## Go deeper
 

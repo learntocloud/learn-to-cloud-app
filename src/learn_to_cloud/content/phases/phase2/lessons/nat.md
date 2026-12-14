@@ -58,17 +58,11 @@ public address and forward it to private VMs behind them.
 
 ## NAT in the cloud
 
-Cloud networks use the same two ideas.
-
-- **Public subnet.** VMs get a public IP, or sit behind a load balancer.
-  Inbound traffic can reach them.
-- **Private subnet.** VMs only have private IPs. To reach the internet, their
-  `0.0.0.0/0` route points at a NAT gateway. The NAT gateway does SNAT, just
-  like your home router.
-
-A NAT gateway lets private VMs start connections out, for package updates or
-API calls. It does not let anyone start a connection in. That is exactly what
-you want for databases and backend servers.
+Recall the route tables from the last lesson. A private subnet sends
+`0.0.0.0/0` to a NAT gateway. The NAT gateway does SNAT, just like your home
+router. It lets private VMs start connections out, for package updates or API
+calls. It does not let anyone start a connection in. That is exactly what you
+want for databases and backend servers.
 
 > [!TIP]
 > If a private VM cannot reach the internet, check two things. Does its
@@ -92,10 +86,7 @@ your router.
 Run the `curl` command from a phone hotspot or another network and the public
 address changes. Your private address may not. That is NAT doing its job.
 
-Pause and sketch that translation table for two laptops sharing one
-public IP: notice why an unsolicited inbound packet gets dropped without
-a matching row or a DNAT rule, and why a private cloud subnet still
-needs a NAT gateway for outbound updates. Next, look at how clients find
-the right IP address in the first place using DNS.
+Next, look at how clients find the right IP address in the first place using
+DNS.
 
 Prefer video? [Network Address Translation](https://www.youtube.com/watch?v=FTUV0t6JaDA) covers the same ideas.

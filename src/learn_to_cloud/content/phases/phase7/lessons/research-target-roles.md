@@ -149,7 +149,7 @@ Look at what the numbers tell you:
 - Skills in most listings belong near the top of your resume, if you
   have them.
 - Skills in many listings that you do not have yet are your gap list.
-  You will close the biggest ones in the next lesson.
+  You will close the biggest ones when you tailor your resume.
 - Skills in only one listing can wait.
 
 > [!WARNING]
@@ -167,9 +167,9 @@ Look at what the numbers tell you:
 > virtual machine with no saved credentials.
 
 Pick two or three listings you would most like to land. Copy them to
-`~/job-search/listings/favorites/`. You will tailor your resume to
-them, rehearse against them, and name one of them in your final
-reflection.
+`~/job-search/listings/favorites/`. You will write introduction
+variants for them, tailor your resume to them, and rehearse against
+them.
 
 ## Go deeper
 

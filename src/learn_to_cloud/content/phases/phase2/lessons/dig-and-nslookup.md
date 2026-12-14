@@ -1,17 +1,11 @@
-You already used `dig +short` in Phase 1 to turn a name into an address. Now
-you will read the full answer, ask specific servers, and watch a lookup walk
-the DNS tree. When a cloud app "cannot be reached", this is how you prove
-whether DNS is the problem or not.
+You already used `dig +short` in Phase 1. Now you will read the full answer,
+ask specific servers, and watch the resolution path from the last lesson
+happen live. When a cloud app "cannot be reached", this is how you prove
+whether DNS is the problem.
 
-Use an Ubuntu terminal, native or WSL. If you skipped the install in Phase 1,
-run it now:
-
-```bash
-sudo apt update
-sudo apt install dnsutils
-```
-
-On macOS, `dig` and `nslookup` are already installed.
+Use an Ubuntu terminal, native or WSL. If `dig` is missing, run
+`sudo apt install dnsutils`. On macOS, `dig` and `nslookup` are already
+installed.
 
 ## Read a full dig answer
 
@@ -87,12 +81,9 @@ That is normal.
 dig +trace example.com
 ```
 
-`+trace` does the walk itself instead of letting your resolver do it. It asks
-your resolver only for the list of root servers. You see that block of `NS`
-records for `.` first. Then comes a block from a root server listing `NS`
-records for `com.`, then a block from a `.com` server listing the `NS` records
-for `example.com`, and finally the `A` record from an authoritative server.
-This is the resolution path from the last lesson, live.
+`+trace` does the walk itself instead of letting your resolver do it. Find
+each referral in the output: `NS` records for `.`, then for `com.`, then for
+`example.com`, and finally the `A` record from an authoritative server.
 
 > [!NOTE]
 > Some networks block outgoing DNS to anything but their own resolver. If
@@ -110,16 +101,13 @@ dig example.com | grep -A1 'ANSWER SECTION'
 ```
 
 The TTL in the second answer is lower, by about the time you waited. The
-resolver did not ask again. It served the cached answer and counted down.
-When the TTL hits zero, it fetches a fresh copy and the number jumps back up.
-
-This is why a change you just made can look "not applied". Check the TTL
-before you check anything else.
+resolver served its cached copy. When a DNS change looks "not applied", check
+the TTL before anything else.
 
 ## nslookup
 
-`nslookup` is older and less detailed. It is worth knowing because it works on
-Windows too, and you will meet it in other people's runbooks.
+`nslookup` is older and less detailed. It also works on Windows, and you will
+meet it in other people's runbooks.
 
 ```bash
 nslookup example.com
@@ -131,10 +119,6 @@ nslookup example.com 1.1.1.1
 `dig`. The `Non-authoritative answer` line just means the answer came from a
 recursive resolver, often from its cache, not from the zone's own server.
 
-In the networking lab, run `dig` against the names you are given before
-you touch anything else. Compare `dig gmail.com MX` with
-`nslookup -type=MX gmail.com` and watch the TTL tick down across two
-queries to confirm you can read `status`, TTL, and `SERVER` cleanly.
-
-Once DNS returns the right IP address, the next question is whether
-packets can actually reach that address and open a port. That is next.
+In the networking lab, run `dig` against the names you are given before you
+touch anything else. Once DNS returns the right address, the next question is
+whether packets can reach it. That starts with TCP and UDP.

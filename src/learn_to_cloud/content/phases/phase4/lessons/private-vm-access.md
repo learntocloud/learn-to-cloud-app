@@ -1,6 +1,7 @@
-You built a network with no public SSH port. Now prove you can still administer
-a Linux VM inside it, and prove that your firewall rules allow the traffic you
-want and block the traffic you do not.
+You built a network with no public SSH port. Now use your provider's
+identity-aware access service from the routes and firewalls lesson to open a
+shell on a private VM. Then prove that your firewall rules allow the traffic
+you want and block the traffic you do not.
 
 Pick one provider and use its section. You can ignore the other two.
 
@@ -47,8 +48,7 @@ Save screenshots or CLI output of both results.
 
 ## AWS (Systems Manager Session Manager + Reachability Analyzer)
 
-Session Manager is free for standard EC2 instances and needs zero inbound ports
-and zero SSH keys.
+Session Manager is free for standard EC2 instances.
 
 1. Create an IAM role for EC2 with `AmazonSSMManagedInstanceCore` attached and
    wrap it in an instance profile (`ltc-ssm-profile`).
@@ -73,8 +73,8 @@ Further reading:
 
 ## Google Cloud (IAP TCP Forwarding + Connectivity Tests)
 
-Google Cloud's Identity-Aware Proxy (IAP) tunnels SSH over HTTPS using IAM
-(`roles/iap.tunnelResourceAccessor`), with no public IP required on the VM.
+IAP authorizes each tunnel with the `roles/iap.tunnelResourceAccessor` IAM
+role.
 
 1. Add one firewall rule allowing SSH **only** from Google's IAP IP range
    (`35.235.240.0/20`), not `0.0.0.0/0`:

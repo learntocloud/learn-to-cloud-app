@@ -1,58 +1,51 @@
-A subnet by itself is just a range of IP addresses. What turns one subnet into
-a public tier and another into a private tier is two things: **routes** (where
-packets go) and **firewall rules** (which packets are allowed).
+Routes decide where packets go. Firewall rules decide which packets are
+allowed. Phase 2 covered both, plus NAT and stateful security groups. Here we
+write the exact routes and rules for the Journal API.
 
-## Routes: public vs. private subnets
+## Routes for each tier
 
-Every virtual network starts with a local route so subnets inside the same
-network can talk to each other. Internet access is decided by the default route
-(`0.0.0.0/0`):
-
-- **Public / app subnet:** routes `0.0.0.0/0` to an internet gateway (and the
-  resource or load balancer has a public IP).
-- **Private / database subnet:** has no public IP and no direct route to the
-  internet. If a private VM needs outbound internet access for OS patches or
-  package installs, it routes `0.0.0.0/0` through a **NAT gateway** (Azure NAT
-  Gateway, AWS NAT Gateway, or Google Cloud NAT).
+- **App subnet:** routes `0.0.0.0/0` to the internet. The VM or load balancer
+  has a public IP.
+- **DB subnet:** no public IP and no direct internet route. A self-hosted
+  database VM that needs OS patches sends `0.0.0.0/0` through a **NAT
+  gateway** (Azure NAT Gateway, AWS NAT Gateway, or Google Cloud NAT).
 
 > [!TIP]
 > A managed database (RDS, Azure Database for PostgreSQL, Cloud SQL) does not
-> even need a NAT gateway for OS updates. The provider patches it through its
-> own control plane. Skipping an unneeded NAT gateway can save you $30+ a month
-> during Phase 4.
+> need a NAT gateway. The provider patches it through its own control plane.
+> Skipping an unneeded NAT gateway can save you $30+ a month during Phase 4.
 
-## Stateful firewalls and least-privilege rules
+## The Journal API firewall policy
 
-Cloud firewalls (Azure NSGs, AWS Security Groups, Google Cloud VPC firewall
-rules) are **stateful**: allow an inbound request on port `443`, and the reply
-packets are allowed back automatically.
-
-For the Journal API, your firewall policy should be small enough to read in ten
-seconds:
+Your firewall policy should be small enough to read in ten seconds. Cloud
+firewalls are stateful, so you only write inbound allow rules for new
+connections.
 
 | Tier | Inbound allow | Inbound deny / omit | Outbound |
 | --- | --- | --- | --- |
 | App tier | `443/tcp` (and `80/tcp` only if redirecting to HTTPS or solving Let's Encrypt) from `0.0.0.0/0` | **No `22/tcp` (SSH) or `3389/tcp` (RDP) from `0.0.0.0/0`** | HTTPS (`443`) to AI API and package repos; `5432/tcp` to DB tier |
 | DB tier | `5432/tcp` from the **app tier only** (by security group, NSG/subnet CIDR, or tag) | Everything else, especially `0.0.0.0/0` | None required for managed DB |
 
-## Why we close port 22 to the internet
+## No public SSH: use identity-aware access
 
-The moment you attach a public IP to a Linux VM with port `22` open to
-`0.0.0.0/0`, bots start hammering it within minutes. Even with key-based SSH,
-an exposed management port is unnecessary attack surface.
+An open port `22` on a public IP draws bot traffic within minutes. Key-based
+SSH does not remove that attack surface. So the capstone keeps port `22`
+closed to the internet. You open a shell through an identity-aware service
+instead. Your cloud identity authorizes each session, and the provider logs
+it.
 
-Instead of opening port 22 to the world, you will use **identity-aware access**
-in a later lesson:
+| Provider | Access service | Inbound rule needed |
+| --- | --- | --- |
+| Azure | Azure Bastion (or Just-In-Time access) | None from the internet |
+| AWS | Systems Manager Session Manager | None |
+| Google Cloud | Identity-Aware Proxy (IAP) TCP forwarding | `22/tcp` from Google's IAP range `35.235.240.0/20` only |
 
-- **Azure:** Azure Bastion (or Just-In-Time access)
-- **AWS:** Systems Manager Session Manager (zero inbound ports needed)
-- **Google Cloud:** Identity-Aware Proxy (IAP) TCP forwarding (allow SSH only
-  from Google's IAP range `35.235.240.0/20`)
+You will use your provider's service in a later practice lesson.
 
 ## Provider-native network diagnostics
 
-When traffic fails in the cloud, do not guess. Every provider gives you a path
-analyzer that evaluates routes and firewall rules for you:
+When traffic fails, do not guess. Each provider has a path analyzer that
+evaluates routes and firewall rules for you:
 
 | Provider | Diagnostic tool | What it answers |
 | --- | --- | --- |
@@ -66,8 +59,7 @@ analyzer that evaluates routes and firewall rules for you:
 - [Amazon VPC security groups and route tables](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Google Cloud VPC firewall rules](https://docs.cloud.google.com/firewall/docs/firewalls)
 
-Keep the inbound rule list and your provider's diagnostic tool handy
-(`IP flow verify`, `Reachability Analyzer`, or `Connectivity Tests`):
-inbound `443` on the app tier, no public `22`, and `5432` on the
-database tier from the app tier only. Next, see how managed PostgreSQL
-attaches to that private tier on each cloud.
+Keep the inbound rule list and your provider's diagnostic tool handy:
+inbound `443` on the app tier, no public `22`, and `5432` on the database tier
+from the app tier only. Next, see how managed PostgreSQL attaches to that
+private tier on each cloud.
