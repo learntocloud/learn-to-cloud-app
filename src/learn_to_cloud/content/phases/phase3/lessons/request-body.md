@@ -290,10 +290,12 @@ Otherwise, stop it with `Ctrl+C`.
 - `api/routers/journal_router.py`: the `update_entry` TODO asks for
   `model_dump(exclude_unset=True)`, and now you know why.
 
-You are done when a valid `POST /notes` returns `201` with the title stripped
-and the tag lowercased, a blank title returns `422` with
-`"loc":["body","title"]`, `"priority": "5"` fails with `int_type`, the
-response never includes `owner_email`, and you can explain what
-`exclude_unset=True` leaves out.
+Verify all four behaviors against your running server: a valid `POST /notes`
+returns `201` with stripped title, lowercased tag, and no `owner_email`;
+a blank title returns `422` at `["body","title"]`; and `"priority": "5"`
+fails with `int_type`. Right now, though, requesting a missing note ID
+like `GET /notes/999` still crashes with an unhandled `KeyError` and a
+`500`. Next, fix that by turning missing records and failures into clean
+HTTP error responses.
 
 For more detail, see the Pydantic guide to [models](https://pydantic.dev/docs/validation/latest/concepts/models/).

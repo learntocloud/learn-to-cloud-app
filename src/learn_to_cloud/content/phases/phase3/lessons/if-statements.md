@@ -262,8 +262,8 @@ differently from others.
 - `tests/test_service.py` asserts `isinstance(result, Entry)` to check the
   type a service method returned.
 
-You are done when you can write an `if`/`elif`/`else` chain and explain why
-its order matters, combine conditions with `and`, `or`, and `not`, check
-membership with `in`, treat a blank string as empty with `strip()`, explain
-why `is None` is safer than `if not value:` for a value that can be `0`,
-and rewrite a four-line `if`/`else` as a conditional expression.
+Check the two subtler rules here before moving on: order `if`/`elif`
+branches from strictest to broadest, and reach for `is None` whenever
+`0` or `""` is a valid value that `if not value:` would misread as
+missing. Next, combine conditions with dictionaries so you can work with
+key-value records and JSON.

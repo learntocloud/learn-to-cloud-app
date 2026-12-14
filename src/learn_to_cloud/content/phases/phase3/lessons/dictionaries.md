@@ -293,8 +293,7 @@ to `json.dumps()` when you want to read nested data.
   to copy valid data and break one field, a set comprehension to check that
   IDs are unique, and `all(...)` with a generator expression.
 
-You are done when you can build a task dictionary, read a missing key
-safely with `get()`, remove a key safely with `pop(key, None)`, loop over
-`items()`, pull one value out of a list of dictionaries, merge two
-dictionaries with `**`, filter a dictionary with a comprehension, check a
-list with `all()`, and convert a dictionary to JSON and back.
+Try a quick round-trip in the REPL: filter a task dictionary to allowed
+keys with a comprehension, serialize it with `json.dumps()`, and load it
+back with `json.loads()`. Next, package those repeated steps into
+reusable functions.

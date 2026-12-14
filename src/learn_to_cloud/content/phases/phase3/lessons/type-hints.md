@@ -194,7 +194,7 @@ name to check the whole project. It also flags `add_task(todo, 42)` and
 - `api/routers/journal_router.py`: `EntryServiceDependency = Annotated[EntryService, Depends(get_entry_service)]` is an alias that FastAPI reads.
 - `pyproject.toml`: the `[tool.pyright]` table configures the type checker for the project.
 
-You are done when you can annotate a function's parameters and return value,
-return `X | None` and check the result with `is None`, explain what `Literal`
-and `Annotated` add, and read every hint in `interface_repository.py` aloud in
-plain words.
+Open `api/repositories/interface_repository.py` in the starter and read
+each signature aloud in plain words: what goes in, what comes back, and
+which methods can return `None`. Next, group data and behavior together
+using classes.

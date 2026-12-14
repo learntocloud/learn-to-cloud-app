@@ -269,8 +269,9 @@ only read it". A plain `dict` qualifies.
 - `api/routers/journal_router.py`: `get_database` is declared to return `DatabaseInterface`.
 - `api/repositories/interface_repository.py`: `update_entry` takes `changes: Mapping[str, str]`.
 
-You are done when you can define an ABC with two abstract methods, write a
-concrete child that defines both, show the `TypeError` for a child that
-misses one, name what Pyright and tests catch that the ABC does not, and
-explain why `EntryService` accepts a `DatabaseInterface`
-instead of a `PostgresDB`.
+Notice how all three safeguards fit together: the ABC rejects a subclass
+missing a method name at creation time, Pyright rejects mismatched
+signatures or missing `async`, and tests check the actual behavior. That
+is why `EntryService` accepts a `DatabaseInterface` instead of
+`PostgresDB`. Next, look at exceptions so your classes and services can
+report failures cleanly instead of crashing.

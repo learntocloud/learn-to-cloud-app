@@ -92,9 +92,10 @@ your router.
 Run the `curl` command from a phone hotspot or another network and the public
 address changes. Your private address may not. That is NAT doing its job.
 
-You are done when you can explain, with a translation table, how two devices
-share one public address, why an inbound connection fails without a matching
-row or a DNAT rule, and why a private cloud subnet needs a NAT gateway to
-reach the internet.
+Pause and sketch that translation table for two laptops sharing one
+public IP: notice why an unsolicited inbound packet gets dropped without
+a matching row or a DNAT rule, and why a private cloud subnet still
+needs a NAT gateway for outbound updates. Next, look at how clients find
+the right IP address in the first place using DNS.
 
 Prefer video? [Network Address Translation](https://www.youtube.com/watch?v=FTUV0t6JaDA) covers the same ideas.

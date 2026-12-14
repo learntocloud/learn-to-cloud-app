@@ -126,5 +126,11 @@ tells Git never to track the file.
 > for leaked keys within minutes. Commit a `.env.example` with placeholder
 > values instead.
 
-You are done when `mytool` runs from any directory in a new terminal, and you
-can explain why a child shell only sees exported variables.
+Open a brand-new terminal, stay in a different directory such as `/tmp`,
+and run `mytool`. If it prints `hello from my tool`, your `PATH` change
+stuck across sessions. If it says `command not found`, check `~/.bashrc`
+and confirm you exported `PATH` with `$HOME/bin` included. Remove
+`~/env-practice` when you finish.
+
+Next, you will combine commands, variables, and exit codes into reusable
+Bash scripts.

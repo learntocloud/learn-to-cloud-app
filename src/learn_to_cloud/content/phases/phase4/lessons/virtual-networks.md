@@ -57,12 +57,8 @@ segmented network forces you to know every route and rule in the path.
 - [Amazon VPC and CIDR blocks](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)
 - [Google Cloud VPC networks and subnets](https://docs.cloud.google.com/vpc/docs/vpc)
 
-## Check your understanding
-
-Why should the app tier and database tier live in separate subnets? Why is
-`10.10.0.0/16` split into `/24` subnets better than one giant `/16` subnet?
-What extra subnet does Amazon RDS require?
-
-You are done when you have written down your network CIDR, your app subnet
-CIDR, and your private database subnet CIDR(s) for your chosen provider and
-region.
+Write down your planned network CIDR, app subnet CIDR, and private
+database subnet CIDR(s) for your provider and region before building
+anything (including a second AZ subnet if you plan to use Amazon RDS).
+Next, add the routes and firewall rules that actually turn one subnet
+into a public tier and the other into a private tier.

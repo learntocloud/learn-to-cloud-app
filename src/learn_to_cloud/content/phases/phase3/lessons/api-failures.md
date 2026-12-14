@@ -393,9 +393,11 @@ message. Notes are personal data, and provider messages can quote them.
 - `api/routers/journal_router.py` has `_log_analysis_failure()`, which logs the error type, `request_id`, and code locations, but never the exception text.
 - `tests/test_llm_service.py` has the `provider_client` fixture, which builds `AsyncOpenAI` with `max_retries=0` and an `httpx.MockTransport`, and `make_response()`, which builds a fake Responses API body.
 
-You are done when your client sets a timeout and a retry count, you can say
-which errors to retry and which to fix, the closed-port request returns `502`
-with one clean log line, and `uv run pytest -q` shows eight passing tests
-that fail when you remove a check or a mapping.
+Run that final sabotage check once: remove `except RateLimitError` or
+the status check, watch the exact parametrized test fail, and put it
+back so all eight tests pass. You can now read every file in the Journal
+Starter from `pyproject.toml` to `tests/test_llm_service.py`. Next, fork
+the starter repository and build the missing parts for Phase 3
+verification.
 
 Prefer docs? The [error codes](https://developers.openai.com/api/docs/guides/error-codes) and [rate limits](https://developers.openai.com/api/docs/guides/rate-limits) guides cover the same ideas.

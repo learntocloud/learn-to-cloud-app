@@ -274,7 +274,10 @@ For a running server, restart it after you edit `.env`.
 - `tests/conftest.py`, `isolated_no_db_settings`: sets fake values with
   `monkeypatch.setenv` and calls `get_settings.cache_clear()` around each test.
 
-You are done when `.env` is ignored by Git, `show.py` prints stars instead of
-the token, an exported variable overrides `.env`, three bad values produce
-three errors with no input shown, and you can explain why tests call
-`get_settings.cache_clear()`.
+Confirm all four safeguards on your copy: `git check-ignore -v .env`
+matches `.gitignore`, `show.py` prints stars for `notify_token`, an
+exported `PAGE_SIZE` beats `.env`, and bad values fail at startup
+without leaking inputs. Remember why tests call
+`get_settings.cache_clear()` after changing variables, then move on to
+logging so your app records what happens in production without leaking
+secrets or user text.

@@ -236,7 +236,8 @@ Your program keeps going in a broken state, and you never see why.
 - `api/routers/journal_router.py`: each `except` clause inside `analyze_entry` translates a provider error with `raise HTTPException(...) from e`, so the log keeps the original cause.
 - `api/repositories/postgres_repository.py`: the `pool` property raises `RuntimeError` with a message that says how to fix the problem.
 
-You are done when you can find the failing line in a traceback, write a custom
-exception class, translate a library error with `raise ... from`, explain why
-`except ValueError` must come after `except InvalidTaskError`, and show that a
-`finally` block runs when an exception passes through it.
+Keep those three habits when you handle errors: read tracebacks from the
+bottom up, put specific subclasses like `InvalidTaskError` above parent
+classes like `ValueError`, and use `raise ... from` with `finally`
+cleanup so you never lose the real cause or leak an open client. Next,
+organize these growing files into Python packages and modules.

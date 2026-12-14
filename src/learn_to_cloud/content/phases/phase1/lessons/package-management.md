@@ -110,8 +110,10 @@ came from that vendor and was not changed.
 
 Ubuntu also has `snap`. Snaps bundle their own dependencies and update
 automatically. Some software is only available that way. On macOS, most
-developers use Homebrew and the `brew` command. Different names, same idea:
-search, install, update, remove.
+developers use Homebrew and the `brew` command. Different names, same
+idea: search, install, update, remove.
 
-You are done when you have installed `tree`, seen it in `dpkg -l`, run it,
-and then removed it with `apt purge` and `apt autoremove`.
+Run `dpkg -l tree` after `apt purge tree` and `apt autoremove` to verify
+the package is gone (no `ii` line). Knowing how packages get installed
+and removed is half of managing a Linux server; next, look at who is
+allowed to read, edit, and run the files those packages leave behind.

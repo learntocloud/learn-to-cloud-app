@@ -110,6 +110,6 @@ On Linux it fails with `PermissionError: [Errno 13] Permission denied`. That
 is the low port rule. Recent macOS versions allow it, so you may not see the
 error there. Clean up with `cd ~` and `rm -r ~/ports-practice`.
 
-You are done when you can name the service on each port in the table from
-memory, explain what an ephemeral port is, and see your own server on port
-8000 in `ss -tln`.
+Now that you can recognize the common ports (22, 53, 80, 443, 3306,
+3389, 5432, 6379, 8080) and explain how clients pick ephemeral ports,
+look at how firewalls filter traffic to and from those ports.

@@ -109,10 +109,12 @@ Terraform.
 > destination. That is where the packet went.
 
 You will do exactly this in the networking lab. A missing or wrong route is
-one of the faults you have to find.
+one of the faults you have to find. Look back at `ip route` and
+`ip route get 8.8.8.8` on your own machine: trace which line won by
+longest-prefix match.
 
-You are done when you can read `ip route`, explain which line `ip route get
-8.8.8.8` used and why, and pick the winning route for any address in the
-example table using longest-prefix match.
+Once a packet from a private subnet reaches your gateway, though, the
+public internet still will not accept a private source IP. Next, you will
+see how NAT solves that.
 
 Prefer video? [Routers, The Internet & YouTube Offline](https://www.youtube.com/watch?v=AkxqkoxErRk) covers the same ideas.

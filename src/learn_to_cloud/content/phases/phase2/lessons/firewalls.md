@@ -107,8 +107,10 @@ sudo ufw status numbered
 found, use `sudo ufw allow 22/tcp` instead. `status numbered` shows each rule
 with a number. Undo everything with `sudo ufw disable` and `sudo ufw reset`.
 
-You are done when you can explain default deny, walk a packet through an
-ordered rule list, and say why a stateless firewall needs a rule for return
-traffic on ephemeral ports.
+The next time a rule looks right and traffic still drops, test three
+questions in order: did a higher-priority deny rule match first, did
+default deny catch it, or is a stateless layer missing return rules for
+ephemeral ports? Next, look at load balancers, which sit in front of
+your servers and have their own health checks and rules.
 
 Prefer video? [How Firewalls Work](https://www.youtube.com/watch?v=kDEX1HXybrU) covers the same ideas.

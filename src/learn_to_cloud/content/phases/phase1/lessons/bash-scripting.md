@@ -142,8 +142,11 @@ code `1`. Try `./report.sh /etc` too. `du` cannot read some files there, so
 
 Install [ShellCheck](https://www.shellcheck.net/) with
 `sudo apt install shellcheck`, then run `shellcheck report.sh`. It catches
-the mistakes everyone makes, including me. Read each warning and fix it.
+the mistakes everyone makes, including me. Read each warning, fix it, and
+re-run your three test commands (valid directory, missing directory, and
+no argument) to verify the exit codes still behave as expected.
 
-You are done when `./report.sh` prints a report for a directory, returns a
-non-zero exit code for bad input, and you understand every ShellCheck
-warning it gives.
+Bash shines for short glue scripts like this one. Once a script starts
+parsing complex data or managing lots of state, switch to Python. You
+will practice that in Phase 3; first, learn how Linux packs and inspects
+archive files.

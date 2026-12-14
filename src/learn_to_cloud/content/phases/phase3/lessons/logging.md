@@ -313,7 +313,8 @@ see the rest.
 - `tests/test_logging.py`: uses `caplog` to check exact messages and to assert
   that journal text never appears in the output.
 
-You are done when `run.py` prints four formatted lines at `DEBUG` and three at
-`INFO`, `tree.py` shows `tasks` debug lines but hides `billing`, `test_store.py`
-passes, `failure.py` shows the input only in the `logger.exception` record,
-and you can explain why `basicConfig` sometimes has no effect.
+Compare the two records in `failure.py` one more time: `logger.exception`
+dumped the phone number into the log, while the `extract_tb` record kept
+the error type and exact stack locations without touching the message.
+With the FastAPI side covered, the next lessons set up PostgreSQL in a
+dev container and teach you to query it from SQL and Python.

@@ -1,7 +1,7 @@
-You are going to get stuck a lot while you learn cloud. That is part of it.
-GitHub Copilot gives you someone to ask at 2 AM when a command fails and you
-do not know why. Set it up now, and learn to use it as a tutor, not as a
-shortcut.
+Now that you can move around a terminal, you will start hitting errors
+you have not seen before. That is normal. GitHub Copilot gives you
+someone to ask at 2 AM when a command fails and you do not know why. Set
+it up now, and treat it as a tutor, not a shortcut.
 
 ## Enable Copilot on your account
 
@@ -102,6 +102,7 @@ Open the Chat view and try these:
 3. Ask Copilot about a command you already know. Check its answer against
    `man` or `--help`.
 
-You are done when the Copilot icon shows you are signed in to VS Code, and
-you have asked Copilot to explain a command, quizzed yourself with it, and
-checked one of its answers against `man` or `--help`.
+Check the VS Code status bar for the signed-in Copilot icon. Notice
+whether Copilot's answer in step 3 matched `man` or `--help` word for
+word, or skipped an edge case. Keeping that verification habit will save
+you hours when you start debugging real cloud errors.

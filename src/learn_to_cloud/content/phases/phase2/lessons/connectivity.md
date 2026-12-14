@@ -104,10 +104,12 @@ skip ahead:
 > from your laptop, look at firewalls and public routes. If it fails
 > everywhere, look at the app or the host.
 
-This is the exact routine you will use in the networking lab. The lab breaks
-things on purpose at each of these layers. Writing down what each step showed
-you is half the work.
+This is the exact routine you will use in the networking lab. The lab
+breaks things on purpose at each of these layers, and writing down what
+each step showed you is half the work.
 
-You are done when you can explain why a host that ignores `ping` may still be
-up, read a `traceroute` that has `* * *` lines, and use `nc -zv` to tell a
-refused port from a filtered one.
+Keep three habits from this lesson: do not assume a host is down just
+because `ping` gets no reply, treat `* * *` lines in `traceroute` as
+clues rather than proof, and use `nc -zv` to separate a refused port
+(nothing listening) from a timeout (filtered or unrouted). Next, you
+will map all of these pieces onto your cloud provider's VPC or VNet.

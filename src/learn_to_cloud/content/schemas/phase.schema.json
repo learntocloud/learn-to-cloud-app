@@ -964,11 +964,6 @@
       "title": "Completion Summary",
       "type": "string"
     },
-    "cost_note": {
-      "default": "",
-      "title": "Cost Note",
-      "type": "string"
-    },
     "description": {
       "default": "",
       "title": "Description",

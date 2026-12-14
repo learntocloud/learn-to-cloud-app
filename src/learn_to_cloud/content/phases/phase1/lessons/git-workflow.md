@@ -115,9 +115,11 @@ yet. Go back to the first section.
 If the push is rejected because GitHub has commits you do not have, run
 `git pull`, resolve any conflict, and push again.
 
-Open `https://github.com/YOUR-USERNAME` and refresh. Your new README is now
-the first thing people see on your profile.
+Open `https://github.com/YOUR-USERNAME` and refresh. Your new bio and
+links should appear at the top of your profile, and `git status` in your
+local folder should report that `main` is up to date with `origin/main`
+with a clean working tree.
 
-You are done when your GitHub profile page shows your new bio and links, and
-`git status` in your local repository says your branch is up to date with
-`origin/main` and the working tree is clean.
+That pull-edit-commit-push loop works for every repository you will touch
+in this curriculum. Next, you will sign in to your cloud provider from
+the terminal the same way you just authenticated to GitHub.

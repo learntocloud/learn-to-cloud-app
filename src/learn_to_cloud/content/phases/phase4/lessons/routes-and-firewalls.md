@@ -66,12 +66,8 @@ analyzer that evaluates routes and firewall rules for you:
 - [Amazon VPC security groups and route tables](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Google Cloud VPC firewall rules](https://docs.cloud.google.com/firewall/docs/firewalls)
 
-## Check your understanding
-
-What makes a subnet private? Why can you skip a NAT gateway if you only run a
-managed database in the private tier? Why do we keep port 22 closed to
-`0.0.0.0/0`?
-
-You are done when you can list the exact inbound firewall rules for both the
-app tier and the database tier, and name your provider's network path
-diagnostic tool.
+Keep the inbound rule list and your provider's diagnostic tool handy
+(`IP flow verify`, `Reachability Analyzer`, or `Connectivity Tests`):
+inbound `443` on the app tier, no public `22`, and `5432` on the
+database tier from the app tier only. Next, see how managed PostgreSQL
+attaches to that private tier on each cloud.

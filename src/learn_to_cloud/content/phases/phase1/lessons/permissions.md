@@ -128,7 +128,11 @@ root.
 `sudo` runs one command as `root` after it asks for your own password.
 `sudo -l` lists what you may run. Use it for the one command that needs it.
 
-Clean up with `cd ~` and `rm -r ~/perm-practice`.
+Before cleaning up, confirm that `ls -l notes.txt` shows `-rw-------`
+(`600`), `ls -ld private` shows `drwx------` (`700`), and `find / -perm
+-4000 -type f 2>/dev/null` returns the setuid binaries on your system.
+The next time you see `Permission denied`, check `ls -l` and `id` before
+reaching for `sudo`.
 
-You are done when you can set `notes.txt` to `600` and `private` to `700`,
-explain each `ls -l` mode string, and list the setuid files with `find`.
+Clean up with `cd ~` and `rm -r ~/perm-practice`. Next, you will inspect
+the programs actively running under those users.

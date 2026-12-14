@@ -229,7 +229,7 @@ You will also see names followed by a colon and a type, such as
 - `tests/test_models.py` uses `"a" * 257` to build a value one character
   past that limit.
 
-You are done when you can create variables with good names, clean a string
-with `strip()` and `lower()`, build a message with an f-string, write a
-multi-line SQL string, explain why `7 / 2` and `7 // 2` give different
-results, and fix `"Tasks: " + 3` two ways.
+Try fixing `"Tasks: " + 3` two different ways in `variables.py` (with
+`str(3)` and with an f-string), and verify that you can explain why
+`7 / 2` returns `3.5` while `7 // 2` returns `3`. Next, you will group
+multiple values into lists and process them with loops.

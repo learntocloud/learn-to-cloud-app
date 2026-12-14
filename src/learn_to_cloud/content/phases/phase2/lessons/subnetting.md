@@ -98,12 +98,9 @@ ipcalc 10.0.37.200/24
 ```
 
 It shows the network, broadcast, mask, and host range, with the binary next to
-each one. Do the math by hand first, then check it. You will need this skill in
-the networking lab, where a wrong CIDR is one of the classic ways to break a
-network.
-
-You are done when you can take any address and prefix, such as
-`10.0.37.200/26`, and work out its network address, broadcast address, and
-usable host count by hand, then confirm the result with Python or `ipcalc`.
+each one. Try `10.0.37.200/26` on paper first (network address, broadcast
+address, and usable host count), then check your numbers with Python or
+`ipcalc`. Do a few rounds on the subnetting practice link next so CIDR
+math feels fast before you move on to routing.
 
 Prefer video? [Subnetting Made Simple](https://www.youtube.com/watch?v=ecCuyq-Wprc) covers the same ideas.

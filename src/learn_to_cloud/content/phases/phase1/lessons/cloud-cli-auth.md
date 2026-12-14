@@ -135,7 +135,12 @@ later commands use. Replace `PROJECT-ID` with an ID from the list.
 > from them. Never paste keys or tokens into code, chat, or issues. If a
 > credential leaks, revoke it in the provider console right away.
 
-You are done when `--version` works for your CLI, and the identity command for
-your provider (`az account show`, `aws sts get-caller-identity`, or
-`gcloud config list`) shows your user and the account, subscription, or
-project you plan to use for practice.
+Run your provider's identity check one more time (`az account show`,
+`aws sts get-caller-identity`, or `gcloud config list`). Confirm that
+both the user and the target account, subscription, or project match
+what you expect. Checking that output takes two seconds and prevents
+creating resources in the wrong place.
+
+You can now talk to your cloud account from the terminal. Next, look at
+why teams describe cloud resources in files instead of running CLI
+commands by hand.

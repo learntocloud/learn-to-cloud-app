@@ -1,39 +1,42 @@
-A cloud engineer helps build and maintain the systems that applications
-use in the cloud. The work combines technical problem-solving with
-communication and teamwork. Job duties vary by organization.
+You have seen the pieces: Linux, networking, Python, cloud platforms,
+and DevOps workflows. A **cloud engineer** connects those pieces to
+build and run the systems that applications rely on. Exact duties vary
+by company, and the job mixes hands-on troubleshooting with teamwork.
 
-## What does the work look like?
+## What the work looks like
 
-Imagine a team launching an online journal. A cloud engineer might help
-choose where the application runs, configure a network, and arrange
-storage for its data. They work with developers to release changes and
-with teammates responsible for security to control access.
+Suppose a team is launching an online journal. A cloud engineer helps
+pick where the app runs, sets up the network and database access, and
+locks down permissions with security teammates. They also work with
+developers so new code can ship without manual server edits.
 
-After launch, they may check service health, investigate an outage, improve
-automation, or review costs. The goal is not only to make the application
-work once. It is also to help it work reliably and safely over time.
+After launch, the job shifts to keeping the system healthy: checking
+metrics, tracking down outages, automating repetitive tasks, and
+catching surprise cloud costs before the monthly bill arrives. Making
+an app work once is only half the work. Keeping it reliable and safe
+over time is the other half.
 
 ## Skills and habits
 
-Linux, networking, programming, and cloud services are useful foundations.
-Version control and automation help teams make repeatable changes.
-Troubleshooting starts with observing a problem, testing a possible cause,
-and checking the result.
+Linux, networking, programming, and cloud services form your technical
+base. Version control and automation make changes repeatable. Good
+troubleshooting follows one loop: observe the symptom, test one likely
+cause, and check the result.
 
-You do not need all these skills before you start. Practice a little at a
-time, write down what you learn, and ask clear questions. Tools change, so
-cloud engineers keep learning throughout their careers.
+You do not need every skill before you begin. Practice in small steps,
+take notes on errors you fix, and ask specific questions. Cloud tools
+change every year, so the habit of learning and verifying matters more
+than memorizing menus.
 
-## Reflect on the path
+## Think about your direction
 
-Think about a problem you enjoyed solving. What did you do when you did not
-know the answer? Cloud work often involves uncertainty, investigation, and
-learning with others. Consider which parts sound interesting and which
-skills you want to practice. Your answer can change as you gain experience.
+Recall a problem you enjoyed figuring out. What did you try when the
+first idea failed? Notice which Phase 0 topics felt interesting and
+which ones felt unfamiliar. Your focus will shift as you build real
+projects in Phases 1 through 5.
 
-## Share your learning
+## Finish Phase 0
 
-The next practice step asks you to create a GitHub profile README. It is a
-short introduction displayed on your GitHub profile. Use the same GitHub
-account for your Learn to Cloud verification work. Your profile README is
-the hands-on requirement for this phase.
+Next, you will complete the Phase 0 verification step by creating a
+public GitHub profile README. Use the same GitHub account across every
+Learn to Cloud phase so your verification history stays together.

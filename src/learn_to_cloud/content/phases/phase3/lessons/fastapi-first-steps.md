@@ -250,9 +250,10 @@ server running. Otherwise, stop it with `Ctrl+C`.
 - `docs/03-run-the-api.md`: the `uv run uvicorn api.main:app --reload --host 0.0.0.0 --port 8000`
   command you now understand.
 
-You are done when `uv run uvicorn main:app --reload` serves your notes API,
-the `/notes` routes live in `routers/notes.py` and reach the app through
-`include_router`, `/notes/two` returns `422` with `"loc":["path","note_id"]`, and
-`POST /notes?title=...` returns `201 Created`.
+Before moving on, confirm your `notes-api` server serves `/notes` from
+`routers/notes.py`, returns `422` with `"loc":["path","note_id"]` for
+`/notes/two`, and returns `201 Created` on `POST /notes?title=...`. Next,
+move that note input out of the query string and into a validated JSON
+request body with Pydantic.
 
 For more detail, see the FastAPI guide to [bigger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/).

@@ -215,6 +215,10 @@ system has no manual pages, use `--help`.
 kind of command it is. `cd` is built into the shell, so it has no file. I
 still look up flags all the time. That is normal.
 
+Before you clean up, check two things: `find . -name "*.txt"` printed
+`./notes/.secret.txt`, and plain `ls notes` skipped it. You should be
+able to explain why without scrolling back up.
+
 Clean up when you finish:
 
 ```bash
@@ -222,7 +226,6 @@ cd ~
 rm -r ~/terminal-practice
 ```
 
-You are done when you can move around the filesystem, build the practice
-directory, and copy, move, and remove files in it without looking at this
-page. Before the cleanup, `find` listed `./notes/.secret.txt`, and you can
-explain why plain `ls notes` did not show it.
+If you can recreate that folder, copy, rename, and remove files without
+checking this page, you are ready to set up GitHub Copilot in VS Code
+next.

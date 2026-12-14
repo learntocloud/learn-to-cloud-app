@@ -131,10 +131,10 @@ nslookup example.com 1.1.1.1
 `dig`. The `Non-authoritative answer` line just means the answer came from a
 recursive resolver, often from its cache, not from the zone's own server.
 
-In the networking lab, run `dig` against the names you are given before you
-touch anything else. A wrong answer there saves you an hour of chasing
-firewalls.
+In the networking lab, run `dig` against the names you are given before
+you touch anything else. Compare `dig gmail.com MX` with
+`nslookup -type=MX gmail.com` and watch the TTL tick down across two
+queries to confirm you can read `status`, TTL, and `SERVER` cleanly.
 
-You are done when you can read `status`, TTL, and `SERVER` from a full `dig`
-answer, get the `MX` records for `gmail.com` with both tools, and show the
-TTL counting down across two queries.
+Once DNS returns the right IP address, the next question is whether
+packets can actually reach that address and open a port. That is next.

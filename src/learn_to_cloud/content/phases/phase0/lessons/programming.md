@@ -1,20 +1,20 @@
-A program is a set of instructions a computer can follow. A programming
-language gives people a way to write those instructions. A cloud engineer
-can use a program to repeat a task, inspect results, or change resources
-without performing every action by hand.
+Checking one server by hand in a terminal takes seconds. Checking twenty
+servers every morning by hand is slow and easy to get wrong. A
+**program** is a set of instructions a computer runs the same way every
+time.
 
 ## Install Python
 
-Python is a programming language used for automation. Install it on your
-computer:
+Python is the language you will use for automation and backend services
+in later phases. Install it on your computer:
 
 - **Windows:** Download the installer from
   [python.org/downloads](https://www.python.org/downloads/). On the first
-  screen, select **Add python.exe to PATH**, then select **Install Now**.
+  screen, select **Add python.exe to PATH**. Then select **Install Now**.
 - **macOS:** Download the installer from
   [python.org/downloads](https://www.python.org/downloads/) and run it.
-- **Linux:** Most distributions include Python. If yours does not, install
-  it with your package manager. On Ubuntu or Debian, run
+- **Linux:** Most distributions include Python. If yours does not,
+  install it with your package manager. On Ubuntu or Debian, run
   `sudo apt install python3`.
 
 Open a new terminal and check the version:
@@ -23,24 +23,31 @@ Open a new terminal and check the version:
 python3 --version
 ```
 
-On Windows, use `python --version` or `py --version`. The output shows a
-version number, for example `Python 3.13.1`. If the terminal cannot find
-the command, close it, open a new one, and try again.
+On Windows, use `python --version` or `py --version`. You should see a
+version number such as `Python 3.13.1`. If the terminal reports that the
+command is not found, close the terminal, open a new one, and try again.
+On Windows, confirm you checked **Add python.exe to PATH**.
 
 ## Try Python interactively
 
-Start Python with `python3` (or `python` on Windows). The prompt changes to
-`>>>`. Python runs each line when you press Enter:
+Start the Python prompt with `python3` (or `python` on Windows). Wait
+for the `>>>` prompt. Type each line below without the `>>>` prefix and
+press Enter:
 
 ```python
->>> 2 + 3
-5
->>> "cloud" * 3
-'cloudcloudcloud'
->>> exit()
+2 + 3
+"cloud" * 3
+exit()
 ```
 
-`exit()` returns you to the terminal.
+Python prints the result after each line:
+
+```output
+5
+'cloudcloudcloud'
+```
+
+`exit()` returns you to your shell prompt.
 
 ## Read a small program
 
@@ -51,8 +58,8 @@ service = "journal-api"
 print(service)
 ```
 
-`service` is a variable: a name for a value. The text between quotes is a
-string. `print` displays the value. The output is:
+`service` is a **variable**: a name for a value. The text between quotes
+is a **string**. `print` displays the value:
 
 ```output
 journal-api
@@ -60,8 +67,9 @@ journal-api
 
 ## Write your first script
 
-A script is a program saved in a file. Create a file named `services.py`
-with any text editor and add this code:
+A **script** is a program saved in a file so you can run it again.
+Create a file named `services.py` in a practice folder and add this
+code:
 
 ```python
 services = ["journal-api", "auth-api", "billing-api"]
@@ -76,8 +84,13 @@ if healthy < len(services):
     print("At least one service needs attention")
 ```
 
-In the terminal, go to the directory that has the file. Run it with
-`python3 services.py` (or `python services.py` on Windows). The output is:
+In your terminal, move to the folder that holds `services.py` and run:
+
+```bash
+python3 services.py
+```
+
+On Windows, run `python services.py`. You should see:
 
 ```output
 Checking 3 services
@@ -87,28 +100,29 @@ Checking 3 services
 At least one service needs attention
 ```
 
-`services` is a list: one name for many values. `len` counts the items.
-The `for` loop runs the indented line once for each item. The `if`
+`services` is a **list**: one name holding multiple values. `len` counts
+the items. The `for` loop runs its indented line once per item. The `if`
 statement runs its indented line only when the condition is true. Python
-uses indentation to group lines, so keep the spaces.
+groups code by indentation, so keep the four-space indents intact. If
+you see `IndentationError`, check the leading spaces on that line.
 
-Change `healthy` to `3` and run the script again. The last line does not
-appear, because the condition is now false.
+Change `healthy` to `3`, save the file, and run it again. The warning
+line disappears because `3 < 3` is false.
 
 ## Read JSON
 
-Cloud services often return data from an API, an interface that lets one
-program request information from another. A common format for this data is
-JSON. JSON represents an object as named values. Here is a small example:
+Cloud services exchange data through an **API**, an interface that lets
+one program request data from another. Most cloud APIs return **JSON**,
+a text format built from named values:
 
 ```json
 {"service": "journal-api", "healthy": true, "requests": 128}
 ```
 
-The object has three names: `service`, `healthy`, and `requests`. Their
-values are text, a true-or-false value, and a number.
+This object has three fields: `service` (text), `healthy` (true or
+false), and `requests` (a number).
 
-Save the following as `read_service.py`:
+Save this script as `read_service.py`:
 
 ```python
 import json
@@ -120,22 +134,29 @@ print(data["service"])
 print(data["requests"])
 ```
 
-Run it with your system's Python command, for example
-`python read_service.py` or `python3 read_service.py`. The output is:
+Run it from the same folder:
+
+```bash
+python3 read_service.py
+```
+
+You should see:
 
 ```output
 journal-api
 128
 ```
 
-`json.loads` converts the JSON text into Python data. The square brackets
-select values by name. This example uses local sample data; it does not
-contact an API. Try changing the request count, then run the script again.
-If you get an error, check the quotes, braces, and spelling.
+`json.loads` turns JSON text into Python data, and square brackets read
+a field by name. This script uses local sample text instead of calling a
+live server. Change `128` to another number and run the script again to
+verify the output updates. If Python raises `JSONDecodeError`, check for
+missing quotes or a stray comma inside `response`.
 
-## Connect programming to cloud work
+## Why this matters in the cloud
 
-Imagine checking the health of ten services. A script can read each
-response and report which services need attention. Automation makes a
-repeatable task easier to perform, but you still need to understand and
-check what the program does.
+Imagine checking ten cloud services every five minutes. A script can
+parse each JSON response and flag the one service that stopped
+answering. Automation saves time, but you still have to inspect what
+your script assumes and verify its output. Next, you will look at where
+those cloud services actually run.

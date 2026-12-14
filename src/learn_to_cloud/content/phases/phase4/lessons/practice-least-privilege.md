@@ -234,6 +234,8 @@ gcloud iam service-accounts delete "$SA_EMAIL" --quiet
 rm -f hello.txt
 ```
 
-You are done when you have seen the read-only identity download `hello.txt`,
-fail to upload and delete with an access-denied error, and deleted both the
-storage bucket and the test identity.
+Seeing the read succeed and both write and delete fail with an explicit
+access-denied error is what proves least privilege is enforced, not just
+assumed. Once you have deleted both the practice bucket and the test
+identity, move on to cloud virtual networks, where you will isolate your
+application tier from your database tier.

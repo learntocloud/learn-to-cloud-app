@@ -260,10 +260,12 @@ docker ps --filter publish=5432
 
 The output shows only the header line.
 
-You are done when `connect.py` prints your server version, `notes_db.py`
-creates and renames a note through a pool with `$1` placeholders, you can say
-which method returns `None` for a missing row, `injection.py` shows why
-f-string SQL is unsafe, and `notes-db` is stopped.
+Once `connect.py` prints your server version, `notes_db.py` creates and
+renames a note through a pool with `$1` placeholders, `injection.py`
+proves why f-string SQL is unsafe, and `notes-db` is stopped cleanly,
+you have every FastAPI and PostgreSQL piece in place. Next, trace one
+real request across the starter's router, service, and repository
+layers to see how all of those pieces fit together.
 
 Want more detail? The [asyncpg API reference](https://magicstack.github.io/asyncpg/current/api/index.html)
 covers every method used here.

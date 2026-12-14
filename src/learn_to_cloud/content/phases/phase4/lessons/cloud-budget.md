@@ -67,5 +67,7 @@ Further reading:
 Further reading:
 [Create Google Cloud budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets).
 
-You are done when your monthly budget is active in your provider's billing
-console with 50%, 80%, and 100% alerts pointed at an email address you check.
+Confirm your monthly budget shows as active in the billing console with
+50%, 80%, and 100% alerts pointed at an email address you actually check.
+With your spending guardrails active, you are ready to launch, inspect,
+and cleanly delete your first Linux VM from the CLI.

@@ -207,7 +207,6 @@ class Phase(FrozenModel):
     project_summary: str = ""
     completion_summary: str = ""
     prerequisites: list[str] = Field(default_factory=list)
-    cost_note: str = ""
     required_for_graduation: bool = True
     hands_on_verification: PhaseHandsOnVerificationOverview | None = None
     lessons: list[Lesson] = Field(default_factory=list)
@@ -240,7 +239,6 @@ class PhaseOverview(FrozenModel):
     project_summary: str = ""
     completion_summary: str = ""
     prerequisites: list[str] = Field(default_factory=list)
-    cost_note: str = ""
     required_for_graduation: bool = True
     has_verification: bool = False
     lessons: list[LessonOverview] = Field(default_factory=list)

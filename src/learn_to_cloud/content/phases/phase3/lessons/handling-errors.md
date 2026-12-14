@@ -218,9 +218,12 @@ servers fresh.
 - `api/services/llm_service.py`: `InvalidAnalysisResponseError` is a custom
   exception class that the router maps to `502`.
 
-You are done when `GET /notes/42` returns `404` with a JSON `detail`,
-`/search?q=slow`, `?q=busy`, and `?q=broken` return `504`, `503`, and `502`,
-you can explain why the general `except SearchError` must come last, and the
-server log names the error type but never shows the API key.
+Check your running trace before moving on: `GET /notes/42` returns `404`
+with `detail`, `/search?q=slow`, `?q=busy`, and `?q=broken` return
+`504`, `503`, and `502`, and the server log records only the exception
+type rather than the secret-bearing message. Right now, though, every
+route is synchronous and blocks while waiting on external calls. Next,
+look at `async`/`await` and FastAPI's `lifespan` so one server can wait
+efficiently and manage shared connections cleanly.
 
 For more detail, see the FastAPI guide to [handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/).

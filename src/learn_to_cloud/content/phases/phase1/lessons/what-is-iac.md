@@ -1,8 +1,13 @@
-Infrastructure as code (IaC) means you describe your servers, networks, and
-other cloud resources in text files. A tool reads those files and builds the
-resources for you. Almost every cloud team works this way. This lesson covers
-why, then the four ideas Terraform is built on: providers, resources, blocks,
-and state.
+Now that your cloud CLI is authenticated, you could create every virtual
+machine and network by typing CLI commands or clicking in the console.
+That works once. Doing it the same way across three environments, or
+tearing it down and rebuilding it next week, breaks down fast.
+
+**Infrastructure as code (IaC)** solves that by describing your servers,
+networks, and other cloud resources in text files. A tool reads those
+files and builds the resources for you. This lesson covers why teams
+work this way, then the four ideas Terraform is built on: providers,
+resources, blocks, and state.
 
 ## Three ways to build the same thing
 
@@ -158,16 +163,14 @@ real world. The difference tells it what to create, change, or delete.
 | Apply | `terraform apply` | Make the changes after you confirm |
 | Destroy | `terraform destroy` | Delete everything in the configuration |
 
-You will loop through write, plan, and apply many times. If you take one habit
-from this lesson, make it this one: read the plan before you apply. The plan is
-your last chance to catch a mistake before it reaches a real account. And when
-you finish a practice environment, destroy it so it stops costing money.
+You will loop through write, plan, and apply many times. If you take one
+habit from this lesson, make it this one: read the plan before you
+apply. The plan is your last chance to catch a mistake before it reaches
+a real account. When you finish a practice environment, destroy it so it
+stops costing money.
 
-## Check your understanding
-
-What is the difference between a script and declarative IaC? What do desired
-state, idempotence, and drift mean? What does a provider do? Why does Terraform
-need a state file, and why must you protect it?
-
-You are done when you can answer those questions in your own words, and name
-the five steps of the Terraform workflow in order.
+Before you install Terraform in the next lesson, pause and trace those
+five workflow steps in order (`write`, `init`, `plan`, `apply`,
+`destroy`). Make sure you can explain why declarative IaC is idempotent
+while a shell script is not, what a provider does, and why
+`terraform.tfstate` must stay out of Git.

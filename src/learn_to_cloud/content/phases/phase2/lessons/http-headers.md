@@ -103,8 +103,9 @@ behave differently in curl and in a browser.
 > request and `Content-Type` on the response first. I have lost more time to
 > that than I want to admit.
 
-You are done when you can run `curl -I` against a site and name what its
-`content-type`, `cache-control`, and `strict-transport-security` headers do,
-and when your `X-Demo` header shows up in the httpbin.org response. For
-everything else, use
-[MDN's header reference](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers).
+Check that your `X-Demo` header echoed back from httpbin.org and that
+you can explain what `content-type`, `cache-control`, and
+`strict-transport-security` tell the browser. Keep
+[MDN's header reference](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers)
+for lookup, and move on to TLS next to see how HTTPS encrypts all of
+those headers and proves you are talking to the right server.

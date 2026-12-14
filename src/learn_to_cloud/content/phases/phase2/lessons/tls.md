@@ -121,8 +121,10 @@ TLS doing its job.
 > could be talking to anyone. Fix the certificate instead. Never put `-k` in a
 > script.
 
-You are done when you can read the subject, issuer, and expiry date of a real
-certificate with `openssl`, explain what SNI does, and say why `curl -k` is
-dangerous.
+Notice what `openssl s_client` and `curl -vI` just proved: you can
+verify a certificate's subject, issuer, expiry date, and SNI routing
+directly from the terminal. Next, pull the rest of `curl`'s flags
+together so you can send JSON, follow redirects, and time each phase of
+a slow request.
 
 Prefer video? [SSL, TLS, HTTPS Explained](https://www.youtube.com/watch?v=j9QmMEWmcfo) covers the same ideas.

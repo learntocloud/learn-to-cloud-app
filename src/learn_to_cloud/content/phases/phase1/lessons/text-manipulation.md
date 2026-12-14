@@ -128,8 +128,13 @@ Now put it together. Which IP got the most `403` responses?
 grep ' 403$' access.log | cut -d ' ' -f 1 | sort | uniq -c | sort -rn | head -1
 ```
 
-The answer is `10.0.0.9`, with 3. Remove the directory with
-`rm -r ~/text-practice` when you finish.
+You should see:
 
-You are done when your pipeline prints a line that ends with `3 10.0.0.9`,
-and you can explain what each command in it does.
+```output
+      3 10.0.0.9
+```
+
+Try dropping `sort` before `uniq -c` to see what breaks: `uniq` only
+collapses adjacent lines, so the counts split apart. Remove the practice
+folder with `rm -r ~/text-practice` once you can trace what each stage
+of the pipeline did.

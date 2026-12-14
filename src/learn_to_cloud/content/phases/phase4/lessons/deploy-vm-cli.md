@@ -169,11 +169,11 @@ Further reading:
 ## Check your billing dashboard later
 
 A few hours after this exercise, open your provider's billing dashboard and
-filter by your tag or label. Compare what actually showed up against the
-pricing calculator estimate from the previous lesson. Write down one change
-that would reduce cost without breaking the workload, such as choosing a
-cheaper region or smaller disk.
+filter by your tag or label. Confirm no orphaned disks or public IPs
+remain, compare what actually showed up against the pricing calculator
+estimate from the first lesson, and note one way to trim cost without
+breaking the workload (such as a cheaper region or smaller disk).
 
-You are done when you have launched and inspected a Linux VM through the CLI,
-deleted it and verified no disks or IPs remain, and checked your billing
-dashboard to compare actual usage with your estimate.
+Every CLI command you just ran worked because your signed-in account had
+permission to create and delete compute resources. Next, look at IAM to
+see how cloud providers control who can touch what.

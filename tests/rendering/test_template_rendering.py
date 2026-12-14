@@ -800,7 +800,6 @@ def test_phase_page_links_to_verification_workspace_without_rendering_form():
             estimated_project_time=SimpleNamespace(minimum_hours=2, maximum_hours=4),
             project_summary="Deploy the project.",
             prerequisites=["Phase 3"],
-            cost_note="Cloud charges may apply.",
             required_for_graduation=True,
             lessons=[],
         ),

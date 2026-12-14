@@ -170,7 +170,10 @@ already does this in `update_entry`.
 - `tests/test_service.py` has `AsyncMock(spec=DatabaseInterface)` in
   `test_service_generates_metadata_before_repository_call`.
 
-You are done when you can name, for `POST /entries`, the function that runs in
-each of the router, service, and repository, say where the ID and timestamps
-are created, explain why the service never imports asyncpg, and pick the right
-layer for each change in the quiz.
+Check your mental map of `POST /entries` before moving on: `create_entry`
+in the router validates input and returns `201`, `EntryService.create_entry`
+generates the UUID and timestamps against `DatabaseInterface` (never
+importing `asyncpg`), and `PostgresDB.create_entry` runs `INSERT ... RETURNING *`.
+With the core API layers clear, the final three lessons cover the AI
+integration: calling a model with the Responses API, enforcing
+structured output, and handling upstream failures safely.

@@ -129,8 +129,10 @@ command.
 | Day of week | 0–7 (0 and 7 are Sunday) | `1` (Monday) |
 
 That example runs at 02:30 every Monday. `*/5 * * * *` means every five
-minutes.
+minutes. Pick one line from `/etc/crontab` and read its five fields out
+loud to make sure you can translate it to a real time.
 
-You are done when you can start a `sleep` job, find its PID with `pgrep -a`,
-stop it with `kill`, and read any line in `/etc/crontab` out loud as a
-schedule.
+Clean up any `sleep` background jobs you started earlier: run
+`pgrep -a sleep` to find their PIDs and stop them with `kill`. Notice
+that every process inherits a set of key-value settings when it starts;
+next, you will see how environment variables pass those settings down.

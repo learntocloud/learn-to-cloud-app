@@ -91,12 +91,10 @@ Before the stub resolver asks DNS, a Linux machine normally checks
 testing, and confusing when someone forgets they added a line. If one machine
 resolves a name differently from everyone else, look there first.
 
-You will look at real answers with `dig` in the next step. In the networking
-lab, a wrong or missing record is a very real way for things to break.
-
-You are done when you can describe, in order, who answers each step of a
-lookup for `www.example.com`, explain why a changed record can take time to
-reach clients, and say which record type you would use for an IPv4 address, an
-alias, and mail.
+Before you open your terminal in the next lesson to watch this walk
+live with `dig`, trace the five steps for `www.example.com` in order,
+check why an old TTL keeps serving the previous IP after a change, and
+match IPv4 addresses (`A`), aliases (`CNAME`), and mail servers (`MX`)
+to their record types.
 
 Prefer video? [DNS Explained](https://www.youtube.com/watch?v=27r4Bzuj5NQ) covers the same ideas.

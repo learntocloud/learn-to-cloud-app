@@ -112,6 +112,7 @@ now. If you are not starting the database lessons today, delete the VNet/VPC
 and resource group too and confirm in the console that no billable resources
 remain.
 
-You are done when you have connected to a VM without public SSH, located the
-audit event, saved diagnostic proof that `443` is allowed and public `22` is
-blocked, and deleted the test VM and any hourly billing resources.
+Hold on to the audit event and diagnostic proof showing `443` allowed
+and public `22` blocked; they double as deployment evidence for your
+capstone README. Next, decide how you will run PostgreSQL in your
+private database tier.

@@ -17,7 +17,6 @@ prerequisites:
 - Completion of Phase 0
 - A GitHub account
 - A local Linux environment or WSL
-cost_note: Free. The Linux CTF and supporting tools do not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md
