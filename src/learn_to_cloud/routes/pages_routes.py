@@ -381,3 +381,16 @@ async def terms_page(
         "pages/terms.html",
         _template_context(user=account),
     )
+
+
+@router.get("/done", response_class=HTMLResponse, summary="Curriculum finished")
+async def done_page(
+    request: Request,
+    account: OptionalCurrentAccount,
+) -> HTMLResponse:
+    """End-of-curriculum page."""
+    return templates.TemplateResponse(
+        request,
+        "pages/done.html",
+        _template_context(user=account),
+    )
