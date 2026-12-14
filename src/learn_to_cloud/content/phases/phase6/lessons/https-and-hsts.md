@@ -53,7 +53,10 @@ app = FastAPI(lifespan=lifespan)
 @app.middleware("http")
 async def add_hsts_header(request: Request, call_next) -> Response:
     response = await call_next(request)
-    if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+    if (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto") == "https"
+    ):
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response
 

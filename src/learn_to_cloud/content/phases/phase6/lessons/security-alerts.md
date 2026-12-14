@@ -42,9 +42,16 @@ ALLOWED_SECRET_READERS = {"api-workload"}
 for line in Path("audit_events.jsonl").read_text(encoding="utf-8").splitlines():
     event = json.loads(line)
     if event["action"] == "firewall.update" and event["cidr"] == "0.0.0.0/0":
-        print(f"ALERT [high]: public firewall rule by {event['actor']} on {event['target']} at {event['timestamp']}")
-    elif event["action"] == "secrets.read" and event["actor"] not in ALLOWED_SECRET_READERS:
-        print(f"ALERT [high]: unexpected secret read by {event['actor']} on {event['target']} at {event['timestamp']}")
+        print(
+            f"ALERT [high]: public firewall rule by {event['actor']} on {event['target']} at {event['timestamp']}"
+        )
+    elif (
+        event["action"] == "secrets.read"
+        and event["actor"] not in ALLOWED_SECRET_READERS
+    ):
+        print(
+            f"ALERT [high]: unexpected secret read by {event['actor']} on {event['target']} at {event['timestamp']}"
+        )
 ```
 
 Run it from `~/secure-lab`:

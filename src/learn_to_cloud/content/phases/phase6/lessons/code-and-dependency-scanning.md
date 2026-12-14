@@ -34,7 +34,9 @@ conn.executemany(
 user_input = "' OR '1'='1"
 
 # Unsafe: string formatting lets user input change the SQL structure.
-unsafe_sql = f"SELECT owner, title FROM entries WHERE owner = 'alice' AND title = '{user_input}'"
+unsafe_sql = (
+    f"SELECT owner, title FROM entries WHERE owner = 'alice' AND title = '{user_input}'"
+)
 print("Unsafe query rows:", conn.execute(unsafe_sql).fetchall())
 
 # Safe: bound parameters keep user input strictly as data.
