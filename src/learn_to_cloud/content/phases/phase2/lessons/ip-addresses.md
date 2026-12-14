@@ -87,8 +87,9 @@ the NAT lesson.
 Check which range your private address falls in. On WSL, you will usually see
 a `172.` address. On a home network, you will usually see `192.168.`.
 
-You are done when you can convert any octet between binary and decimal, name
-the three private ranges, and point to both your private address from
-`ip -4 addr` and your public address from `curl -s https://ifconfig.me`.
+Before moving on, pick one octet from your own IP address, convert it to
+binary by hand, and verify you can name the three private ranges on
+sight. Notice the `/20` or `/24` after your address in `ip -4 addr`:
+next, you will see how that slash number cuts a network into subnets.
 
 Prefer video? [IP Addresses Explained](https://www.youtube.com/watch?v=LIzTo6e4FgY) covers the same ideas.

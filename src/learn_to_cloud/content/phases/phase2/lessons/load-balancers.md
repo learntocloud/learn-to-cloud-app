@@ -93,9 +93,10 @@ thing to remember: your app sees the load balancer as the client. The real
 client IP usually arrives in a header such as `X-Forwarded-For`. If your logs
 show the same private IP for every request, that is why.
 
-You are done when you can draw a client, a load balancer, and three servers,
-and explain what happens to a request when one server fails its health
-check. You should also be able to say whether a path-based rule like `/api`
-needs a Layer 4 or a Layer 7 load balancer.
+Sketch a client, a load balancer, and three backend servers: trace what
+happens when one backend fails its health check, and check why a path
+rule like `/api` requires Layer 7 instead of Layer 4. Next, look at the
+cloud firewall rules that control which traffic can reach those load
+balancers and servers.
 
 Prefer video? [How Load Balancers Work](https://www.youtube.com/watch?v=sCR3SAVdyCc) covers the same ideas.

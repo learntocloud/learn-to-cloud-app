@@ -43,12 +43,7 @@ app VM and check that the database hostname resolves to a private address.
 > migrations or inspect tables, you connect to your app VM through your
 > identity-aware access session and run `psql` from there.
 
-## Check your understanding
-
-What private connectivity pattern does your provider use for managed
-PostgreSQL? Why can your laptop not connect directly to the database once it is
-private, and how do you run schema migrations instead?
-
-You are done when you can name the private database pattern for your chosen
-provider and explain how to verify that the database hostname resolves to a
-private IP.
+Keep your provider's private database pattern and that `dig`/`nslookup`
+private-IP check in mind when you provision PostgreSQL later. First,
+build the segmented two-tier network itself from the CLI in the next
+lesson.

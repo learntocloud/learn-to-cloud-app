@@ -126,6 +126,7 @@ but it is a legacy tool. Many newer systems do not install it by default. Use
 Go back to the server terminal and press `Ctrl+C` to stop it. Run
 `ss -lnt 'sport = :8000'` again. Only the header line is left.
 
-You are done when you can start the test server, find it with `ss`, name the
-process that owns it, and explain why a service on `127.0.0.1` cannot be
-reached from another machine.
+Keep that `127.0.0.1` vs `0.0.0.0` bind check in mind whenever a service
+works on the VM itself and refuses traffic from outside. With packets
+and sockets verified, the next lessons move up to HTTP, status codes,
+headers, and TLS.

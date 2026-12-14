@@ -2,7 +2,7 @@
 uuid: 5edbc820-fe9c-4b17-bdb1-91991f0fe9f6
 name: Programming Fundamentals
 slug: phase3
-description: Welcome to Phase 3! In this phase you learn the Python, FastAPI, PostgreSQL, and AI API skills that the Journal Starter uses, in the order you need them. Each lesson points to the starter code that uses the idea. By the end, you can read every file in the starter, and then you build the missing parts.
+description: In this phase you learn the Python, FastAPI, PostgreSQL, and AI API skills that the Journal Starter uses, in the order you need them. Each lesson points to the starter code that uses the idea. By the end, you can read every file in the starter, and then you build the missing parts.
 short_description: Learn Python programming, FastAPI, and databases. Build a real-world Journal API project.
 order: 3
 estimated_learning_time:
@@ -17,7 +17,6 @@ prerequisites:
 - Completion of Phase 2
 - Python and Git installed locally
 - A GitHub account
-cost_note: The project can be completed locally. Optional external AI APIs may have usage charges.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md

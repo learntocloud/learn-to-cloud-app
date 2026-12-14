@@ -242,10 +242,11 @@ database listens there. That is why `DATABASE_URL` in `.env` uses
 - `.env-sample` sets `POSTGRES_DB=career_journal` and a `DATABASE_URL` with the
   host `postgres`.
 
-You are done when **Dev Container: Notes DB** shows in VS Code, `docker exec`
-returns the `welcome` row, `getent hosts postgres` prints an address inside
-the dev container, and you can say which host name to use inside and outside
-the container.
+Once **Dev Container: Notes DB** appears in VS Code, `docker exec`
+returns the `welcome` row, and `getent hosts postgres` resolves inside
+the container, keep the dev container open. In the next lesson, you will
+connect VS Code's PostgreSQL extension to `postgres` and write SQL
+queries against this database.
 
 Want more detail? VS Code's
 [Dev Containers guide](https://code.visualstudio.com/docs/devcontainers/containers)

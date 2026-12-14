@@ -3,4 +3,4 @@ uuid: 96327def-780b-4209-8ef1-b0d85b34357f
 slug: profile-readme
 submission_type: profile_readme
 name: Create Your GitHub Profile README
-description: We'll check your GitHub profile README repository.
+description: Checks that a public repository matching your signed-in GitHub username exists under your account.

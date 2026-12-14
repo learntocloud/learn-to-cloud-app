@@ -17,7 +17,6 @@ prerequisites:
 - Completion of Phase 5
 - A deployed Journal API with CI/CD
 - Access to your cloud platform security controls
-cost_note: Existing cloud resources may continue to incur charges while you complete and verify the security work.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md

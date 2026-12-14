@@ -296,8 +296,9 @@ assigns each item to its own name in one line.
   that ends in `for _ in range(3)`, then uses `sorted(..., reverse=True)` to
   check newest-first order.
 
-You are done when you can create a list, read its first and last items,
-add an item, check membership with `in`, sort it both ways with
-`sorted()`, loop over it with correct indentation, rewrite a loop as a list
-comprehension, join a list into one string, show that `alias = original`
-does not copy, and unpack a tuple into two names.
+Look back at the three habits from this lesson that come up constantly
+in API code: `sorted()` leaves the original list alone, `alias = original`
+shares the same list unless you call `.copy()`, and a list comprehension
+turns raw rows into clean values in one expression. Next, add `if`
+statements so your loops and lookups can react to missing or invalid
+data instead of crashing with `IndexError`.

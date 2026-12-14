@@ -224,7 +224,8 @@ found without activating anything.
 - `scripts/verify_llm.py`: ends with `if __name__ == "__main__":` so the check runs only when you run the script.
 - `pyproject.toml`: `dependencies` and `[dependency-groups] dev` list what `uv sync` installs.
 
-You are done when `uv run python -m tasks.service` prints `t1`, you can
-explain why `uv run tasks/service.py` fails, `from tasks import Task` works
-because of `__init__.py`, and you can say what each part of
-`uv run uvicorn api.main:app` does.
+Confirm `uv run python -m tasks.service` prints `t1` and `from tasks import Task`
+works from `main.py`, and notice why `uv run tasks/service.py` failed:
+Python searches imports from the script's directory unless you run a
+module from the project root. Now that your code lives in a proper
+package, write automated tests for it with `pytest`.

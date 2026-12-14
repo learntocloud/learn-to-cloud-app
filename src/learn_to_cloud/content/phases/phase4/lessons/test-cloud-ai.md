@@ -66,6 +66,8 @@ of the phase):
 > endpoint ready for the capstone. If you created any provisioned deployment or
 > custom test resource with hourly billing, delete it now.
 
-You are done when you have compared two models on your Journal API prompt,
-tested both an allowed and a blocked guardrail request, and written down your
-production AI configuration.
+Keep your two-model comparison table, blocked-request evidence, and
+production AI configuration notes for your Journal Starter README. One
+piece remains before you deploy the capstone: keeping the FastAPI
+process running after you log out and serving it over public HTTPS with
+a trusted certificate. That is next.

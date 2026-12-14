@@ -109,8 +109,10 @@ You also see `seq` and `ack` values, just like the diagram above.
 > [!NOTE]
 > On macOS, `-i any` may not work. Use `-i en0` instead.
 
-You are done when you can draw the three handshake packets with their
-sequence numbers, and when you can say whether a timeout or a refused
-connection points at a firewall.
+Those three `curl` tests gave you two distinct failure signatures:
+`Connection refused` means the server answered `SYN` with `RST` (check
+the service on that port), while a timeout means your `SYN` vanished
+(check routes and firewalls). Next, learn the common port numbers you
+will see in those connections and rules.
 
 Prefer video? [TCP Three-Way Handshake](https://www.youtube.com/watch?v=xMtP5ZB3wSk) covers the same ideas.

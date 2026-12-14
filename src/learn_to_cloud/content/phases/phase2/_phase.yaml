@@ -16,7 +16,6 @@ completion_summary: You demonstrated how IP addressing, routing, DNS, HTTP, port
 prerequisites:
 - Completion of Phase 1
 - A local Linux environment or WSL
-cost_note: Free. The networking lab runs locally and does not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md

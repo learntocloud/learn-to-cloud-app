@@ -68,14 +68,8 @@ calculator and price out one month of:
 
 Save the estimate (a screenshot or a short note in your repo). Notice which
 line item drives most of the total. On a tiny VM, the disk and public IP often
-cost almost as much as the VM itself.
+cost almost as much as the VM itself, and those attached items are why a
+stopped VM still shows up on your bill.
 
-## Check your understanding
-
-Why does a stopped VM still show up on a bill? Which four items belong in a
-basic VM monthly estimate? What makes a burstable general-purpose VM a good fit
-for the Journal API?
-
-You are done when you have picked a specific VM size for your provider, saved a
-one-month cost estimate from the pricing calculator, and noted which line item
-affects the total most.
+Before you launch any VM, put a billing safety net in place in the next
+lesson by configuring a cloud budget and alerts.

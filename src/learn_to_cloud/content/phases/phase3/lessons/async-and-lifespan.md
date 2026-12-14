@@ -288,10 +288,11 @@ once, before any request, and closed once, on shutdown.
 - `tests/test_lifespan.py`: `async with application.router.lifespan_context(application):`
   runs startup and shutdown inside a test.
 
-You are done when you can reproduce the three timings and explain the
-five-second one, `store.py` shows `closed` even when the block raises, and
-`uv run uvicorn main:app` prints `notes-api: opened` at startup, serves
-`/store` with `"open":true`, and prints `notes-api: closed` when you press
-`Ctrl+C`.
+Keep the three experiments from this lesson in mind: blocking the event
+loop turned five 1-second requests into a 5-second pileup, `async with`
+closed `NoteStore` even when `ValueError` escaped, and `lifespan` opened
+the store once before the first request and closed it on `Ctrl+C`. Next,
+use FastAPI dependency injection (`Depends`) so routes receive that
+shared store cleanly and tests can swap it out.
 
 For more detail, see FastAPI's page on [lifespan events](https://fastapi.tiangolo.com/advanced/events/).

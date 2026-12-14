@@ -106,6 +106,9 @@ On AWS, you only write the two allow rules. The final deny is built in. On
 Azure, give your rules priorities like 100 and 110. On Google Cloud, the
 implied rules already cover the last two rows.
 
-You are done when you can write this rule set for your provider, explain why
-stateful rules do not need a return rule, and say where an extra rule could
-still block you, such as a network ACL on AWS or a second NSG on Azure.
+Because cloud security groups are stateful, you do not need an outbound
+return rule for established connections; if traffic still drops after
+your rule looks right, check for a second layer such as an AWS Network
+ACL or a subnet-level Azure NSG. Next, check the host itself with `ss`
+and `lsof` to prove a process is actually listening on the port you
+opened.

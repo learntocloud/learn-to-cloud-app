@@ -226,7 +226,8 @@ On macOS, use `Cmd` instead of `Ctrl` for these shortcuts.
 - `.devcontainer/devcontainer.json` lists `ms-python.python` under
   `extensions`, the Python extension you just installed.
 
-You are done when `uv --version` works in a new terminal, `uv run hello.py`
-prints `Running on Python 3.14`, `pyproject.toml` lists `httpx` and a `dev`
-group with `pytest`, `uv.lock` exists, and VS Code shows the `.venv`
-interpreter for your `python-practice` project.
+Before you move on, check your setup in a fresh terminal: `uv --version`
+works, `uv run hello.py` prints `Running on Python 3.14`, `pyproject.toml`
+lists `httpx` and a `dev` group with `pytest`, `uv.lock` sits next to it,
+and VS Code points at `./.venv/bin/python`. Next, you will use this
+`python-practice` project to work with variables, strings, and numbers.

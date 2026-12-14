@@ -208,7 +208,9 @@ validation. The Request bodies lesson covers Pydantic models in depth.
 - `api/config.py`: each `@field_validator` sits on a `@classmethod`, so its first parameter is `cls`.
 - `api/models/entry.py`: `class Entry(BaseModel)` and the other models inherit from `BaseModel`.
 
-You are done when you can write a class with `__init__`, attributes, and
-methods, make two instances that hold different data, add a `@property` and a
-`@classmethod`, write a child class that calls `super().__init__()`, and
-explain why `PostgresDB.pool` is a property.
+Look back at `TaskBoard.tasks` and compare it with `PostgresDB.pool` in
+the starter: wrapping a private `_pool` attribute in a `@property` lets
+every caller read `self.pool` cleanly while failing fast with a clear
+`RuntimeError` if nobody opened it first. Next, use abstract base
+classes to define an interface that lets your service layer work with
+any store.

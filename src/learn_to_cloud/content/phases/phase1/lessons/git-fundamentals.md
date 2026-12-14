@@ -1,8 +1,9 @@
-Git tracks every change to your files, so you can see what changed, when, and
-why. In cloud work, almost everything lives in Git: application code,
-infrastructure definitions, pipeline files. You will install Git, tell it who
-you are, then create a small repository, work on a branch, and send your
-commits to GitHub.
+You now have local notes in VS Code, and soon you will have scripts,
+infrastructure files, and application code. Without version control, one
+bad edit can erase working code with no way back. Git records every
+change so you can see what changed, when, and why. You will install Git,
+configure your identity, work on a branch, and push your commits to
+GitHub.
 
 ## Install Git
 
@@ -200,6 +201,11 @@ appear.
 > Do not put passwords, tokens, or other secrets in this repository. Git
 > history can retain committed content even after you remove it from a file.
 
-You are done when `git config --list --show-origin` shows your name, email,
-default branch, and editor, your local `main` contains the merged goal, and
-GitHub shows the same file and commits.
+Before moving on, verify three things: `git config --list --show-origin`
+shows your name, email, `main`, and editor; `cat notes.txt` on `main`
+includes the merged goal; and GitHub shows the same file and commits. If
+your GitHub profile does not link the commits to your account, check the
+email in `git log -1` against your verified emails on GitHub.
+
+Next, you will use this same workflow on a live public repository: your
+GitHub profile README.

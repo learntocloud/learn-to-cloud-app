@@ -17,7 +17,6 @@ prerequisites:
 - Completion of Phase 3
 - An AWS, Azure, or Google Cloud account
 - A working Journal API
-cost_note: Cloud resources may incur charges. Use free tiers where available and remove resources after each exercise.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md

@@ -111,12 +111,9 @@ Private PostgreSQL (career_journal)
 - Check `git status` before you push your updated README so no temporary key
   or `.env` file slips in.
 
-## Check your understanding
-
-Why should `uvicorn` listen on `127.0.0.1:8000` when Caddy or Nginx runs on the
-same VM? What happens if you run `uvicorn` in an SSH session without `systemd`?
-Why does a self-signed TLS certificate fail the capstone verifier?
-
-You are done when you know which HTTPS hosting pattern you will use for the
-capstone and can explain how the API stays running after your admin session
-ends.
+Choose your HTTPS hosting pattern (a VM with `systemd` + `127.0.0.1:8000`
+behind Caddy or Nginx, or a managed HTTPS platform connected to your
+private PostgreSQL tier) and verify `curl -i https://your-api.example.com/entries`
+returns direct JSON with no redirect. You now have every piece needed to
+deploy the Journal API and submit your public HTTPS URL in the Phase 4
+verification page next.

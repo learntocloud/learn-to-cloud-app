@@ -278,8 +278,8 @@ defines it. Later lessons explain the ones the starter uses.
 - `tests/test_models.py` builds models with `EntryCreate(**data)`, and
   `tests/test_service.py` sorts with `key=lambda e: (e.created_at, e.id)`.
 
-You are done when you can write a typed function with a default value and
-a one-line docstring, explain why a function without `return` gives back
-`None`, return early from a loop, call a function with keyword arguments,
-explain the `TypeError` from a keyword-only parameter, pass a dictionary
-with `**`, and sort a list of dictionaries with `key=lambda`.
+Keep those function patterns close: return early when a lookup finds
+nothing, use `*` when callers could mix up positional arguments, and
+unpack dictionaries with `**` when building test data. In the next
+lesson, you will dig deeper into type hints, which FastAPI and Pydantic
+read directly off your function signatures.

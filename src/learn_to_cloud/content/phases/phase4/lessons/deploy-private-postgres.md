@@ -129,6 +129,7 @@ from the previous lesson, install the `psql` client (`sudo apt update && sudo ap
 > a break for a few days, delete the database now so it does not bill while
 > idle, and rebuild it when you start the capstone.
 
-You are done when `career_journal` exists on a private IP, `journal_app` can
-connect over TLS from the app subnet, and your local machine cannot reach port
-`5432` on the database.
+Those two `psql` tests prove the boundary: `journal_app` connects over
+TLS from the app subnet, and your laptop cannot reach port `5432` at
+all. Save the private endpoint and those test outputs for your capstone
+README, then move on to cloud AI platforms and guardrails.

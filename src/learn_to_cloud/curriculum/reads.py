@@ -41,7 +41,6 @@ def get_curriculum_overview() -> tuple[PhaseOverview, ...]:
             project_summary=phase.project_summary,
             completion_summary=phase.completion_summary,
             prerequisites=phase.prerequisites,
-            cost_note=phase.cost_note,
             required_for_graduation=phase.required_for_graduation,
             has_verification=bool(
                 phase.hands_on_verification and phase.hands_on_verification.requirements

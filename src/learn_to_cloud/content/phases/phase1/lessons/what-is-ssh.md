@@ -111,7 +111,7 @@ scp practice-vm:~/notes.txt ./notes-copy.txt
 To end a session, type `exit` or press `Ctrl+D`. If a session freezes, press
 `Enter`, then type `~.` to force the client to disconnect.
 
-You are done when `~/.ssh/ltc_ed25519` and `~/.ssh/ltc_ed25519.pub` exist,
-`ls -l ~/.ssh/ltc_ed25519` shows `-rw-------`, and you can explain which key
-goes to the server and which one stays with you. In the next step, you will use
-this key to connect to a real VM with your cloud provider.
+Confirm that `ls -l ~/.ssh/ltc_ed25519` shows `-rw-------` and that
+`~/.ssh/ltc_ed25519.pub` exists next to it. Keep the private key on your
+machine; paste only the `.pub` line into your cloud provider in the next
+step when you create and connect to a real VM.

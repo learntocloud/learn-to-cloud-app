@@ -219,7 +219,9 @@ cat .gitignore
 This ignores the provider cache and every state file. Keep
 `.terraform.lock.hcl` and your `.tf` files tracked.
 
-You are done when `terraform validate` reports a valid configuration, and you
-have applied `main.tf`, changed it and applied again, seen `No changes` on a
-repeat apply, destroyed the resource so `hello.txt` is gone, and created a
-`.gitignore` that excludes `.terraform/` and state files.
+Look back at what just happened in one small folder: `terraform validate`
+caught a typo before anything ran, `terraform apply` showed `-/+` when
+it had to replace `hello.txt`, a second apply printed `No changes`, and
+`terraform destroy` removed the file cleanly. Every cloud deployment in
+this curriculum follows that exact loop. Next, you will set up SSH so
+you can connect to the virtual machines Terraform creates.

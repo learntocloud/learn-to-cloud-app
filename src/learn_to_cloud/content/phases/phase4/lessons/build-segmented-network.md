@@ -165,6 +165,7 @@ gcloud compute firewall-rules list --filter="network:ltc-vpc" \
 Further reading:
 [gcloud compute networks](https://cloud.google.com/sdk/gcloud/reference/compute/networks).
 
-You are done when your segmented network, app subnet, private database subnet,
-and least-privilege firewall rules exist, you have inspected them through the
-CLI, and port 22 is not open to `0.0.0.0/0`.
+Double-check your CLI output to confirm the app subnet, private database
+subnet, and firewall rules are in place with no port `22` rule open to
+`0.0.0.0/0`. Next, launch a test VM inside this network, connect to it
+privately without public SSH, and verify the allowed and blocked paths.

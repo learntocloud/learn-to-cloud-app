@@ -117,8 +117,13 @@ Try one:
 echo "ZmxhZ3twcmFjdGljZX0=" | base64 -d
 ```
 
-You should see `flag{practice}`.
+```output
+flag{practice}
+```
 
-You are done when you can create a `.tar.gz` of a folder, list it, extract it
-to another directory with `-C`, and confirm with `diff -r` that the copy is
-identical.
+Clean up with `cd ~` and `rm -r ~/archive-practice` once `diff -r` has
+confirmed your extracted `.tar.gz` matches the original folder. You now
+have every tool you need for the Phase 1 Linux CTF: navigation, `grep`
+and pipes, permissions, processes, environment variables, Bash, and
+archives. Head to verification next to deploy the lab and solve all 18
+challenges.

@@ -49,12 +49,7 @@ If your code blindly parses the response as JSON, a blocked request turns into
 an ugly `500 Internal Server Error`. Knowing what a blocked response looks like
 lets you return a clean error message and log the event safely.
 
-## Check your understanding
-
-Why is a smaller, fast model usually a better fit for `POST /entries/{id}/analyze`
-than the largest reasoning model? What is the billing difference between
-pay-as-you-go and provisioned throughput? What happens to your API if a
-guardrail blocks a request and your code does not handle it?
-
-You are done when you can name your cloud provider's AI platform and guardrail
-feature, and list the five checks for choosing a production model.
+Before you commit to a model for the Journal API, run the five checks
+above (structured JSON reliability, latency well under 30 seconds,
+pay-as-you-go token cost, quota limits, and safety-filter behavior) on
+real prompts in the next lesson.

@@ -227,6 +227,9 @@ the next test.
   which undoes the change after each test. Then it builds an `AsyncClient`
   with `ASGITransport`.
 
-You are done when `curl` on `/tasks` returns the two real titles, `uv run pytest`
-passes with the fake store, you can explain why deleting the override makes the
-test fail, and you can point to the dependency chain in the starter's router.
+Try the warning experiment once if you have not yet: delete the
+`dependency_overrides` line, watch `uv run pytest` fail because
+`ASGITransport` skips the lifespan, then restore it and watch the test
+pass again. Now that routes receive their dependencies cleanly, the next
+lesson moves environment-specific settings and secrets out of your code
+with `pydantic-settings`.

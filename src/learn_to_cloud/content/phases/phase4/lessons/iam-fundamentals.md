@@ -61,12 +61,9 @@ What that looks like in real work:
 - [Getting Started with AWS IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
 - [Google Cloud IAM Overview](https://docs.cloud.google.com/iam/docs/overview)
 
-## Check your understanding
-
-What is the difference between authentication and authorization? What happens
-when one policy allows an action and another explicitly denies it? Why are
-short-lived credentials safer than static access keys?
-
-You are done when you can name your provider's equivalents for principal,
-permission set, scope, and binding, and explain default deny and least
-privilege in your own words.
+Before moving on, map the four rows of the IAM table to your chosen
+cloud (principal, permission set, scope, and binding) and keep the rule
+of thumb clear: default deny blocks everything until allowed, and an
+explicit deny always overrides an allow. Those rules cover human logins;
+next, see how a running VM authenticates to cloud services without
+static keys on disk.

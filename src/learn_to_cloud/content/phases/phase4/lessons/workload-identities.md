@@ -63,12 +63,9 @@ workload identity to fetch that secret from your cloud's secret store at
 startup, or keep it in a protected environment file on the server, never in
 source control.
 
-## Check your understanding
-
-Why is a workload identity safer than a static key in `.env`? How does code
-inside a VM obtain a token without a key file on disk? When would your Journal
-API still need a password or API key?
-
-You are done when you can name your provider's workload identity feature and
-explain how a VM authenticates to another cloud service without storing static
-credentials.
+Keep that boundary straight: use your provider's workload identity
+(`Managed Identity`, `IAM Role`, or dedicated `Service Account`) to
+fetch short-lived tokens from `169.254.169.254` for cloud APIs, and
+reserve secrets for external services or database passwords. Next, put
+least privilege to the test by creating a read-only storage identity and
+proving that writes and deletes fail.

@@ -140,10 +140,11 @@ Write notes about the terminal commands you practiced. Include:
 - A two-column table
 - A blockquote
 
-Press Ctrl+Shift+V (Cmd+Shift+V on macOS) to open the preview. Compare it
-with your source and fix anything that looks off. Keep this file. Notes you
-write in your own words are worth more than any you copy.
+Press Ctrl+Shift+V (Cmd+Shift+V on macOS) to open the preview. Check
+that every heading, list, task list, link, syntax-highlighted code
+block, and table renders cleanly. If a code block shows up as plain
+text, check that both fences have three backticks and a blank line
+before them.
 
-You are done when the VS Code preview of `notes.md` shows headings, a list,
-a task list, a link, a highlighted code block, and a table, each formatted
-correctly.
+Keep `notes.md`. Next, you will put files like this under Git so you can
+track every edit and share them on GitHub.

@@ -72,11 +72,8 @@ Three things to notice in those two lines:
 - [Amazon RDS VPC access control](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html)
 - [Cloud SQL Private IP](https://docs.cloud.google.com/sql/docs/postgres/private-ip)
 
-## Check your understanding
-
-Why should the Journal API connect as `journal_app` instead of `postgres`? What
-is the difference between `host` and `hostssl` in `pg_hba.conf`? Why does order
-matter in `pg_hba.conf`?
-
-You are done when you can describe all four layers of PostgreSQL access control
-and write the least-privilege grants for `journal_app`.
+Keep all four layers together when you build your database in the next
+lesson: private network firewall, TLS in transit (`hostssl` and
+`sslmode=require`), top-down `pg_hba.conf` rules, and the dedicated
+`journal_app` role instead of the `postgres` superuser. Next, provision
+and validate your private PostgreSQL tier.

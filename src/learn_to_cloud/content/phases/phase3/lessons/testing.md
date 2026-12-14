@@ -402,7 +402,8 @@ Run `uv run pytest`. All 16 tests pass. The last test proves that
 - `tests/conftest.py`: `test_db` asks for `cleanup_database`, which empties the test database, yields, and empties it again.
 - `pytest.ini`: `asyncio_mode = auto` and the `no_db` and `exercise` markers.
 
-You are done when `uv run pytest` shows 16 passing tests, you can read a
-failure and say which value was wrong, you can explain what code after `yield`
-in a fixture does, and you can say how the starter keeps its offline tests
-away from a real database and a real AI provider.
+With all 16 tests passing in `tasks-app`, you have every testing pattern
+the Journal Starter uses: reading assertion diffs, cleaning up after
+`yield` in fixtures, running async tests automatically, and isolating
+offline tests with markers and `monkeypatch`. Next, put Python on the
+network by building your first FastAPI endpoints.

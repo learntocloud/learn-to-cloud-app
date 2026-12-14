@@ -195,10 +195,11 @@ database sorts by, such as `created_at`, stay as real columns.
 - The comment above the `update_entry` query explains why the merge happens
   inside PostgreSQL.
 
-You are done when you can say how `jsonb` differs from `json`, read a key with
-`->>` and filter on it in a `WHERE`, change one key with `||` and see the
-others stay, create a GIN index on `data`, and explain what `UPDATE 0` with an empty
-`RETURNING` means.
+Notice what you just practiced in SQL: `->>` extracts text for `WHERE`,
+`||` merges partial updates inside one statement, a GIN index speeds up
+`@>`, and `UPDATE 0` with an empty `RETURNING` tells application code
+the row was not found. Next, drive these exact queries from async Python
+using `asyncpg`.
 
 Want more detail? The PostgreSQL docs on
 [JSON functions and operators](https://www.postgresql.org/docs/15/functions-json.html)

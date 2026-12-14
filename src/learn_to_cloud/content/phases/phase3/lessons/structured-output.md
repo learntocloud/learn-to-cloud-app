@@ -223,8 +223,10 @@ forged ID would otherwise overwrite the real one.
 - `api/services/llm_service.py` defines `InvalidAnalysisResponseError(ValueError)`, the starter's version of `UnusableReplyError`.
 - `tests/test_llm_service.py` checks that the request's `text.format` has `strict` set to `True`, lists every field in `required`, and sets `additionalProperties` to `False`.
 
-You are done when `triage.py` prints a validated `NoteTriage`, you can explain
-why every field is in `required`, and your code rejects incomplete, refused,
-and blank replies before it reads the JSON.
+Run `triage.py` on a couple of notes and check that every property stays
+in `required`, `additionalProperties` stays `False`, and `check_reply()`
+rejects incomplete, refused, and blank answers before `json.loads()`.
+Next, wire `triage()` behind a FastAPI route with timeouts, retry
+limits, status-code mapping, and offline tests.
 
 Prefer docs? The [structured outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs) covers the same ideas.

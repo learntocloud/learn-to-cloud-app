@@ -123,6 +123,9 @@ only the status:
 curl -s -o /dev/null -w '%{http_code}\n' https://learntocloud.guide
 ```
 
-You are done when you can name your default gateway, get the IPv4 address of
-`learntocloud.guide` with `dig +short`, and list the listening ports on your
-machine with `ss -tulpn`.
+Notice the order those tools follow: `ip route` tells you where packets
+leave your machine (your default gateway), `dig +short` tells you which
+IP address a domain points to, `ss -tulpn` tells you what is actually
+listening locally, and `curl` tests whether an HTTP server answers. Keep
+that sequence handy. You will use it in the Linux CTF and across all of
+Phase 2.

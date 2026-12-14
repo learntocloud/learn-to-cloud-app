@@ -126,7 +126,8 @@ address. curl still sends the right `Host` header and SNI, so TLS works. Use
 it to test a new server or one instance behind a load balancer before you
 change DNS.
 
-You are done when you can send a JSON `POST` to `https://httpbin.org/post`
-and see your data under `"json"`, follow a redirect with `-L`, stop a slow
-request with `--max-time`, and read the `-w` timing line to say which phase
-of a request took the longest.
+Keep those four habits ready for the networking lab: send JSON bodies
+with `--json` (or `-H` and `-d`), follow redirects with `-L`, cap hangs
+with `--max-time`, and use `-w` timing output to separate DNS, TCP, TLS,
+and server delays. Next, look at the browser side of those same requests
+in DevTools.

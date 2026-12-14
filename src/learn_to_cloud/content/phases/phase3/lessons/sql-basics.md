@@ -225,9 +225,11 @@ that to tell "updated" from "not found".
 - `docs/reference/explore-database.md` connects this same extension to the
   starter database with host `postgres` and database `career_journal`.
 
-You are done when your `notes-db` connection shows a green indicator, `tasks`
-appears in the **Connections** tree, you ran `INSERT`, `SELECT` with `WHERE`
-and `ORDER BY`, `UPDATE`, and `DELETE` with `RETURNING`, `\d tasks` in psql
-shows `idx_tasks_due`, and you can explain the two error messages above.
+Check your `notes-db` tree and `\d tasks` output to confirm both
+`tasks_pkey` and `idx_tasks_due` exist, and keep the two constraint
+errors fresh in mind (duplicate primary key and `NOT NULL` violation).
+Notice that the `notes` table from `setup.sql` stores a `jsonb` column
+instead of separate text columns: next, learn how PostgreSQL stores,
+queries, and indexes JSON inside `JSONB`.
 
 Prefer video? [PostgreSQL Tutorial for Beginners](https://www.youtube.com/watch?v=SpfIwlAYaKk) covers the same ideas.

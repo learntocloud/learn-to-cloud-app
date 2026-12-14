@@ -115,7 +115,10 @@ go next.
 > response at all. That is a network problem, not an HTTP code. Wait and try
 > again.
 
-You are done when the loop above prints the expected codes and you can say,
-without looking, what `401`, `403`, `502`, `503`, and `504` each point to. Keep
+Once your loop echoes every expected code, drill the high-signal ones
+from memory: `401` (not authenticated), `403` (forbidden), `502` (bad
+upstream reply), `503` (unavailable or unhealthy), and `504` (upstream
+timed out). Keep
 [MDN's status code reference](https://developer.mozilla.org/docs/Web/HTTP/Reference/Status)
-handy for the rare ones.
+handy for the rare ones, then look at HTTP headers next to see the
+details behind those codes.

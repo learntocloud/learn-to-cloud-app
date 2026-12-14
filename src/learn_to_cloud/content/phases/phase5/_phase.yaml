@@ -17,7 +17,6 @@ prerequisites:
 - Completion of Phase 4
 - A deployed Journal API
 - GitHub Actions and cloud platform access
-cost_note: Cloud and container resources may incur charges. Follow cleanup steps when exercises are complete.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md

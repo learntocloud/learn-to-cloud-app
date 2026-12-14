@@ -82,15 +82,14 @@ default route. A NAT that is not attached. A firewall rule on the wrong port
 or from the wrong source range. A subnet that overlaps another one.
 
 That is exactly what the networking lab does. You get a version of this
-design with problems planted in it. Your job is to find them with the tools
-from this phase. Check DNS, then routes, then ports, then the app. Then read
-the route tables and firewall rules in your provider's console or CLI to
-confirm what you suspect. In my experience, the fix is usually one line. The
-work is finding which line.
+design with problems planted in it. Check DNS, then routes, then ports,
+then the app, and read the route tables and firewall rules in your
+provider's console or CLI to confirm what you suspect. In my experience,
+the fix is usually one line; the work is finding which line.
 
-You are done when you can name the resource for each row of the table in your
-provider, sketch the public and private subnet design from memory, and
-explain how the private database reaches the internet without being
-reachable from it.
+Close the page for a minute and sketch that public/private subnet layout
+for your chosen provider using its exact resource names, tracing how the
+private database pulls updates out without accepting inbound traffic.
+Next, we move up a layer to TCP, UDP, and ports.
 
 Prefer video? Pick your provider: [AWS](https://www.youtube.com/watch?v=2doSoMN2xvI) · [Azure](https://www.youtube.com/watch?v=9DuTWSvsLXM) · [Google Cloud](https://www.youtube.com/watch?v=XLaFU1t9pM8).

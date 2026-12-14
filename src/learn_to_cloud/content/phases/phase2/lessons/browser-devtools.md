@@ -88,9 +88,12 @@ your browser.
 > the cookies (Chrome puts them after `-b`) and the `authorization` header
 > before you share it.
 
+Try that workflow once on a live page: reload with the Network tab open,
+check the main document status code, filter to Fetch/XHR, open one
+request's Headers and Timing, and copy it as cURL locally without
+sharing it. You now have the full toolkit from IP and DNS up through
+HTTP, TLS, `curl`, and DevTools. Next, put that sequence to work in the
+Networking Lab verification.
+
 For the full reference, see the
 [Chrome DevTools Network docs](https://developer.chrome.com/docs/devtools/network).
-
-You are done when you can reload a page with the Network tab open, find the
-main document and its status code, filter to Fetch/XHR, open one request's
-Headers and Timing, and copy it as cURL without sharing it anywhere.

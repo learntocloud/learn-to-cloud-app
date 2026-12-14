@@ -2,7 +2,7 @@
 uuid: be385f44-1086-4b97-bfbb-b652540ad228
 name: Starting from Zero
 slug: phase0
-description: This phase is designed for complete beginners who are starting from zero and want to build toward cloud engineering. You will learn the core ideas behind Linux, networking, programming, cloud computing, and DevOps in a beginner-friendly sequence. A strong foundation here will make every later phase easier to understand and apply in real projects.
+description: Start here if you have no IT or cloud background. You will build a working mental model of Linux, networking, Python, cloud computing, and DevOps, choose one cloud provider, and set up a public GitHub profile. Each later phase builds directly on these ideas.
 short_description: Build your beginner-friendly IT foundation across Linux, networking, programming, cloud computing, and DevOps.
 order: 0
 estimated_learning_time:
@@ -16,7 +16,6 @@ completion_summary: You built a foundation in Linux, networking, programming, cl
 prerequisites:
 - A GitHub account
 - A computer with a modern web browser
-cost_note: Free. This phase does not require paid cloud resources.
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md
@@ -45,10 +44,10 @@ lessons:
   slug: explore-cloud-computing
 - action: Practice
   title: Choose One Cloud and Stick With It
-  description: Select one cloud provider and stick with it throughout the entire curriculum. Do not switch, because changing providers mid-way wastes time. Research job listings in your local area for roles like "sysadmin," "helpdesk," "cloud engineer," and "devops," then pick the cloud provider that appears most often.
+  description: Pick one cloud provider and keep it for the whole curriculum. Switching mid-way slows you down because you relearn interfaces instead of concepts. Search local job listings for "sysadmin", "helpdesk", "cloud engineer", and "devops", then choose the provider that appears most often.
 - action: Practice
   title: Create Your Cloud Account
-  description: Use your cloud picker decision from the previous step, then create an account in your chosen provider.
+  description: Create an account with the provider you chose in the previous step. Read the current free-tier and billing terms before you add payment details.
   options:
   - provider: azure
     title: Create an Azure account

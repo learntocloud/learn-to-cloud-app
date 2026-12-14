@@ -41,11 +41,7 @@ Whichever you pick, the capstone requirement is identical: PostgreSQL sits on a
 private tier, accepts connections from the API tier over a private IP, and is
 unreachable from the public internet.
 
-## Check your understanding
-
-What operational work does a managed PostgreSQL service take off your plate?
-When might a team still choose self-hosted PostgreSQL on a VM?
-
-You are done when you have chosen either managed PostgreSQL or VM-hosted
-PostgreSQL for your Phase 4 deployment and priced its monthly cost in your
-provider's calculator.
+Pick your option now (managed PostgreSQL or private-VM PostgreSQL) and
+price its monthly cost in your provider's calculator before you
+provision it. Next, look at the four layers of access control that
+protect that database once it is running.

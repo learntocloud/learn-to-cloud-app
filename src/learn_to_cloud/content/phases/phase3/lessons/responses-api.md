@@ -194,9 +194,9 @@ Find the line in the traceback that names the exception:
 - `api/services/llm_service.py` has `_default_client()`, which builds `AsyncOpenAI` with `get_secret_value()` and the base URL, just like `main.py`.
 - `api/routers/journal_router.py` builds `entry_text` in `analyze_entry` by joining the work, struggle, and intention fields before it calls the service.
 
-You are done when `uv run main.py` prints a model answer,
-`git check-ignore -v .env` prints the matching rule, you can explain why
-`output_text` is safer than `output[0]`, and you can say what to do first if
-your key leaks.
+Once `uv run main.py` prints a reply and `git check-ignore -v .env`
+confirms your key is ignored, notice the limitation of free-form text:
+your API needs predictable JSON fields, not a paragraph. Next, enforce a
+strict JSON Schema and validate the model's reply with Pydantic.
 
 Prefer docs? The [text generation guide](https://developers.openai.com/api/docs/guides/text) covers the same ideas.
