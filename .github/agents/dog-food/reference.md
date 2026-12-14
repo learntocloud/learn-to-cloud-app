@@ -7,13 +7,16 @@ rendered, not the full definition of working.
 
 ## Public pages
 
+Prefix each path with `BASE_URL`, the `http://127.0.0.1:<port>` value from
+`uv run poe dev`.
+
 | Page | URL |
 |------|-----|
-| Home | `http://localhost:8000/` |
-| Curriculum | `http://localhost:8000/curriculum` |
-| FAQ | `http://localhost:8000/faq` |
-| Privacy | `http://localhost:8000/privacy` |
-| Terms | `http://localhost:8000/terms` |
+| Home | `/` |
+| Curriculum | `/curriculum` |
+| FAQ | `/faq` |
+| Privacy | `/privacy` |
+| Terms | `/terms` |
 
 ## Authenticated pages
 
@@ -136,9 +139,9 @@ that don't say what to do next, flows that made you guess.
 
 | Item | Value |
 |------|-------|
-| API | healthy / failed, PID |
+| API | healthy / failed, `BASE_URL` |
 | API worker | live / failed; attempt progress observed or not exercised |
-| Processes stopped | Yes/No |
+| `poe dev-stop` ran | Yes/No |
 | Logs | `.dogfood/api.log` |
 ````
 

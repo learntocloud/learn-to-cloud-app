@@ -58,7 +58,7 @@ async def generate_cookie(
             "cookie_name": AUTH_COOKIE_NAME,
             "cookie_value": issued.token,
             "user_id": user.id,
-            "domain": "localhost",
+            "domain": "127.0.0.1",
             "path": "/",
         }
     finally:

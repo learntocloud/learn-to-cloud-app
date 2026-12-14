@@ -1,9 +1,17 @@
 const { chromium } = require("playwright");
 const { execSync } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
+const repoRoot = path.join(__dirname, "..");
+
+function getBaseUrl() {
+  if (process.env.DOGFOOD_BASE_URL) return process.env.DOGFOOD_BASE_URL.replace(/\/$/, "");
+  const state = JSON.parse(fs.readFileSync(path.join(repoRoot, ".dev-server.json"), "utf-8"));
+  return `http://127.0.0.1:${state.port}`;
+}
+
 function getDogfoodCookie() {
-  const repoRoot = path.join(__dirname, "..");
   const stdout = execSync("uv run python scripts/dogfood_session.py", {
     cwd: repoRoot,
     encoding: "utf-8",
@@ -55,6 +63,7 @@ function validateIssueUrl(href, expectations) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
 
   try {
+    const baseUrl = getBaseUrl();
     const cookie = getDogfoodCookie();
     await context.addCookies([
       {
@@ -72,26 +81,26 @@ function validateIssueUrl(href, expectations) {
     page.on("pageerror", (err) => consoleErrors.push(err.message));
 
     // Home
-    await page.goto("http://localhost:8000/", { waitUntil: "domcontentloaded", timeout: 15000 });
+    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded", timeout: 15000 });
     const homeHref = await decorateAndExtract(page, 'a[data-report-issue]');
     const homeResult = validateIssueUrl(homeHref, {
       titleContains: ["Issue"],
       template: "app_problem.yml",
-      pageUrl: "http://localhost:8000/",
+      pageUrl: `${baseUrl}/`,
       locationContains: ["page=home"],
     });
 
     // Lesson page (first lesson page in phase 1)
-    await page.goto("http://localhost:8000/phase/1", { waitUntil: "domcontentloaded", timeout: 15000 });
+    await page.goto(`${baseUrl}/phase/1`, { waitUntil: "domcontentloaded", timeout: 15000 });
     const firstLessonPath = await page.getAttribute('a[href^="/phase/1/"]', "href");
     if (!firstLessonPath) throw new Error("No lesson page links found on /phase/1");
-    await page.goto(`http://localhost:8000${firstLessonPath}`, { waitUntil: "domcontentloaded", timeout: 15000 });
+    await page.goto(`${baseUrl}${firstLessonPath}`, { waitUntil: "domcontentloaded", timeout: 15000 });
 
     const lessonHref = await decorateAndExtract(page, 'a[data-report-issue]');
     const lessonResult = validateIssueUrl(lessonHref, {
       titleContains: ["Issue with"],
       template: "content_problem.yml",
-      pageUrl: `http://localhost:8000${firstLessonPath}`,
+      pageUrl: `${baseUrl}${firstLessonPath}`,
       locationContains: ["phase=1, lesson="],
     });
 
