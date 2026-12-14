@@ -14,6 +14,7 @@ if [ ! -e .env ] && [ ! -L .env ]; then
 fi
 
 uv sync --locked
+uv run --no-sync prek install
 
 port_open() {
     uv run --no-sync python -c "import socket, sys; socket.create_connection(('127.0.0.1', int(sys.argv[1])), 1).close()" "$1" 2>/dev/null
