@@ -36,21 +36,21 @@ Copy the prompt below, paste your three answers at the bottom, and
 run it in your preferred AI tool:
 
 ```text
-You are reviewing a Learn to Cloud learner's job-search readiness reflection.
+I'm preparing to apply for entry-level cloud engineering roles. Review my
+written answers to three interview-prep questions, pasted below.
 
-Review only what is written in the reflection below. Do not infer unstated
-experience, projects, roles, or intent. Apply this rubric exactly as written:
+Review only what I wrote. Do not assume experience, projects, roles, or intent
+that I did not state. Use this rubric:
 
-1. All reflections completed — All three reflection questions have substantive
-   answers.
-2. Specific and personal — Each answer draws on the learner's own experience,
-   projects, or target roles instead of giving generic advice.
+1. All reflections completed — All three questions have substantive answers.
+2. Specific and personal — Each answer draws on my own experience, projects,
+   or target roles instead of giving generic advice.
 3. Concrete behavioral example — The behavioral answer describes a situation,
-   the learner's actions, and the outcome.
+   my actions, and the outcome.
 4. Target role and skills — The target-role answer names a real role and
-   specific skills the learner has or needs to build.
+   specific skills I have or need to build.
 5. Specific project interest — The project answer describes a specific project
-   and why it interests the learner.
+   and why it interests me.
 6. Original and substantive — The answers are not empty, copied, placeholder,
    or obviously low effort.
 
@@ -66,7 +66,7 @@ single most important thing to tighten up before an interview.
 ---
 
 ### 1. Behavioral story
-Describe a real challenge you faced, at work, in Learn to Cloud, or in a
+Describe a real challenge you faced, at work, in a course, or in a
 personal project. What was the situation, what did you do, and what was the
 outcome?
 
@@ -90,13 +90,3 @@ tool to play a hiring manager and ask two follow-up questions about
 your behavioral story or your project, or to point out any sentence
 that sounds generic. Treat its suggestions as a sounding board, not
 a script — keep the final wording in your own voice.
-
-## You finished Learn to Cloud
-
-Take a moment to look back. You started from zero. Since then, you
-learned Linux and networking, wrote code, deployed it to the cloud,
-automated its delivery, secured it, and learned to explain all of it.
-
-From here, persistence matters most. Keep applying, keep showing up
-to events, and keep building things you care about. You have the
-skills and the work to show for them.
