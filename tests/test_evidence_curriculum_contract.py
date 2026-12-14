@@ -10,6 +10,7 @@ from learn_to_cloud.verification.devops_verification import (
     DEVOPS_VERSION_PATH,
     DEVOPS_WORKFLOW_FILE,
 )
+from learn_to_cloud.verification.tasks.base import RubricCriterion
 from learn_to_cloud.verification.tasks.phase7 import (
     CAREER_REFLECTION_RUBRIC_TASK,
 )
@@ -69,14 +70,25 @@ def test_capstone_workflow_and_starter_link_are_published() -> None:
     assert "https://github.com/learntocloud/journal-starter" in phase3_hov.markdown
 
 
-def test_complete_text_boundaries_are_published() -> None:
+def test_phase7_uses_self_review_prompt_without_verification() -> None:
     catalog = load_curriculum_catalog()
-    reflection = _requirement(catalog, "career-reflection")
-    assert "complete submitted text" in reflection.description
-    assert "no GitHub files are read" in reflection.description
-    assert CAREER_REFLECTION_RUBRIC_TASK.evidence.required_files == [
-        "career-reflection.md"
-    ]
+    phase7 = catalog.phases_by_slug["phase7"]
+    assert phase7.hands_on_verification is None
+    assert catalog.requirements_by_phase_slug["phase7"] == ()
+    assert all(
+        requirement.submission_type != "career_reflection"
+        for requirement in catalog.requirements_by_uuid.values()
+    )
+
+    review_lesson = next(
+        lesson for lesson in phase7.lessons if lesson.slug == "review-your-readiness"
+    )
+    assert review_lesson.markdown is not None
+    assert "```text" in review_lesson.markdown
+    for criterion in CAREER_REFLECTION_RUBRIC_TASK.criteria:
+        assert isinstance(criterion, RubricCriterion)
+        assert criterion.label in review_lesson.markdown
+
     assert all(
         requirement.submission_type != "deployment_architecture"
         for requirement in catalog.requirements_by_phase_slug["phase4"]

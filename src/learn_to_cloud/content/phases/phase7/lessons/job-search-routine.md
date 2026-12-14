@@ -1,4 +1,4 @@
-This one is just for you. Nothing here gets submitted.
+This one is just for you.
 
 A job search is long. You send applications and hear nothing. You
 meet someone great and forget to follow up. You practice your
@@ -97,7 +97,8 @@ them in the tracker and keep going. Persistence is what gets people
 through this part.
 
 Everything you built in this phase is in `~/job-search/`. The final
-check asks you to put some of it into words.
+lesson asks you to put three pieces of it into words and review them
+in your own AI tool.
 
 ## Go deeper
 
