@@ -1,6 +1,7 @@
 """Regression coverage for local and operational script cleanup."""
 
 import json
+import os
 import runpy
 import subprocess
 from pathlib import Path
@@ -258,7 +259,7 @@ const sandbox = {
     if (name === "child_process") {
       return { execSync() { return JSON.stringify({
         cookie_name: "local-session", cookie_value: "local-only",
-        domain: "localhost", path: "/"
+        domain: "127.0.0.1", path: "/"
       }); } };
     }
     return require(name);
@@ -281,6 +282,7 @@ const sandbox = {
         text=True,
         timeout=15,
         check=False,
+        env={**os.environ, "DOGFOOD_BASE_URL": "http://127.0.0.1:8000"},
     )
 
     assert result.returncode == exit_code, result.stderr

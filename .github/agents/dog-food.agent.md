@@ -63,32 +63,36 @@ generic error page for a server fault; the traceback that explains it lands in
 the process output. Capturing it is what makes a report actionable instead of
 just "the page failed".
 
-1. Check whether port 8000 is available. Never terminate an unrelated listener
-   to free the port. Reuse a verified local development API only when authorized,
-   or report the conflict. Record whether you started or reused the process.
-2. Start the API from the repository root as a background process, logging to a known path:
+1. Start the API from the repository root as a background process, logging to a
+   known path:
 
    ```bash
    mkdir -p .dogfood
-   PYTHONUNBUFFERED=1 uv run uvicorn learn_to_cloud.main:app \
-     --host 127.0.0.1 --port 8000 > .dogfood/api.log 2>&1
+   PYTHONUNBUFFERED=1 uv run poe dev > .dogfood/api.log 2>&1
    ```
+
+   `poe dev` first stops any earlier server from this worktree. It uses port
+   8000, or the next free port when another worktree holds 8000. It never
+   touches servers from other worktrees.
 
    `PYTHONUNBUFFERED=1` matters: application logs go to stdout, which Python
    block-buffers when redirected to a file, so without it the log can lag
    several requests behind what the browser is doing.
 
-3. Wait until `http://localhost:8000/ready` returns a healthy response. If
-   startup fails, read `.dogfood/api.log` from the repository root, report the
-   error, clean up only your own processes, and stop.
+2. Read the base URL from the `Dev server: http://127.0.0.1:<port>` line in
+   `.dogfood/api.log`, or from `port` in `.dev-server.json`. Use `127.0.0.1`,
+   not `localhost`, for every request and for the session cookie. Call this
+   value `BASE_URL` below.
+3. Wait until `$BASE_URL/ready` returns a healthy response. If startup fails,
+   read `.dogfood/api.log` from the repository root, report the error, run the
+   cleanup step, and stop.
 4. Verification starts automatically inside the API: one sequential loop per
    process claims pending attempts from PostgreSQL. Both `/health` and `/ready`
    return 503 if that task has finished. Use the API log and attempt IDs to
    investigate queued work, execution, and saved outcomes; no separate host is
    needed.
 
-Do not use broad process-name termination. Record the exact PIDs you start so
-you can stop only those processes during cleanup.
+Do not use broad process-name termination or kill listeners by port.
 
 ## Drive the browser
 
@@ -113,9 +117,8 @@ console listeners, and page state survive across steps. Collect JavaScript
 errors by registering `page.on("console", ...)` and `page.on("pageerror", ...)`
 before navigating, not after.
 
-The Playwright MCP server is not available in this environment, and its tool set
-has no cookie or browser-context tool, so the MCP route cannot perform the
-authenticated flows at all.
+Do not use the Playwright MCP server for this workflow. A script keeps the
+cookie, listeners, and page state in one browser context that you control.
 
 ## Authenticate
 
@@ -127,7 +130,7 @@ uv run python scripts/dogfood_session.py
 
 Set the returned cookie on the browser **context** with
 `context.add_cookies([...])`, using the returned name, value, domain, and path.
-Do not set the cookie from page JavaScript. Then navigate to `/` and
+Do not set the cookie from page JavaScript. Then navigate to `$BASE_URL/` and
 confirm you are signed in.
 
 If session generation or authentication fails, record it as a defect with the
@@ -190,8 +193,8 @@ If that fails, **stop the submission workflow immediately** and tell the user:
 > Azure sign-in is required for this LLM-graded requirement. Run `az login`,
 > then ask me to run this again.
 
-Report what you had already verified up to that point, clean up the processes
-you started, and do not submit. A run that submits without Azure credentials
+Report what you had already verified up to that point, run the cleanup step,
+and do not submit. A run that submits without Azure credentials
 produces a `server_error` that looks like a product bug but isn't.
 
 ### Mint the lab token when one is needed
@@ -228,7 +231,7 @@ worthless anywhere else.
    requirement invalidates the result, and hand-editing the database is outside
    this agent's remit.
 
-2. Navigate to `/phase/{N}/verification` and find the requirement card.
+2. Navigate to `$BASE_URL/phase/{N}/verification` and find the requirement card.
 3. Enter the value: a minted token for Phases 1 and 2, the deployed API URL for
    Phase 4, a written answer for `career-reflection`, or the prefilled value for
    auto-derived submissions. If a prefilled field is read-only and holds
@@ -248,11 +251,12 @@ worthless anywhere else.
 
 ## Cleanup
 
-Cleanup is mandatory. Stop only the exact PIDs you started, including when
-startup failed partway. Use `kill -TERM <owned-pid>` and verify exit; never kill
-an unrelated listener or a reused server. API shutdown cancels its worker and
-closes grading clients. Leave `.dogfood/api.log` for the user to inspect, but
-remove browser scripts or artifacts containing session credentials.
+Cleanup is mandatory, including when startup failed partway. Run
+`uv run poe dev-stop` from the repository root. It stops only this worktree's
+server, including the reloader and its workers. Never kill an unrelated
+listener. API shutdown cancels its worker and closes grading clients. Leave
+`.dogfood/api.log` for the user to inspect, but remove browser scripts or
+artifacts containing session credentials.
 
 ## Reporting standard
 

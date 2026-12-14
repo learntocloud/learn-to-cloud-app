@@ -68,7 +68,7 @@ async def test_generator_persists_real_cookie_and_existing_user(
     result = await dogfood.generate_cookie(settings=test_settings)
     assert result["cookie_name"] == AUTH_COOKIE_NAME
     assert result["user_id"] == 42
-    assert result["domain"] == "localhost"
+    assert result["domain"] == "127.0.0.1"
     assert result["path"] == "/"
     async with maker() as db:
         row = await db.get(AuthSession, token_digest(result["cookie_value"]))

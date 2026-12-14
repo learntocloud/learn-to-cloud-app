@@ -2,16 +2,14 @@
 
 A web application for tracking your progress through the [Learn to Cloud](https://learntocloud.guide) guide.
 
-> **Note:** This project is open source under the MIT License.
-
 ## Features
 
-- 📚 All 8 phases of the Learn to Cloud curriculum
-- ✅ Progress tracking with steps, questions, and hands-on projects
-- 🔐 Authentication via GitHub OAuth
-- 📊 Progress shown on the curriculum index
-- 🐙 GitHub integration for project submissions
-- ⚙️ Background verification inside the API container
+- All 8 phases of the Learn to Cloud curriculum, with in-app lessons
+- Progress tracking for lesson steps and hands-on projects
+- Sign-in with GitHub
+- Progress shown on the home page
+- Automatic verification of hands-on project submissions, run in the background
+  inside the API
 
 ## Tech Stack
 
@@ -24,9 +22,8 @@ A web application for tracking your progress through the [Learn to Cloud](https:
 | **Infra** | Azure Container Apps, Azure PostgreSQL, Terraform |
 | **CI/CD** | GitHub Actions |
 
-GitHub login establishes revocable, PostgreSQL-backed sessions. See
-Authentication and sessions
-for route dependencies, login redirects, expiry, and logout guarantees.
+GitHub sign-in creates a session that is stored in PostgreSQL and can be
+revoked.
 
 ## Quick Start
 
@@ -79,8 +76,6 @@ uv run poe dev
 
 The server listens on `http://127.0.0.1:8000`. If another worktree already uses port 8000, it takes the next free port and prints the URL. Use `127.0.0.1`, not `localhost`: GitHub OAuth accepts any port only for loopback IP callbacks. Stop it with Ctrl+C or `uv run poe dev-stop`.
 
-Or use VS Code's debugger with the **"API: FastAPI (uvicorn)"** launch configuration.
-
 The API starts verification automatically: one sequential background loop per
 API process atomically claims attempts from PostgreSQL. No separate host,
 external queue, or verification job is required. Attempts have an execution
@@ -98,7 +93,7 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 | App | http://127.0.0.1:8000 |
 | API Docs | http://127.0.0.1:8000/docs (enabled in development or with `WEB_SECURITY__ENABLE_DOCS=true`) |
 | PostgreSQL | `127.0.0.1:55432` (user: `postgres`, password: `postgres`) |
-| Aspire Dashboard | http://localhost:18888 |
+| Aspire Dashboard | http://127.0.0.1:18888 |
 
 ## Project Structure
 
@@ -124,6 +119,8 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 └── .github/
     ├── workflows/        # CI/CD
     ├── copilot-instructions.md # Copilot custom instructions
+    ├── agents/           # Copilot custom agents
+    ├── hooks/            # Copilot session hooks
     └── skills/           # Copilot agent skills
 ```
 
