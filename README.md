@@ -31,15 +31,20 @@ revoked.
 
 Development runs directly in WSL or Linux. On Windows, install
 [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install), keep the clone
-inside the WSL filesystem, and make Docker Desktop's WSL integration available
-to that distribution.
+inside the WSL filesystem, and install Podman inside that distribution.
 
 #### Prerequisites
 
 - Git
 - [uv](https://docs.astral.sh/uv/)
-- Docker with the Compose plugin
+- [Podman](https://podman.io/) and
+  [podman-compose](https://github.com/containers/podman-compose). On Ubuntu,
+  run `sudo apt install podman podman-compose`. Under WSL, set
+  `systemd=true` under `[boot]` in `/etc/wsl.conf`. Podman uses systemd timers
+  for container health checks.
 - Node.js 20+ for the full test suite (not required just to start the API)
+
+Run `bash scripts/check-podman.sh` to check Podman.
 
 `uv` installs the required Python 3.13 runtime. Frontend, verification,
 infrastructure, and agent workflows need additional optional tools. The hooks
@@ -47,11 +52,15 @@ in `.pre-commit-config.yaml` show which tool each check runs.
 
 #### Local Development
 
-**1. Start local dependencies (Docker)**
+**1. Start local dependencies**
 
 ```bash
-docker compose up -d db aspire-dashboard
+bash scripts/setup.sh
 ```
+
+The script uses `podman-compose` to start PostgreSQL and the Aspire Dashboard
+from `compose.yaml`. The script also does the Python setup and migrations in
+step 2. Step 2 shows these commands for reference.
 
 **2. Install Python dependencies**
 
@@ -83,12 +92,12 @@ external queue, or verification job is required. Attempts have an execution
 timeout and overdue cleanup, with no workflow retries or checkpoints.
 
 **Notes:**
-- The API does not start local dependencies for you. Run `docker compose up -d db aspire-dashboard` first.
-- Manage dependencies with `docker compose start` / `docker compose stop`.
+- The API does not start local dependencies for you. Run `bash scripts/setup.sh` first.
+- Manage dependencies with `podman-compose -p learn-to-cloud start` / `podman-compose -p learn-to-cloud stop`.
 - Copilot's `sessionEnd` hook runs `scripts/dev_server.py stop`. It stops the dev server started from that worktree, so the port is free for other sessions.
 - Copilot's `sessionStart` hook runs `bash scripts/setup.sh`. To retry, select **Run > Setup** in the app or run the command in a terminal.
 - Setup preserves an existing `.env`. Otherwise, it links the main checkout's `.env` if available or copies `.env.example` into the worktree. It runs `uv sync --locked`, installs the `prek` pre-commit hook, and starts PostgreSQL (55432) and the Aspire Dashboard (18888) only if their respective ports are free. Then it runs `alembic upgrade head`. In a development `.env` without `LABS__VERIFICATION_SECRET`, it adds the local lab token secret.
-- All worktrees share one Compose project, `learn-to-cloud`, and one database volume. Older setups made one volume per worktree. To list them, run `docker volume ls --filter name=_postgres_data`. To remove one that you no longer need, run `docker volume rm <name>`. Do not remove `learn-to-cloud_postgres_data`.
+- All worktrees share one Compose project, `learn-to-cloud`, and one database volume, `learn-to-cloud_postgres_data`. Do not remove it. Podman cannot use data from Docker or WSL containers volumes. To keep old data, export it with `pg_dump` before you switch.
 - Before a dog-food run, `uv run poe dogfood-preflight` checks the local environment and creates the local dog-food user. Set `DOGFOOD_GITHUB_USERNAME` and `DOGFOOD_GITHUB_ID` to use a GitHub account other than the default.
 
 | Service | URL |

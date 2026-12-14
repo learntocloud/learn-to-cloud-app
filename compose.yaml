@@ -2,7 +2,7 @@ services:
   # Just PostgreSQL for local development
   # Start the app locally with uv (see README for uvicorn/Tailwind commands)
   db:
-    image: postgres:16-alpine
+    image: docker.io/library/postgres:16-alpine
     ports:
       - "127.0.0.1:55432:5432"
     environment:

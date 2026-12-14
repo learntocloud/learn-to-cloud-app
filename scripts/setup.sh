@@ -24,7 +24,19 @@ services=()
 port_open 55432 || services+=(db)
 port_open 18888 || services+=(aspire-dashboard)
 if (( ${#services[@]} )); then
-    docker compose -p learn-to-cloud up -d --wait "${services[@]}"
+    podman-compose -p learn-to-cloud up -d "${services[@]}"
+fi
+
+# Run the healthcheck directly: a restarted container can still report its old status.
+if [[ " ${services[*]} " == *" db "* ]]; then
+    for _ in $(seq 60); do
+        podman healthcheck run learn-to-cloud_db_1 >/dev/null 2>&1 && break
+        sleep 1
+    done
+    if ! podman healthcheck run learn-to-cloud_db_1 >/dev/null 2>&1; then
+        echo "PostgreSQL did not become healthy. Run: podman logs learn-to-cloud_db_1" >&2
+        exit 1
+    fi
 fi
 
 if grep -q '^ENVIRONMENT=development$' .env && ! grep -q '^LABS__VERIFICATION_SECRET=' .env; then

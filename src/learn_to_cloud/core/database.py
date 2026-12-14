@@ -1,7 +1,7 @@
 """Database engine, session, and pool management.
 
 Authentication modes:
-- Local: password auth (Docker)
+- Local: password auth (Podman)
 - Azure: managed identity via core.azure_auth
 """
 
