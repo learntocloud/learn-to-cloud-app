@@ -1,7 +1,7 @@
 # Pre-commit hooks for Learn to Cloud
 # Requires: prek (brew install j178/tap/prek)
 # Install: prek install
-# Run all: prek run --all-files
+# Run all, including untracked files: uv run poe static
 
 repos:
   # Ruff - use the workspace version for linting and formatting

@@ -74,8 +74,10 @@ uv run alembic upgrade head
 Start the API:
 
 ```bash
-uv run python -m uvicorn learn_to_cloud.main:app --reload --port 8000
+uv run poe dev
 ```
+
+The server listens on `http://127.0.0.1:8000`. If another worktree already uses port 8000, it takes the next free port and prints the URL. Use `127.0.0.1`, not `localhost`: GitHub OAuth accepts any port only for loopback IP callbacks. Stop it with Ctrl+C or `uv run poe dev-stop`.
 
 Or use VS Code's debugger with the **"API: FastAPI (uvicorn)"** launch configuration.
 
@@ -87,13 +89,14 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 **Notes:**
 - The API does not start local dependencies for you. Run `docker compose up -d db aspire-dashboard` first.
 - Manage dependencies with `docker compose start` / `docker compose stop`.
+- Copilot's `sessionEnd` hook runs `scripts/dev_server.py stop`. It stops the dev server started from that worktree, so the port is free for other sessions.
 - Copilot's `sessionStart` hook runs `bash scripts/setup.sh`. To retry, select **Run > Setup** in the app or run the command in a terminal.
 - Setup preserves an existing `.env`. Otherwise, it links the main checkout's `.env` if available or copies `.env.example` into the worktree. It runs `uv sync --locked` and starts PostgreSQL (55432) and the Aspire Dashboard (18888) only if their respective ports are free.
 
 | Service | URL |
 |---------|-----|
-| App | http://localhost:8000 |
-| API Docs | http://localhost:8000/docs (enabled in development or with `WEB_SECURITY__ENABLE_DOCS=true`) |
+| App | http://127.0.0.1:8000 |
+| API Docs | http://127.0.0.1:8000/docs (enabled in development or with `WEB_SECURITY__ENABLE_DOCS=true`) |
 | PostgreSQL | `127.0.0.1:55432` (user: `postgres`, password: `postgres`) |
 | Aspire Dashboard | http://localhost:18888 |
 

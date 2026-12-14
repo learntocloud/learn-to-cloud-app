@@ -8,6 +8,14 @@
         "cwd": ".",
         "timeoutSec": 300
       }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/dev_server.py stop >&2 || true",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
     ]
   }
 }
