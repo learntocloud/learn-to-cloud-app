@@ -141,8 +141,7 @@ cmd = "python scripts/dogfood_preflight.py"
 
 [tool.poe.tasks.static]
 help = "Run all static checks (lint, format, type-check, migration SQL, file hygiene) via prek"
-# Include untracked files; `prek run --all-files` checks only tracked files.
-shell = "git ls-files -z --cached --others --exclude-standard | xargs -0 prek run --show-diff-on-failure --files"
+cmd = "python scripts/run_static.py"
 
 [tool.poe.tasks.test]
 help = "Run the API test suite with its coverage gate"
