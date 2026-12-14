@@ -1,7 +1,7 @@
 {
   "artifact_schema_version": 2,
-  "content_hash": "142101fe0f29dd9c59898a52bf67ab120e02ab3cc7046681e966a9559ba40f39",
-  "curriculum_version": 44,
+  "content_hash": "c5cf00ba89b247b014aa4db94e0d78605305a47e1857f1eb5f4a5a5e9e2cd7a6",
+  "curriculum_version": 45,
   "phases": [
     {
       "completion_summary": "You built a foundation in Linux, networking, programming, cloud computing, and DevOps and created a public learning profile.",
@@ -1865,7 +1865,7 @@
     {
       "completion_summary": "You hardened a cloud application with identity, secret, network, monitoring, vulnerability-management, and incident-response controls.",
       "cost_note": "Existing cloud resources may continue to incur charges while you complete and verify the security work.",
-      "description": "You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end. It's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.",
+      "description": "Your Journal API builds, tests, and deploys automatically. Now assume something goes wrong. A dependency has a bug, a credential leaks, or a firewall rule stays open. In this phase, you practice least-privilege identities, secrets management, HTTPS with HSTS, private network checks, CodeQL scanning, security alerts, and incident response, then harden your Journal API for production.",
       "estimated_learning_time": {
         "maximum_hours": 20.0,
         "minimum_hours": 12.0
@@ -1874,523 +1874,167 @@
         "maximum_hours": 16.0,
         "minimum_hours": 8.0
       },
-      "hands_on_verification": null,
+      "hands_on_verification": {
+        "file": "lessons/verification.md",
+        "markdown": "Phase 5 ended with tearing down your cloud resources. Now bring\nyour [Journal Starter](https://github.com/learntocloud/journal-starter)\nfork back online and lock it down for production.\n\nRun your Phase 5 Terraform configuration and delivery pipeline\nfirst. Confirm that your Journal API responds over HTTPS, your\nlatest `ci.yml` run on `main` is green, and the `deploy` job\nrecorded a `production` deployment URL.\n\n## Harden your Journal API\n\nApply each control from this phase to your Journal API deployment:\n\n1. **Create a dedicated workload identity.** Give the Journal API\n   its own managed identity (Azure), IAM role (AWS), or service\n   account (GCP). Grant only what the app needs: read access to its\n   secrets, database access, and container registry pull. Remove\n   any personal credentials from your server and `.env` files.\n2. **Move secrets to a cloud secrets manager.** Store\n   `DATABASE_URL`, your AI API key, and any other tokens in Azure\n   Key Vault, AWS Secrets Manager, or GCP Secret Manager. Update\n   your app or deployment to load secrets from the vault at\n   startup, then delete any leftover `.env` file on the server.\n3. **Verify private database isolation.** Confirm PostgreSQL has no\n   public IP attached and only accepts inbound TCP port `5432` from\n   your API subnet CIDR (or API security group). Test from your\n   laptop (must fail) and from your API VM or Pod (must succeed).\n4. **Enforce HTTPS and send HSTS.** Ensure plain `http://` traffic\n   either redirects to `https://` or fails to connect, and send a\n   `Strict-Transport-Security` header such as `max-age=31536000` on\n   HTTPS responses.\n5. **Enable audit logging and one security alert.** Confirm\n   CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or\n   Cloud Audit Logs (GCP) retains events for at least 90 days.\n   Perform one action and confirm it appears in the log. Create and\n   test at least one security alert (for example on firewall rule\n   changes or unexpected secret reads).\n6. **Enable CodeQL advanced setup and Dependabot.** Add\n   `.github/workflows/codeql.yml` targeting `python` with `push`,\n   `pull_request`, and `schedule` triggers. Confirm GitHub Actions\n   is enabled on your fork and the CodeQL run on `main` is green.\n   Enable Dependabot alerts and triage any Critical or High\n   findings.\n\n## Check your live endpoint before submitting\n\nRun both checks against your production domain (replace\n`yourdomain` with the host recorded on your `production`\ndeployment):\n\n```bash\ncurl -si https://yourdomain/version\n```\n\nLook for `200 OK` and a `strict-transport-security` header with a\n`max-age` greater than `0`.\n\n```bash\ncurl -si http://yourdomain/version\n```\n\nConfirm plain HTTP either fails to connect or returns a `301` or\n`308` redirect whose `Location` header starts with `https://`.\n\nWait for both `ci.yml` (including the `production` deployment) and\n`codeql.yml` to finish on your latest `main` commit before\nsubmitting your fork below.\n\n## What verification checks\n\n- The latest run of `.github/workflows/codeql.yml` on `main` must\n  succeed on your current `main` commit. (CodeQL **default setup**\n  commits no workflow file and will not pass; use **advanced\n  setup**.)\n- Your latest `main` commit must have a successful `production`\n  deployment recorded by your Phase 5 `deploy` job with a public\n  HTTPS URL.\n- Plain `http://<your-host>/version` must either refuse the\n  connection or redirect to `https://`.\n- `https://<your-host>/version` must return a\n  `Strict-Transport-Security` header with a `max-age` greater than\n  `0`.\n\n> [!NOTE]\n> Automated verification checks your committed CodeQL workflow run\n> on `main` and probes your live `production` URL for HTTPS-only\n> and HSTS. It does not inspect your private cloud IAM roles,\n> secrets manager, private subnet, audit logs, or alerts.\n> Implementing those controls well remains your responsibility.\n\n## Clean up your cloud resources\n\n> [!WARNING]\n> Pass Phase 6 verification first. Verification probes your live\n> API, so it fails once your cloud resources are deleted.\n\nOnce Phase 6 verification passes, delete **all** cloud resources to\navoid ongoing charges. Phase 7 (Interview & Job Prep) needs no\ncloud infrastructure.\n\n- VMs, clusters, load balancers, disks, and public IPs\n- Virtual networks, subnets, and security groups\n- Managed databases, container registries, and AI deployments\n- Secrets manager entries, vaults, and practice workload identities\n- Flow logs, audit log exports, threat detection trials, and alerts\n  that incur cost\n\nIf you grouped your resources by resource group or tags, delete the\ngroup and verify in your billing dashboard that no paid resources\nremain.\n",
+        "requirement_slugs": [
+          "security-scanning"
+        ],
+        "requirements": [
+          {
+            "description": "We'll check that the latest CodeQL run for your fork's `main` branch passed on your latest commit, then probe the live API your deploy job records as the `production` environment for that commit: plain `http://` must redirect to HTTPS or not serve your API, and HTTPS responses must send a `Strict-Transport-Security` header. Verify before you clean up your cloud resources.",
+            "name": "Secure Your Journal API",
+            "slug": "security-scanning",
+            "submission_type": "security_scanning",
+            "type_config": {
+              "required_repo": "learntocloud/journal-starter"
+            },
+            "uuid": "2f9a6c38-28f5-474b-9578-a71734f112b2"
+          }
+        ]
+      },
       "lessons": [
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Give users and services only the minimum permissions they need. If credentials get compromised, least privilege limits the blast radius.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Apply IAM best practices in Azure",
-              "provider": "azure",
-              "title": "Secure access to resources with Azure identity and access management best practices",
-              "url": "https://learn.microsoft.com/azure/security/fundamentals/identity-management-best-practices"
-            },
-            {
-              "description": "Apply IAM best practices in AWS",
-              "provider": "aws",
-              "title": "AWS IAM Best Practices",
-              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
-            },
-            {
-              "description": "Apply IAM best practices in GCP",
-              "provider": "gcp",
-              "title": "Secure IAM in Google Cloud",
-              "url": "https://docs.cloud.google.com/iam/docs/using-iam-securely"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/threat-modeling-and-iam.md",
+          "markdown": "At the end of Phase 5, a push to `main` built your container image\nand rolled it out to the cloud. The app works. Now ask a harder\nquestion.\n\nSuppose a bug in a Python package lets an attacker run a shell\ncommand inside that running container. What can they reach from\nthere?\n\nThat answer is your **blast radius**. If the container runs with\nyour personal admin credentials, one bug in the API turns into full\ncontrol of your cloud account. Security starts by shrinking what a\nsingle mistake can touch.\n\n## Separate humans from workloads\n\nYour personal cloud login exists so you can inspect resources,\nmanage billing, and run Terraform. A running API does not need any\nof those permissions.\n\nGive every service its own **workload identity** instead of copying\nyour own keys onto a server or into a container.\n\n| Provider | Workload identity | Example secret-read role |\n| --- | --- | --- |\n| Azure | Managed identity (or service principal) | `Key Vault Secrets User` |\n| AWS | IAM role | Policy allowing `secretsmanager:GetSecretValue` on one secret ARN |\n| Google Cloud | Service account | `roles/secretmanager.secretAccessor` on one secret |\n\nWorkload identities issue short-lived tokens automatically. There\nis no long-lived password sitting on disk waiting to be copied.\n\n## Scope permissions to the exact job\n\n\"Least privilege\" is easy to say and easy to get wrong. A common\nshortcut is granting `Contributor`, `Key Vault Administrator`, or\n`secretsmanager:*` on `*` just to get a deployment working.\n\nWrite down the exact operations your API performs at runtime before\nyou assign a single role:\n\n| Operation | Needs access? | What to avoid |\n| --- | --- | --- |\n| Pull its own container image | Yes (cluster or node identity) | Push or delete access on the registry |\n| Read its own runtime secrets | Yes (read-only on specific secrets) | Vault admin, write, or delete rights |\n| Connect to its PostgreSQL database | Yes (app database user only) | Database superuser or account-wide admin |\n| Change firewalls or IAM roles | No | Any control-plane write permission |\n\nOn Azure Key Vault, use **Azure RBAC** instead of legacy vault\naccess policies. RBAC lets you grant `Key Vault Secrets User` on a\nsingle vault or secret without handing over `Key Vault\nAdministrator`. On AWS, avoid wildcards like `Resource: \"*\"` in\nyour IAM policy. On Google Cloud, bind roles on the specific secret\nor resource rather than the whole project whenever you can.\n\n## Check the control plane too\n\nPermissions are not only about what the app can read. Watch who can\nedit permissions. An identity with `Contributor` or `iam:*` on a\nresource group or account can grant itself access to secrets later,\neven if it has no direct secret-read role today.\n\nBefore you move to the next lesson, list every credential your\nPhase 5 deployment uses: the database password, any AI API key,\nregistry access, and cloud deploy access. Notice which ones are\nstill static strings in a file or environment variable. Next, we\nwill get those secrets out of `.env` files.\n\n## Go deeper\n\n- [Secure access to resources with Azure identity and access management best practices](https://learn.microsoft.com/azure/security/fundamentals/identity-management-best-practices)\n- [AWS IAM Best Practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)\n- [Secure IAM in Google Cloud](https://docs.cloud.google.com/iam/docs/using-iam-securely)\n",
+          "options": [],
+          "slug": "threat-modeling-and-iam",
           "tips": [],
-          "title": "IAM best practices by provider",
+          "title": "IAM, least privilege, and blast radius",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/secrets-management.md",
+          "markdown": "A `.env` file is convenient on your laptop. You edit one file,\nrestart Uvicorn, and keep moving.\n\nNow picture that same `.env` file on a production VM or inside a\ncontainer image. One missing line in `.gitignore` or `.dockerignore`\nputs your database password in Git history or a registry layer.\nEven if you keep it out of Git, a plain file on a server has no\naudit trail, no version history, and no easy way to rotate across\nmultiple Pods.\n\n## What a secrets manager gives you\n\nEvery major cloud provides a managed vault for runtime secrets.\n\n| Provider | Service | How the app reads a secret |\n| --- | --- | --- |\n| Azure | Azure Key Vault | Managed identity + `azure-keyvault-secrets` SDK or CSI driver |\n| AWS | AWS Secrets Manager | IAM role + `boto3` SDK or CSI driver |\n| Google Cloud | Secret Manager | Service account + `google-cloud-secret-manager` SDK or CSI driver |\n\nA secrets manager encrypts values at rest, controls access with\nIAM, logs every read, and supports secret versions so you can\nrotate a password without editing files on a server.\n\n## Keep secrets out of code and logs\n\nBefore you touch a cloud vault, build a small practice app so you\ncan test how your code handles secrets. Keep this separate from\nyour Journal Starter fork.\n\n```bash\nmkdir -p ~/secure-lab\ncd ~/secure-lab\nuv init --bare --python 3.14\nuv add fastapi uvicorn\n```\n\nSave this as `secrets_loader.py`:\n\n```python\nimport os\nfrom pathlib import Path\n\n\ndef load_secret(name: str) -> str:\n    \"\"\"Read a secret from a mounted file path or environment variable.\"\"\"\n    file_var = f\"{name}_FILE\"\n    secret_path = os.getenv(file_var)\n    if secret_path:\n        path = Path(secret_path)\n        if not path.is_file():\n            raise RuntimeError(f\"Secret file for {name} is missing at {secret_path}\")\n        value = path.read_text(encoding=\"utf-8\").strip()\n        if not value:\n            raise RuntimeError(f\"Secret file for {name} is empty\")\n        return value\n\n    value = os.getenv(name, \"\").strip()\n    if not value:\n        raise RuntimeError(f\"Missing required secret: {name}\")\n    return value\n```\n\nSave this as `main.py`:\n\n```python\nfrom contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI\n\nfrom secrets_loader import load_secret\n\nsettings: dict[str, str] = {}\n\n\n@asynccontextmanager\nasync def lifespan(_app: FastAPI):\n    settings[\"api_key\"] = load_secret(\"API_KEY\")\n    yield\n    settings.clear()\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\", \"api_key_loaded\": bool(settings.get(\"api_key\"))}\n```\n\nNotice two choices here. First, the app fails during startup if a\nrequired secret is missing, rather than crashing later on the first\nuser request. Second, `/health` reports only a boolean. Never print\nor return a secret value in a health check, exception message, or\nlog line.\n\n## Test both the failure and the mounted file\n\nRun the loader without setting `API_KEY`:\n\n```bash\nuv run python -c \"from secrets_loader import load_secret; load_secret('API_KEY')\"\n```\n\n```output\nRuntimeError: Missing required secret: API_KEY\n```\n\nThe error names the missing setting so you can fix the deployment,\nwithout dumping the rest of your environment.\n\nNow create a local secret file outside your code and lock its file\npermissions to your user account:\n\n```bash\nmkdir -p /tmp/secure-lab-secrets\nprintf 'demo-secret-value\\n' > /tmp/secure-lab-secrets/api_key\nchmod 600 /tmp/secure-lab-secrets/api_key\n```\n\nStart the API using the file path instead of putting the secret\nvalue directly into an environment variable:\n\n```bash\nAPI_KEY_FILE=/tmp/secure-lab-secrets/api_key uv run uvicorn main:app --host 127.0.0.1 --port 8000\n```\n\nIn a second terminal, check `/health`:\n\n```bash\ncurl -s http://127.0.0.1:8000/health\n```\n\n```output\n{\"status\":\"ok\",\"api_key_loaded\":true}\n```\n\nWhy bother with a mounted file when `API_KEY=...` is shorter? On a\nhost running containers, anyone who can run `docker inspect` or\nread process environment dumps can see plain environment variables.\nKubernetes CSI drivers and cloud secret agents mount vault secrets\nas in-memory files for this reason, and your `load_secret` helper\nworks with both patterns.\n\nStop Uvicorn with `Ctrl+C` and delete `/tmp/secure-lab-secrets`\nwhen you finish.\n\n## What changes in production\n\nWhen you deploy to the cloud, your app should fetch secrets from\nyour provider's secrets manager at startup (or read them from a\nvault-backed mounted file) using its workload identity. Once that\nworks, delete the `.env` file from the server. Leaving an old\n`.env` file behind is a common way retired credentials stay\nexposed.\n\nNext, we will create a dedicated workload identity in your cloud\naccount and prove it can read one secret and nothing else.\n\n## Go deeper\n\n- [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview)\n- [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)\n- [Google Secret Manager](https://docs.cloud.google.com/secret-manager/docs/overview)\n",
+          "options": [],
+          "slug": "secrets-management",
+          "tips": [],
+          "title": "Move secrets out of .env files",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/application-access-and-identity.md",
+          "markdown": "In the last lesson, your local app read a secret from a file\ninstead of hardcoding it. In the cloud, your secrets manager holds\nthat value. Now you need to decide who is allowed to open the\nvault.\n\nIf you test with your own admin login, reading a secret always\nsucceeds. That tells you nothing about whether your app's identity\nis scoped tightly enough.\n\n## Create a practice secret and identity\n\nUse a separate test secret with a fake value such as\n`practice-token-01`. Do not reuse your Journal API database\npassword or AI key here.\n\n1. Create a secrets store (if your provider uses one) and store one\n   test secret named `secure-lab-demo`.\n2. Create a dedicated workload identity named `secure-lab-reader`.\n3. Grant **only** read access to that secret:\n\n| Provider | Identity | Least-privilege permission |\n| --- | --- | --- |\n| Azure | Managed identity (or service principal) | `Key Vault Secrets User` on the vault or secret (RBAC enabled) |\n| AWS | IAM role | `secretsmanager:GetSecretValue` scoped to the exact secret ARN |\n| Google Cloud | Service account | `roles/secretmanager.secretAccessor` on the specific secret |\n\nDo not grant `Key Vault Administrator`, `secretsmanager:*`, or\n`roles/secretmanager.admin`.\n\n## Prove both sides of least privilege\n\nA permission check has two halves. First, confirm the identity can\ndo its job. Second, confirm it gets blocked when it tries to do\nmore.\n\n1. **Test the allowed action.** Authenticate as `secure-lab-reader`\n   (by attaching it to a test VM/container or assuming the role)\n   and read `secure-lab-demo`. Confirm you get `practice-token-01`.\n2. **Test the denied action.** Using the same identity, try to\n   update the secret value or delete `secure-lab-demo`.\n\nLook for an explicit denial such as `403 Forbidden`,\n`AccessDeniedException`, or `PERMISSION_DENIED`.\n\nIf the read fails right after you assign the role, wait 60 seconds\nand try again before changing anything. Role assignments on Azure\nand Google Cloud can take a minute to propagate. Widening the role\nout of impatience is how admin permissions sneak into production.\n\nIf the write or delete *succeeds*, stop and check inherited roles.\nA role assigned at the subscription, account, or project level\noften overrides a tighter rule on the secret itself.\n\n## Clean up the practice resources\n\nDelete the test secret, vault, and `secure-lab-reader` identity\nwhen you finish.\n\n> [!NOTE]\n> Cloud secrets managers charge per secret or per vault operation,\n> and deleted secrets often sit in a recovery window by default.\n> On AWS Secrets Manager, pass `--force-delete-without-recovery`\n> for throwaway lab secrets. On Azure Key Vault, soft delete keeps\n> the vault name reserved until purged or expired.\n\nOnce your workload identity can read only what it needs, the next\nquestion is how traffic reaches your API over the network.\n\n## Go deeper\n\n- [Azure RBAC Tutorial](https://learn.microsoft.com/azure/role-based-access-control/tutorial-role-assignments-user-powershell)\n- [AWS IAM Workshop](https://catalog.workshops.aws/general-immersionday/basic-modules/30-iam)\n- [GCP IAM Quickstart](https://docs.cloud.google.com/iam/docs/grant-role-console)\n",
+          "options": [],
+          "slug": "application-access-and-identity",
+          "tips": [],
+          "title": "Scope a workload identity in the cloud",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/https-and-hsts.md",
+          "markdown": "In Phase 5, you put your API behind an Ingress with a TLS\ncertificate. Try opening `http://yourdomain/version` instead of\n`https://yourdomain/version`. Does your server still answer over\nplaintext HTTP?\n\nEven if your proxy redirects `http://` to `https://`, that first\nplaintext request still crosses the network unencrypted. Someone on\nthe same Wi-Fi network can intercept it before the redirect ever\nreaches the client.\n\n## Lock traffic to HTTPS with HSTS\n\nTo close that gap, you need two controls working together:\n\n1. **Refuse or redirect plaintext HTTP.** Either close port `80` in\n   your firewall so plain HTTP fails to connect, or return a `301`\n   or `308` redirect to `https://` at your reverse proxy or Ingress.\n   Never serve API responses over `http://`.\n2. **Send `Strict-Transport-Security` (HSTS).** This HTTP response\n   header tells browsers to remember that your domain is HTTPS-only\n   for a set number of seconds (for example `max-age=31536000`, one\n   year). Future visits switch to `https://` before a single packet\n   leaves the browser.\n\nBrowsers ignore `Strict-Transport-Security` on plain HTTP responses,\nso send it only on HTTPS responses.\n\n## Add HSTS to your practice API\n\nUpdate `~/secure-lab/main.py` to add HSTS middleware and a\n`/version` route:\n\n```python\nfrom contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI, Request, Response\n\nfrom secrets_loader import load_secret\n\nsettings: dict[str, str] = {}\n\n\n@asynccontextmanager\nasync def lifespan(_app: FastAPI):\n    settings[\"api_key\"] = load_secret(\"API_KEY\")\n    yield\n    settings.clear()\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.middleware(\"http\")\nasync def add_hsts_header(request: Request, call_next) -> Response:\n    response = await call_next(request)\n    if (\n        request.url.scheme == \"https\"\n        or request.headers.get(\"x-forwarded-proto\") == \"https\"\n    ):\n        response.headers[\"Strict-Transport-Security\"] = \"max-age=31536000\"\n    return response\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\", \"api_key_loaded\": bool(settings.get(\"api_key\"))}\n\n\n@app.get(\"/version\")\ndef version():\n    return {\"commit\": \"local-dev\"}\n```\n\nWhy check `x-forwarded-proto` as well as `request.url.scheme`?\nBehind a cloud load balancer or Kubernetes Ingress, TLS usually\nterminates at the proxy. The proxy forwards plain HTTP to Uvicorn\nand attaches `X-Forwarded-Proto: https`. Without checking that\nheader (or configuring your proxy itself to set HSTS), the header\nnever appears in production.\n\n## Test HTTPS and HSTS locally\n\nGenerate a throwaway self-signed certificate inside `~/secure-lab`:\n\n```bash\ncd ~/secure-lab\nopenssl req -x509 -newkey rsa:2048 -nodes \\\n  -keyout key.pem -out cert.pem -days 1 -subj \"/CN=127.0.0.1\"\n```\n\nStart Uvicorn with TLS on port `8443`:\n\n```bash\nAPI_KEY=demo-secret-value uv run uvicorn main:app \\\n  --host 127.0.0.1 --port 8443 \\\n  --ssl-keyfile key.pem --ssl-certfile cert.pem\n```\n\nIn a second terminal, request `/version` with `-i` to show response\nheaders and `-k` to accept the local self-signed certificate:\n\n```bash\ncurl -ski https://127.0.0.1:8443/version\n```\n\n```output\nHTTP/1.1 200 OK\ndate: Sun, 13 Dec 2026 23:49:55 GMT\nserver: uvicorn\ncontent-length: 22\ncontent-type: application/json\nstrict-transport-security: max-age=31536000\n\n{\"commit\":\"local-dev\"}\n```\n\nUse `-i` (`GET` with headers) rather than `-I` (`HEAD`). FastAPI\nroutes defined with `@app.get` return `405 Method Not Allowed` for\n`HEAD` requests.\n\nNow test what happens when a client tries plain HTTP on a closed\nport (`8080`):\n\n```bash\ncurl -si http://127.0.0.1:8080/version\n```\n\n`curl` fails to connect (exit code `7`). That is one valid way to\nblock plaintext HTTP in production. The other is returning a `301`\nor `308` redirect whose `Location` header starts with `https://`.\n\n## Watch out for `includeSubDomains`\n\nYou will often see examples with `max-age=31536000; includeSubDomains; preload`.\nHold off on `includeSubDomains` and `preload` until every subdomain\nyou own supports HTTPS. Once a browser caches that rule, it will\nrefuse plain HTTP to any subdomain until `max-age` expires.\n\nStop Uvicorn and remove `key.pem` and `cert.pem` so they never get\ncommitted to Git.\n\nEncrypting traffic to your API protects the public edge. Next, we\nwill verify that your database cannot be reached from the public\ninternet at all.\n\n## Go deeper\n\n- [Strict-Transport-Security (MDN)](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security)\n",
+          "options": [],
+          "slug": "https-and-hsts",
+          "tips": [],
+          "title": "Enforce HTTPS and send HSTS",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/private-networks-and-firewalls.md",
+          "markdown": "In Phase 4, you placed PostgreSQL in a private subnet. Did a\ntemporary public IP or an open firewall rule stay behind while you\nwere debugging?\n\nNever trust a firewall rule you have not tested from both sides. A\ndatabase exposed on port `5432` to `0.0.0.0/0` gets scanned by\nautomated bots within minutes of going live.\n\n## What private isolation requires\n\nGood network isolation uses two layers so a single mistake does\nnot expose your data:\n\n1. **No public address.** The database lives in a private subnet\n   (or behind a private endpoint) with no public IP attached.\n2. **Narrow inbound rules.** The database firewall accepts TCP\n   port `5432` only from the API subnet's CIDR range (or the API's\n   security group), not from the entire internet or every subnet in\n   your virtual network.\n3. **Encrypted connections in transit.** Even inside a private\n   network, require TLS (`sslmode=require` in PostgreSQL) so\n   credentials and query results are not sent in plaintext between\n   hosts.\n\n## Practice two-sided isolation with Docker\n\nYou can practice the exact same mental model locally before\nchecking your cloud account. Docker's `--internal` flag creates a\nnetwork with no route to the outside world.\n\nCreate the private network and start a small TCP listener on port\n`5432` with no published host ports:\n\n```bash\ndocker network create --internal lab-private\ndocker run -d --name lab-db --network lab-private python:3.14-slim \\\n  python -c \"import socket; s=socket.socket(); s.bind(('0.0.0.0', 5432)); s.listen(); c, _ = s.accept(); c.sendall(b'db-ready\\n'); c.close()\"\n```\n\nFirst, check that nothing is published to your host:\n\n```bash\ndocker port lab-db\n```\n\nEmpty output means no port on your machine forwards to `lab-db`.\n\nSecond, try to connect from outside the private network (using\nDocker's default bridge network):\n\n```bash\ndocker run --rm python:3.14-slim \\\n  python -c \"import socket; socket.create_connection(('lab-db', 5432), timeout=3)\"\n```\n\nThat connection fails. The outside container cannot even resolve\nor reach `lab-db`.\n\nThird, connect from a container attached to `lab-private`:\n\n```bash\ndocker run --rm --network lab-private python:3.14-slim \\\n  python -c \"import socket; s=socket.create_connection(('lab-db', 5432), timeout=3); print(s.recv(64).decode().strip())\"\n```\n\n```output\ndb-ready\n```\n\nClean up the practice container and network:\n\n```bash\ndocker rm -f lab-db\ndocker network rm lab-private\n```\n\n## Run the same check in your cloud account\n\nWhen you harden your Journal API later in this phase, verify all\nfour items in your cloud provider:\n\n- **Public IP:** Confirm the database VM or managed PostgreSQL\n  instance has public access disabled and no public IP attached.\n- **Firewall rules:** Confirm inbound port `5432` allows only your\n  API subnet CIDR (or API security group / private endpoint).\n- **Outside test:** Attempt a connection to port `5432` from your\n  local machine. It must time out or fail to resolve.\n- **Inside test:** Connect from your API VM or Kubernetes Pod. It\n  must succeed.\n\nIf your outside test connects, check for a leftover `0.0.0.0/0`\nrule or a managed database \"allow public access\" toggle that was\nturned on during initial setup.\n\nYour database is off the public internet, and your API enforces\nHTTPS. What about hostile HTTP traffic aimed directly at your\npublic API endpoint? We will look at Web Application Firewalls and\nDDoS protection next.\n\n## Go deeper\n\n- [AWS VPC Security Best Practices](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-best-practices.html)\n- [Azure Network Security Best Practices](https://learn.microsoft.com/azure/security/fundamentals/network-best-practices)\n- [GCP Networking Security Best Practices](https://docs.cloud.google.com/docs/security/infrastructure/design#network-security)\n",
+          "options": [],
+          "slug": "private-networks-and-firewalls",
+          "tips": [],
+          "title": "Verify private database isolation",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "Your .env file works for local dev, but in production use a secrets manager to store database passwords, API keys, and other credentials outside your code.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Store and manage secrets in Azure",
-              "provider": "azure",
-              "title": "Azure Key Vault",
-              "url": "https://learn.microsoft.com/azure/key-vault/general/overview"
-            },
-            {
-              "description": "Store and rotate secrets in AWS",
-              "provider": "aws",
-              "title": "AWS Secrets Manager",
-              "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
-            },
-            {
-              "description": "Store and access secrets in GCP",
-              "provider": "gcp",
-              "title": "Google Secret Manager",
-              "url": "https://docs.cloud.google.com/secret-manager/docs/overview"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Explore your cloud provider's secrets manager",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Pick the workshop for your cloud provider and work through it.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Assign roles in Azure using PowerShell",
-              "provider": "azure",
-              "title": "Azure RBAC Tutorial",
-              "url": "https://learn.microsoft.com/azure/role-based-access-control/tutorial-role-assignments-user-powershell"
-            },
-            {
-              "description": "Hands-on AWS IAM exercises",
-              "provider": "aws",
-              "title": "AWS IAM Workshop",
-              "url": "https://catalog.workshops.aws/general-immersionday/basic-modules/30-iam"
-            },
-            {
-              "description": "Get started with IAM in Google Cloud",
-              "provider": "gcp",
-              "title": "GCP IAM Quickstart",
-              "url": "https://docs.cloud.google.com/iam/docs/grant-role-console"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Complete an IAM hands-on workshop",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [],
-          "code": null,
-          "description": "Phase 5 ended with deleting your cloud resources. Run your Terraform configuration and delivery pipeline again to redeploy the Journal API. Confirm that the API responds, the latest pipeline run on `main` is green, and you have admin access to your cloud account.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/waf-and-ddos.md",
+          "markdown": "Your database is private, and your API requires HTTPS. Now someone\nsends a valid HTTPS request to `https://yourdomain/entries` with a\nSQL injection payload in the query string, or sends ten thousand\nrequests per second from a botnet.\n\nFirewalls that only inspect IP addresses and ports cannot stop\neither attack. Both arrive on TCP port `443` with valid TLS. That\nis why cloud platforms put two more layers in front of public HTTP\nservices: a **Web Application Firewall (WAF)** and **DDoS\nprotection**.\n\n## What a WAF inspects\n\nA WAF sits at the edge (in front of your load balancer, CDN, or\nAPI gateway) and inspects HTTP headers, paths, query strings, and\nrequest bodies before they reach your app.\n\n| Provider | Managed WAF service |\n| --- | --- |\n| AWS | AWS WAF |\n| Azure | Azure Web Application Firewall |\n| Google Cloud | Cloud Armor |\n\nManaged WAF rulesets block common **OWASP Top 10** patterns such\nas SQL injection, cross-site scripting (XSS), path traversal, and\nknown bad bots. You can also add **rate-limiting rules** to block\na single IP that floods your login or AI endpoints.\n\nStart a new WAF policy in **detection (log-only) mode** before\nswitching to **prevention (block) mode**. Overly broad rules can\nblock legitimate requests, such as a journal entry that happens to\ncontain a SQL keyword like `SELECT` or `DROP`.\n\n## What a WAF does not replace\n\nA WAF is a seatbelt, not a substitute for safe code. It cannot\nreplace:\n\n- **Parameterized SQL queries** in your Python code\n- **Input validation** (such as Pydantic models in FastAPI)\n- **Authentication and authorization** on routes that read or\n  modify user data\n\nTreat a WAF as defense in depth. If a bug slips into your app, the\nWAF buys you time while you ship a real fix.\n\n## Baseline vs advanced DDoS protection\n\nA **Distributed Denial of Service (DDoS)** attack tries to exhaust\nyour bandwidth, connections, or CPU so legitimate users cannot\nreach your API.\n\nEvery major cloud provider includes automatic, free network-layer\nDDoS mitigation by default:\n\n| Provider | Included automatically | Paid advanced tier |\n| --- | --- | --- |\n| AWS | AWS Shield Standard | AWS Shield Advanced |\n| Azure | Azure DDoS Infrastructure Protection | Azure DDoS IP Protection / Network Protection |\n| Google Cloud | Cloud Armor Standard DDoS | Cloud Armor Managed Protection Plus (Adaptive Protection) |\n\n> [!WARNING]\n> Do not enable paid enterprise DDoS tiers in a personal lab\n> account. Services such as AWS Shield Advanced and Azure DDoS\n> Network Protection carry high monthly fees (often thousands of\n> dollars per month) and long commitment periods.\n\nFor a small production API, combine your provider's free baseline\nDDoS protection with WAF rate limiting and sensible autoscaling\nlimits so a traffic spike does not turn into a runaway cloud bill.\n\nBefore you add rules at the edge, how do you know which traffic is\nactually hitting your network and whether your firewall rules are\ndropping what you expect? We will look at network flow logs next.\n\n## Go deeper\n\n- WAF: [AWS WAF Overview](https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html), [Azure Web Application Firewall](https://learn.microsoft.com/azure/web-application-firewall/overview), [Cloud Armor WAF Overview](https://docs.cloud.google.com/armor/docs/cloud-armor-overview)\n- DDoS: [AWS Shield](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html), [Azure DDoS Protection](https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview), [Cloud Armor DDoS Mitigation](https://docs.cloud.google.com/armor/docs/adaptive-protection-overview)\n- Walkthroughs: [DDoS Protection on AWS with Shield and WAF](https://www.youtube.com/watch?v=-9YzrRCzaKM), [Multi-Layered Security with Azure DDoS Protection and WAF](https://www.youtube.com/watch?v=qPz5ldEBrk0), [Google Cloud Armor - Deep Dive](https://www.youtube.com/watch?v=RsXbmOb3L2E)\n",
           "options": [],
-          "slug": null,
+          "slug": "waf-and-ddos",
           "tips": [],
-          "title": "Redeploy your Phase 5 stack",
+          "title": "Web Application Firewalls and DDoS protection",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "A WAF sits in front of your API and filters malicious HTTP requests, such as SQL injection, cross-site scripting, and other OWASP Top 10 attacks, before they reach your application code.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Filter web traffic and protect against common web exploits with AWS WAF",
-              "provider": "aws",
-              "title": "AWS WAF Overview",
-              "url": "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html"
-            },
-            {
-              "description": "Protect your applications from common exploits with Azure WAF",
-              "provider": "azure",
-              "title": "Azure Web Application Firewall",
-              "url": "https://learn.microsoft.com/azure/web-application-firewall/overview"
-            },
-            {
-              "description": "Protect your GCP services with Cloud Armor WAF rules and preconfigured policies",
-              "provider": "gcp",
-              "title": "Cloud Armor WAF Overview",
-              "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/network-flow-logs.md",
+          "markdown": "Suppose your API stops reaching PostgreSQL after a Terraform\nchange, or someone asks whether an unknown IP address connected to\nyour private subnet last night. You check your FastAPI logs and\nfind nothing.\n\nApplication logs only show traffic that reached your application.\nIf a cloud firewall dropped the packet first, your app never knew\nthe packet existed. That is what **network flow logs** capture.\n\n## What a flow log records\n\nA flow log records metadata about IP traffic entering and leaving\nyour virtual network interfaces or subnets. Each record contains\nthe connection summary:\n\n- **Source IP and port**\n- **Destination IP and port**\n- **Protocol** (such as TCP or UDP)\n- **Action** (`ACCEPT` or `REJECT` / denied)\n- **Packets, bytes, and timestamps**\n\n| Provider | Flow log service |\n| --- | --- |\n| AWS | VPC Flow Logs |\n| Azure | Virtual Network (VNet) Flow Logs |\n| Google Cloud | VPC Flow Logs |\n\nOn Azure, use **VNet Flow Logs** for any new setup. Microsoft\nblocked creating new Network Security Group (NSG) flow logs in\nJune 2025 and is retiring NSG flow logs completely in September\n2027.\n\n## What flow logs do not capture\n\nFlow logs are metadata, not packet captures. They do not store\nHTTP paths, headers, SQL queries, or encrypted TLS payloads. That\nkeeps their storage volume manageable and avoids dumping sensitive\napplication data into network logs.\n\n## Three practical questions flow logs answer\n\n1. **Why is my app timing out?** Filter flow logs by your database\n   IP and port `5432`. If you see `REJECT` records from your API\n   subnet, you have a firewall rule problem, not a database bug.\n2. **Did an unexpected host reach a private subnet?** Look for\n   `ACCEPT` records to port `5432` from any source outside your API\n   subnet CIDR.\n3. **Is a compromised container exfiltrating data?** Watch for large\n   outbound byte counts to unfamiliar public IP addresses.\n\n> [!NOTE]\n> Flow logs generate storage and ingestion charges proportional to\n> traffic volume. In a lab account, enable them only on the subnet\n> or VNet you are investigating, set a short retention period, and\n> disable them when you clean up.\n\nNetwork controls protect the path to your service. Next, we move\ninto your repository itself to catch security bugs in your Python\ncode and dependencies before they ever deploy.\n\n## Go deeper\n\n- [AWS VPC Flow Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)\n- [Azure VNet Flow Logs](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview?tabs=Americas)\n- [GCP VPC Flow Logs](https://docs.cloud.google.com/vpc/docs/flow-logs)\n",
+          "options": [],
+          "slug": "network-flow-logs",
           "tips": [],
-          "title": "Web Application Firewall (WAF)",
+          "title": "Read network flow logs to verify firewall rules",
+          "url": null
+        },
+        {
+          "action": "practice",
+          "checklist": [],
+          "code": null,
+          "description": null,
+          "file": "lessons/code-and-dependency-scanning.md",
+          "markdown": "Firewalls and HTTPS protect the network around your API. They do\nnot stop a bug inside your Python code or a known vulnerability in\na third-party package you installed.\n\nTwo automated checks belong in every repository:\n\n- **Static Application Security Testing (SAST):** Scans your own\n  source code for dangerous patterns such as SQL injection,\n  command injection, or path traversal. On GitHub, **CodeQL** does\n  this by tracing how untrusted user input flows into sensitive\n  functions.\n- **Dependency scanning:** Checks your `pyproject.toml` and\n  `uv.lock` against known vulnerability databases. On GitHub,\n  **Dependabot** opens alerts and update pull requests when a\n  package you depend on has a published fix.\n\n## See what CodeQL looks for\n\nSave this small script as `~/secure-lab/query_demo.py`:\n\n```python\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE entries (id INTEGER, owner TEXT, title TEXT)\")\nconn.executemany(\n    \"INSERT INTO entries VALUES (?, ?, ?)\",\n    [\n        (1, \"alice\", \"Morning notes\"),\n        (2, \"bob\", \"Private budget\"),\n    ],\n)\n\nuser_input = \"' OR '1'='1\"\n\n# Unsafe: string formatting lets user input change the SQL structure.\nunsafe_sql = (\n    f\"SELECT owner, title FROM entries WHERE owner = 'alice' AND title = '{user_input}'\"\n)\nprint(\"Unsafe query rows:\", conn.execute(unsafe_sql).fetchall())\n\n# Safe: bound parameters keep user input strictly as data.\nsafe_sql = \"SELECT owner, title FROM entries WHERE owner = ? AND title = ?\"\nprint(\"Safe query rows:\", conn.execute(safe_sql, (\"alice\", user_input)).fetchall())\n```\n\nRun it from `~/secure-lab`:\n\n```bash\ncd ~/secure-lab\nuv run python query_demo.py\n```\n\n```output\nUnsafe query rows: [('alice', 'Morning notes'), ('bob', 'Private budget')]\nSafe query rows: []\n```\n\nAlice searched her own entries, and the unsafe query handed back\nBob's private row. CodeQL catches this class of bug before the\npull request merges by tracing untrusted input into a SQL execute\ncall.\n\n## Write a CodeQL advanced setup workflow\n\nGitHub offers two ways to enable CodeQL: **default setup** and\n**advanced setup**. Default setup runs dynamically behind the\nscenes without committing a file. **Advanced setup** commits\n`.github/workflows/codeql.yml` to your repository so you can review\nand customize it in Git.\n\nPhase 6 verification checks `.github/workflows/codeql.yml` on\n`main`, so use **advanced setup**.\n\nCreate `.github/workflows/codeql.yml` in `~/secure-lab`:\n\n```bash\nmkdir -p ~/secure-lab/.github/workflows\n```\n\nSave this workflow as `~/secure-lab/.github/workflows/codeql.yml`:\n\n```yaml\nname: CodeQL\n\non:\n  push:\n    branches: [\"main\"]\n  pull_request:\n    branches: [\"main\"]\n  schedule:\n    - cron: \"30 6 * * 1\"\n\njobs:\n  analyze:\n    name: Analyze (python)\n    runs-on: ubuntu-latest\n    permissions:\n      security-events: write\n      contents: read\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n\n      - name: Initialize CodeQL\n        uses: github/codeql-action/init@v4\n        with:\n          languages: python\n          build-mode: none\n\n      - name: Perform CodeQL Analysis\n        uses: github/codeql-action/analyze@v4\n        with:\n          category: \"/language:python\"\n```\n\nNotice three details:\n\n- `github/codeql-action/*@v4` is the current major version (v3 is\n  deprecated in December 2026).\n- `build-mode: none` tells CodeQL that Python needs no compile\n  step.\n- `schedule` re-scans `main` weekly so newly added CodeQL rules\n  still catch older code.\n\nCheck that your YAML parses cleanly before you ever push it:\n\n```bash\ncd ~/secure-lab\nuv run --with pyyaml python -c \"import pathlib, yaml; doc = yaml.safe_load(pathlib.Path('.github/workflows/codeql.yml').read_text()); print('Jobs:', list(doc['jobs'].keys()))\"\n```\n\n```output\nJobs: ['analyze']\n```\n\n## Triage alerts instead of silencing them\n\nWhen CodeQL or Dependabot flags an issue, look at two things\nfirst: severity (**Critical** and **High** first) and whether the\nflagged code runs in production or only in local tests. Fix the\nunderlying code or upgrade the package rather than dismissing\nalerts just to make the tab look clean.\n\nAlso check that GitHub Actions is enabled on your fork. On a new\nfork, GitHub disables workflows by default until you turn them on\nin the **Actions** tab.\n\nScanning catches bugs before deployment. Next, we look at how to\nspot suspicious changes happening inside your live cloud account.\n\n## Go deeper\n\n- [Configuring advanced setup for code scanning](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning)\n- [Customizing your advanced setup for code scanning](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning)\n- [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)\n- [Configuring Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts)\n- [About code scanning alerts](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)\n",
+          "options": [],
+          "slug": "code-and-dependency-scanning",
+          "tips": [],
+          "title": "Scan code and dependencies with CodeQL and Dependabot",
           "url": null
         },
         {
           "action": "read",
           "checklist": [],
           "code": null,
-          "description": "DDoS attacks flood your service with traffic to take it offline. Every major cloud provider includes a baseline DDoS protection tier automatically. Read what protection is included and when to consider enabling advanced coverage.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "AWS Shield Standard is automatic and free; Shield Advanced adds detection and response support",
-              "provider": "aws",
-              "title": "AWS Shield",
-              "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"
-            },
-            {
-              "description": "Azure DDoS Protection tiers and what is included by default",
-              "provider": "azure",
-              "title": "Azure DDoS Protection",
-              "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
-            },
-            {
-              "description": "Adaptive Protection and DDoS mitigations in Cloud Armor",
-              "provider": "gcp",
-              "title": "Cloud Armor DDoS Mitigation",
-              "url": "https://docs.cloud.google.com/armor/docs/adaptive-protection-overview"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/audit-logging-and-threat-detection.md",
+          "markdown": "In Phase 5, you sent traces, metrics, and application logs to your\ncloud monitoring tool. Now imagine someone opens port `22` on your\nfirewall or creates a new IAM access key at 3 AM.\n\nYour FastAPI logs will not say a word about it. Those changes\nhappen at the **control plane** (the cloud provider's own API),\nnot inside your application.\n\n## Track who changed what with audit logs\n\nCloud **audit logs** record control-plane actions: who signed in,\nwhich resource they created or modified, what parameters they\npassed, and from which IP address.\n\n| Provider | Audit log service | Default retention and export |\n| --- | --- | --- |\n| AWS | AWS CloudTrail | 90 days in Event History; create a Trail to S3 or CloudWatch Logs for long-term retention |\n| Azure | Azure Activity Log | 90 days in Activity Log; add Diagnostic Settings to send to Log Analytics or Storage |\n| Google Cloud | Cloud Audit Logs | Admin Activity logs kept 400 days by default; Data Access logs are opt-in |\n\nWait: what about reading a secret or querying a database? Those\nare **data-plane** events. Most cloud providers do not log every\ndata-plane read by default because the volume can be huge. Turn on\ndata-plane audit logging selectively for sensitive resources like\nyour secrets vault.\n\nWhen you configure audit logging for a production app, verify two\nthings:\n\n1. **Test an event.** Perform a safe action (such as restarting a\n   VM or updating a tag) and confirm the event appears in the audit\n   log with your identity and timestamp.\n2. **Check retention.** Keep audit logs for at least 90 days so\n   you can investigate an incident that started weeks earlier.\n\n## Add managed threat detection\n\nReading raw audit logs by hand does not scale. Cloud **threat\ndetection** services analyze audit logs, DNS queries, and network\nflow logs automatically to flag suspicious behavior such as\nunusual logins, cryptomining activity, or credentials used from an\nunexpected country.\n\n| Provider | Threat detection / SIEM service |\n| --- | --- |\n| AWS | Amazon GuardDuty |\n| Azure | Microsoft Sentinel (and Microsoft Defender for Cloud) |\n| Google Cloud | Security Command Center |\n\n> [!NOTE]\n> Managed threat detection services often include a free tier or\n> 30-day trial, then bill by log volume or resource count. Check\n> pricing before turning them on in a personal lab account, and\n> disable paid tiers during cleanup.\n\nAudit logs tell you what happened after the fact. Next, we will\nwire a security alert so you find out when a risky change happens\nright away.\n\n## Go deeper\n\n- Audit logging: [Getting Started with AWS CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-tutorial.html), [Azure Activity Log](https://learn.microsoft.com/azure/azure-monitor/platform/activity-log), [Cloud Audit Logs Overview](https://docs.cloud.google.com/logging/docs/audit)\n- Threat detection: [AWS GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html), [Microsoft Sentinel](https://learn.microsoft.com/azure/sentinel/overview), [Security Command Center](https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview)\n",
+          "options": [],
+          "slug": "audit-logging-and-threat-detection",
           "tips": [],
-          "title": "DDoS protection by provider",
-          "url": null
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": "Review the network security recommendations for your provider. Focus on what applies to your Journal API, particularly controlling inbound and outbound traffic and encrypting data in transit.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Security best practices for Amazon VPC",
-              "provider": "aws",
-              "title": "AWS VPC Security Best Practices",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-best-practices.html"
-            },
-            {
-              "description": "Network security best practices for Azure deployments",
-              "provider": "azure",
-              "title": "Azure Network Security Best Practices",
-              "url": "https://learn.microsoft.com/azure/security/fundamentals/network-best-practices"
-            },
-            {
-              "description": "Network security design principles in Google Cloud",
-              "provider": "gcp",
-              "title": "GCP Networking Security Best Practices",
-              "url": "https://docs.cloud.google.com/docs/security/infrastructure/design#network-security"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Network security best practices by provider",
-          "url": null
-        },
-        {
-          "action": "read",
-          "checklist": [],
-          "code": null,
-          "description": "VPC flow logs record accepted and rejected traffic at the network level. Use them to investigate suspicious connections, verify your security rules are working, and build an evidence trail for incident response.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Capture IP traffic flow information for your VPC interfaces",
-              "provider": "aws",
-              "title": "VPC Flow Logs",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
-            },
-            {
-              "description": "Log network traffic to and from Azure network security groups",
-              "provider": "azure",
-              "title": "NSG Flow Logs",
-              "url": "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview?tabs=Americas"
-            },
-            {
-              "description": "Record network flows to and from VMs and GKE nodes in GCP",
-              "provider": "gcp",
-              "title": "VPC Flow Logs",
-              "url": "https://docs.cloud.google.com/vpc/docs/flow-logs"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Enable network flow logs",
-          "url": null
-        },
-        {
-          "action": "watch",
-          "checklist": [],
-          "code": null,
-          "description": "Follow along in your own account if you can.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Official AWS walkthrough of DDoS protection using Shield and WAF",
-              "provider": "aws",
-              "title": "DDoS Protection on AWS with Shield and WAF",
-              "url": "https://www.youtube.com/watch?v=-9YzrRCzaKM"
-            },
-            {
-              "description": "Microsoft Security Community walkthrough of Azure DDoS and WAF controls",
-              "provider": "azure",
-              "title": "Multi-Layered Security with Azure DDoS Protection and WAF",
-              "url": "https://www.youtube.com/watch?v=qPz5ldEBrk0"
-            },
-            {
-              "description": "Deep dive walkthrough of Cloud Armor WAF rules, Adaptive Protection, and DDoS mitigation on GCP",
-              "provider": "gcp",
-              "title": "Google Cloud Armor - Deep Dive",
-              "url": "https://www.youtube.com/watch?v=RsXbmOb3L2E"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Watch a cloud network security walkthrough for your provider",
+          "title": "Track who changed what with audit logs and threat detection",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Turn on the managed threat detection service that scans your environment for suspicious activity.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Cloud-native SIEM and threat detection",
-              "provider": "azure",
-              "title": "Microsoft Sentinel",
-              "url": "https://learn.microsoft.com/azure/sentinel/overview"
-            },
-            {
-              "description": "Intelligent threat detection in AWS",
-              "provider": "aws",
-              "title": "AWS GuardDuty",
-              "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
-            },
-            {
-              "description": "Threat detection in Google Cloud",
-              "provider": "gcp",
-              "title": "Security Command Center",
-              "url": "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
-            }
-          ],
-          "slug": null,
+          "description": null,
+          "file": "lessons/security-alerts.md",
+          "markdown": "Audit logs sitting in storage do not help if nobody checks them\nuntil a month later. You need an alert that wakes you up when a\nhigh-risk change happens, without spamming you every time your app\nruns normally.\n\nIf an alert fires fifty times a day for routine traffic, people\nmute the channel. Good security alerts are narrow and actionable.\n\n## Pick a high-signal event\n\nStart with one event where a single occurrence justifies checking\nyour account right away:\n\n- A firewall or security group rule changed (especially opening a\n  port to `0.0.0.0/0`)\n- A root or subscription-owner sign-in\n- Repeated failed SSH or console login attempts\n- A secret read by an identity other than your API's workload\n  identity\n\n## Test alert logic locally first\n\nBefore you configure a cloud rule, practice separating signal from\nnoise on a small audit log. Save this as\n`~/secure-lab/audit_events.jsonl`:\n\n```json\n{\"timestamp\": \"2026-12-13T02:10:01Z\", \"actor\": \"api-workload\", \"action\": \"secrets.read\", \"target\": \"journal-db-url\", \"cidr\": null}\n{\"timestamp\": \"2026-12-13T02:14:22Z\", \"actor\": \"admin@example.com\", \"action\": \"vm.list\", \"target\": \"prod-rg\", \"cidr\": null}\n{\"timestamp\": \"2026-12-13T02:19:45Z\", \"actor\": \"temp-contractor\", \"action\": \"firewall.update\", \"target\": \"db-sg\", \"cidr\": \"0.0.0.0/0\"}\n{\"timestamp\": \"2026-12-13T02:21:03Z\", \"actor\": \"unknown-user\", \"action\": \"secrets.read\", \"target\": \"journal-db-url\", \"cidr\": null}\n```\n\nSave this filter as `~/secure-lab/alert_check.py`:\n\n```python\nimport json\nfrom pathlib import Path\n\nALLOWED_SECRET_READERS = {\"api-workload\"}\n\nfor line in Path(\"audit_events.jsonl\").read_text(encoding=\"utf-8\").splitlines():\n    event = json.loads(line)\n    if event[\"action\"] == \"firewall.update\" and event[\"cidr\"] == \"0.0.0.0/0\":\n        print(\n            f\"ALERT [high]: public firewall rule by {event['actor']} on {event['target']} at {event['timestamp']}\"\n        )\n    elif (\n        event[\"action\"] == \"secrets.read\"\n        and event[\"actor\"] not in ALLOWED_SECRET_READERS\n    ):\n        print(\n            f\"ALERT [high]: unexpected secret read by {event['actor']} on {event['target']} at {event['timestamp']}\"\n        )\n```\n\nRun it from `~/secure-lab`:\n\n```bash\ncd ~/secure-lab\nuv run python alert_check.py\n```\n\n```output\nALERT [high]: public firewall rule by temp-contractor on db-sg at 2026-12-13T02:19:45Z\nALERT [high]: unexpected secret read by unknown-user on journal-db-url at 2026-12-13T02:21:03Z\n```\n\nThe routine `secrets.read` from `api-workload` and the read-only\n`vm.list` stayed quiet. Both risky events triggered an alert with\nwho acted, what changed, and when it happened.\n\n## Create and test one alert in the cloud\n\nNow build one real security alert in your cloud monitoring tool:\n\n| Provider | Alerting service | Example trigger |\n| --- | --- | --- |\n| AWS | CloudWatch Alarms (with a CloudTrail metric filter) | `AuthorizeSecurityGroupIngress` or root login |\n| Azure | Azure Monitor Activity Log Alert | `Microsoft.Network/networkSecurityGroups/securityRules/write` |\n| Google Cloud | Cloud Monitoring Log-Based Alert | `SetIamPolicy` or firewall rule update in Cloud Audit Logs |\n\n1. Create the alert rule targeting one security-relevant audit\n   event.\n2. Attach a notification channel you actually read (email, Slack,\n   or webhook).\n3. Trigger a safe test event (or use your provider's test\n   notification feature) and confirm the alert arrives.\n\nIf the alert never arrives, check two things first: confirm the\nnotification channel subscription was verified (AWS SNS and Azure\nAction Groups often require clicking a confirmation link), and\nconfirm the audit log is actually reaching the log destination your\nalert queries.\n\nAn alert tells you something went wrong. What do you do in the\nfirst ten minutes after it fires? That is what an incident response\nrunbook is for.\n\n## Go deeper\n\n- [Getting Started with CloudWatch Alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/example_cloudwatch_Scenario_GettingStarted_section.html)\n- [Azure Monitor Alerts Overview](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview)\n- [Cloud Monitoring Alerting Overview](https://docs.cloud.google.com/monitoring/alerts)\n",
+          "options": [],
+          "slug": "security-alerts",
           "tips": [],
-          "title": "Enable your cloud provider's threat detection service",
+          "title": "Build a security alert that catches real changes",
           "url": null
         },
         {
           "action": "practice",
           "checklist": [],
           "code": null,
-          "description": "Write a short runbook answering \"What do we do if credentials are leaked?\" Include steps to rotate credentials, check for unauthorized access, and notify stakeholders.",
-          "file": null,
-          "markdown": null,
+          "description": null,
+          "file": "lessons/incident-response-runbooks.md",
+          "markdown": "It is 2 AM and your security alert fires: an API key or database\npassword was committed to a public branch.\n\nWhat is the first mistake most people make under stress? They spend\ntwenty minutes trying to delete the commit or rewrite Git history\nwhile the leaked key is still active. Automated scanners scrape\npublic commits within seconds. Removing a line from Git does not\nrevoke a credential.\n\nAn **incident response runbook** takes guesswork out of those\nfirst ten minutes. You write down the exact order of steps while\nyou are calm, so you do not have to invent them during an outage.\n\n## Order matters when a secret leaks\n\nA credential-leak runbook should follow five steps in order:\n\n1. **Rotate and revoke first.** Create a new key or password in\n   your secrets manager or provider console, update your app to use\n   it, and disable or delete the leaked credential immediately.\n2. **Prove the old credential is dead.** Attempt a login or API\n   call with the old value and confirm it fails. Do not assume a\n   rotation took effect until you test it.\n3. **Audit for unauthorized access.** Check your cloud audit logs,\n   vault access logs, and database or API logs from the moment the\n   secret was exposed until it was revoked. Look for unfamiliar IPs,\n   newly created IAM users or keys, and unexpected data reads.\n4. **Notify stakeholders.** Tell your team (and affected users, if\n   data could have been accessed) what leaked, when it was revoked,\n   and what your log review found.\n5. **Clean up and prevent a repeat.** Remove the secret from Git\n   history if needed, check `.gitignore`, and enable GitHub secret\n   scanning and push protection on the repository.\n\n## Write a runbook you can actually follow\n\nCreate a runbook in your practice directory:\n\n```bash\nmkdir -p ~/secure-lab/runbooks\n```\n\nSave a draft as `~/secure-lab/runbooks/leaked-credentials.md` that\nanswers every question below with exact names, URLs, and commands\nrather than vague reminders:\n\n```markdown\n# Runbook: Leaked Credentials\n\n## Trigger\nA database password, cloud key, or third-party API key was exposed\nin Git, logs, or an untrusted host.\n\n## 1. Contain and rotate (Target: within 15 minutes)\n- Vault name / console link: <fill in>\n- Rotate the secret in the provider console or CLI:\n  `<exact rotation command>`\n- Trigger a rollout so running Pods load the new version:\n  `<exact rollout or restart command>`\n- Disable or revoke the leaked credential version.\n\n## 2. Verify revocation\n- Confirm the app is healthy with the new secret (`GET /health`).\n- Confirm the old secret is rejected.\n\n## 3. Check for unauthorized use\n- Time window: from first exposure (UTC) to revocation (UTC).\n- Audit log query (CloudTrail / Activity Log / Cloud Audit Logs):\n  `<exact query or console filter>`\n- Check for newly created identities, keys, or firewall changes.\n\n## 4. Communicate\n- Primary contact / owner: <fill in>\n- Escalation channel: <fill in>\n\n## 5. Follow-up\n- Scrub the secret from Git history if committed.\n- Record root cause and one preventive fix.\n```\n\n## Run a five-minute tabletop check\n\nRead your runbook from top to bottom as if you were tired and in a\nhurry. Ask two questions:\n\n- Does every command name the actual vault, cluster, or log query\n  instead of saying \"rotate the key\"?\n- Could a teammate who did not build the app follow Step 1 without\n  calling you?\n\nIf a step makes you stop and search the cloud console, tighten\nthat step now. You can clean up `~/secure-lab` when you finish\npracticing.\n\nYou now have every piece needed to harden your real deployment. In\nthe hands-on verification next, you will bring these controls\ntogether on your Journal API.\n\n## Go deeper\n\n- [Incident Response Runbooks (Rootly)](https://rootly.com/incident-response/runbooks)\n",
           "options": [],
-          "slug": null,
+          "slug": "incident-response-runbooks",
           "tips": [],
-          "title": "Write a basic incident response runbook",
-          "url": "https://rootly.com/incident-response/runbooks"
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Create the identity:** A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API",
-            "**Scope permissions:** Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights",
-            "**Assign to your VM or container:** Attach the identity so your app authenticates automatically without storing credentials",
-            "**Remove personal credentials:** Delete any personal access keys or passwords from your `.env` and VM"
-          ],
-          "code": null,
-          "description": "Stop using your personal credentials. Create a service account (or managed identity) with **only** the permissions your API needs.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Create a dedicated service account for your Journal API",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Create the vault:** Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager",
-            "**Store each secret:** `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens",
-            "**Grant your service account** (from Step 1) read-only access to the vault",
-            "**Update your app** to retrieve secrets from the vault at startup instead of reading `.env`",
-            "**Delete the `.env` file** from your VM"
-          ],
-          "code": null,
-          "description": "Move your database password, LLM API key, and any other secrets out of `.env` files and into a managed secrets service.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Move secrets to a cloud secrets manager",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Check firewall rules:** Only allow inbound on port 5432 from the API subnet's CIDR range",
-            "**Check public IP:** Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)",
-            "**Test from outside:** Attempt to connect from your local machine. It should fail",
-            "**Test from inside:** Connect from your API VM. It should succeed"
-          ],
-          "code": null,
-          "description": "Confirm your database is **not** accessible from the public internet. It should only accept connections from your API server's subnet.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Verify your database is in a private subnet",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Verify TLS:** `curl -v https://yourdomain/entries` shows a valid certificate",
-            "**Block HTTP:** Either redirect HTTP\u2192HTTPS in your reverse proxy, or remove port 80 from your security group entirely",
-            "**Test plaintext:** `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect",
-            "**Send HSTS:** Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
-          ],
-          "code": null,
-          "description": "Ensure your API **only** accepts HTTPS connections. No plaintext HTTP traffic should reach your application.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Phase 6 verification checks this on the live URL from your Phase 5 `production` deployment for your latest `main` commit.",
-              "type": "note"
-            }
-          ],
-          "title": "Configure HTTPS for all API traffic",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Enable the service:** CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)",
-            "**Verify events:** Perform an action (e.g., restart your VM) and confirm it appears in the logs",
-            "**Set retention:** Ensure logs are retained for at least 90 days"
-          ],
-          "code": null,
-          "description": "Enable cloud-native audit logging so you can track who did what across your infrastructure.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Tutorial for creating and managing CloudTrail trails",
-              "provider": "aws",
-              "title": "Getting Started with AWS CloudTrail",
-              "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-tutorial.html"
-            },
-            {
-              "description": "Platform log for control-plane events on Azure resources",
-              "provider": "azure",
-              "title": "Azure Activity Log",
-              "url": "https://learn.microsoft.com/azure/azure-monitor/platform/activity-log"
-            },
-            {
-              "description": "Audit logging for Google Cloud services and APIs",
-              "provider": "gcp",
-              "title": "Cloud Audit Logs Overview",
-              "url": "https://docs.cloud.google.com/logging/docs/audit"
-            }
-          ],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Most cloud platforms enable some audit logging by default, but you may need to configure a storage destination or enable additional log categories.",
-              "type": "tip"
-            }
-          ],
-          "title": "Enable audit logging",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Choose an event:** e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access",
-            "**Create the alert rule** in your cloud monitoring service",
-            "**Configure a notification channel:** email, Slack, or webhook",
-            "**Trigger a test event** and verify you receive the alert"
-          ],
-          "code": null,
-          "description": "Create at least one automated alert for a security-relevant event in your infrastructure.",
-          "file": null,
-          "markdown": null,
-          "options": [
-            {
-              "description": "Create, describe, and manage CloudWatch alarms",
-              "provider": "aws",
-              "title": "Getting Started with CloudWatch Alarms",
-              "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/example_cloudwatch_Scenario_GettingStarted_section.html"
-            },
-            {
-              "description": "Configure alert rules and action groups in Azure Monitor",
-              "provider": "azure",
-              "title": "Azure Monitor Alerts Overview",
-              "url": "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
-            },
-            {
-              "description": "Create alerting policies for metrics, logs, and uptime checks",
-              "provider": "gcp",
-              "title": "Cloud Monitoring Alerting Overview",
-              "url": "https://docs.cloud.google.com/monitoring/alerts"
-            }
-          ],
-          "slug": null,
-          "tips": [],
-          "title": "Set up at least one security alert",
-          "url": null
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "**Enable CodeQL advanced setup**, following the [advanced setup guide](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning). This commits `.github/workflows/codeql.yml` to your fork",
-            "**Target Python**: per [customizing your advanced setup](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning), set the workflow language to `python` and keep the push, pull_request, and schedule triggers",
-            "**Enable Actions and confirm a green run**: make sure Actions is on for your fork (see [managing Actions settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)) so the CodeQL workflow runs on `main`",
-            "**Enable Dependabot** (recommended): follow [configuring Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts) for defense-in-depth",
-            "**Review findings**: triage any critical or high severity [code scanning alerts](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)"
-          ],
-          "code": null,
-          "description": "Enable automated security scanning on your GitHub repository to catch vulnerabilities in your code and dependencies. Use CodeQL [advanced setup](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning), which commits the workflow to your repo as `.github/workflows/codeql.yml` so it can be verified. Phase verification confirms a successful CodeQL run for your most recent commit on `main`, alongside the HTTPS checks from the capstone.",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [],
-          "title": "Enable security scanning on your repository",
-          "url": "https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning"
-        },
-        {
-          "action": "practice",
-          "checklist": [
-            "VMs, disks, and public IPs",
-            "Virtual networks, subnets, and security groups",
-            "Secrets manager entries and service accounts",
-            "AI service deployments",
-            "Monitoring or logging configurations that incur cost"
-          ],
-          "code": null,
-          "description": "You've finished the hands-on cloud work. Delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)",
-          "file": null,
-          "markdown": null,
-          "options": [],
-          "slug": null,
-          "tips": [
-            {
-              "text": "Pass Phase 6 verification first. It probes your live API, so it fails once the API is deleted.",
-              "type": "warning"
-            },
-            {
-              "text": "If you used resource groups or tags, deleting the group removes everything at once.",
-              "type": "tip"
-            }
-          ],
-          "title": "Clean up your cloud resources",
+          "title": "Write an incident response runbook for leaked credentials",
           "url": null
         }
       ],
