@@ -17,161 +17,52 @@ prerequisites:
 - Completion of the technical curriculum through Phase 6
 - Access to your completed project repositories
 required_for_graduation: false
-lessons:
-- action: Reflect
-  title: Accept that finishing the curriculum is not your edge
-  description: |-
-    Going through a curriculum, a bootcamp, or any content that anyone can sign up for does not make you unique. It proves you can follow instructions and finish what you start, which matters, but it is the baseline, not your edge.
-
-    That is okay. Accept it now, before you start applying, so you can spend your energy on what actually sets you apart instead of leaning on a certificate of completion.
-- action: Review
-  title: Find what you did beyond the outline
-  description: Go back through your work in this curriculum and look for the parts that were yours. The places you went further than the instructions, the topics that genuinely pulled you in, and the questions you chased on your own are where your real story lives.
-  checklist:
-  - "**Re-read your own work.** Walk back through each phase and your capstones, and notice where you went past what was asked"
-  - "**Mark what pulled you in.** Note the topics or problems you actually wanted to keep working on"
-  - "**Turn interest into next steps.** For each one, write a concrete next step that pushes it further than the outline ever did"
-- action: Reflect
-  title: Write what actually makes you unique
-  description: |-
-    Write a short, honest reflection about what makes you unique. Be specific and real, for example: "Yes, I went through the Learn to Cloud curriculum. When I built the journal API I got interested in how AI fit into it, so I added this improvement and learned this from it."
-
-    Read it back honestly. If you cannot point to anything that was your own, do not move on yet.
-  checklist:
-  - "**Write your uniqueness statement.** A few honest sentences naming what you explored or improved on your own, and why it mattered to you"
-  - "**Point to real work.** Tie every claim to something you actually built or changed, not something you simply completed"
-  - "**Be honest with yourself.** If you read it back and it is just 'I finished the curriculum', that is your signal to keep going"
-  tips:
-  - type: important
-    text: If you did nothing of your own, stop here. Go back into one of the capstones you built and improve something real until it becomes yours. Learn to Cloud has thousands of students. Saying you completed a capstone is not, by itself, worth anything. What you did with it is.
-- action: Reflect
-  title: Accept that this takes time
-  description: |-
-    Quick gut check before you continue: this market is hard, even for experienced candidates.
-
-    Landing a role takes time and rejection. That is part of the process, not proof you are failing. Decide now that you are in this for the long haul.
-- action: Practice
-  title: Research the roles you actually want
-  description: Before editing your resume, collect real listings for roles you want and extract the recurring skills, tools, and responsibilities.
-  checklist:
-  - "**Collect 5 to 10 real listings.** Roles you'd genuinely be excited to get (cloud support, junior cloud/DevOps engineer, cloud associate)"
-  - "**List the recurring skills.** Note the tools and technologies that appear again and again across listings"
-  - "**Spot the patterns.** These recurring requirements tell you what to emphasize and what to learn"
-  - "**Save 2 to 3 strong examples.** Keep listings you can reuse when tailoring your resume and preparing interview answers"
-  - "**Commit to applying broadly.** Do not filter yourself out over title perfection if the role is a reasonable fit"
-- action: Practice
-  title: Tailor your resume and close obvious gaps
-  description: Use your role research to tailor your resume, then close the biggest skill gaps so you can speak confidently about what target roles require.
-  checklist:
-  - "**Match their language.** Mirror the skills and tools from the listings where you genuinely have them"
-  - "**Skip the generic objective.** Use that space for specific projects, results, and relevant experience"
-  - "**Lead with your differentiators.** Put the work from your uniqueness statement front and center: the improvements, experiments, and ownership choices that were genuinely yours"
-  - "**Make it easy to scan.** Clear section headings and visible links to GitHub, LinkedIn, and your portfolio"
-  - "**Only list what you can back up.** For each skill on your resume, make sure you understand the basics, and spend a little time closing the gaps on anything you can't (you'll rehearse explaining these out loud in Interview Preparation)"
-  - '**Read and apply one idea.** Review [Getting a Gig: Your Resume](https://github.com/cassidoo/getting-a-gig/blob/main/README.md#your-resume) and apply one improvement immediately'
-  tips:
-  - type: tip
-    text: It's normal not to have professional experience with everything. The goal is to never be caught completely unable to talk about a skill the role explicitly asks for.
-- action: Practice
-  title: Outline your experience stories in advance
-  description: |-
-    Outline your stories before interviews. Pull examples from past jobs, personal projects, and the work from your uniqueness statement.
-
-    Use a simple structure for each story: situation, task, action, and result. The goal is to recall prepared stories, not improvise under pressure.
-  checklist:
-  - "**List your raw material.** Past jobs, personal projects, volunteering, and the work from your uniqueness statement"
-  - "**Write 4 to 6 short stories.** Each with the situation, what you did, and how it turned out"
-  - "**Cover a range.** A technical challenge, a time you learned something fast, a time you worked with others"
-  - "**Keep each story concrete.** Name your exact actions and the outcome so your answers sound specific, not generic"
-  - '**Read and apply one idea.** Review [Getting a Gig: Your Skills](https://github.com/cassidoo/getting-a-gig/blob/main/README.md#your-skills) and [Selling Them](https://github.com/cassidoo/getting-a-gig/blob/main/README.md#selling-them), then apply one tactic to your stories'
-- action: Practice
-  title: Prepare answers to the universal questions
-  description: |-
-    A few questions show up in almost every interview. Prepare them now using the stories you already outlined:
-
-    - "Tell me a time you implemented X."
-    - "Tell me a difficult challenge you faced and how you overcame it."
-    - "Tell me a time you had to give or were given feedback and how you handled that."
-
-    Map your stories to these questions so you always have a strong, specific answer ready.
-  checklist:
-  - "**Match stories to questions.** Pick which prepared story best answers each common question"
-  - "**Answer out loud.** Say your answers aloud, not just in your head. It feels different and exposes the rough spots"
-  - "**Keep them concrete.** Specific details and results beat vague generalities"
-  - "**Practice one a week.** Keep a steady rhythm of answering at least one new behavioral question each week so your stories stay sharp"
-  - "**Prepare before the interview day.** Do this prep early so you are ready, not improvising under pressure"
-- action: Practice
-  title: Be ready to talk about the tech on the listing
-  description: Interviewers will ask about tools in the job listing. Be ready to explain what each one is, why teams use it, and where you have used it.
-  checklist:
-  - "**Review your target listings.** Pull the skills and tools they ask for"
-  - "**Rehearse a short explanation.** For each, be able to say what it is and where you've used it"
-  - "**Be honest about gaps.** For things you haven't used, say so and show you understand the concept"
-  - "**Practice without tools.** Rehearse a few answers and technical explanations without notes, autocomplete, or AI assistance"
-- action: Practice
-  title: Explain your technical work out loud
-  description: |-
-    Technical interviews for cloud engineering roles usually go beyond trivia questions. Interviewers want to see how you think, so you may be asked to sketch something on a whiteboard or screen, or to walk through work you've done and explain the reasoning behind it. The exact ask varies by company, but a few kinds of exercises come up often enough to be worth rehearsing.
-
-    Practice these out loud, the same way you practiced your stories. Saying it out loud surfaces the gaps that just thinking about it hides.
-  checklist:
-  - "**Diagram a common architecture from memory.** A 3-tier setup (web, application, data) is a frequent example. Practice sketching one and talking through how a request flows through it and why you'd split it that way"
-  - "**Walk through a piece of your own code.** Pick something you've written, Python or otherwise, and explain what it does and why, as if a teammate is reading over your shoulder"
-  - "**Explain a pipeline or process you've built.** A CI/CD pipeline is a common one. Talk through each stage and what happens if a stage fails"
-  - "**Practice without notes.** Rehearse each explanation out loud a few times until it flows without a script"
-- action: Practice
-  title: Write your one-line introduction
-  description: Before you walk into a room or a call, prepare a short introduction you can use in networking chats and interviews. Keep it clear, specific, and natural so it sounds like you.
-  checklist:
-  - "**Who you are.** Your background and where you're coming from (help desk, career changer, recent grad)"
-  - "**What you can do.** The concrete cloud skills you've built (deployed and secured a real API on a cloud provider)"
-  - "**What you want.** The kind of role you're aiming for"
-- action: Practice
-  title: Attend one tech event
-  description: Now go use the introduction you practiced. Attend one tech event. In-person is ideal, but online is fine if needed. The goal is practice and relationship building, not instant job offers.
-  checklist:
-  - "**Find an event.** Search Meetup, local cloud or DevOps user groups, your cloud provider's community days, or check the [Learn to Cloud Discussions](https://github.com/learntocloud/learn-to-cloud-app/discussions) for what others are attending"
-  - "**Show up.** Go in with low pressure. Your only job is to have a few genuine conversations"
-  - "**Use your introduction when it fits.** You practiced it for a reason, so lean on it when a conversation starts, and pay attention to how it lands"
-  - "**Talk about the work you actually care about.** Bring up something you've explored or focused on, see how people respond, and let their reactions spark more of your own exploration"
-  - "**Stay in touch with people you click with.** If a conversation goes well, swap contact info so you can pick it back up later"
-- action: Practice
-  title: Practice talking about what makes you unique
-  description: 'Go back to the uniqueness statement you wrote in "Write what actually makes you unique." That statement is the work that is genuinely yours, the project, the improvement, and the choices you made on your own. Now get comfortable talking about it out loud, with real enthusiasm.'
-  checklist:
-  - "**Revisit your uniqueness statement.** Reread what you wrote in the first topic of this phase"
-  - "**Pick the part you're most excited about.** The improvement or project that genuinely came from you"
-  - "**Know its story.** Why you built it, the choices you made, and what you'd do next"
-  - "**Say it out loud.** Practice until it sounds like you, not a rehearsed pitch"
-- action: Practice
-  title: Set up a job search routine (optional)
-  description: This one is just for you. Nothing here gets submitted. If a simple weekly routine helps you stay consistent, set up a plan you will actually use, and keep it as light or as detailed as you want.
-  checklist:
-  - "**Create the artifact.** Start one document or spreadsheet named `Job Search Plan`"
-  - "**Add three sections.** `Roles to target`, `Weekly rhythm`, and `Application + follow-up tracker`"
-  - "**Set target roles.** List the role titles and 2 to 3 companies you are actively targeting this month"
-  - "**Set an application target.** A realistic weekly number you can actually keep up"
-  - "**Schedule networking.** Recurring time for events, online communities, and reaching out"
-  - "**Schedule interview practice.** Block weekly time to run the story and question reps from Interview Preparation so your answers stay sharp"
-  - "**Plan referral follow-ups.** Track who you met, when to follow up, and where a warm intro would make sense"
-  - "**Track your applications.** Include columns for role, company, date applied, status, and next follow-up date"
-  code: |-
-    # Job Search Plan
-
-    ## Roles to target
-    - Role titles:
-    - Top companies this month:
-
-    ## Weekly rhythm
-    - Applications per week:
-    - Networking actions per week:
-    - Interview practice session:
-
-    ## Application + follow-up tracker
-    | Role | Company | Date applied | Status | Next follow-up |
-    | --- | --- | --- | --- | --- |
-    |  |  |  |  |  |
 hands_on_verification:
   file: lessons/verification.md
   requirements:
   - career-reflection
+lessons:
+- action: Reflect
+  title: Find your own work
+  file: lessons/find-your-own-work.md
+  slug: find-your-own-work
+- action: Reflect
+  title: Write your uniqueness statement
+  file: lessons/write-your-uniqueness-statement.md
+  slug: write-your-uniqueness-statement
+- action: Practice
+  title: Research target roles
+  file: lessons/research-target-roles.md
+  slug: research-target-roles
+- action: Practice
+  title: Tailor your resume
+  file: lessons/tailor-your-resume.md
+  slug: tailor-your-resume
+- action: Practice
+  title: Prepare your stories
+  file: lessons/prepare-your-stories.md
+  slug: prepare-your-stories
+- action: Practice
+  title: Talk about the tech
+  file: lessons/talk-about-the-tech.md
+  slug: talk-about-the-tech
+- action: Practice
+  title: Explain your technical work
+  file: lessons/explain-your-technical-work.md
+  slug: explain-your-technical-work
+- action: Practice
+  title: Write your introduction
+  file: lessons/write-your-introduction.md
+  slug: write-your-introduction
+- action: Practice
+  title: Attend a tech event
+  file: lessons/attend-a-tech-event.md
+  slug: attend-a-tech-event
+- action: Practice
+  title: Tell your project story
+  file: lessons/tell-your-project-story.md
+  slug: tell-your-project-story
+- action: Practice
+  title: Set up a job search routine (optional)
+  file: lessons/job-search-routine.md
+  slug: job-search-routine
