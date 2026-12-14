@@ -2,7 +2,7 @@
 uuid: 4fb2871c-ba79-4de7-933c-76bad9639f8e
 slug: phase6
 name: Securing Your Cloud Applications
-description: You've built your Journal API, deployed it to the cloud, and set up CI/CD pipelines. Now it's time to lock it down. Security isn't a separate thing you bolt on at the end. It's something every cloud engineer needs to think about from day one. In this phase, we'll walk you through the key security practices that keep real production apps safe. By the end, your Journal API will be hardened and production-ready.
+description: Your Journal API builds, tests, and deploys automatically. Now assume something goes wrong. A dependency has a bug, a credential leaks, or a firewall rule stays open. In this phase, you practice least-privilege identities, secrets management, HTTPS with HSTS, private network checks, CodeQL scanning, security alerts, and incident response, then harden your Journal API for production.
 short_description: Secure your Journal API with IAM, secrets management, network controls, monitoring, and incident response. Make it production-ready.
 order: 6
 estimated_learning_time:
@@ -19,262 +19,52 @@ prerequisites:
 - Access to your cloud platform security controls
 cost_note: Existing cloud resources may continue to incur charges while you complete and verify the security work.
 required_for_graduation: true
+hands_on_verification:
+  file: lessons/verification.md
+  requirements:
+  - security-scanning
 lessons:
 - action: Read
-  title: IAM best practices by provider
-  description: Give users and services only the minimum permissions they need. If credentials get compromised, least privilege limits the blast radius.
-  options:
-  - provider: azure
-    title: Secure access to resources with Azure identity and access management best practices
-    url: https://learn.microsoft.com/azure/security/fundamentals/identity-management-best-practices
-    description: Apply IAM best practices in Azure
-  - provider: aws
-    title: AWS IAM Best Practices
-    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
-    description: Apply IAM best practices in AWS
-  - provider: gcp
-    title: Secure IAM in Google Cloud
-    url: https://docs.cloud.google.com/iam/docs/using-iam-securely
-    description: Apply IAM best practices in GCP
+  title: IAM, least privilege, and blast radius
+  file: lessons/threat-modeling-and-iam.md
+  slug: threat-modeling-and-iam
+- action: Practice
+  title: Move secrets out of .env files
+  file: lessons/secrets-management.md
+  slug: secrets-management
+- action: Practice
+  title: Scope a workload identity in the cloud
+  file: lessons/application-access-and-identity.md
+  slug: application-access-and-identity
+- action: Practice
+  title: Enforce HTTPS and send HSTS
+  file: lessons/https-and-hsts.md
+  slug: https-and-hsts
+- action: Practice
+  title: Verify private database isolation
+  file: lessons/private-networks-and-firewalls.md
+  slug: private-networks-and-firewalls
 - action: Read
-  description: Your .env file works for local dev, but in production use a secrets manager to store database passwords, API keys, and other credentials outside your code.
-  options:
-  - provider: azure
-    title: Azure Key Vault
-    url: https://learn.microsoft.com/azure/key-vault/general/overview
-    description: Store and manage secrets in Azure
-  - provider: aws
-    title: AWS Secrets Manager
-    url: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
-    description: Store and rotate secrets in AWS
-  - provider: gcp
-    title: Google Secret Manager
-    url: https://docs.cloud.google.com/secret-manager/docs/overview
-    description: Store and access secrets in GCP
-  title: Explore your cloud provider's secrets manager
-- action: Practice
-  description: Pick the workshop for your cloud provider and work through it.
-  options:
-  - provider: azure
-    title: Azure RBAC Tutorial
-    url: https://learn.microsoft.com/azure/role-based-access-control/tutorial-role-assignments-user-powershell
-    description: Assign roles in Azure using PowerShell
-  - provider: aws
-    title: AWS IAM Workshop
-    url: https://catalog.workshops.aws/general-immersionday/basic-modules/30-iam
-    description: Hands-on AWS IAM exercises
-  - provider: gcp
-    title: GCP IAM Quickstart
-    url: https://docs.cloud.google.com/iam/docs/grant-role-console
-    description: Get started with IAM in Google Cloud
-  title: Complete an IAM hands-on workshop
-- action: Practice
-  title: Redeploy your Phase 5 stack
-  description: Phase 5 ended with deleting your cloud resources. Run your Terraform configuration and delivery pipeline again to redeploy the Journal API. Confirm that the API responds, the latest pipeline run on `main` is green, and you have admin access to your cloud account.
+  title: Web Application Firewalls and DDoS protection
+  file: lessons/waf-and-ddos.md
+  slug: waf-and-ddos
 - action: Read
-  title: Web Application Firewall (WAF)
-  description: A WAF sits in front of your API and filters malicious HTTP requests, such as SQL injection, cross-site scripting, and other OWASP Top 10 attacks, before they reach your application code.
-  options:
-  - provider: aws
-    title: AWS WAF Overview
-    url: https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html
-    description: Filter web traffic and protect against common web exploits with AWS WAF
-  - provider: azure
-    title: Azure Web Application Firewall
-    url: https://learn.microsoft.com/azure/web-application-firewall/overview
-    description: Protect your applications from common exploits with Azure WAF
-  - provider: gcp
-    title: Cloud Armor WAF Overview
-    url: https://docs.cloud.google.com/armor/docs/cloud-armor-overview
-    description: Protect your GCP services with Cloud Armor WAF rules and preconfigured policies
+  title: Read network flow logs to verify firewall rules
+  file: lessons/network-flow-logs.md
+  slug: network-flow-logs
+- action: Practice
+  title: Scan code and dependencies with CodeQL and Dependabot
+  file: lessons/code-and-dependency-scanning.md
+  slug: code-and-dependency-scanning
 - action: Read
-  title: DDoS protection by provider
-  description: DDoS attacks flood your service with traffic to take it offline. Every major cloud provider includes a baseline DDoS protection tier automatically. Read what protection is included and when to consider enabling advanced coverage.
-  options:
-  - provider: aws
-    title: AWS Shield
-    url: https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
-    description: AWS Shield Standard is automatic and free; Shield Advanced adds detection and response support
-  - provider: azure
-    title: Azure DDoS Protection
-    url: https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview
-    description: Azure DDoS Protection tiers and what is included by default
-  - provider: gcp
-    title: Cloud Armor DDoS Mitigation
-    url: https://docs.cloud.google.com/armor/docs/adaptive-protection-overview
-    description: Adaptive Protection and DDoS mitigations in Cloud Armor
-- action: Read
-  title: Network security best practices by provider
-  description: Review the network security recommendations for your provider. Focus on what applies to your Journal API, particularly controlling inbound and outbound traffic and encrypting data in transit.
-  options:
-  - provider: aws
-    title: AWS VPC Security Best Practices
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-best-practices.html
-    description: Security best practices for Amazon VPC
-  - provider: azure
-    title: Azure Network Security Best Practices
-    url: https://learn.microsoft.com/azure/security/fundamentals/network-best-practices
-    description: Network security best practices for Azure deployments
-  - provider: gcp
-    title: GCP Networking Security Best Practices
-    url: https://docs.cloud.google.com/docs/security/infrastructure/design#network-security
-    description: Network security design principles in Google Cloud
-- action: Read
-  title: Enable network flow logs
-  description: VPC flow logs record accepted and rejected traffic at the network level. Use them to investigate suspicious connections, verify your security rules are working, and build an evidence trail for incident response.
-  options:
-  - provider: aws
-    title: VPC Flow Logs
-    url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
-    description: Capture IP traffic flow information for your VPC interfaces
-  - provider: azure
-    title: NSG Flow Logs
-    url: https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview?tabs=Americas
-    description: Log network traffic to and from Azure network security groups
-  - provider: gcp
-    title: VPC Flow Logs
-    url: https://docs.cloud.google.com/vpc/docs/flow-logs
-    description: Record network flows to and from VMs and GKE nodes in GCP
-- action: Watch
-  title: Watch a cloud network security walkthrough for your provider
-  description: Follow along in your own account if you can.
-  options:
-  - provider: aws
-    title: DDoS Protection on AWS with Shield and WAF
-    url: https://www.youtube.com/watch?v=-9YzrRCzaKM
-    description: Official AWS walkthrough of DDoS protection using Shield and WAF
-  - provider: azure
-    title: Multi-Layered Security with Azure DDoS Protection and WAF
-    url: https://www.youtube.com/watch?v=qPz5ldEBrk0
-    description: Microsoft Security Community walkthrough of Azure DDoS and WAF controls
-  - provider: gcp
-    title: Google Cloud Armor - Deep Dive
-    url: https://www.youtube.com/watch?v=RsXbmOb3L2E
-    description: Deep dive walkthrough of Cloud Armor WAF rules, Adaptive Protection, and DDoS mitigation on GCP
+  title: Track who changed what with audit logs and threat detection
+  file: lessons/audit-logging-and-threat-detection.md
+  slug: audit-logging-and-threat-detection
 - action: Practice
-  description: Turn on the managed threat detection service that scans your environment for suspicious activity.
-  options:
-  - provider: azure
-    title: Microsoft Sentinel
-    url: https://learn.microsoft.com/azure/sentinel/overview
-    description: Cloud-native SIEM and threat detection
-  - provider: aws
-    title: AWS GuardDuty
-    url: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
-    description: Intelligent threat detection in AWS
-  - provider: gcp
-    title: Security Command Center
-    url: https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview
-    description: Threat detection in Google Cloud
-  title: Enable your cloud provider's threat detection service
+  title: Build a security alert that catches real changes
+  file: lessons/security-alerts.md
+  slug: security-alerts
 - action: Practice
-  description: Write a short runbook answering "What do we do if credentials are leaked?" Include steps to rotate credentials, check for unauthorized access, and notify stakeholders.
-  title: Write a basic incident response runbook
-  url: https://rootly.com/incident-response/runbooks
-- action: Practice
-  title: Create a dedicated service account for your Journal API
-  description: Stop using your personal credentials. Create a service account (or managed identity) with **only** the permissions your API needs.
-  checklist:
-  - "**Create the identity:** A service principal (Azure), IAM role (AWS), or service account (GCP) dedicated to your Journal API"
-  - "**Scope permissions:** Grant only what the API needs: database access, secrets read, and container registry pull. No admin rights"
-  - "**Assign to your VM or container:** Attach the identity so your app authenticates automatically without storing credentials"
-  - "**Remove personal credentials:** Delete any personal access keys or passwords from your `.env` and VM"
-- action: Practice
-  title: Move secrets to a cloud secrets manager
-  description: Move your database password, LLM API key, and any other secrets out of `.env` files and into a managed secrets service.
-  checklist:
-  - "**Create the vault:** Azure Key Vault, AWS Secrets Manager, or GCP Secret Manager"
-  - "**Store each secret:** `DATABASE_URL`, `OPENAI_API_KEY`, and any other API keys or tokens"
-  - "**Grant your service account** (from Step 1) read-only access to the vault"
-  - "**Update your app** to retrieve secrets from the vault at startup instead of reading `.env`"
-  - "**Delete the `.env` file** from your VM"
-- action: Practice
-  title: Verify your database is in a private subnet
-  description: Confirm your database is **not** accessible from the public internet. It should only accept connections from your API server's subnet.
-  checklist:
-  - "**Check firewall rules:** Only allow inbound on port 5432 from the API subnet's CIDR range"
-  - "**Check public IP:** Your database VM should have no public IP attached (remove the temporary one from Phase 4 if you haven't already)"
-  - "**Test from outside:** Attempt to connect from your local machine. It should fail"
-  - "**Test from inside:** Connect from your API VM. It should succeed"
-- action: Practice
-  title: Configure HTTPS for all API traffic
-  description: Ensure your API **only** accepts HTTPS connections. No plaintext HTTP traffic should reach your application.
-  checklist:
-  - "**Verify TLS:** `curl -v https://yourdomain/entries` shows a valid certificate"
-  - "**Block HTTP:** Either redirect HTTP→HTTPS in your reverse proxy, or remove port 80 from your security group entirely"
-  - "**Test plaintext:** `curl http://yourdomain/entries` should either redirect to HTTPS or fail to connect"
-  - "**Send HSTS:** Return a [`Strict-Transport-Security`](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) header such as `max-age=31536000` from your API or proxy so browsers only use HTTPS. Check it with `curl -sI https://yourdomain/version`"
-  tips:
-  - type: note
-    text: >-
-      Phase 6 verification checks this on the live URL from your Phase 5
-      `production` deployment for your latest `main` commit.
-
-- action: Practice
-  title: Enable audit logging
-  description: Enable cloud-native audit logging so you can track who did what across your infrastructure.
-  options:
-  - provider: aws
-    title: Getting Started with AWS CloudTrail
-    url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-tutorial.html
-    description: Tutorial for creating and managing CloudTrail trails
-  - provider: azure
-    title: Azure Activity Log
-    url: https://learn.microsoft.com/azure/azure-monitor/platform/activity-log
-    description: Platform log for control-plane events on Azure resources
-  - provider: gcp
-    title: Cloud Audit Logs Overview
-    url: https://docs.cloud.google.com/logging/docs/audit
-    description: Audit logging for Google Cloud services and APIs
-  checklist:
-  - "**Enable the service:** CloudTrail (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit Logs (GCP)"
-  - "**Verify events:** Perform an action (e.g., restart your VM) and confirm it appears in the logs"
-  - "**Set retention:** Ensure logs are retained for at least 90 days"
-  tips:
-  - type: tip
-    text: Most cloud platforms enable some audit logging by default, but you may need to configure a storage destination or enable additional log categories.
-- action: Practice
-  title: Set up at least one security alert
-  description: Create at least one automated alert for a security-relevant event in your infrastructure.
-  options:
-  - provider: aws
-    title: Getting Started with CloudWatch Alarms
-    url: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/example_cloudwatch_Scenario_GettingStarted_section.html
-    description: Create, describe, and manage CloudWatch alarms
-  - provider: azure
-    title: Azure Monitor Alerts Overview
-    url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview
-    description: Configure alert rules and action groups in Azure Monitor
-  - provider: gcp
-    title: Cloud Monitoring Alerting Overview
-    url: https://docs.cloud.google.com/monitoring/alerts
-    description: Create alerting policies for metrics, logs, and uptime checks
-  checklist:
-  - "**Choose an event:** e.g., failed SSH logins, security group changes, unusual traffic, or unexpected secret access"
-  - "**Create the alert rule** in your cloud monitoring service"
-  - "**Configure a notification channel:** email, Slack, or webhook"
-  - "**Trigger a test event** and verify you receive the alert"
-- action: Practice
-  title: Enable security scanning on your repository
-  description: Enable automated security scanning on your GitHub repository to catch vulnerabilities in your code and dependencies. Use CodeQL [advanced setup](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning), which commits the workflow to your repo as `.github/workflows/codeql.yml` so it can be verified. Phase verification confirms a successful CodeQL run for your most recent commit on `main`, alongside the HTTPS checks from the capstone.
-  url: https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning
-  checklist:
-  - "**Enable CodeQL advanced setup**, following the [advanced setup guide](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/configuring-advanced-setup-for-code-scanning). This commits `.github/workflows/codeql.yml` to your fork"
-  - "**Target Python**: per [customizing your advanced setup](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning), set the workflow language to `python` and keep the push, pull_request, and schedule triggers"
-  - "**Enable Actions and confirm a green run**: make sure Actions is on for your fork (see [managing Actions settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)) so the CodeQL workflow runs on `main`"
-  - "**Enable Dependabot** (recommended): follow [configuring Dependabot alerts](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts) for defense-in-depth"
-  - "**Review findings**: triage any critical or high severity [code scanning alerts](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)"
-- action: Practice
-  title: Clean up your cloud resources
-  description: You've finished the hands-on cloud work. Delete **all** cloud resources to avoid ongoing charges. (The final phase, Interview & Job Prep, needs no cloud infrastructure.)
-  checklist:
-  - VMs, disks, and public IPs
-  - Virtual networks, subnets, and security groups
-  - Secrets manager entries and service accounts
-  - AI service deployments
-  - Monitoring or logging configurations that incur cost
-  tips:
-  - type: warning
-    text: Pass Phase 6 verification first. It probes your live API, so it fails once the API is deleted.
-  - type: tip
-    text: If you used resource groups or tags, deleting the group removes everything at once.
+  title: Write an incident response runbook for leaked credentials
+  file: lessons/incident-response-runbooks.md
+  slug: incident-response-runbooks
