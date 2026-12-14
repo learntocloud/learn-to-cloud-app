@@ -20,6 +20,9 @@ local.settings.json
 # Allow .env.example files (configuration templates)
 !.env.example
 
+# Local dev server state
+.dev-server.json
+
 # Database
 *.db
 *.sqlite
