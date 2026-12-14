@@ -1,13 +1,13 @@
 """Regression coverage for local and operational script cleanup."""
 
 import json
-import os
 import runpy
 import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import pytest
 import yaml
@@ -184,109 +184,94 @@ process.stdout.write(JSON.stringify({ href: decoratedUrl, pagePath }));
     ("scenario", "exit_code"),
     [
         ("success", 0),
+        ("wrong_repository", 2),
         ("exception", 1),
     ],
 )
-def test_issue_report_closes_browser_before_exit(scenario, exit_code):
-    harness = """
-const fs = require("node:fs");
-const vm = require("node:vm");
-const script = process.argv[1];
-const scenario = process.argv[2];
-let closed = false;
-let currentUrl = "";
-const page = {
-  on() {},
-  async goto(url) {
-    if (scenario === "exception") throw new Error("Navigation failed");
-    currentUrl = url;
-  },
-  async waitForSelector() {},
-  async evaluate() {},
-  async waitForTimeout() {},
-  async getAttribute(selector) {
-    if (selector.startsWith('a[href^=')) return "/phase/1/test-lesson";
-    const home = currentUrl.endsWith(":8000/");
-    const issue = new URL(scenario === "wrong_repository"
-      ? "https://github.com/example/project/issues/new"
-      : "https://github.com/learntocloud/learn-to-cloud-app/issues/new");
-    issue.searchParams.set("title", home ? "Issue: home" : "Issue with lesson");
-    issue.searchParams.set("template", home
-      ? "app_problem.yml" : "content_problem.yml");
-    issue.searchParams.set("location", home
-      ? "page=home" : "phase=1, lesson=test-lesson");
-    issue.searchParams.set("page-url", currentUrl);
-    issue.searchParams.set("diagnostics", scenario === "failed_checks" ? "" : [
-      "Reported at: 2026-09-14T12:00:00.000Z",
-      "Browser: Test"
-    ].join("\\n"));
-    if (scenario === "legacy_body") {
-      issue.searchParams.delete("template");
-      issue.searchParams.set("labels", "bug");
-      issue.searchParams.set("body", "**Page:** " + currentUrl);
-    }
-    if (scenario === "prefilled_symptoms") {
-      issue.searchParams.set("problem", "Describe your problem");
-      issue.searchParams.set("steps", "1.");
-    }
-    if (scenario === "wrong_template") {
-      issue.searchParams.set("template", "bug_report.md");
-    }
-    if (scenario === "private_page") {
-      issue.searchParams.set("page-url", currentUrl + "?token=private-token#secret");
-    }
-    return issue.toString();
-  }
-};
-const browser = {
-  async newContext() {
-    return { async addCookies() {}, async newPage() { return page; } };
-  },
-  async close() {
-    await new Promise(resolve => setImmediate(resolve));
-    closed = true;
-  }
-};
-const sandbox = {
-  __dirname: require("node:path").dirname(script),
-  URL,
-  process,
-  console: { log() {}, error() {} },
-  require(name) {
-    if (name === "playwright") {
-      return { chromium: { async launch() { return browser; } } };
-    }
-    if (name === "child_process") {
-      return { execSync() { return JSON.stringify({
-        cookie_name: "local-session", cookie_value: "local-only",
-        domain: "127.0.0.1", path: "/"
-      }); } };
-    }
-    return require(name);
-  }
-};
-(async () => {
-  await vm.runInNewContext(fs.readFileSync(script, "utf8"), sandbox);
-  process.stdout.write(JSON.stringify({ closed }));
-})().catch(error => { console.error(error); process.exitCode = 1; });
-"""
-    result = subprocess.run(
-        [
-            "node",
-            "-e",
-            harness,
-            str(SCRIPTS / "dogfood_report_issue_prefill.js"),
-            scenario,
-        ],
-        capture_output=True,
-        text=True,
-        timeout=15,
-        check=False,
-        env={**os.environ, "DOGFOOD_BASE_URL": "http://127.0.0.1:8000"},
+def test_issue_report_closes_browser_before_exit(monkeypatch, scenario, exit_code):
+    prefill = runpy.run_path(str(SCRIPTS / "dogfood_report_issue_prefill.py"))
+    current_url = ""
+    closed = []
+
+    class Page:
+        def on(self, *_):
+            pass
+
+        def goto(self, url, **_):
+            nonlocal current_url
+            if scenario == "exception":
+                raise RuntimeError("Navigation failed")
+            current_url = url
+
+        def wait_for_selector(self, *_, **__):
+            pass
+
+        def evaluate(self, *_):
+            pass
+
+        def wait_for_timeout(self, *_):
+            pass
+
+        def get_attribute(self, selector, _):
+            if selector.startswith("a[href^="):
+                return "/phase/1/test-lesson"
+            home = current_url.endswith(":8000/")
+            repo = (
+                "example/project"
+                if scenario == "wrong_repository"
+                else "learntocloud/learn-to-cloud-app"
+            )
+            query = urlencode(
+                {
+                    "title": "Issue: home" if home else "Issue with lesson",
+                    "template": "app_problem.yml" if home else "content_problem.yml",
+                    "location": "page=home" if home else "phase=1, lesson=test-lesson",
+                    "page-url": current_url,
+                    "diagnostics": "Reported at: 2026-09-14T12:00:00.000Z\n"
+                    "Browser: Test",
+                }
+            )
+            return f"https://github.com/{repo}/issues/new?{query}"
+
+    browser = SimpleNamespace(
+        new_context=lambda **_: SimpleNamespace(
+            add_cookies=lambda _: None, new_page=Page
+        ),
+        close=lambda: closed.append(True),
     )
 
-    assert result.returncode == exit_code, result.stderr
-    assert json.loads(result.stdout) == {"closed": True}
+    class Playwright:
+        chromium = SimpleNamespace(launch=lambda **_: browser)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+    monkeypatch.setitem(
+        sys.modules,
+        "playwright.sync_api",
+        SimpleNamespace(sync_playwright=Playwright),
+    )
+    monkeypatch.setenv("DOGFOOD_BASE_URL", "http://127.0.0.1:8000")
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *_, **__: SimpleNamespace(
+            stdout=json.dumps(
+                {
+                    "cookie_name": "local-session",
+                    "cookie_value": "local-only",
+                    "domain": "127.0.0.1",
+                    "path": "/",
+                }
+            )
+        ),
+    )
+
+    assert prefill["main"]() == exit_code
+    assert closed == [True]
 
 
 @pytest.mark.unit
