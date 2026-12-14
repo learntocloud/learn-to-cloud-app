@@ -1,7 +1,7 @@
 """Pytest configuration and shared fixtures.
 
 This module provides:
-- Test database setup with real PostgreSQL (via Docker)
+- Test database setup with real PostgreSQL (Podman)
 - Async session fixtures for repository/service tests
 
 Architecture follows best practices from:
@@ -73,7 +73,7 @@ _DB_PORT = make_url(TEST_DATABASE_URL).port
 def test_settings() -> WebSettings:
     """Create test settings pointing to test database.
 
-    Uses the same PostgreSQL instance from docker-compose but a separate database.
+    Uses the same PostgreSQL instance from compose.yaml but a separate database.
     """
     return WebSettings(
         database=DatabaseConfig(url=TEST_DATABASE_URL),
