@@ -137,7 +137,8 @@ cmd = "python scripts/dev_server.py stop"
 
 [tool.poe.tasks.static]
 help = "Run all static checks (lint, format, type-check, migration SQL, file hygiene) via prek"
-cmd = "prek run --all-files --show-diff-on-failure"
+# Include untracked files; `prek run --all-files` checks only tracked files.
+shell = "git ls-files -z --cached --others --exclude-standard | xargs -0 prek run --show-diff-on-failure --files"
 
 [tool.poe.tasks.test]
 help = "Run the API test suite with its coverage gate"
