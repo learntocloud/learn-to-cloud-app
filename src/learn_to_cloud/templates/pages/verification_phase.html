@@ -21,6 +21,25 @@
         {% if lesson_number and total_lessons %}Lesson {{ lesson_number }} of {{ total_lessons }}{% if phase_progress.verification.requirements_required > 0 %} &middot; {% endif %}{% endif %}
         {% if phase_progress.verification.requirements_required > 0 %}{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified{% endif %}
     </p>
+    {% if verification_locked %}
+    <div class="mt-6 border-l-2 border-amber-500 pl-4" data-verification-lock>
+        <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="4.5" y="8.5" width="11" height="8" rx="1.5"/>
+                <path stroke-linecap="round" d="M7 8.5V6a3 3 0 0 1 6 0v2.5"/>
+            </svg>
+            <div>
+                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Submissions open after Phase {{ prerequisite_phase_id }} is verified</p>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    You can read and build this project now.
+                    Complete every requirement in
+                    <a href="/phase/{{ prerequisite_phase_id }}/verification" class="text-link">Phase {{ prerequisite_phase_id }} verification</a>
+                    to submit here.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </header>
 
 {% if phase.hands_on_verification and phase.hands_on_verification.markdown %}
@@ -31,24 +50,6 @@
 
 {% if requirements %}
 <section class="mt-10" aria-label="Requirements">
-    {% if verification_locked %}
-    <div class="mb-6 mt-6 border-l-2 border-amber-500 pl-4">
-        <div class="flex items-start gap-3">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                <rect x="4.5" y="8.5" width="11" height="8" rx="1.5"/>
-                <path stroke-linecap="round" d="M7 8.5V6a3 3 0 0 1 6 0v2.5"/>
-            </svg>
-            <div>
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Phase {{ prerequisite_phase_id }} verification required</p>
-                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                    Complete every hands-on verification in
-                    <a href="/phase/{{ prerequisite_phase_id }}/verification" class="text-link">Phase {{ prerequisite_phase_id }}</a>
-                    before submitting here.
-                </p>
-            </div>
-        </div>
-    </div>
-    {% endif %}
     {% set ns = namespace(found_active=false) %}
     <ol class="verification-timeline mt-6" aria-label="Verification requirements">
         {% for req in requirements %}

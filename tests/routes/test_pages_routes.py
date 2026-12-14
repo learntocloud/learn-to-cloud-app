@@ -86,6 +86,45 @@ class TestPhasePage:
         ctx = template.call_args[0][2]
         assert ctx["phase_started_transition_id"] == (transition if valid else None)
 
+    @pytest.mark.parametrize(
+        ("is_complete", "expected"),
+        [(False, (True, 4)), (True, (False, None))],
+    )
+    async def test_phase_page_passes_verification_lock(
+        self, _patch_templates, is_complete, expected
+    ):
+        request, template = _mock_request(_patch_templates)
+        request.query_params = {}
+        phase = _fake_phase(order=5, slug="phase5")
+        phase.hands_on_verification = MagicMock(requirements=[MagicMock()])
+        detail = MagicMock()
+        detail.verification.is_complete = is_complete
+
+        with (
+            patch(
+                "learn_to_cloud.routes.pages_routes.get_phase_by_slug",
+                return_value=phase,
+            ),
+            patch(
+                "learn_to_cloud.routes.pages_routes.fetch_phase_progress",
+                return_value=detail,
+            ),
+            patch(
+                "learn_to_cloud.routes.pages_routes.is_phase_verification_locked",
+                return_value=(True, 4),
+            ) as locked,
+        ):
+            await phase_page(
+                request,
+                phase_id=5,
+                db=AsyncMock(),
+                account=User(id=1, github_username="testuser"),
+            )
+
+        ctx = template.call_args[0][2]
+        assert (ctx["verification_locked"], ctx["prerequisite_phase_id"]) == expected
+        assert locked.await_count == (0 if is_complete else 1)
+
 
 @pytest.mark.unit
 class TestLessonPage:
