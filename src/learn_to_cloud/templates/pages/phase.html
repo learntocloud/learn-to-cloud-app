@@ -30,7 +30,6 @@
         {% include "partials/lesson_item.html" %}
         {% endfor %}
         {% if has_verification %}
-        {% set verification = phase_progress.verification %}
         {% set verification_number = (phase.lessons | length) + 1 %}
         <section id="verification-section" class="py-1 scroll-mt-8" aria-label="Verification">
             <div class="flex items-baseline gap-1">
@@ -38,9 +37,12 @@
                 <div class="min-w-0 flex-1 py-2">
                     <div class="flex flex-wrap items-baseline justify-between gap-4">
                         <a href="/phase/{{ phase.order }}/verification" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50">Verification</a>
+                        {% if phase_progress %}
+                        {% set verification = phase_progress.verification %}
                         <span class="shrink-0 font-mono text-xs {% if verification.is_complete %}text-green-700 dark:text-green-300{% elif verification_locked %}text-amber-700 dark:text-amber-300{% else %}text-gray-400 dark:text-gray-500{% endif %}">
                             {% if verification.is_complete %}Complete{% elif verification_locked %}Opens after Phase {{ prerequisite_phase_id }}{% else %}{{ verification.requirements_verified }}/{{ verification.requirements_required }} verified{% endif %}
                         </span>
+                        {% endif %}
                     </div>
                 </div>
             </div>

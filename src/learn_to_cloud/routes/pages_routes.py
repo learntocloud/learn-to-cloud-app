@@ -104,6 +104,35 @@ def _started_transition_id(request: Request, account: User, phase: Phase) -> str
     return None
 
 
+async def _learner_phase_context(
+    request: Request, db: DbSession, account: User, phase: Phase
+) -> dict[str, object]:
+    """Signed-in learner's progress, verification lock, and phase transitions."""
+    detail = await fetch_phase_progress(db, account.id, phase)
+    verification_locked, prerequisite_phase_id = False, None
+    if _has_verification(phase) and not detail.verification.is_complete:
+        (
+            verification_locked,
+            prerequisite_phase_id,
+        ) = await is_phase_verification_locked(db, account.id, phase.order)
+    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
+        account, phase
+    )
+    started_transition_id = _started_transition_id(request, account, phase)
+    return {
+        "phase_progress": detail,
+        "verification_locked": verification_locked,
+        "prerequisite_phase_id": prerequisite_phase_id,
+        "next_phase": next_phase,
+        "next_phase_start_url": next_phase_start_url,
+        "phase_transition_id": phase_transition_id,
+        "phase_started_transition_id": started_transition_id,
+        "source_phase": request.query_params.get("from_phase")
+        if started_transition_id
+        else None,
+    }
+
+
 @router.get("/", response_class=HTMLResponse, summary="Home page")
 async def home_page(
     request: Request,
@@ -140,9 +169,9 @@ async def phase_page(
     request: Request,
     phase_id: int,
     db: DbSession,
-    account: CurrentAccount,
+    account: OptionalCurrentAccount,
 ) -> HTMLResponse:
-    """Single phase learning detail (requires auth)."""
+    """Single phase learning detail, with progress when signed in."""
     phase = get_phase_by_slug(f"phase{phase_id}")
     if phase is None:
         return templates.TemplateResponse(
@@ -152,36 +181,17 @@ async def phase_page(
             status_code=404,
         )
 
-    detail = await fetch_phase_progress(db, account.id, phase)
-    has_verification = _has_verification(phase)
-    verification_locked, prerequisite_phase_id = False, None
-    if has_verification and not detail.verification.is_complete:
-        (
-            verification_locked,
-            prerequisite_phase_id,
-        ) = await is_phase_verification_locked(db, account.id, phase.order)
-    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
-        account, phase
+    learner = (
+        await _learner_phase_context(request, db, account, phase) if account else {}
     )
-    started_transition_id = _started_transition_id(request, account, phase)
-
     return templates.TemplateResponse(
         request,
         "pages/phase.html",
         _template_context(
             user=account,
             phase=phase,
-            phase_progress=detail,
-            has_verification=has_verification,
-            verification_locked=verification_locked,
-            prerequisite_phase_id=prerequisite_phase_id,
-            next_phase=next_phase,
-            next_phase_start_url=next_phase_start_url,
-            phase_transition_id=phase_transition_id,
-            phase_started_transition_id=started_transition_id,
-            source_phase=request.query_params.get("from_phase")
-            if started_transition_id
-            else None,
+            has_verification=_has_verification(phase),
+            **learner,
         ),
     )
 
@@ -273,7 +283,7 @@ async def lesson_page(
     request: Request,
     phase_id: int,
     slug: str,
-    account: CurrentAccount,
+    account: OptionalCurrentAccount,
 ) -> Response:
     """One in-app lesson page; retired module and lesson URLs redirect."""
     phase = get_phase_by_slug(f"phase{phase_id}")
