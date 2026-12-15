@@ -165,9 +165,6 @@ Each run releases the latest `main`, not just the commit that triggered it, so
 a run that waited behind another deploy cannot roll production back. Tests and
 documentation do not deploy.
 
-Ship infrastructure and application changes as separate pull requests,
-infrastructure first, so either can be reverted on its own.
-
 A manual **Deploy** run redeploys the current `main`; select `force_rebuild` to
 rebuild the API without cache. Select `plan_only` to plan Terraform for the
 selected branch without applying or deploying.

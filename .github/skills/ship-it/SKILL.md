@@ -11,10 +11,7 @@ changes.
 ## Deliver
 
 1. Never commit on `main`. Stage only files that belong to the task.
-2. Run `uv run poe check`. If its `change-scope` hook rejects mixed
-   infrastructure and runtime changes, ship the infrastructure PR first. Ship
-   the application PR only after that PR merges and its `deploy.yml` run
-   succeeds.
+2. Run `uv run poe check`.
 3. Commit with a conventional message. Push without force. If histories
    diverge, stop. Do not rebase or rewrite history automatically.
 4. Open a PR to `main` and watch its checks.
