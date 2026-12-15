@@ -1,4 +1,4 @@
-"""Validate the installed package carries everything the runtime images need."""
+"""Validate the installed package carries everything the runtime image needs."""
 
 from importlib import import_module
 from importlib.metadata import entry_points

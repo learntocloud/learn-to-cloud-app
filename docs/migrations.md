@@ -60,7 +60,8 @@ demonstrates bounded concurrent index rebuilding after interruption.
 
 The
 [`deployment workflow`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/.github/workflows/deploy.yml)
-starts a single-runner Container Apps migration job with an immutable image tag.
+starts a single-runner Container Apps migration job with the API image at the
+release commit's immutable tag.
 The API does not migrate on startup. The job applies migrations, verifies the
 head, checks the physical schema against model metadata, and checks that the API
 runtime role (`POSTGRES_API_RUNTIME_ROLE`) has `SELECT`, `INSERT`, `UPDATE`, and

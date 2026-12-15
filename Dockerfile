@@ -32,12 +32,13 @@ RUN uv sync --no-dev --frozen --no-install-project --no-editable
 COPY src src
 COPY --from=tailwind /build/static/css/styles.css src/learn_to_cloud/static/css/styles.css
 
-# Layer 2: build the wheel and install it non-editably. The runtime images
-# run only this installed package; no source tree is copied into them.
+# Layer 2: build the wheel and install it non-editably. The runtime image
+# runs only this installed package; no source tree is copied into them.
 RUN uv sync --no-dev --frozen --no-editable
 
-# Shared production base for API and migration images
-FROM python:3.13-slim AS runtime-base
+# Production runtime. The API serves requests with the default CMD; the
+# migrations job runs the same image with the learn-to-cloud-migrate command.
+FROM python:3.13-slim AS api-runtime
 
 WORKDIR /app
 
@@ -66,13 +67,9 @@ ENTRYPOINT ["tini", "-g", "--"]
 # Switch to non-root user
 USER appuser
 
-# Migration stage
-FROM runtime-base AS migrations-runtime
-
-CMD ["learn-to-cloud-migrate"]
-
-# API stage - request-serving runtime
-FROM runtime-base AS api-runtime
+# Fail the build if the installed package is missing runtime data, migration
+# scripts, compiled CSS, or the learn-to-cloud-migrate console script.
+RUN python -m learn_to_cloud.runtime_package_check
 
 EXPOSE 8000
 
