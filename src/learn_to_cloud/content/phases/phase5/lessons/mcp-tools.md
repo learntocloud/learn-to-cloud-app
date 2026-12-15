@@ -37,7 +37,7 @@ Open your agent's chat. Select only read-only tools for GitHub
 Actions. Replace `OWNER` with your GitHub
 username in this prompt:
 
-```text
+```prompt
 Use the GitHub MCP server to find the failed Parcel checks run
 for the check-package pull request in OWNER/parcel-api.
 Give me the run URL, the commit SHA, and the first failed step.
@@ -54,7 +54,7 @@ Use your provider's MCP server with a read-only identity for the
 lab account. Select only the monitoring tools. Give the assistant
 the UTC start and end times you recorded in the last lesson.
 
-```text
+```prompt
 Show the query you will use to count parcel-api requests by HTTP
 status during this time window. Return the counts and time range.
 Do not include request bodies or change any resources.

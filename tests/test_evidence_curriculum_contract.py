@@ -84,7 +84,7 @@ def test_phase7_uses_self_review_prompt_without_verification() -> None:
         lesson for lesson in phase7.lessons if lesson.slug == "review-your-readiness"
     )
     assert review_lesson.markdown is not None
-    assert "```text" in review_lesson.markdown
+    assert "```prompt" in review_lesson.markdown
     for criterion in CAREER_REFLECTION_RUBRIC_TASK.criteria:
         assert isinstance(criterion, RubricCriterion)
         assert criterion.label in review_lesson.markdown

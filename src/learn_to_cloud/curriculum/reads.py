@@ -13,9 +13,46 @@ For authoring and strict cross-file validation, use
 
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
+
 from learn_to_cloud.curriculum.catalog import get_curriculum_catalog
 from learn_to_cloud.schemas.curriculum import LessonOverview, Phase, PhaseOverview
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
+
+_PROMPT_FENCE = re.compile(
+    r"^```prompt[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL
+)
+
+
+@dataclass(frozen=True)
+class LessonPrompts:
+    """Copyable AI prompts and their source lesson."""
+
+    phase_order: int
+    phase_name: str
+    lesson_title: str
+    lesson_url: str
+    prompts: tuple[str, ...]
+
+
+def get_curriculum_prompts() -> tuple[LessonPrompts, ...]:
+    """Collect marked AI prompts in curriculum order from the packaged catalog."""
+    groups = []
+    for phase in get_curriculum_catalog().phases:
+        for lesson in phase.lessons:
+            prompts = tuple(_PROMPT_FENCE.findall(lesson.markdown or ""))
+            if prompts:
+                groups.append(
+                    LessonPrompts(
+                        phase_order=phase.order,
+                        phase_name=phase.name,
+                        lesson_title=lesson.title,
+                        lesson_url=f"/phase/{phase.order}/{lesson.slug}",
+                        prompts=prompts,
+                    )
+                )
+    return tuple(groups)
 
 
 def get_phase_by_slug(slug: str) -> Phase | None:

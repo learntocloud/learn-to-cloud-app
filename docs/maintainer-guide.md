@@ -63,3 +63,15 @@ Priority suggestions without comments or assignments.
 
 Preserve section anchors used by alert descriptions, workflows, and agent
 instructions.
+
+## Curriculum prompts
+
+Use a fenced `prompt` block for each ready-to-copy AI chat prompt in a lesson.
+The `/prompts` page collects these blocks from the compiled curriculum in
+lesson order. It links each group to its source lesson. Keep setup steps and
+placeholder guidance in that lesson. Do not mark code, terminal output, or
+sample messages to people as prompts.
+
+After you change lesson content, increase `curriculum_version` and set `updated`
+in `src/learn_to_cloud/content/curriculum.meta.yaml`. Run
+`uv run python scripts/compile_curriculum.py` to update the packaged artifact.
