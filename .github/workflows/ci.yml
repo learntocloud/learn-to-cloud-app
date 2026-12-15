@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR replaces its running checks.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash
@@ -14,6 +19,7 @@ defaults:
 jobs:
   code:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16-alpine
@@ -23,11 +29,14 @@ jobs:
           POSTGRES_DB: learntocloud
         ports:
           - 5432:5432
+        # Throwaway test data: keep it in memory and skip durable writes.
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off
         options: >-
+          --tmpfs /var/lib/postgresql/data
           --health-cmd pg_isready
-          --health-interval 10s
+          --health-interval 1s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 30
     env:
       DATABASE__URL: postgresql+asyncpg://postgres:postgres@localhost:5432/learntocloud
     steps:
@@ -44,7 +53,8 @@ jobs:
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.12.9"
-          enable-cache: true
+          # CI runs only on PRs, so a saved cache is rarely restored.
+          enable-cache: false
 
       - name: Install dependencies
         run: uv sync --locked
@@ -57,6 +67,7 @@ jobs:
 
   terraform:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: infra
@@ -83,6 +94,7 @@ jobs:
 
   dependency-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
