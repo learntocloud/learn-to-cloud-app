@@ -45,9 +45,9 @@ Note where you stalled. That is your study list for this week.
 
 Write short answers for your behavioral story, your target role, and
 your project. Paste them at the bottom of this prompt and run it in
-your preferred AI tool:
+your AI assistant:
 
-```prompt
+```prompt-verify
 I'm preparing to apply for entry-level cloud engineering roles. Review my
 written answers below. Review only what I wrote. Do not assume experience
 that I did not state. Use this rubric:
@@ -63,9 +63,9 @@ that I did not state. Use this rubric:
    interests me.
 6. Original and substantive — No empty, copied, or placeholder answers.
 
-For each criterion, say met or not met, explain why, and give a next
-step if it is not met. Finish with the one thing to fix before an
-interview.
+For each criterion, say met or not met, and say what is missing. Do not
+rewrite my answers. Do not suggest new wording. Finish with the one
+thing to fix before an interview.
 
 ### 1. Behavioral story
 [Paste your answer here]
@@ -77,9 +77,10 @@ interview.
 [Paste your answer here]
 ```
 
-Then ask the tool to play a hiring manager for your listing and ask
-one follow-up per answer. Treat its feedback as a sounding board, not
-a script. Keep the final wording in your own voice.
+Fix each gap yourself, then run the prompt again. Then ask the tool to
+play a hiring manager for your listing and ask one follow-up per
+answer. Treat its feedback as a sounding board, not a script. Keep the
+final wording in your own voice.
 
 ## Go deeper
 

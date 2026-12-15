@@ -32,9 +32,9 @@ lessons:
   file: lessons/terminal-practice.md
   slug: practice-terminal-usage
 - action: Read
-  title: Set up GitHub Copilot
-  file: lessons/github-copilot.md
-  slug: set-up-github-copilot
+  title: Set up an AI assistant
+  file: lessons/ai-assistant.md
+  slug: set-up-an-ai-assistant
 - action: Practice
   title: Communicate using markdown
   file: lessons/markdown.md

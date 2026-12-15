@@ -7,6 +7,13 @@ first. Confirm that your Journal API responds over HTTPS, your
 latest `ci.yml` run on `main` is green, and the `deploy` job
 recorded a `production` deployment URL.
 
+## Explain it back
+
+Before you start, close the lessons. Write what you learned in this
+phase from memory, in your own words. Then check it with the
+[verify prompt](/prompts#verify). Fix each gap with the lessons, not with
+AI.
+
 ## Harden your Journal API
 
 Apply each control from this phase to your Journal API deployment:

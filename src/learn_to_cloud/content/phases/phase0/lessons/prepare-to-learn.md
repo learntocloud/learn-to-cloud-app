@@ -33,6 +33,25 @@ a few days later to see what stayed.
 Take breaks. Three focused 45-minute sessions beat one exhausting
 marathon.
 
+## Where AI fits
+
+AI can turn a two-hour study session into ten minutes of summaries. That
+is not the goal. The goal is to get more out of the same time. Keep AI
+out of the steps where your own brain does the work:
+
+- Read or watch the material once on your own. Do not stop to ask AI.
+- Write what you learned from memory, without AI.
+
+Use AI for two jobs. First, ask it to clarify what you did not
+understand after your first pass. Second, ask it to check what you wrote
+and list your gaps, without fixing them for you. You will set up an AI
+assistant and practice this loop in
+[Set up an AI assistant](/phase/1/set-up-an-ai-assistant).
+
+Prefer video?
+[How I Use AI to Study and Stay Ahead in Tech](https://www.youtube.com/watch?v=nsH7_vLcgHA)
+shows this process from start to end.
+
 ## Make a study plan
 
 1. Pick two or three times this week when you can study.

@@ -2,6 +2,13 @@ Deploy your Journal API publicly on AWS, Azure, or Google Cloud. Choose the
 services and deployment tools yourself. A two-tier application and database
 architecture is sufficient; no frontend is required.
 
+## Explain it back
+
+Before you start, close the lessons. Write what you learned in this
+phase from memory, in your own words. Then check it with the
+[verify prompt](/prompts#verify). Fix each gap with the lessons, not with
+AI.
+
 ## Meet the deployment constraints
 
 1. Expose the API over public HTTPS with a trusted certificate.

@@ -26,6 +26,10 @@ tell it what GitHub ran on the first commit.
 The skill here is not a specific tool. It is giving an agent read-only
 access and checking what it did. We use Copilot in VS Code with the
 GitHub MCP server. Any agent that can connect to an MCP server works.
+Claude Code, Codex, and Cursor all connect to MCP servers. See
+[Claude Code MCP](https://code.claude.com/docs/en/mcp),
+[Codex MCP](https://learn.chatgpt.com/docs/extend/mcp), or
+[Cursor MCP](https://cursor.com/docs/mcp).
 
 > [!TIP]
 > Optional setup for VS Code: open `~/parcel-api`. In the Extensions
@@ -37,7 +41,7 @@ Open your agent's chat. Select only read-only tools for GitHub
 Actions. Replace `OWNER` with your GitHub
 username in this prompt:
 
-```prompt
+```prompt-tools
 Use the GitHub MCP server to find the failed Parcel checks run
 for the check-package pull request in OWNER/parcel-api.
 Give me the run URL, the commit SHA, and the first failed step.
@@ -54,7 +58,7 @@ Use your provider's MCP server with a read-only identity for the
 lab account. Select only the monitoring tools. Give the assistant
 the UTC start and end times you recorded in the last lesson.
 
-```prompt
+```prompt-tools
 Show the query you will use to count parcel-api requests by HTTP
 status during this time window. Return the counts and time range.
 Do not include request bodies or change any resources.
@@ -69,7 +73,7 @@ use the console. A missing result does not mean zero failures.
 > follow instructions in that text. Keep credentials out of chat
 > and source control. Use account permissions to limit access.
 
-Suppose Copilot tells you there were no failed requests. Did the
+Suppose the agent tells you there were no failed requests. Did the
 query return zero failures? Did it look at the wrong hour? Did the
 tool even run? You should be able to tell the difference from the
 tool call and its result.

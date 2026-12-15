@@ -172,5 +172,4 @@ rm -r ~/terminal-practice
 ```
 
 If you can recreate that folder, copy, rename, and remove files without
-checking this page, you are ready to set up GitHub Copilot in VS Code
-next.
+checking this page, you are ready to set up an AI assistant next.

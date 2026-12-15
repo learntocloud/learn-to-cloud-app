@@ -297,6 +297,25 @@ class TestValidateContent:
         assert any("Duplicate uuid" in e for e in errors)
 
     @pytest.mark.parametrize(
+        ("fence", "expected"),
+        [
+            ("```prompt-verify", None),
+            ("```prompt", "fence 'prompt'"),
+            ("```prompt-guess", "fence 'prompt-guess'"),
+            ("```prompt verify", "fence 'prompt'"),
+        ],
+    )
+    def test_prompt_fences_need_a_known_kind(self, fence, expected):
+        lesson = Lesson(
+            title="Page", file="p.md", slug="page", markdown=f"{fence}\nAsk.\n```\n"
+        )
+        errors = validate_content((self._build_phase(lessons=[lesson]),))
+        if expected is None:
+            assert errors == []
+        else:
+            assert any(expected in e and "prompt-clarify" in e for e in errors)
+
+    @pytest.mark.parametrize(
         ("second_slug", "expected"),
         [
             ("intro", "duplicate lesson slug 'intro'"),

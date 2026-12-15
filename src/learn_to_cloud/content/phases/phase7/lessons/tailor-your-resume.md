@@ -80,6 +80,28 @@ If you use an AI assistant to edit, read every line out loud
 afterward. Each one must be true, and it must sound like you. You
 will be asked about all of it.
 
+Write your bullets yourself first. Then use this prompt to find claims
+you cannot back up. It lists problems. It does not rewrite your bullets.
+
+```prompt-verify
+Compare my resume bullets with my notes on what I did. List each bullet
+that claims something my notes do not support. Then list each skill in
+the job listing that my bullets do not show. Do not rewrite any bullet.
+Do not suggest new wording.
+
+## Job listing
+[PASTE THE LISTING]
+
+## My notes on what I did
+[PASTE YOUR NOTES]
+
+## My bullets
+[PASTE YOUR BULLETS]
+```
+
+Fix each item on the list yourself. If a skill is missing because you
+have not used it, leave it off.
+
 ## Close the obvious gaps
 
 Open the output from `count_skills.py` again. For every skill in

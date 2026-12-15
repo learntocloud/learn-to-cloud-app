@@ -6,20 +6,32 @@
 {% block page_header %}
 <h1 class="page-title">Prompts</h1>
 <p class="page-meta">AI prompts from across the curriculum</p>
-<p class="mt-4 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">Copy a prompt to use with your AI assistant. Open its lesson for setup steps and context. Replace placeholders before you use it. Never include passwords, tokens, or other secrets. Check every answer.</p>
+<div class="mt-4 max-w-2xl space-y-3 text-sm leading-6 text-gray-600 dark:text-gray-400">
+    <p>Use AI to go deeper, not faster. Do the hard thinking yourself first:</p>
+    <ol class="list-decimal space-y-1 pl-5">
+        <li>Read or watch the lesson from start to end. Do not stop to ask AI.</li>
+        <li>Go through it again. Use a <a href="#clarify" class="underline underline-offset-4">Clarify</a> prompt for each part you did not understand.</li>
+        <li>Close everything. Write what you learned from memory.</li>
+        <li>Use a <a href="#verify" class="underline underline-offset-4">Verify</a> prompt. Fix each gap with the lesson, not with AI.</li>
+    </ol>
+    <p>Copy a prompt into the AI assistant you use. Open its lesson for setup steps and context. Replace placeholders before you use it. Never include passwords, tokens, or other secrets. Check every answer.</p>
+</div>
 {% endblock %}
 
 {% block page_body %}
-<div class="space-y-10">
+<div class="space-y-12">
     {% for group in prompt_groups %}
-    <section aria-labelledby="prompts-{{ loop.index }}">
-        <p class="page-meta">Phase {{ group.phase_order }} &middot; {{ group.phase_name }}</p>
-        <h2 id="prompts-{{ loop.index }}" class="mt-2 font-serif text-xl text-gray-950 dark:text-gray-50">
-            <a href="{{ group.lesson_url }}" class="underline decoration-gray-300 underline-offset-4">{{ group.lesson_title }}</a>
-        </h2>
-        {% for prompt in group.prompts %}
-        {{ copy_code(prompt) }}
-        {% endfor %}
+    <section id="{{ group.kind.slug }}" aria-labelledby="prompts-{{ group.kind.slug }}-title" class="scroll-mt-20">
+        <h2 id="prompts-{{ group.kind.slug }}-title" class="font-serif text-xl text-gray-950 dark:text-gray-50">{{ group.kind.title }}</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">{{ group.kind.description }}</p>
+        <div class="mt-4 space-y-6">
+            {% for prompt in group.prompts %}
+            <div>
+                <p class="page-meta">Phase {{ prompt.phase_order }} &middot; <a href="{{ prompt.lesson_url }}" class="underline decoration-gray-300 underline-offset-4">{{ prompt.lesson_title }}</a></p>
+                {{ copy_code(prompt.text) }}
+            </div>
+            {% endfor %}
+        </div>
     </section>
     {% else %}
     <p class="text-sm text-gray-600 dark:text-gray-400">No prompts are available yet.</p>

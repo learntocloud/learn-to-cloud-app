@@ -1,6 +1,13 @@
 Put your Python, FastAPI, PostgreSQL, and AI API skills together by
 finishing the Journal API capstone.
 
+## Explain it back
+
+Before you start, close the lessons. Write what you learned in this
+phase from memory, in your own words. Then check it with the
+[verify prompt](/prompts#verify). Fix each gap with the lessons, not with
+AI.
+
 ## What to build
 
 1. Fork the [Journal Starter Repository](https://github.com/learntocloud/journal-starter)
