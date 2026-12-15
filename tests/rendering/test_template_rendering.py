@@ -1299,5 +1299,4 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
     assert "Top countries" in html
     assert "United States" in html
     assert "Top referring sites" in html
-    assert "news.ycombinator.com" in collector.chunks
-    assert "320" in collector.chunks
+    assert {"news.ycombinator.com", "320"}.issubset(collector.chunks)
