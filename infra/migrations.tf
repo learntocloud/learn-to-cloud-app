@@ -44,7 +44,7 @@ resource "azapi_resource" "migrations" {
         containers = [
           {
             name    = "migrations"
-            image   = "${azurerm_container_registry.main.login_server}/migrations:latest"
+            image   = "${azurerm_container_registry.main.login_server}/api:latest"
             command = ["learn-to-cloud-migrate"]
             resources = {
               cpu    = 0.5
@@ -79,8 +79,9 @@ resource "azapi_resource" "migrations" {
   }
 
   lifecycle {
-    # Deploy updates the image to the immutable commit tag after Terraform has
-    # run. Infrastructure plans must preserve that independently managed tag.
+    # Deploy never updates this template. Each `az containerapp job start`
+    # passes the commit image and command, so this image applies only to
+    # manual starts and to job creation. Ignore it to keep plans stable.
     ignore_changes = [body.properties.template.containers[0].image]
   }
 
