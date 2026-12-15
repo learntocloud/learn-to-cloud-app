@@ -18,6 +18,7 @@ from learn_to_cloud.rendering.requirement_cards import (
 )
 from learn_to_cloud.rendering.templates import templates
 from learn_to_cloud.schemas.verification import SubmissionData
+from learn_to_cloud.services.site_traffic_summary import build_site_traffic_summary
 from learn_to_cloud.services.verification_page_service import (
     VerificationAttemptHistoryItem,
 )
@@ -1240,3 +1241,62 @@ def test_analytics_page_renders_safe_external_resource_links():
     assert "Ask a question" in html
     assert "Follow @madebygps" in html
     assert "Follow @learntocloud" in html
+
+
+@pytest.mark.unit
+def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
+    class TextCollector(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.chunks: set[str] = set()
+
+        def handle_data(self, data: str) -> None:
+            stripped = data.strip()
+            if stripped:
+                self.chunks.add(stripped)
+
+    traffic = build_site_traffic_summary(
+        [(date(2026, 11, day), 100) for day in range(1, 31)]
+        + [
+            (date(2026, 12, 1), 1500),
+            (date(2026, 12, 2), 1800),
+        ],
+        page_rows=[("Starting from Zero - Learn to Cloud", 900)],
+        country_rows=[("United States", 750)],
+        referrer_rows=[("news.ycombinator.com", 320)],
+    )
+    community = SimpleNamespace(
+        activity=SimpleNamespace(
+            active_learners=0,
+            attempts=0,
+            projects_verified=0,
+        ),
+        phase_activity=[],
+        graduates=[],
+        traffic=traffic,
+    )
+
+    html = _render(
+        "pages/analytics.html",
+        community=community,
+        user=None,
+    )
+    collector = TextCollector()
+    collector.feed(html)
+
+    assert "How the data is collected" in html
+    assert "December 2026" in html
+    assert "3,300" in html
+    assert "1,650" in html
+    assert "6,300" in html
+    assert 'role="img"' in html
+    assert "Daily page views for December 2026" in html
+    assert "Monthly history" in html
+    assert "November" in html
+    assert "3,000" in html
+    assert "Top pages" in html
+    assert "Starting from Zero" in html
+    assert "Top countries" in html
+    assert "United States" in html
+    assert "Top referring sites" in html
+    assert {"news.ycombinator.com", "320"}.issubset(collector.chunks)

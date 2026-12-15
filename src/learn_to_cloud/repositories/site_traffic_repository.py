@@ -1,10 +1,10 @@
 """Daily page-view history; callers own transaction completion."""
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import delete, insert, select, text
+from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from learn_to_cloud.models import DailyPageViews, PageViewDimension, utcnow
@@ -73,3 +73,41 @@ class SiteTrafficRepository:
         )
         if rows:
             await self.db.execute(insert(DailyPageViews), rows)
+
+    async def list_daily_totals(self) -> list[tuple[date, int]]:
+        """Return all stored daily total page views ordered by day."""
+        rows = await self.db.execute(
+            select(DailyPageViews.day, DailyPageViews.page_views)
+            .where(DailyPageViews.dimension == PageViewDimension.TOTAL)
+            .order_by(DailyPageViews.day.asc())
+        )
+        return [(day, int(page_views)) for day, page_views in rows]
+
+    async def top_values(
+        self,
+        dimension: PageViewDimension,
+        *,
+        start: date,
+        end: date,
+        limit: int = 10,
+        exclude_values: Collection[str] = (),
+    ) -> list[tuple[str, int]]:
+        """Return top non-empty dimension values by page views in [start, end]."""
+        total = func.sum(DailyPageViews.page_views).label("total_views")
+        stmt = (
+            select(DailyPageViews.value, total)
+            .where(
+                DailyPageViews.dimension == dimension,
+                DailyPageViews.day >= start,
+                DailyPageViews.day <= end,
+                DailyPageViews.value != "",
+            )
+            .group_by(DailyPageViews.value)
+            .order_by(total.desc(), DailyPageViews.value.asc())
+            .limit(limit)
+        )
+        excluded = [value.lower() for value in exclude_values if value]
+        if excluded:
+            stmt = stmt.where(~func.lower(DailyPageViews.value).in_(excluded))
+        rows = await self.db.execute(stmt)
+        return [(value, int(page_views)) for value, page_views in rows]
