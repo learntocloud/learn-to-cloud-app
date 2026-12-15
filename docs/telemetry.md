@@ -38,7 +38,8 @@ The workspace keeps most tables for 30 days and Application Insights tables
 for 90 days. `AppPageViews` keeps raw page views for 730 days, so new
 breakdowns can be computed later. The API also copies daily page-view counts
 from frontend Application Insights into the `daily_page_views` table, which
-keeps the history after Azure deletes the raw telemetry. Each day has one total
+keeps the history after Azure deletes the raw telemetry and backs the public
+`/analytics` page. Each day has one total
 row and the top values by page title, country, and referring site.
 
 The copy runs every hour in one replica at a time. It re-reads the most recent

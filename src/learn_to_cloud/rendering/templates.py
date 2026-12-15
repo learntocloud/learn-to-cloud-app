@@ -17,6 +17,7 @@ from fastapi.templating import Jinja2Templates
 
 from learn_to_cloud.core.config import get_web_settings
 from learn_to_cloud.core.session_cookies import csrf_token
+from learn_to_cloud.rendering.analytics_chart import build_daily_traffic_chart
 from learn_to_cloud.rendering.markdown import render_md
 from learn_to_cloud.rendering.page_content import COMMUNITY_LINKS, DISCUSSIONS_URL
 
@@ -81,3 +82,4 @@ templates.env.filters["md"] = render_md
 template_globals = cast("dict[str, Any]", templates.env.globals)
 template_globals["community_links"] = COMMUNITY_LINKS
 template_globals["discussions_url"] = DISCUSSIONS_URL
+template_globals["build_daily_traffic_chart"] = build_daily_traffic_chart

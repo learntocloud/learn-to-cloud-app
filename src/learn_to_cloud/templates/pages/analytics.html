@@ -2,15 +2,277 @@
 {% set footer_margin = "mt-8" %}
 {% set sidebar_page = "analytics" %}
 {% block title %}Analytics - Learn to Cloud{% endblock %}
-{% block description %}Learn to Cloud analytics: verified learner progress, phase activity and curriculum graduates.{% endblock %}
+{% block description %}Public site analytics for Learn to Cloud: daily and monthly page views, top pages, countries, referrers, learner activity, and graduates.{% endblock %}
 
 {% block page_header %}
 <h1 class="page-title">Analytics</h1>
-<p class="page-meta">People who teach themselves cloud engineering, in public.</p>
+<p class="page-meta">Public traffic and learner progress for Learn to Cloud.</p>
 {% endblock %}
 
 {% block page_body %}
-<section aria-labelledby="activity-heading">
+{% set traffic = community.traffic if community.traffic is defined else none %}
+
+<section aria-labelledby="collection-heading">
+    <h2 id="collection-heading" class="section-title">How the data is collected</h2>
+    <p class="mt-3 max-w-reading text-sm leading-6 text-gray-600 dark:text-gray-400">
+        Page views come from cookie-free browser telemetry archived daily by UTC date. Because no cookies or visitor identifiers are stored, this page reports page views rather than unique visitors. The current UTC day is excluded until it completes. Read the <a href="/privacy" class="quiet-link">privacy policy</a> for details.
+    </p>
+</section>
+
+<section class="mt-14" aria-labelledby="traffic-heading">
+    {% set recorded_points = (traffic.daily_points | selectattr("page_views", "ne", none) | list) if (traffic and traffic.has_data) else [] %}
+    {% if traffic and traffic.has_data and recorded_points %}
+    {% set chart = build_daily_traffic_chart(traffic.daily_points) %}
+    {% set latest_point = recorded_points[-1] %}
+    <h2 id="traffic-heading" class="section-title">{{ traffic.current_month_label }}</h2>
+
+    <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+        <div class="flex flex-col-reverse">
+            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Page views</dt>
+            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ "{:,}".format(traffic.current_month_page_views) }}</dd>
+        </div>
+        <div class="flex flex-col-reverse">
+            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Daily average</dt>
+            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ "{:,}".format(traffic.current_month_daily_average) }}</dd>
+        </div>
+        <div class="flex flex-col-reverse">
+            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Recorded total</dt>
+            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ "{:,}".format(traffic.total_page_views) }}</dd>
+        </div>
+    </dl>
+
+    <div
+        class="mt-8 rounded-sm border border-gray-200 bg-gray-100/50 p-4 dark:border-gray-800 dark:bg-gray-900/50 sm:p-5"
+        x-data="{ activeDay: {{ latest_point.day }}, activeLabel: '{{ latest_point.label }}', activeViews: '{{ "{:,}".format(latest_point.page_views) }}' }"
+        @mouseleave="activeDay = {{ latest_point.day }}; activeLabel = '{{ latest_point.label }}'; activeViews = '{{ "{:,}".format(latest_point.page_views) }}'"
+    >
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-mono text-xs uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Daily page views (UTC)</span>
+            <span class="font-mono text-xs tabular-nums text-gray-700 dark:text-gray-300" aria-live="polite">
+                <span x-text="activeLabel">{{ latest_point.label }}</span>
+                <span aria-hidden="true"> &middot; </span>
+                <span x-text="activeViews">{{ "{:,}".format(latest_point.page_views) }}</span> views
+            </span>
+        </div>
+
+        <svg
+            viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+            class="h-auto w-full overflow-visible"
+            role="img"
+            aria-label="Daily page views for {{ traffic.current_month_label }}"
+        >
+            {% for grid in chart.grid_lines %}
+            <line
+                x1="{{ chart.plot_left }}"
+                x2="{{ chart.plot_right }}"
+                y1="{{ grid.y }}"
+                y2="{{ grid.y }}"
+                class="stroke-gray-200 dark:stroke-gray-800"
+                stroke-width="1"
+            />
+            <text
+                x="{{ chart.plot_left - 8 }}"
+                y="{{ grid.y + 4 }}"
+                text-anchor="end"
+                class="fill-gray-500 font-mono text-[11px] dark:fill-gray-400"
+            >{{ grid.label }}</text>
+            {% endfor %}
+
+            {% for bar in chart.bars %}
+            {% if bar.page_views is not none %}
+            <g
+                tabindex="0"
+                class="cursor-pointer outline-none"
+                aria-label="{{ bar.label }}: {{ "{:,}".format(bar.page_views) }} page views"
+                @mouseenter="activeDay = {{ bar.day }}; activeLabel = '{{ bar.label }}'; activeViews = '{{ "{:,}".format(bar.page_views) }}'"
+                @focus="activeDay = {{ bar.day }}; activeLabel = '{{ bar.label }}'; activeViews = '{{ "{:,}".format(bar.page_views) }}'"
+            >
+                <title>{{ bar.label }}: {{ "{:,}".format(bar.page_views) }} page views</title>
+                <rect
+                    x="{{ bar.hit_x }}"
+                    y="{{ chart.plot_top }}"
+                    width="{{ bar.hit_width }}"
+                    height="{{ chart.plot_bottom - chart.plot_top }}"
+                    fill="transparent"
+                />
+                {% if bar.height > 0 %}
+                <rect
+                    x="{{ bar.x }}"
+                    y="{{ bar.y }}"
+                    width="{{ bar.width }}"
+                    height="{{ bar.height }}"
+                    rx="1.5"
+                    class="fill-gray-900 transition-opacity dark:fill-gray-100"
+                    :class="activeDay === {{ bar.day }} ? 'opacity-100' : 'opacity-65'"
+                />
+                {% endif %}
+            </g>
+            {% endif %}
+            {% if bar.show_tick %}
+            <text
+                x="{{ bar.center_x }}"
+                y="{{ chart.plot_bottom + 20 }}"
+                text-anchor="middle"
+                class="fill-gray-500 font-mono text-[11px] dark:fill-gray-400"
+            >{{ bar.day }}</text>
+            {% endif %}
+            {% endfor %}
+        </svg>
+
+        <table class="sr-only">
+            <caption>Daily page views for {{ traffic.current_month_label }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Page views</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for point in traffic.daily_points %}
+                {% if point.page_views is not none %}
+                <tr>
+                    <td>{{ point.iso_date }}</td>
+                    <td>{{ point.page_views }}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if traffic.first_day and traffic.last_day %}
+    <p class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400">
+        Archived UTC days: {{ traffic.first_day.strftime('%b %d, %Y') }} &ndash; {{ traffic.last_day.strftime('%b %d, %Y') }} ({{ traffic.current_month_days_recorded }} day{% if traffic.current_month_days_recorded != 1 %}s{% endif %} in {{ traffic.current_month_label }}).
+    </p>
+    {% endif %}
+    {% else %}
+    <h2 id="traffic-heading" class="section-title">Site traffic</h2>
+    <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-400">Traffic history will appear here after the first complete UTC day is archived.</p>
+    {% endif %}
+</section>
+
+{% if traffic and traffic.yearly_archive %}
+<section class="mt-14" aria-labelledby="history-heading">
+    <h2 id="history-heading" class="section-title">Monthly history</h2>
+    <div class="mt-5 space-y-6">
+        {% for year_group in traffic.yearly_archive %}
+        <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">{{ year_group.year }}</h3>
+            <div class="mt-2 overflow-hidden rounded-sm border border-gray-200 dark:border-gray-800">
+                <table class="w-full border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200 bg-gray-100/60 dark:border-gray-800 dark:bg-gray-900/60">
+                            <th scope="col" class="px-4 py-2.5 text-left font-mono text-xs font-normal uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Month</th>
+                            <th scope="col" class="px-4 py-2.5 text-right font-mono text-xs font-normal uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Page views</th>
+                            <th scope="col" class="px-4 py-2.5 text-right font-mono text-xs font-normal uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Change</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+                        {% for month in year_group.months %}
+                        <tr class="hover:bg-gray-100/40 dark:hover:bg-gray-900/40">
+                            <td class="px-4 py-2.5 text-gray-950 dark:text-gray-50">
+                                <span>{{ month.label }}</span>
+                                {% if month.is_partial %}
+                                <span class="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">{{ month.days_recorded }} of {{ month.days_in_month }} days</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-2.5 text-right font-mono tabular-nums text-gray-950 dark:text-gray-50">{{ "{:,}".format(month.page_views) }}</td>
+                            <td class="px-4 py-2.5 text-right font-mono text-xs tabular-nums">
+                                {% if month.change_percent is not none %}
+                                    {% if month.change_percent > 0 %}
+                                    <span class="text-green-700 dark:text-green-400">+{{ "%.1f"|format(month.change_percent) }}%</span>
+                                    {% elif month.change_percent < 0 %}
+                                    <span class="text-gray-500 dark:text-gray-400">{{ "%.1f"|format(month.change_percent) }}%</span>
+                                    {% else %}
+                                    <span class="text-gray-500 dark:text-gray-400">0.0%</span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="text-gray-400 dark:text-gray-600">&mdash;</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if traffic and (traffic.top_pages or traffic.top_countries or traffic.top_referrers) %}
+<section class="mt-14" aria-labelledby="breakdowns-heading">
+    <h2 id="breakdowns-heading" class="section-title">Last {{ traffic.breakdown_days }} days</h2>
+
+    {% if traffic.top_pages %}
+    {% set max_page_views = traffic.top_pages[0].page_views %}
+    <div class="mt-6">
+        <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">Top pages</h3>
+        <ol class="mt-3 space-y-2.5">
+            {% for item in traffic.top_pages %}
+            <li class="space-y-1">
+                <div class="flex items-baseline justify-between gap-4 text-sm">
+                    <span class="min-w-0 truncate text-gray-900 dark:text-gray-100">{{ item.label }}</span>
+                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ "{:,}".format(item.page_views) }}</span>
+                </div>
+                <div class="h-1 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-gray-800" aria-hidden="true">
+                    <div class="h-full rounded-full bg-gray-700 dark:bg-gray-300" style="width: {{ ((item.page_views / max_page_views) * 100) | round(1) if max_page_views > 0 else 0 }}%"></div>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% endif %}
+
+    {% if traffic.top_countries or traffic.top_referrers %}
+    <div class="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
+        {% if traffic.top_countries %}
+        {% set max_country_views = traffic.top_countries[0].page_views %}
+        <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">Top countries</h3>
+            <ol class="mt-3 space-y-2.5">
+                {% for item in traffic.top_countries %}
+                <li class="space-y-1">
+                    <div class="flex items-baseline justify-between gap-4 text-sm">
+                        <span class="min-w-0 truncate text-gray-900 dark:text-gray-100">{{ item.label }}</span>
+                        <span class="shrink-0 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ "{:,}".format(item.page_views) }}</span>
+                    </div>
+                    <div class="h-1 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-gray-800" aria-hidden="true">
+                        <div class="h-full rounded-full bg-gray-700 dark:bg-gray-300" style="width: {{ ((item.page_views / max_country_views) * 100) | round(1) if max_country_views > 0 else 0 }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% endif %}
+
+        {% if traffic.top_referrers %}
+        {% set max_referrer_views = traffic.top_referrers[0].page_views %}
+        <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">Top referring sites</h3>
+            <ol class="mt-3 space-y-2.5">
+                {% for item in traffic.top_referrers %}
+                <li class="space-y-1">
+                    <div class="flex items-baseline justify-between gap-4 text-sm">
+                        <span class="min-w-0 truncate font-mono text-xs text-gray-900 dark:text-gray-100">{{ item.label }}</span>
+                        <span class="shrink-0 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ "{:,}".format(item.page_views) }}</span>
+                    </div>
+                    <div class="h-1 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-gray-800" aria-hidden="true">
+                        <div class="h-full rounded-full bg-gray-700 dark:bg-gray-300" style="width: {{ ((item.page_views / max_referrer_views) * 100) | round(1) if max_referrer_views > 0 else 0 }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            <p class="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">External hosts only; direct visits and internal links are excluded.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="mt-14" aria-labelledby="activity-heading">
     <h2 id="activity-heading" class="section-title">This week</h2>
     {% if community.activity.active_learners or community.activity.projects_verified %}
     <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
