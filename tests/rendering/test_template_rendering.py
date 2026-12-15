@@ -1245,6 +1245,16 @@ def test_analytics_page_renders_safe_external_resource_links():
 
 @pytest.mark.unit
 def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
+    class TextCollector(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.chunks: set[str] = set()
+
+        def handle_data(self, data: str) -> None:
+            stripped = data.strip()
+            if stripped:
+                self.chunks.add(stripped)
+
     traffic = build_site_traffic_summary(
         [(date(2026, 11, day), 100) for day in range(1, 31)]
         + [
@@ -1253,7 +1263,7 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
         ],
         page_rows=[("Starting from Zero - Learn to Cloud", 900)],
         country_rows=[("United States", 750)],
-        referrer_rows=[("github.com", 320)],
+        referrer_rows=[("news.ycombinator.com", 320)],
     )
     community = SimpleNamespace(
         activity=SimpleNamespace(
@@ -1271,6 +1281,8 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
         community=community,
         user=None,
     )
+    collector = TextCollector()
+    collector.feed(html)
 
     assert "How the data is collected" in html
     assert "December 2026" in html
@@ -1287,4 +1299,5 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
     assert "Top countries" in html
     assert "United States" in html
     assert "Top referring sites" in html
-    assert "github.com" in html
+    assert "news.ycombinator.com" in collector.chunks
+    assert "320" in collector.chunks
