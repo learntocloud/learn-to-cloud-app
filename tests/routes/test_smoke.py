@@ -19,6 +19,7 @@ Marked @pytest.mark.smoke so they can be run separately:
     uv run pytest -m smoke
 """
 
+import re
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -511,12 +512,15 @@ async def test_lesson_page_links_to_next_lesson_without_completion(
 
 
 @pytest.mark.smoke
-async def test_lesson_page_requires_auth(anon_client: AsyncClient):
-    response = await anon_client.get(
-        "/phase/1/practice-git-fundamentals", follow_redirects=False
-    )
-    assert response.status_code == 303
-    assert "/auth/login" in response.headers["location"]
+async def test_guests_can_read_phases_and_lessons(anon_client: AsyncClient):
+    phase = await anon_client.get("/phase/1")
+    assert phase.status_code == 200
+    assert 'href="/phase/1/verification"' in phase.text
+    assert not re.search(r"\d+/\d+ verified", phase.text)
+
+    lesson = await anon_client.get("/phase/1/practice-git-fundamentals")
+    assert lesson.status_code == 200
+    assert "<pre><code" in lesson.text
 
 
 @pytest.mark.smoke
