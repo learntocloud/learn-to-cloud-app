@@ -1,0 +1,28 @@
+{% extends "layouts/content_page.html" %}
+{% from "macros/code_block.html" import copy_code %}
+{% set sidebar_page = "prompts" %}
+{% block title %}Prompts - Learn to Cloud{% endblock %}
+
+{% block page_header %}
+<h1 class="page-title">Prompts</h1>
+<p class="page-meta">AI prompts from across the curriculum</p>
+<p class="mt-4 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">Copy a prompt to use with your AI assistant. Open its lesson for setup steps and context. Replace placeholders before you use it. Never include passwords, tokens, or other secrets. Check every answer.</p>
+{% endblock %}
+
+{% block page_body %}
+<div class="space-y-10">
+    {% for group in prompt_groups %}
+    <section aria-labelledby="prompts-{{ loop.index }}">
+        <p class="page-meta">Phase {{ group.phase_order }} &middot; {{ group.phase_name }}</p>
+        <h2 id="prompts-{{ loop.index }}" class="mt-2 font-serif text-xl text-gray-950 dark:text-gray-50">
+            <a href="{{ group.lesson_url }}" class="underline decoration-gray-300 underline-offset-4">{{ group.lesson_title }}</a>
+        </h2>
+        {% for prompt in group.prompts %}
+        {{ copy_code(prompt) }}
+        {% endfor %}
+    </section>
+    {% else %}
+    <p class="text-sm text-gray-600 dark:text-gray-400">No prompts are available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

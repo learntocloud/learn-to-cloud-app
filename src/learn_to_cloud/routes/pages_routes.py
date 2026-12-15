@@ -19,6 +19,7 @@ from learn_to_cloud.curriculum.legacy_urls import (
 from learn_to_cloud.curriculum.reads import (
     find_lesson_index,
     get_curriculum_overview,
+    get_curriculum_prompts,
     get_next_phase,
     get_phase_by_slug,
 )
@@ -379,6 +380,19 @@ async def faq_page(
         request,
         "pages/faq.html",
         _template_context(user=account, faqs=FAQS),
+    )
+
+
+@router.get("/prompts", response_class=HTMLResponse, summary="AI prompts")
+async def prompts_page(
+    request: Request,
+    account: OptionalCurrentAccount,
+) -> HTMLResponse:
+    """Show the curriculum's copyable AI prompts."""
+    return templates.TemplateResponse(
+        request,
+        "pages/prompts.html",
+        _template_context(user=account, prompt_groups=get_curriculum_prompts()),
     )
 
 

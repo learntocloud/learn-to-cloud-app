@@ -31,7 +31,10 @@ from fastapi.responses import HTMLResponse
 from httpx2 import ASGITransport, AsyncClient
 
 from learn_to_cloud.core.database import get_db
-from learn_to_cloud.curriculum.reads import get_curriculum_catalog
+from learn_to_cloud.curriculum.reads import (
+    get_curriculum_catalog,
+    get_curriculum_prompts,
+)
 from learn_to_cloud.curriculum.yaml_loader import (
     get_all_phases_from_yaml,
 )
@@ -226,10 +229,28 @@ class TestPublicPageSmoke:
         assert response.status_code == 301
         assert response.headers["location"] == location
 
-    @pytest.mark.parametrize("path", ["/faq", "/privacy", "/terms", "/done"])
+    @pytest.mark.parametrize(
+        "path", ["/faq", "/prompts", "/privacy", "/terms", "/done"]
+    )
     async def test_public_page_renders(self, anon_client: AsyncClient, path: str):
         response = await anon_client.get(path)
         assert response.status_code == 200
+
+    async def test_prompts_page_lists_curriculum_prompts(
+        self, anon_client: AsyncClient
+    ):
+        response = await anon_client.get("/prompts")
+        assert response.status_code == 200
+        assert "Explain each part of this command" in response.text
+        assert "Show the query you will use" in response.text
+        assert "Review my" in response.text
+        assert 'href="/phase/7/review-your-readiness"' in response.text
+        assert response.text.count('x-ref="code"') == 7
+        lesson_urls = [group.lesson_url for group in get_curriculum_prompts()]
+        for url in lesson_urls:
+            assert f'href="{url}"' in response.text
+            lesson = await anon_client.get(url)
+            assert lesson.status_code == 200, url
 
     async def test_404_page_renders(self, anon_client: AsyncClient):
         """Unknown URL renders the 404 template (not a JSON error)."""

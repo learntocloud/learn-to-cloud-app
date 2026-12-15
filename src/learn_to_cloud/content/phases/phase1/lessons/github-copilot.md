@@ -47,27 +47,27 @@ fast.
 
 Ask it to explain a command:
 
-```text
+```prompt
 Explain each part of this command: mkdir -p ~/projects/demo && cd $_
 ```
 
 Ask it about an error. Include what you ran and what you saw:
 
-```text
+```prompt
 I ran "cd notes" and got "No such file or directory". What does that mean,
 and what should I check?
 ```
 
 Ask it to quiz you:
 
-```text
+```prompt
 Ask me five questions about Linux file permissions, one at a time.
 Wait for my answer before you give feedback.
 ```
 
 Ask it to compare options:
 
-```text
+```prompt
 When should I use ">" and when should I use ">>" in Bash?
 ```
 

@@ -47,7 +47,7 @@ Write short answers for your behavioral story, your target role, and
 your project. Paste them at the bottom of this prompt and run it in
 your preferred AI tool:
 
-```text
+```prompt
 I'm preparing to apply for entry-level cloud engineering roles. Review my
 written answers below. Review only what I wrote. Do not assume experience
 that I did not state. Use this rubric:
