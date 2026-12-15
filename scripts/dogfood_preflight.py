@@ -19,7 +19,6 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
-import shutil
 import subprocess
 import sys
 from collections.abc import Callable
@@ -187,20 +186,6 @@ def check_chromium(run: Callable[..., bool] = _succeeds) -> Check:
     )
 
 
-def check_azure(run: Callable[..., bool] = _succeeds) -> Check:
-    signed_in = shutil.which("az") is not None and run(
-        ["az", "account", "show", "--output", "none"]
-    )
-    return Check(
-        "azure",
-        signed_in,
-        "signed in"
-        if signed_in
-        else "needed only for Phase 6-7 LLM grading; run: az login",
-        required=False,
-    )
-
-
 def check_github_token(settings: WorkerSettings) -> Check:
     configured = bool(settings.github.token)
     return Check(
@@ -220,7 +205,6 @@ def run_checks(web: WebSettings, worker: WorkerSettings, identity: Any) -> list[
         *asyncio.run(check_database(web, identity)),
         check_lab_secret(worker),
         check_chromium(),
-        check_azure(),
         check_github_token(worker),
     ]
 

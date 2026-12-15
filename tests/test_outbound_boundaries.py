@@ -17,8 +17,6 @@ _NETWORK_PACKAGE = re.compile(
 
 # Every locked package that can open network connections, and how it is covered.
 _NETWORK_PACKAGES = {
-    "httpx": "openai transport only, traced by HTTPXClientInstrumentor",
-    "httpcore": "httpx internals",
     "httpx2": "GitHub, OAuth, and deployed APIs, traced by HTTPX2ClientInstrumentor",
     "httpcore2": "httpx2 internals",
     "httpx2-jsfetch": "httpx2 browser backend, unused on CPython",
@@ -28,11 +26,6 @@ _NETWORK_PACKAGES = {
     "azure-core": "azure SDK pipeline, traced by azure-core-tracing-opentelemetry",
     "azure-core-tracing-opentelemetry": "azure SDK tracing plugin",
     "azure-identity": "Entra credentials, traced by azure-core",
-    "azure-ai-inference": "agent-framework-foundry dependency, not called directly",
-    "azure-ai-projects": "agent-framework-foundry dependency, not called directly",
-    "azure-storage-blob": "azure-ai-projects dependency, not called directly",
-    "agent-framework-openai": "Foundry grading over openai",
-    "openai": "Foundry grading over httpx",
     "asyncpg": "PostgreSQL driver under SQLAlchemy",
     "sqlalchemy": "PostgreSQL statements, traced by SQLAlchemyInstrumentor",
     "azure-monitor-opentelemetry": "telemetry export, not a dependency",

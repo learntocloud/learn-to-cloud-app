@@ -175,16 +175,6 @@ resource "azurerm_container_app" "api_v5" {
       }
 
       env {
-        name  = "FOUNDRY_PROJECT_ENDPOINT"
-        value = local.foundry_project_endpoint
-      }
-
-      env {
-        name  = "FOUNDRY_MODEL_DEPLOYMENT_NAME"
-        value = azapi_resource.foundry_model_deployment.name
-      }
-
-      env {
         name  = "CORS__FRONTEND_URL"
         value = "https://learntocloud.guide"
       }
@@ -223,7 +213,6 @@ resource "azurerm_container_app" "api_v5" {
   depends_on = [
     azurerm_role_assignment.api_acr_pull,
     azurerm_role_assignment.api_key_vault_secrets_user,
-    azurerm_role_assignment.api_foundry,
     azurerm_role_assignment.api_frontend_telemetry_reader,
     azurerm_postgresql_flexible_server_database.main,
   ]

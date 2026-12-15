@@ -19,13 +19,11 @@ from learn_to_cloud.verification.attempt_snapshot import (
     validate_snapshot_integrity,
 )
 from learn_to_cloud.verification.attempt_types import (
-    LLM_ERROR_TYPES,
     PreparedVerificationAttempt,
     VerificationRunResult,
     code_for_outcome,
     outcome_for_validation,
 )
-from learn_to_cloud.verification.evidence import EVIDENCE_ERROR_CODES
 from learn_to_cloud.verification.execution import (
     persisted_validation_message,
 )
@@ -38,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 _SNAPSHOT_SOURCE_SUBMITTED = "submitted"
 _WORKER_TERMINAL_SOURCE = "api_worker"
-_VALIDATION_ERROR_CODES = EVIDENCE_ERROR_CODES | {
+_VALIDATION_ERROR_CODES = {
     "authentication",
     "authorization",
     "client_error",
@@ -127,15 +125,11 @@ async def finalize_verification_attempt(
     attempt = run_result.attempt
     validation_result = run_result.validation_result
     outcome = outcome_for_validation(validation_result)
-    error_code = (
-        run_result.llm_error_type
-        if run_result.llm_error_type in LLM_ERROR_TYPES
-        else code_for_outcome(
-            outcome,
-            validation_result.error_code
-            if validation_result.error_code in _VALIDATION_ERROR_CODES
-            else None,
-        )
+    error_code = code_for_outcome(
+        outcome,
+        validation_result.error_code
+        if validation_result.error_code in _VALIDATION_ERROR_CODES
+        else None,
     )
     validation_message = (
         persisted_validation_message(validation_result.message)

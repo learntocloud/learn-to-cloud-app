@@ -28,7 +28,7 @@ item against the deployed state before implementing it.
 ## Consistency
 
 - [ ] **Choose a naming rule for `local.suffix`.** Key Vault, PostgreSQL, ACR,
-      Log Analytics, Application Insights, and Foundry use it; several
+      Log Analytics and Application Insights use it; several
       application and supporting resources do not.
 - [ ] **Normalize output naming.** Uppercase workflow outputs and snake_case
       outputs coexist, and some database outputs overlap. Coordinate changes

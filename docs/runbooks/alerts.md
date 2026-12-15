@@ -18,8 +18,6 @@ Use that source for configuration changes rather than duplicating it here.
 | `api_unhandled_exception` | `unhandled.exception` | Correlate the exception with its request and latest deployment. |
 | `api_telemetry_pipeline_failure` | `telemetry.configure.failed` | Inspect JSON console logs and destination configuration. |
 | `verification_attempt_system_error` | `verification.attempt.completed` | Inspect the saved system outcome and worker/dependency failures. |
-| `verification_llm_immediate_failure` | `verification.llm_grading.failed` | Check the bounded category for configuration or contract failures. |
-| `verification_llm_transient_failure` | `verification.llm_grading.failed` | Check quota, connectivity, and provider availability. |
 | `verification_attempt_stuck` | `verification.attempt.stuck` or `verification.worker.failed` | Inspect queue age, worker health, and database connectivity. |
 | `schema_drift` | `health.ready.schema_drift*` | Compare migration results and deployed code/database revisions. |
 
@@ -118,32 +116,6 @@ Correlate creation, execution, and completion with worker health and dependencie
 Fix the cause before asking the learner to submit again. Do not rewrite a final
 outcome or replay an execution as an incident workaround.
 
-## Verification LLM grading failures
-
-Use the bounded category to separate configuration, authentication, authorization,
-or response-contract failures from rate limits, network errors, timeouts, and
-provider unavailability. Content filtering is a learner rewrite path, not an
-operational error.
-
-```kusto
-traces
-| where timestamp > ago(2h)
-| where message == "verification.llm_grading.failed"
-| extend ErrorType = tostring(customDimensions["error.type"])
-| summarize FailureCount = count() by ErrorType, bin(timestamp, 15m)
-| order by timestamp desc
-```
-
-Check the deployed model configuration, service health, quota, and outbound
-connectivity as appropriate. Diagnose response-contract failures without copying
-learner evidence or provider responses into telemetry.
-After correction, perform only an authorized controlled smoke submission.
-
-The worker deadline bounds the whole attempt and can cancel grading before the
-SDK retry/timeout budget finishes. That produces an attempt failure rather than
-necessarily an exhausted SDK error. Do not change timeout policy solely to quiet
-an alert.
-
 ## Verification active beyond limit
 
 The API and worker share the `learn-to-cloud-api` role. Both health endpoints
@@ -193,29 +165,6 @@ missing/private-resource meaning, not an outage classification.
 Restore application credentials, permissions, connectivity, or provider
 availability before retrying. Do not tell learners to modify their work or
 reauthenticate as a general GitHub-outage fix.
-
-## Incomplete grading evidence
-
-Inspect `verification.error.code` on the completion event, the associated
-`verification.step`, and `verification.evidence.assembled`.
-An incomplete result has no partial rubric score and does not count as failed
-learner work.
-
-| Cause | Recovery |
-|-------|----------|
-| Required work absent | Learner corrects the published missing requirement. |
-| A selected file disappeared | Retry after the repository stops changing. |
-| Retrieval failed | Resolve the upstream failure first. |
-| Size/count limit, selection, or configuration failure | Investigate the task contract and service limits; unchanged retries may not help. |
-
-Use the configured
-[`task policies`](https://github.com/learntocloud/learn-to-cloud-app/tree/main/src/learn_to_cloud/verification/tasks)
-and
-[`evidence validation`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/src/learn_to_cloud/verification/evidence.py)
-to interpret the saved cause. A truncated tree cannot establish absence.
-Do not drop optional evidence, truncate files, grade partial packets, or ask
-learners to shrink valid submissions to fit a service bug.
-Recovery does not authorize historical regrading or production data changes.
 
 ## Session lifecycle and rejected OAuth identity
 

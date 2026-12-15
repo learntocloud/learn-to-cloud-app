@@ -81,16 +81,11 @@ run "api_verification_worker" {
   }
 
   assert {
-    condition = one([
+    condition = !anytrue([
       for setting in azurerm_container_app.api_v5.template[0].container[0].env :
-      setting.value if setting.name == "FOUNDRY_MODEL_DEPLOYMENT_NAME"
-    ]) == var.foundry_model_deployment_name
-    error_message = "The API worker must use the configured Foundry deployment."
-  }
-
-  assert {
-    condition     = azurerm_role_assignment.api_foundry.role_definition_name == "Foundry User"
-    error_message = "The API identity must be granted Foundry User."
+      startswith(setting.name, "FOUNDRY_")
+    ])
+    error_message = "The API worker must not receive Foundry settings."
   }
 
   assert {

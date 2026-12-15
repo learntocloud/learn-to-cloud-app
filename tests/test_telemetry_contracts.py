@@ -33,8 +33,6 @@ def test_every_alert_has_a_documented_signal_contract():
         "api_unhandled_exception",
         "api_telemetry_pipeline_failure",
         "verification_attempt_system_error",
-        "verification_llm_immediate_failure",
-        "verification_llm_transient_failure",
         "verification_attempt_stuck",
         "schema_drift",
     }

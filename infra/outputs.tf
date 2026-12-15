@@ -104,28 +104,3 @@ output "api_postgres_role" {
   description = "PostgreSQL runtime role receiving application table DML grants"
   value       = local.api_postgres_role
 }
-
-output "foundry_account_name" {
-  description = "Azure AI Services account backing the verification Foundry project"
-  value       = azapi_resource.foundry_account.name
-}
-
-output "foundry_project_resource_id" {
-  description = "Foundry project resource ID used by the verification LLM grader"
-  value       = azapi_resource.foundry_project.id
-}
-
-output "foundry_project_endpoint" {
-  description = "Foundry project endpoint used by the verification LLM grader"
-  value       = local.foundry_project_endpoint
-}
-
-output "foundry_location" {
-  description = "Azure region for the verification Foundry account and project"
-  value       = var.foundry_location
-}
-
-output "foundry_model_deployment_name" {
-  description = "Foundry model deployment used by the verification LLM grader"
-  value       = azapi_resource.foundry_model_deployment.name
-}

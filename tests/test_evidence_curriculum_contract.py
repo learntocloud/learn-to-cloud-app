@@ -1,4 +1,4 @@
-"""Keep the published submission contract aligned with grading evidence."""
+"""Keep the published submission contract aligned with verification."""
 
 import pytest
 
@@ -9,10 +9,6 @@ from learn_to_cloud.verification.devops_verification import (
     DEVOPS_REQUIRED_JOBS,
     DEVOPS_VERSION_PATH,
     DEVOPS_WORKFLOW_FILE,
-)
-from learn_to_cloud.verification.tasks.base import RubricCriterion
-from learn_to_cloud.verification.tasks.phase7 import (
-    CAREER_REFLECTION_RUBRIC_TASK,
 )
 
 pytestmark = pytest.mark.unit
@@ -85,9 +81,15 @@ def test_phase7_uses_self_review_prompt_without_verification() -> None:
     )
     assert review_lesson.markdown is not None
     assert "```prompt" in review_lesson.markdown
-    for criterion in CAREER_REFLECTION_RUBRIC_TASK.criteria:
-        assert isinstance(criterion, RubricCriterion)
-        assert criterion.label in review_lesson.markdown
+    for label in (
+        "All reflections completed",
+        "Specific and personal",
+        "Concrete behavioral example",
+        "Target role and skills",
+        "Specific project interest",
+        "Original and substantive",
+    ):
+        assert label in review_lesson.markdown
 
     assert all(
         requirement.submission_type != "deployment_architecture"
