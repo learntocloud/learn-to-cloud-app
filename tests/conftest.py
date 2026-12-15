@@ -32,7 +32,6 @@ from collections.abc import AsyncGenerator
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -167,10 +166,6 @@ async def db_session(
         await connection.close()
 
 
-def _quote_table_name(name: str) -> str:
-    return ".".join(f'"{part}"' for part in name.split("."))
-
-
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Mark tests that use the shared database integration and the rest unit."""
     misplaced = []
@@ -183,8 +178,8 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             misplaced.append(item.nodeid)
     if misplaced:
         raise pytest.UsageError(
-            "Tests marked unit use the database; mark them integration so "
-            "cleanup runs:\n" + "\n".join(misplaced)
+            "Tests marked unit use the database; mark them integration:\n"
+            + "\n".join(misplaced)
         )
 
 
@@ -192,25 +187,15 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 async def cleanup_database(
     request: pytest.FixtureRequest,
 ):
-    """Truncate tables after integration tests to keep data isolated.
-
-    Only requests `test_engine` when an integration marker is present,
-    so pure unit tests never trigger the database session fixture.
-    """
+    """Delete all rows after each test that used the shared test database."""
     yield
 
-    if request.node.get_closest_marker("integration") is None:
+    # Tests that create their own database (for example, migrations) skip this.
+    if "test_engine" not in request.fixturenames:
         return
-
-    if not _check_db_available():
-        pytest.fail("PostgreSQL not available - is the database running?")
 
     engine: AsyncEngine = request.getfixturevalue("test_engine")
-
-    table_names = [table.fullname for table in Base.metadata.sorted_tables]
-    if not table_names:
-        return
-
-    quoted_tables = ", ".join(_quote_table_name(name) for name in table_names)
+    # DELETE is much faster than TRUNCATE on the near-empty tables tests leave.
     async with engine.begin() as conn:
-        await conn.execute(text(f"TRUNCATE {quoted_tables} RESTART IDENTITY CASCADE"))
+        for table in reversed(Base.metadata.sorted_tables):
+            await conn.execute(table.delete())

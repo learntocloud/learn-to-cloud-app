@@ -3,6 +3,12 @@
 # Install: prek install
 # Run all, including untracked files: uv run poe static
 
+# Hooks without a priority run one at a time in file order (priority = index).
+# The read-only checks and generators share one priority so they run in
+# parallel after the ruff fixers and before the file-hygiene fixers.
+priorities:
+  checks: 5
+
 repos:
   # Ruff - use the workspace version for linting and formatting
   - repo: local
@@ -25,6 +31,7 @@ repos:
   - repo: local
     hooks:
       - id: ty
+        priority: checks
         name: ty type check
         entry: uv run ty check
         language: system
@@ -35,12 +42,14 @@ repos:
   - repo: local
     hooks:
       - id: squawk-migrations
+        priority: checks
         name: squawk migration SQL lint
         entry: uv run python scripts/lint_migration_sql.py
         language: system
         files: ^src/learn_to_cloud/migrations/versions/.*\.py$
         pass_filenames: false
       - id: migration-naming
+        priority: checks
         name: migration naming lint
         entry: uv run python scripts/check_migration_naming.py
         language: system
@@ -53,18 +62,21 @@ repos:
   - repo: local
     hooks:
       - id: validate-content
+        priority: checks
         name: validate curriculum content
         entry: uv run python scripts/validate_content.py
         language: system
         files: ^src/learn_to_cloud/
         pass_filenames: false
       - id: generate-yaml-schemas
+        priority: checks
         name: regenerate curriculum YAML schemas
         entry: uv run python scripts/generate_yaml_schemas.py
         language: system
         files: ^src/learn_to_cloud/
         pass_filenames: false
       - id: compile-curriculum
+        priority: checks
         name: recompile curriculum.json
         entry: uv run python scripts/compile_curriculum.py --base origin/main
         language: system
@@ -74,15 +86,15 @@ repos:
   - repo: local
     hooks:
       - id: change-scope
+        priority: checks
         name: infra and runtime changes in separate PRs
         entry: uv run python scripts/check_change_scope.py
         language: system
         pass_filenames: false
         always_run: true
 
-  # General file hygiene + check-yaml
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+  # General file hygiene + check-yaml, built into prek (no clone needed)
+  - repo: builtin
     hooks:
       - id: no-commit-to-branch
         args: [--branch, main]

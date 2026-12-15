@@ -153,10 +153,17 @@ class AuthSessionRepository:
                 <= now - timedelta(seconds=self.config.idle_timeout_seconds),
             )
         )
-        candidates = expired.limit(PRUNE_BATCH_SIZE).with_for_update(skip_locked=True)
+        # MATERIALIZED runs the locking LIMIT query once. As a plain IN subquery,
+        # a nested-loop plan rescans it and deletes past the batch size.
+        candidates = (
+            expired.limit(PRUNE_BATCH_SIZE)
+            .with_for_update(skip_locked=True)
+            .cte("prune_candidates")
+            .prefix_with("MATERIALIZED")
+        )
         result = await self.db.execute(
             delete(AuthSession)
-            .where(AuthSession.token_digest.in_(candidates))
+            .where(AuthSession.token_digest.in_(select(candidates.c.token_digest)))
             .returning(AuthSession.token_digest)
             .execution_options(synchronize_session=False)
         )

@@ -299,6 +299,25 @@ async def test_pruners_skip_locked_batches_and_refresh(test_engine):
         assert isinstance(await repo.resolve_and_touch(digests[0]), User)
 
 
+async def test_prune_respects_batch_size_with_stale_planner_stats(test_engine):
+    maker, _ = await committed_seed(test_engine, 205)
+    async with maker() as db:
+        await db.execute(
+            update(AuthSession).values(
+                last_seen_at=func.statement_timestamp() - timedelta(days=7)
+            )
+        )
+        # Stale tiny-table stats make the planner prefer a rescanning nested loop.
+        await db.execute(
+            text(
+                "UPDATE pg_class SET reltuples = 0, relpages = 1 "
+                "WHERE oid = 'auth_sessions'::regclass"
+            )
+        )
+        assert await AuthSessionRepository(db, CONFIG).prune_expired() == 100
+        await db.rollback()
+
+
 async def test_creation_waits_for_account_deletion_without_fk_diagnostics(test_engine):
     maker, _ = await committed_seed(test_engine)
     async with maker() as deleting:
