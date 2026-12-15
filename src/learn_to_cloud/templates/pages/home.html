@@ -2,8 +2,8 @@
 {% set footer_margin = "mt-8" %}
 {% set footer_in_sidebar = true %}
 {% set sidebar_offset = "lg:pt-16" %}
-{% block title %}Learn to Cloud - Build real understanding{% endblock %}
-{% block description %}A free, open-source cloud engineering program built on accessible technical education, hands-on practice, AI-powered feedback, and independent learning.{% endblock %}
+{% block title %}Learn to Cloud - Free Cloud Engineering Curriculum{% endblock %}
+{% block description %}A free, open, and living cloud engineering curriculum. New lessons are shared as they are learned.{% endblock %}
 
 {% block content %}
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
@@ -12,11 +12,11 @@
     <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
             <h1 id="home-heading" class="text-balance font-serif text-4xl font-normal leading-tight tracking-tight text-gray-950 dark:text-white sm:text-5xl">
-                Information is abundant.
-                <span class="block italic text-gray-500 dark:text-gray-400">Understanding is not.</span>
+                Learn broadly.
+                <span class="block italic text-gray-500 dark:text-gray-400">Build with purpose.</span>
             </h1>
             <p class="mt-4 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                The Web does not just connect machines, it connects people. &mdash; Tim Berners-Lee
+                From Linux, networking, and Python to deploying and securing your own API in the cloud.
             </p>
         </div>
         {% if dashboard %}
@@ -52,13 +52,13 @@
 
     <div class="mt-10 grid gap-6 border-b border-gray-200 pb-12 dark:border-gray-700 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-gray-200 dark:sm:divide-gray-700">
         <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:pr-7">
-            Learn to Cloud is a free, self-paced program with everything you need to teach yourself cloud engineering.
+            Learn to Cloud is a free, open, and living cloud engineering curriculum. I share new lessons here as I learn them.
         </p>
         <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:px-7">
-            You build real projects and verify them with automated checks and AI-assisted feedback.
+            All content is openly available on <a href="https://github.com/learntocloud/learn-to-cloud-app" class="underline underline-offset-4">GitHub</a> under the MIT License. You can reuse, adapt, and share it freely.
         </p>
         <p class="text-sm leading-6 text-gray-600 dark:text-gray-400 sm:pl-7">
-            The curriculum is open source. People who work in the field keep it current.
+            Contributions are welcome. Each pull request is reviewed for clarity, accuracy, and consistency.
         </p>
     </div>
     {% if not phases %}
