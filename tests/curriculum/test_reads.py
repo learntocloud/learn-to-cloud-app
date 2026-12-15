@@ -23,7 +23,7 @@ from learn_to_cloud.schemas.curriculum import Lesson, Phase
 pytestmark = pytest.mark.unit
 
 
-def test_prompts_preserve_content_and_curriculum_order():
+def test_prompts_group_by_kind_in_study_loop_order():
     phases = [
         Phase(
             uuid=uuid4(),
@@ -38,10 +38,10 @@ def test_prompts_preserve_content_and_curriculum_order():
                     file="lessons/practice.md",
                     markdown=(
                         "```text\nNot an AI prompt\n```\n\n"
-                        "```python\nprint('not a prompt')\n```\n\n"
-                        "```prompt\nAsk about <input> & wait.\n\n"
+                        "```prompt-verify\nCheck my summary.\n```\n\n"
+                        "```prompt-clarify\nAsk about <input> & wait.\n\n"
                         "Keep this line.\n```\n\n"
-                        "```prompt\nAsk a follow-up.\n```\n"
+                        "```prompt\nNo kind.\n```\n"
                     ),
                 ),
             ],
@@ -54,35 +54,39 @@ def test_prompts_preserve_content_and_curriculum_order():
     ):
         groups = get_curriculum_prompts()
 
-    assert [group.phase_order for group in groups] == [1, 5]
-    assert [group.lesson_url for group in groups] == [
+    assert [group.kind.slug for group in groups] == ["clarify", "verify"]
+    clarify = groups[0].prompts
+    assert [prompt.lesson_url for prompt in clarify] == [
         "/phase/1/practice",
         "/phase/5/practice",
     ]
-    assert groups[0].lesson_title == "Practice"
-    assert groups[0].prompts == (
-        "Ask about <input> & wait.\n\nKeep this line.\n",
-        "Ask a follow-up.\n",
-    )
+    assert clarify[0].lesson_title == "Practice"
+    assert clarify[0].text == "Ask about <input> & wait.\n\nKeep this line.\n"
+    assert [prompt.text for prompt in groups[1].prompts] == [
+        "Check my summary.\n",
+        "Check my summary.\n",
+    ]
 
 
 def test_prompt_collection_uses_the_packaged_lessons():
     groups = get_curriculum_prompts()
-    assert [(group.phase_order, len(group.prompts)) for group in groups] == [
-        (1, 4),
-        (5, 2),
-        (7, 1),
+    assert [group.kind.slug for group in groups] == [
+        "clarify",
+        "quiz",
+        "verify",
+        "tools",
     ]
     for group in groups:
-        phase = get_phase_by_slug(f"phase{group.phase_order}")
-        assert phase is not None
-        lesson = next(
-            lesson
-            for lesson in phase.lessons
-            if group.lesson_url.endswith(f"/{lesson.slug}")
-        )
-        assert lesson.markdown is not None
-        assert all(prompt in lesson.markdown for prompt in group.prompts)
+        for prompt in group.prompts:
+            phase = get_phase_by_slug(f"phase{prompt.phase_order}")
+            assert phase is not None
+            lesson = next(
+                lesson
+                for lesson in phase.lessons
+                if prompt.lesson_url.endswith(f"/{lesson.slug}")
+            )
+            assert lesson.markdown is not None
+            assert prompt.text in lesson.markdown
 
 
 class TestGetPhaseBySlug:

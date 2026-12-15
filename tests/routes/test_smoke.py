@@ -243,10 +243,14 @@ class TestPublicPageSmoke:
         assert response.status_code == 200
         assert "Explain each part of this command" in response.text
         assert "Show the query you will use" in response.text
-        assert "Review my" in response.text
+        assert "Do not improve my summary" in response.text
         assert 'href="/phase/7/review-your-readiness"' in response.text
-        assert response.text.count('x-ref="code"') == 7
-        lesson_urls = [group.lesson_url for group in get_curriculum_prompts()]
+        groups = get_curriculum_prompts()
+        prompt_count = sum(len(group.prompts) for group in groups)
+        assert response.text.count('x-ref="code"') == prompt_count
+        lesson_urls = {
+            prompt.lesson_url for group in groups for prompt in group.prompts
+        }
         for url in lesson_urls:
             assert f'href="{url}"' in response.text
             lesson = await anon_client.get(url)
@@ -461,16 +465,20 @@ class TestAuthPageSmoke:
         assert response.headers["location"] == "/phase/1"
 
     @pytest.mark.parametrize(
-        "path",
-        ["/phase/1/terraform-apply", "/phase/1/iac/terraform-apply"],
+        ("path", "replacement"),
+        [
+            ("/phase/1/terraform-apply", "practice-terraform"),
+            ("/phase/1/iac/terraform-apply", "practice-terraform"),
+            ("/phase/1/set-up-github-copilot", "set-up-an-ai-assistant"),
+        ],
     )
-    async def test_merged_lesson_url_redirects_to_replacement(
-        self, auth_client: AsyncClient, path: str
+    async def test_retired_lesson_url_redirects_to_replacement(
+        self, auth_client: AsyncClient, path: str, replacement: str
     ):
-        """A merged lesson's old URL redirects to the lesson that replaced it."""
+        """A merged or renamed lesson's old URL redirects to its replacement."""
         response = await auth_client.get(path, follow_redirects=False)
         assert response.status_code == 301
-        assert response.headers["location"] == "/phase/1/practice-terraform"
+        assert response.headers["location"] == f"/phase/1/{replacement}"
 
 
 # =============================================================================

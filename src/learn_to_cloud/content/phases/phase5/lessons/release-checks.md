@@ -48,8 +48,12 @@ little of this is new. You have already done each check yourself.
 > [!NOTE]
 > The front matter and the `.github/skills/` path are the
 > [Agent Skill](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
-> format. `name` and `description` help Copilot decide when to use the
-> skill. Other agents use other files. The checklist works the same.
+> format. `name` and `description` help the agent decide when to use
+> the skill. Agent Skills is an open format.
+> [Claude Code](https://code.claude.com/docs/en/skills),
+> [Codex](https://learn.chatgpt.com/docs/build-skills), and
+> [Cursor](https://cursor.com/docs/skills) also read skills. Each agent
+> looks for them in its own folders. The checklist works the same.
 
 ## Test the check
 

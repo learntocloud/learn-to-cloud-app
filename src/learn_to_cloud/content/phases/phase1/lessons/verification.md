@@ -3,6 +3,13 @@ environment variables, Bash, archives, Terraform, and SSH. Now put all of
 those skills to work on a live Linux server without step-by-step
 handholding.
 
+## Explain it back
+
+Before you start, close the lessons. Write what you learned in this
+phase from memory, in your own words. Then check it with the
+[verify prompt](/prompts#verify). Fix each gap with the lessons, not with
+AI.
+
 ## What to complete
 
 1. Fork [learntocloud/linux-ctfs](https://github.com/learntocloud/linux-ctfs)

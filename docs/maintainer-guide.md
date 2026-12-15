@@ -66,11 +66,24 @@ instructions.
 
 ## Curriculum prompts
 
-Use a fenced `prompt` block for each ready-to-copy AI chat prompt in a lesson.
-The `/prompts` page collects these blocks from the compiled curriculum in
-lesson order. It links each group to its source lesson. Keep setup steps and
-placeholder guidance in that lesson. Do not mark code, terminal output, or
-sample messages to people as prompts.
+Use a fenced prompt block for each ready-to-copy AI chat prompt in a lesson.
+Tag each block with one kind:
+
+| Fence | Use it to |
+|---|---|
+| `prompt-clarify` | Explain a word, command, or error after a first pass. |
+| `prompt-quiz` | Ask the learner questions one at a time. |
+| `prompt-verify` | Check the learner's own summary. List gaps. Do not explain or rewrite. |
+| `prompt-tools` | Give an AI agent a task with tools. |
+
+The `/prompts` page groups the blocks by kind, in this order. Each prompt links
+to its source lesson. Content validation rejects a plain `prompt` fence or an
+unknown kind. Keep setup steps and placeholder guidance in the lesson. Do not
+mark code, terminal output, or sample messages to people as prompts.
+
+Prompts must work in any AI assistant. Do not name one tool in a prompt unless
+the lesson teaches that tool. Use AI for the clarify and verify steps. Do not
+use it to do the learner's first pass or first draft.
 
 After you change lesson content, increase `curriculum_version` and set `updated`
 in `src/learn_to_cloud/content/curriculum.meta.yaml`. Run

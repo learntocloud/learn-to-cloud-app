@@ -9,7 +9,8 @@ from uuid import uuid4
 
 import pytest
 
-from learn_to_cloud.curriculum.reads import LessonPrompts
+from learn_to_cloud.curriculum.prompts import PROMPT_KINDS
+from learn_to_cloud.curriculum.reads import CurriculumPrompt, PromptGroup
 from learn_to_cloud.curriculum.yaml_loader import get_all_phases_from_yaml
 from learn_to_cloud.rendering.feedback import feedback_tasks_and_passed
 from learn_to_cloud.rendering.requirement_cards import (
@@ -66,21 +67,31 @@ def _render(template_name: str, **ctx: object) -> str:
 
 @pytest.mark.unit
 def test_prompts_page_escapes_text_and_links_to_source_lesson():
+    def prompt(text: str) -> CurriculumPrompt:
+        return CurriculumPrompt(
+            text=text,
+            phase_order=1,
+            phase_name="Linux",
+            lesson_title="Set up an AI assistant",
+            lesson_url="/phase/1/set-up-an-ai-assistant",
+        )
+
     html = _render(
         "pages/prompts.html",
         prompt_groups=[
-            LessonPrompts(
-                phase_order=1,
-                phase_name="Linux",
-                lesson_title="Use Copilot",
-                lesson_url="/phase/1/github-copilot",
-                prompts=("<script>alert('example')</script>\n", "Quiz me.\n"),
-            )
+            PromptGroup(
+                kind=PROMPT_KINDS[0],
+                prompts=(prompt("<script>alert('example')</script>\n"),),
+            ),
+            PromptGroup(kind=PROMPT_KINDS[2], prompts=(prompt("Verify me.\n"),)),
         ],
     )
     assert '<h1 class="page-title">Prompts</h1>' in html
-    assert 'href="/phase/1/github-copilot"' in html
     assert 'href="/prompts" aria-current="page"' in html
+    assert '<section id="clarify"' in html
+    assert '<section id="verify"' in html
+    assert html.index('id="clarify"') < html.index('id="verify"')
+    assert html.count('href="/phase/1/set-up-an-ai-assistant"') == 2
     assert "<script>alert(" not in html
     assert "&lt;script&gt;" in html
     assert html.count('x-ref="code"') == 2

@@ -24,6 +24,7 @@ from pydantic import ValidationError
 
 from learn_to_cloud.core.config import get_worker_settings
 from learn_to_cloud.curriculum.legacy_urls import is_retired_module_slug
+from learn_to_cloud.curriculum.prompts import PROMPT_KINDS, invalid_prompt_fences
 from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
 
@@ -414,6 +415,18 @@ def _check_phase_order_sequence(phases: tuple[Phase, ...]) -> list[str]:
     ]
 
 
+def _check_prompt_kinds(phases: tuple[Phase, ...]) -> list[str]:
+    """Return errors for lesson prompt fences without a known kind."""
+    kinds = ", ".join(f"prompt-{kind.slug}" for kind in PROMPT_KINDS)
+    return [
+        f"phase[{phase.slug}] lesson '{lesson.slug}' has fence '{tag}'. "
+        f"Use one of: {kinds}"
+        for phase in phases
+        for lesson in phase.lessons
+        for tag in invalid_prompt_fences(lesson.markdown)
+    ]
+
+
 def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     """Run all cross-file validators against the given (or YAML-loaded) content.
 
@@ -431,4 +444,5 @@ def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     errors.extend(_check_requirement_slugs_globally_unique(phases))
     errors.extend(_check_lesson_slugs(phases))
     errors.extend(_check_phase_order_sequence(phases))
+    errors.extend(_check_prompt_kinds(phases))
     return errors

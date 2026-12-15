@@ -53,7 +53,7 @@ RETIRED_MODULE_SLUGS: dict[int, frozenset[str]] = {
 }
 
 
-# Lessons merged into another lesson, mapped to the lesson that replaced them.
+# Merged or renamed lessons, mapped to the lesson that replaced them.
 RETIRED_LESSON_SLUGS: dict[int, dict[str, str]] = {
     1: {
         "getting-started-with-the-basics": "practice-terminal-usage",
@@ -62,6 +62,7 @@ RETIRED_LESSON_SLUGS: dict[int, dict[str, str]] = {
         "terraform-init": "practice-terraform",
         "terraform-apply": "practice-terraform",
         "practice-git-workflow": "practice-git-fundamentals",
+        "set-up-github-copilot": "set-up-an-ai-assistant",
     },
     2: {
         "cloud-security-groups": "how-firewalls-work",
