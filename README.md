@@ -127,7 +127,7 @@ timeout and overdue cleanup, with no workflow retries or checkpoints.
 ├── scripts/              # Dev and operator scripts
 ├── docs/                 # Contributor docs
 ├── infra/                # Terraform (Azure)
-├── Dockerfile            # API and migration images
+├── Dockerfile            # API runtime image (also runs migrations)
 ├── pyproject.toml        # Dependencies, tool config, poe tasks
 └── .github/
     ├── workflows/        # CI/CD
@@ -157,9 +157,12 @@ pipeline that runs a single deploy at a time:
 1. Plans Terraform and applies it when there are changes.
 2. Releases the API when application files (`src/`, `Dockerfile`, dependency
    manifests) differ from the commit production currently runs. It builds and
-   pushes the API and migration images, runs migrations, and updates the API.
+   pushes one API image, runs migrations in that image, and updates the API.
+   The build fails if the installed package fails its runtime check.
 3. Verifies that the latest revision runs the expected image, is healthy, and
    returns 200 from `/ready`.
+4. Tags the verified image as `api:latest`. Terraform uses that tag only when
+   it creates or recreates a container resource.
 
 Each run releases the latest `main`, not just the commit that triggered it, so
 a run that waited behind another deploy cannot roll production back. Tests and
@@ -169,8 +172,7 @@ Ship infrastructure and application changes as separate pull requests,
 infrastructure first, so either can be reverted on its own.
 
 A manual **Deploy** run redeploys the current `main`; select `force_rebuild` to
-rebuild the API without cache. Select `plan_only` to plan Terraform for the
-selected branch without applying or deploying.
+rebuild the API without cache.
 
 After a failed deployment, fix and rerun it before shipping another release. Do
 not use an old workflow run as an image-only rollback.

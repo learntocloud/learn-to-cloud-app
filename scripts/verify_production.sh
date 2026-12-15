@@ -31,8 +31,9 @@ if [[ "$image" != "$EXPECTED_IMAGE" ]]; then
   exit 1
 fi
 
+# Poll every 3 seconds for about 6 minutes so a ready revision passes quickly.
 ready=false
-for i in {1..36}; do
+for attempt in {1..120}; do
   state=$(az containerapp revision show \
     --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --revision "$revision" \
     --query "{health:properties.healthState, running:properties.runningState, traffic:properties.trafficWeight}" \
@@ -40,23 +41,25 @@ for i in {1..36}; do
   health=$(jq -r '.health // "Unknown"' <<<"$state")
   running=$(jq -r '.running // "Unknown"' <<<"$state")
   traffic=$(jq -r '.traffic // 0' <<<"$state")
-  echo "Attempt $i: revision=$revision health=$health running=$running traffic=$traffic"
+  echo "Attempt $attempt: revision=$revision health=$health running=$running traffic=$traffic"
 
   if [[ "$running" =~ ^(ActivationFailed|Failed)$ ]]; then
+    echo "::error::Revision $revision is $running." >&2
     show_logs "$revision"
     exit 1
   fi
   if [[ "$health" == "Healthy" && "$traffic" -gt 0 ]]; then
-    code=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/ready" || true)
+    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$API_URL/ready" || true)
     if [[ "$code" == "200" ]]; then
       ready=true
       break
     fi
   fi
-  sleep 10
+  sleep 3
 done
 
 if [[ "$ready" != "true" ]]; then
+  echo "::error::Revision $revision was not healthy and ready within 6 minutes." >&2
   show_logs "$revision"
   exit 1
 fi
