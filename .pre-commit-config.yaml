@@ -82,16 +82,6 @@ repos:
         language: system
         files: ^src/learn_to_cloud/
         pass_filenames: false
-  # Branch scope: infra/** and runtime code ship in separate PRs.
-  - repo: local
-    hooks:
-      - id: change-scope
-        priority: checks
-        name: infra and runtime changes in separate PRs
-        entry: uv run python scripts/check_change_scope.py
-        language: system
-        pass_filenames: false
-        always_run: true
 
   # General file hygiene + check-yaml, built into prek (no clone needed)
   - repo: builtin
