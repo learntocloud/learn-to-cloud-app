@@ -186,29 +186,6 @@ or expose submission data to fill that gap. Two specifics about these logs:
 
 Use the requirement metadata in the reference.
 
-### Check Azure sign-in before LLM grading
-
-The Phase 6–7 rubric checks use Azure AI Foundry through
-`DefaultAzureCredential`. They need a configured Foundry endpoint and model
-deployment plus a signed-in Azure identity. Deterministic and token checks in
-Phases 0–5 do not require this LLM authentication.
-
-The preflight reports Azure sign-in as `azure`. Before submitting a requirement
-that uses LLM grading, check again:
-
-```bash
-az account show --output none && echo "azure ok"
-```
-
-If that fails, **stop the submission workflow immediately** and tell the user:
-
-> Azure sign-in is required for this LLM-graded requirement. Run `az login`,
-> then ask me to run this again.
-
-Report what you had already verified up to that point, run the cleanup step,
-and do not submit. A run that submits without Azure credentials
-produces a `server_error` that looks like a product bug but isn't.
-
 ### Mint the lab token when one is needed
 
 Phase 1 and Phase 2 requirements expect an HMAC-signed lab completion token. You
@@ -243,7 +220,7 @@ worthless anywhere else.
 
 2. Navigate to `$BASE_URL/phase/{N}/verification` and find the requirement card.
 3. Enter the value: a minted token for Phases 1 and 2, the deployed API URL for
-   Phase 4, a written answer for `career-reflection`, or the prefilled value for
+   Phase 4, or the prefilled value for
    auto-derived submissions. If a prefilled field is read-only and holds
    something other than what the user asked you to test, report that and do not
    try to force it.
@@ -264,7 +241,7 @@ worthless anywhere else.
 Cleanup is mandatory, including when startup failed partway. Run
 `uv run poe dev-stop` from the repository root. It stops only this worktree's
 server, including the reloader and its workers. Never kill an unrelated
-listener. API shutdown cancels its worker and closes grading clients. Leave
+listener. API shutdown cancels its worker. Leave
 `.dogfood/api.log` for the user to inspect, but remove browser scripts or
 artifacts containing session credentials.
 

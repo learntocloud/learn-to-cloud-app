@@ -68,9 +68,8 @@ types reuse the metadata fetched by the ownership preflight rather than asking
 GitHub again. Every GitHub read goes through the `GitHub` interface in
 `verification/github_api.py`; the engine passes one client to every check, and
 tests pass `FakeGitHub`. A verifier that needs several gates runs them in order
-itself. Keep ownership, check telemetry, and grading preparation in the
-engine, and provider error classification in the integration that understands
-the response.
+itself. Keep ownership and check telemetry in the engine. Classify provider
+errors in the integration that receives the response.
 
 Preserve these distinctions:
 
@@ -78,19 +77,14 @@ Preserve these distinctions:
   trusted learner ID from the saved attempt. Never trust a browser-supplied owner
   ID or bypass the shared preflight. Ownership is not a commit-atomic snapshot.
 - **Learner failure versus incomplete verification:** missing required work can
-  fail an assignment; a GitHub outage or incomplete evidence must not. Preserve
+  fail an assignment; an unavailable provider must not. Preserve
   the saved cause in cards and history without inventing causes for older rows.
-- **Complete evidence:** grade the entire selected packet or do not grade.
-  Never truncate, summarize, drop optional files, or infer uncollected code to
-  fit a budget. A selected file disappearing is not proof it was absent.
 - **Unexpected failures:** let programming errors propagate. Native exception
   diagnostics are retained; expected provider failures use bounded categories.
   Do not turn cancellation into learner failure.
 
-Required paths, rubric criteria, and evidence limits belong in
-[`verification/tasks/`](https://github.com/learntocloud/learn-to-cloud-app/tree/main/src/learn_to_cloud/verification/tasks),
-not a second documentation inventory. See the
-[evidence runbook](runbooks/alerts.md#incomplete-grading-evidence) for recovery.
+See the [verification failure runbook](runbooks/alerts.md#verification-final-failures)
+for recovery.
 
 ## Deployed API verification
 

@@ -1,4 +1,4 @@
-"""Run a submission's check, trace it, and prepare grading."""
+"""Run and trace a submission's verification check."""
 
 from __future__ import annotations
 
@@ -14,23 +14,12 @@ from learn_to_cloud.verification.attempt_types import (
     VerificationRunResult,
 )
 from learn_to_cloud.verification.ci_status import verify_ci_status
-from learn_to_cloud.verification.core import CheckResult, GradingEvidence
 from learn_to_cloud.verification.deployed_api import validate_deployed_api
 from learn_to_cloud.verification.devops_verification import verify_devops_pipeline
-from learn_to_cloud.verification.evidence import (
-    EvidenceError,
-    collect_submitted_text_evidence,
-    record_evidence_decision,
-    validate_evidence_bundle,
-)
 from learn_to_cloud.verification.github_api import GitHub, GitHubClient
 from learn_to_cloud.verification.github_profile import (
     validate_profile_readme,
     validate_repo_fork,
-)
-from learn_to_cloud.verification.grading_requests import (
-    LLMGradingRequest,
-    build_text_rubric_message,
 )
 from learn_to_cloud.verification.repository_ownership import (
     OwnedRepository,
@@ -40,10 +29,8 @@ from learn_to_cloud.verification.security_scanning import verify_security_scanni
 from learn_to_cloud.verification.submission_values import (
     DeployedUrlValue,
     SubmittedValue,
-    TextValue,
     TokenValue,
 )
-from learn_to_cloud.verification.tasks.phase7 import CAREER_REFLECTION_RUBRIC_TASK
 from learn_to_cloud.verification.token_base import (
     verify_ctf_token,
     verify_networking_token,
@@ -54,37 +41,6 @@ _tracer = trace.get_tracer(__name__)
 _USERNAME_OPTIONAL = frozenset(
     {SubmissionType.DEPLOYED_API, SubmissionType.CAREER_REFLECTION}
 )
-
-
-def _grading_request(
-    job: PreparedVerificationAttempt,
-    deterministic_result: ValidationResult,
-    grading: GradingEvidence,
-) -> LLMGradingRequest:
-    """Build the recorded grading request from a passing check's evidence."""
-    task = grading.task
-    evidence = grading.bundle.model_dump(mode="json")
-    allowed_evidence_refs = [
-        str(item["path"])
-        for item in evidence.get("items", [])
-        if isinstance(item, dict) and item.get("path")
-    ]
-    if deterministic_result.task_results:
-        allowed_evidence_refs.extend(
-            task_result.task_name for task_result in deterministic_result.task_results
-        )
-    message = build_text_rubric_message(
-        requirement_slug=job.requirement.slug,
-        requirement_name=job.requirement.name,
-        deterministic_result=deterministic_result,
-        task=task,
-        evidence=evidence,
-    )
-    return LLMGradingRequest(
-        task=task,
-        message=message,
-        allowed_evidence_refs=allowed_evidence_refs,
-    )
 
 
 def _result_state(result: ValidationResult) -> str:
@@ -108,23 +64,11 @@ def _owned(repository: OwnedRepository | None) -> OwnedRepository:
     return repository
 
 
-def _career_reflection(text: str) -> CheckResult:
-    task = CAREER_REFLECTION_RUBRIC_TASK
-    bundle = collect_submitted_text_evidence(task, text, "career-reflection.md")
-    return CheckResult(
-        validation_result=ValidationResult(
-            is_valid=True,
-            message="Reflection received. Reviewing your answers.",
-        ),
-        grading=GradingEvidence(task=task, bundle=bundle),
-    )
-
-
 async def _dispatch(
     job: PreparedVerificationAttempt,
     repository: OwnedRepository | None,
     github: GitHub,
-) -> CheckResult:
+) -> ValidationResult:
     username = job.github_username or ""
     submission_type = job.requirement.submission_type
     match submission_type:
@@ -149,30 +93,30 @@ async def _dispatch(
             target = _owned(repository).target
             result = await verify_security_scanning(target, github)
         case SubmissionType.CAREER_REFLECTION:
-            return _career_reflection(_value(job, TextValue).text)
+            return ValidationResult(
+                is_valid=False,
+                verification_completed=False,
+                message=(
+                    "Career reflection verification has been retired. "
+                    "Use the Phase 7 self-review instead."
+                ),
+            )
         case _:
             assert_never(submission_type)
-    return CheckResult(validation_result=result)
+    return result
 
 
 async def _run_check(
     job: PreparedVerificationAttempt,
     repository: OwnedRepository | None,
     github: GitHub,
-) -> CheckResult:
+) -> ValidationResult:
     with _tracer.start_as_current_span(
         "verification.step",
         attributes={"verification.check.name": job.requirement.submission_type.value},
     ) as span:
-        try:
-            result = await _dispatch(job, repository, github)
-            if result.grading is not None:
-                validate_evidence_bundle(result.grading.task, result.grading.bundle)
-        except EvidenceError as exc:
-            if not exc.recorded:
-                record_evidence_decision(exc.code)
-            result = CheckResult(validation_result=exc.to_validation_result())
-        result_state = _result_state(result.validation_result)
+        result = await _dispatch(job, repository, github)
+        result_state = _result_state(result)
         span.set_attribute("verification.step.result", result_state)
         if result_state == "unavailable":
             span.set_status(Status(StatusCode.ERROR))
@@ -184,10 +128,7 @@ async def run_verification(
     *,
     github: GitHub | None = None,
 ) -> VerificationRunResult:
-    """Check repository ownership, then run the submission type's check.
-
-    A passing check's grading evidence becomes a grading request.
-    """
+    """Check repository ownership, then run the submission type's check."""
     if (
         job.requirement.submission_type not in _USERNAME_OPTIONAL
         and not job.github_username
@@ -199,7 +140,6 @@ async def run_verification(
                 message="GitHub username is required for this verification",
                 username_match=False,
             ),
-            grading_requests=[],
         )
 
     github = github or GitHubClient()
@@ -221,30 +161,11 @@ async def run_verification(
                 return VerificationRunResult(
                     attempt=job,
                     validation_result=ownership,
-                    grading_requests=[],
                 )
             span.set_attribute("verification.step.result", "passed")
             repository = ownership
 
-    result = await _run_check(job, repository, github)
-    validation_result = result.validation_result
-
-    grading_requests: list[LLMGradingRequest] = []
-    if (
-        validation_result.is_valid
-        and validation_result.verification_completed
-        and result.grading is not None
-    ):
-        try:
-            grading_requests = [
-                _grading_request(job, validation_result, result.grading)
-            ]
-        except EvidenceError as exc:
-            record_evidence_decision(exc.code)
-            validation_result = exc.to_validation_result()
-
     return VerificationRunResult(
         attempt=job,
-        validation_result=validation_result,
-        grading_requests=grading_requests,
+        validation_result=await _run_check(job, repository, github),
     )

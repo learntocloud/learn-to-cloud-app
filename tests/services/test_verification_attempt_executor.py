@@ -44,11 +44,7 @@ from learn_to_cloud.verification.github_errors import (
     GitHubServerError,
     github_error_to_result,
 )
-from learn_to_cloud.verification.grading_requests import LLMGradingRequest
 from learn_to_cloud.verification.submission_values import value_kind_for_submission_type
-from learn_to_cloud.verification.tasks.phase7 import (
-    CAREER_REFLECTION_RUBRIC_TASK,
-)
 from tests.support.fakes.github import FakeGitHub
 from tests.support.retrying import retry_with
 
@@ -151,9 +147,7 @@ async def test_capstone_success_persists_commit_and_run_feedback(
             sha=sha,
         ),
     )
-    run_result = VerificationRunResult(
-        attempt=preparation, validation_result=result, grading_requests=[]
-    )
+    run_result = VerificationRunResult(attempt=preparation, validation_result=result)
     await finalize_verification_attempt(
         run_result,
         session_maker=session_maker,
@@ -335,7 +329,6 @@ async def test_failed_github_fetch_persists_incomplete_without_completion(
     run_result = VerificationRunResult(
         attempt=preparation,
         validation_result=validation,
-        grading_requests=[],
     )
     finalized = await finalize_verification_attempt(
         run_result, session_maker=session_maker
@@ -379,48 +372,10 @@ async def test_terminalize_records_cancelled_outcome(
     assert result.state.outcome == "cancelled"
 
 
-async def test_finalize_persists_only_safe_llm_error_category(
-    session_maker: async_sessionmaker[AsyncSession],
-) -> None:
-    attempt = await _create_attempt(session_maker)
-    preparation = await prepare_verification_attempt(
-        attempt.id, session_maker=session_maker
-    )
-    run_result = VerificationRunResult(
-        attempt=preparation,
-        validation_result=ValidationResult(
-            is_valid=False,
-            message=(
-                "Automated grading is temporarily unavailable. "
-                "Please submit again later."
-            ),
-            verification_completed=False,
-            error_code="evidence.total_limit",
-        ),
-        llm_error_type="llm.provider_unavailable",
-    )
-
-    result = await finalize_verification_attempt(
-        run_result, session_maker=session_maker
-    )
-
-    assert result.state.error_code == "llm.provider_unavailable"
-    async with session_maker() as db:
-        stored = await db.get(VerificationAttempt, attempt.id)
-    assert stored is not None
-    assert "provider" not in (stored.validation_message or "").lower()
-
-
 @pytest.mark.parametrize(
     ("error_code", "completed", "expected_code"),
     [
-        ("evidence.required_missing", True, "evidence.required_missing"),
-        ("evidence.changed", False, "verification_incomplete"),
-        ("evidence.file_limit", False, "evidence.file_limit"),
-        ("evidence.item_limit", False, "evidence.item_limit"),
-        ("evidence.total_limit", False, "evidence.total_limit"),
-        ("evidence.selection", False, "evidence.selection"),
-        ("evidence.configuration", False, "evidence.configuration"),
+        ("unexpected", True, "validation_failed"),
         ("authentication", False, "authentication"),
         ("authorization", False, "authorization"),
         ("client_error", False, "client_error"),
@@ -430,7 +385,7 @@ async def test_finalize_persists_only_safe_llm_error_category(
         ("private-code https://secret.example/path", False, "verification_incomplete"),
     ],
 )
-async def test_evidence_codes_persist_through_terminal_projections(
+async def test_validation_codes_persist_through_terminal_projections(
     session_maker: async_sessionmaker[AsyncSession],
     caplog: pytest.LogCaptureFixture,
     error_code: str,
@@ -449,8 +404,6 @@ async def test_evidence_codes_persist_through_terminal_projections(
             verification_completed=completed,
             error_code=error_code,
         ),
-        grading_requests=[],
-        llm_error_type="not-an-allowed-llm-category",
     )
     with caplog.at_level(
         logging.INFO, logger="learn_to_cloud.services.verification_attempt_executor"
@@ -499,7 +452,7 @@ async def test_evidence_codes_persist_through_terminal_projections(
     assert "private-code" not in str(records[0].__dict__)
 
 
-async def test_incomplete_evidence_does_not_remove_previous_completion(
+async def test_incomplete_verification_does_not_remove_previous_completion(
     session_maker: async_sessionmaker[AsyncSession],
 ) -> None:
     attempt = await _create_attempt(session_maker)
@@ -526,9 +479,9 @@ async def test_incomplete_evidence_does_not_remove_previous_completion(
             attempt=preparation,
             validation_result=ValidationResult(
                 is_valid=False,
-                message="Evidence exceeds the service budget.",
+                message="The provider is unavailable.",
                 verification_completed=False,
-                error_code="evidence.total_limit",
+                error_code="provider_unavailable",
             ),
         ),
         session_maker=session_maker,
@@ -542,44 +495,3 @@ async def test_incomplete_evidence_does_not_remove_previous_completion(
         succeeded = await repo.get_succeeded_requirement_uuids(attempt.user_id)
     assert (1, attempt.user_id) in completions
     assert attempt.requirement_uuid in succeeded
-
-
-async def test_incomplete_finalization_never_persists_private_grading_prompt(
-    session_maker: async_sessionmaker[AsyncSession],
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    attempt = await _create_attempt(session_maker)
-    preparation = await prepare_verification_attempt(
-        attempt.id, session_maker=session_maker
-    )
-    private = "private-evidence-sentinel-https://private.example/repository"
-    run_result = VerificationRunResult(
-        attempt=preparation,
-        validation_result=ValidationResult(
-            is_valid=False,
-            message="The verifier could not assemble the required evidence.",
-            verification_completed=False,
-            error_code="evidence.selection",
-        ),
-        grading_requests=[
-            LLMGradingRequest(
-                task=CAREER_REFLECTION_RUBRIC_TASK,
-                message=private,
-            )
-        ],
-    )
-    with caplog.at_level(
-        logging.INFO, logger="learn_to_cloud.services.verification_attempt_executor"
-    ):
-        await finalize_verification_attempt(
-            run_result,
-            session_maker=session_maker,
-        )
-
-    async with session_maker() as db:
-        stored = await db.get(VerificationAttempt, attempt.id)
-    assert stored is not None
-    assert stored.feedback_json is None
-    assert stored.error_code == "evidence.selection"
-    assert "private-evidence" not in str(vars(stored))
-    assert "private-evidence" not in str([vars(record) for record in caplog.records])

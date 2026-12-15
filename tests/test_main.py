@@ -77,7 +77,6 @@ def _patch_startup_dependencies(test_settings):
         patch("learn_to_cloud.main.init_db", new=AsyncMock()),
         patch("learn_to_cloud.main.close_github_client", new=AsyncMock()),
         patch("learn_to_cloud.main.dispose_engine", new=AsyncMock()),
-        patch("learn_to_cloud.main.close_verification_grader", new=AsyncMock()),
         patch(
             "learn_to_cloud.main.run_verification_worker",
             side_effect=wait_for_shutdown,
@@ -215,7 +214,7 @@ async def test_lifespan_cancels_worker_before_closing_clients(fake_app):
     with (
         patch("learn_to_cloud.main.run_verification_worker", side_effect=run),
         patch(
-            "learn_to_cloud.main.close_verification_grader", side_effect=close
+            "learn_to_cloud.main.close_github_client", side_effect=close
         ) as close_mock,
     ):
         async with lifespan(fake_app):
@@ -231,7 +230,7 @@ async def test_lifespan_still_closes_clients_when_worker_failed(fake_app):
             "learn_to_cloud.main.run_verification_worker",
             side_effect=RuntimeError("worker failed"),
         ),
-        patch("learn_to_cloud.main.close_verification_grader") as close,
+        patch("learn_to_cloud.main.close_github_client") as close,
         patch("learn_to_cloud.main.dispose_engine") as dispose,
         pytest.raises(RuntimeError, match="worker failed"),
     ):

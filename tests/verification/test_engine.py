@@ -22,17 +22,8 @@ from learn_to_cloud.verification import github_errors, security_scanning
 from learn_to_cloud.verification.attempt_types import (
     PreparedVerificationAttempt,
 )
-from learn_to_cloud.verification.core import (
-    CheckResult,
-    GradingEvidence,
-)
 from learn_to_cloud.verification.engine import run_verification
-from learn_to_cloud.verification.evidence import EvidenceError, apply_evidence_cap
-from learn_to_cloud.verification.grading_requests import validate_grading_request
 from learn_to_cloud.verification.submission_values import submitted_value_from_raw
-from learn_to_cloud.verification.tasks.phase7 import (
-    CAREER_REFLECTION_RUBRIC_TASK,
-)
 from tests.support.fakes.github import FakeGitHub
 from tests.support.requirement_factories import (
     career_reflection_requirement,
@@ -132,12 +123,10 @@ async def test_run_verification_runs_the_submission_types_check(
     monkeypatch, repository_metadata
 ):
     gate = AsyncMock(
-        return_value=CheckResult(
-            validation_result=ValidationResult(
-                is_valid=True,
-                message="Gate passed",
-                task_results=[TaskResult(task_name="Gate", passed=True, feedback="ok")],
-            ),
+        return_value=ValidationResult(
+            is_valid=True,
+            message="Gate passed",
+            task_results=[TaskResult(task_name="Gate", passed=True, feedback="ok")],
         )
     )
 
@@ -214,9 +203,7 @@ async def test_shared_preflight_covers_only_repository_assignments(
     )
     monkeypatch.setattr(repository_metadata, "repo_metadata", lookup)
     step = AsyncMock(
-        return_value=CheckResult(
-            validation_result=ValidationResult(is_valid=False, message="existing gate"),
-        )
+        return_value=ValidationResult(is_valid=False, message="existing gate"),
     )
     monkeypatch.setattr(engine_module, "_run_check", step)
 
@@ -236,7 +223,6 @@ async def test_shared_preflight_covers_only_repository_assignments(
         lookup.assert_not_awaited()
         step.assert_awaited_once()
         assert result.validation_result.message == "existing gate"
-    assert result.grading_requests == []
 
 
 @pytest.mark.asyncio
@@ -260,7 +246,6 @@ async def test_canonical_repository_reaches_capstone_without_source_reads(
 
     lookup.assert_awaited_once_with("learner", "journal-starter")
     ci.assert_awaited_once_with("new-name", "moved-repo", repository_metadata)
-    assert not result.grading_requests
     assert result.attempt is job
     assert result.attempt.github_username == "learner"
     assert result.validation_result.message == "CI is green"
@@ -306,11 +291,7 @@ async def test_ownership_exports_bounded_telemetry(
     monkeypatch.setattr(
         engine_module,
         "_run_check",
-        AsyncMock(
-            return_value=CheckResult(
-                validation_result=ValidationResult(is_valid=True, message="unchanged"),
-            )
-        ),
+        AsyncMock(return_value=ValidationResult(is_valid=True, message="unchanged")),
     )
     try:
         result = await run_verification(_job())
@@ -358,8 +339,6 @@ async def test_ownership_failure_keeps_native_diagnostics_and_correlation(
     monkeypatch.setattr(engine_module, "_run_check", step)
     github_warning = Mock()
     monkeypatch.setattr(github_errors.logger, "warning", github_warning)
-    evidence_decision = Mock()
-    monkeypatch.setattr(engine_module, "record_evidence_decision", evidence_decision)
     job = _job()
 
     with (
@@ -380,7 +359,6 @@ async def test_ownership_failure_keeps_native_diagnostics_and_correlation(
     lookup.assert_awaited_once_with(job.target.owner, job.target.repo)
     step.assert_not_awaited()
     github_warning.assert_not_called()
-    evidence_decision.assert_not_called()
     ownership_span, attempt_span = step_spans.get_finished_spans()
     assert ownership_span.name == "verification.step"
     assert ownership_span.parent.span_id == attempt_span.context.span_id
@@ -429,7 +407,7 @@ def _journal_job() -> PreparedVerificationAttempt:
 @pytest.mark.parametrize(
     ("passed", "completed"), [(True, True), (False, True), (False, False)]
 )
-async def test_journal_workflow_never_collects_source_or_requests_grading(
+async def test_journal_workflow_never_collects_source(
     monkeypatch, repository_metadata, passed, completed
 ):
     gate_result = ValidationResult(
@@ -441,7 +419,6 @@ async def test_journal_workflow_never_collects_source_or_requests_grading(
     result = await run_verification(job)
     gate.assert_awaited_once_with("learner", "journal-starter", repository_metadata)
     assert result.validation_result == gate_result
-    assert result.grading_requests == []
 
 
 # ---------------------------------------------------------------------------
@@ -496,12 +473,10 @@ async def test_devops_workflow_uses_only_run_results(
 
     verify.assert_awaited_once_with("learner", "devops-repo", repository_metadata)
     assert result.validation_result is validation
-    assert result.grading_requests == []
 
 
 # ---------------------------------------------------------------------------
-# Phase 6 security checks are deterministic; Phase 7 career reflection
-# prepares submitted text for grading.
+# Phase 6 security checks and retired Phase 7 verification.
 # ---------------------------------------------------------------------------
 
 
@@ -543,7 +518,7 @@ def _pass_live_check(monkeypatch) -> AsyncMock:
 
 
 @pytest.mark.asyncio
-async def test_security_workflow_passes_without_grading_when_gates_pass(monkeypatch):
+async def test_security_workflow_passes_when_both_gates_pass(monkeypatch):
 
     gate = AsyncMock(
         return_value=ValidationResult(is_valid=True, message="CodeQL green on main")
@@ -557,11 +532,10 @@ async def test_security_workflow_passes_without_grading_when_gates_pass(monkeypa
     gate.assert_awaited_once_with("learner", "sec-repo", github)
     live.assert_awaited_once_with("learner", "sec-repo", github)
     assert result.validation_result.is_valid is True
-    assert result.grading_requests == []
 
 
 @pytest.mark.asyncio
-async def test_security_workflow_skips_grading_when_gate_fails(monkeypatch):
+async def test_security_workflow_fails_when_gate_fails(monkeypatch):
 
     gate = AsyncMock(
         return_value=ValidationResult(is_valid=False, message="No CodeQL runs found")
@@ -573,106 +547,18 @@ async def test_security_workflow_skips_grading_when_gate_fails(monkeypatch):
 
     gate.assert_awaited_once_with("learner", "sec-repo", github)
     assert result.validation_result.is_valid is False
-    assert result.grading_requests == []
 
 
-async def test_oversized_reflection_is_incomplete_without_any_repository_read():
+async def test_retired_reflection_does_not_pass_or_read_repository():
     repo = AsyncMock()
     result = await run_verification(
-        _career_job("🦊" * (20 * 1024 // 4 + 1)),
+        _career_job("A reflection on my projects and target role."),
         github=repo,
     )
-    assert result.validation_result.error_code == "evidence.item_limit"
     assert not result.validation_result.is_valid
     assert not result.validation_result.verification_completed
-    assert result.grading_requests == []
+    assert "Phase 7 self-review" in result.validation_result.message
     assert repo.method_calls == []
-
-
-@pytest.mark.parametrize("mutation", ["truncated", "missing", "wrong_task"])
-async def test_engine_rechecks_collector_result_before_recording_grading(
-    monkeypatch, mutation
-):
-
-    job = _career_job("Complete reflection")
-    task = CAREER_REFLECTION_RUBRIC_TASK
-    bundle = apply_evidence_cap(task, [("career-reflection.md", "Complete reflection")])
-    if mutation == "truncated":
-        bundle = bundle.model_copy(
-            update={
-                "items": [bundle.items[0].model_copy(update={"truncated": True})],
-            }
-        )
-    elif mutation == "missing":
-        bundle = bundle.model_copy(update={"items": []})
-    else:
-        bundle = bundle.model_copy(update={"task_id": "other-task"})
-    monkeypatch.setattr(
-        engine_module, "collect_submitted_text_evidence", lambda *_: bundle
-    )
-    result = await run_verification(job)
-    assert result.validation_result.error_code == "evidence.selection"
-    assert not result.validation_result.verification_completed
-    assert result.grading_requests == []
-
-
-@pytest.mark.asyncio
-async def test_career_workflow_prepares_text_grading(monkeypatch):
-
-    text = "A specific, first-person reflection on my target role and projects."
-    tracer = _Tracer()
-    monkeypatch.setattr(engine_module, "_tracer", tracer)
-    result = await run_verification(_career_job(text))
-
-    assert result.validation_result.is_valid is True
-    assert result.validation_result.message == (
-        "Reflection received. Reviewing your answers."
-    )
-    assert result.grading_requests is not None
-    assert result.grading_requests is not None
-    assert len(result.grading_requests) == 1
-    request = result.grading_requests[0]
-    assert request.task.id == CAREER_REFLECTION_RUBRIC_TASK.id
-    assert request.task.evidence.source == "submitted_text"
-    assert text in request.message
-    assert len(tracer.spans) == 1
-    assert tracer.spans[0][1].attributes == {
-        "verification.check.name": "career_reflection",
-        "verification.step.result": "passed",
-    }
-
-
-def test_grading_request_allows_deterministic_task_names_as_refs():
-    task = CAREER_REFLECTION_RUBRIC_TASK
-    bundle = apply_evidence_cap(task, [("career-reflection.md", "Reflection")])
-    gate = TaskResult(task_name="Reflection Received", passed=True, feedback="ok")
-
-    request = engine_module._grading_request(
-        _career_job("Reflection"),
-        ValidationResult(is_valid=True, message="Received", task_results=[gate]),
-        GradingEvidence(task=task, bundle=bundle),
-    )
-
-    assert request.allowed_evidence_refs == [
-        "career-reflection.md",
-        "Reflection Received",
-    ]
-    validate_grading_request(request)
-
-
-async def test_prompt_construction_failure_blocks_grading(monkeypatch):
-    monkeypatch.setattr(
-        engine_module,
-        "build_text_rubric_message",
-        Mock(side_effect=EvidenceError("evidence.selection")),
-    )
-
-    result = await run_verification(_career_job("Complete reflection"))
-
-    assert result.validation_result.error_code == "evidence.selection"
-    assert not result.validation_result.is_valid
-    assert not result.validation_result.verification_completed
-    assert result.grading_requests == []
 
 
 # ---------------------------------------------------------------------------
@@ -707,7 +593,6 @@ async def test_ctf_token_workflow_passes_through_validator(monkeypatch):
     result = await run_verification(job)
 
     assert result.validation_result.is_valid is True
-    assert result.grading_requests == []
     assert captured == {"token": "the-token", "username": "learner"}
 
 
@@ -723,7 +608,6 @@ async def test_networking_token_workflow_passes_through_validator(monkeypatch):
 
     verify.assert_called_once_with("bad-token", "learner")
     assert result.validation_result is sentinel
-    assert result.grading_requests == []
 
 
 @pytest.mark.asyncio
@@ -735,4 +619,3 @@ async def test_workflow_requiring_username_short_circuits_when_missing():
     assert result.validation_result.is_valid is False
     assert result.validation_result.username_match is False
     assert "GitHub username is required" in result.validation_result.message
-    assert result.grading_requests == []

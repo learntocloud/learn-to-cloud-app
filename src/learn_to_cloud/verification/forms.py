@@ -95,7 +95,7 @@ def combine_reflection_answers(
     requirement: CareerReflectionRequirement,
     answers: list[str],
 ) -> str:
-    """Validate and label reflection answers for grading."""
+    """Validate and label reflection answers for storage."""
     questions = list(requirement.type_config.questions)
     min_length = requirement.type_config.min_answer_length
     cleaned = [answer.strip() for answer in answers]

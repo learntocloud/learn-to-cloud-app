@@ -7,7 +7,6 @@ from uuid import UUID
 
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 from learn_to_cloud.schemas.verification import ValidationResult
-from learn_to_cloud.verification.grading_requests import LLMGradingRequest
 from learn_to_cloud.verification.repository_target import GitHubRepositoryTarget
 from learn_to_cloud.verification.submission_derivation import build_target
 from learn_to_cloud.verification.submission_values import SubmittedValue
@@ -19,19 +18,6 @@ VERIFICATION_SUCCEEDED_CODE = "verification_succeeded"
 OUTCOME_SUCCEEDED = "succeeded"
 OUTCOME_FAILED = "failed"
 OUTCOME_SERVER_ERROR = "server_error"
-LLM_ERROR_TYPES = frozenset(
-    {
-        "llm.configuration",
-        "llm.authentication",
-        "llm.authorization",
-        "llm.rate_limit",
-        "llm.provider_unavailable",
-        "llm.network",
-        "llm.timeout",
-        "llm.response_validation",
-        "llm.unknown",
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,12 +37,10 @@ class PreparedVerificationAttempt:
 
 @dataclass(frozen=True, slots=True)
 class VerificationRunResult:
-    """Verification output with optional evidence awaiting rubric grading."""
+    """Verification output for a prepared attempt."""
 
     attempt: PreparedVerificationAttempt
     validation_result: ValidationResult
-    grading_requests: list[LLMGradingRequest] | None = None
-    llm_error_type: str | None = None
 
 
 def outcome_for_validation(validation_result: ValidationResult) -> str:

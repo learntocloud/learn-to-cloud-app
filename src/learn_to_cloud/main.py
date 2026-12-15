@@ -47,7 +47,6 @@ from learn_to_cloud.routes import (
 )
 from learn_to_cloud.routes.health_routes import get_code_alembic_head
 from learn_to_cloud.services.site_traffic_service import run_site_traffic_job
-from learn_to_cloud.services.verification_grader import close_verification_grader
 from learn_to_cloud.services.verification_worker import run_verification_worker
 
 # Configure stdlib logging before Azure Monitor adds any logging handlers.
@@ -139,7 +138,6 @@ async def lifespan(app: fastapi.FastAPI):
                 with suppress(asyncio.CancelledError):
                     await task
         finally:
-            await close_verification_grader()
             await close_github_client()
             await dispose_engine(app.state.engine)
             if (

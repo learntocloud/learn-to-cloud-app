@@ -10,8 +10,6 @@ from learn_to_cloud.schemas.verification import TaskResult, ValidationResult
 from learn_to_cloud.verification import engine as engine_module
 from learn_to_cloud.verification import security_scanning
 from learn_to_cloud.verification.attempt_types import PreparedVerificationAttempt
-from learn_to_cloud.verification.core import CheckResult
-from learn_to_cloud.verification.evidence import EvidenceError
 from learn_to_cloud.verification.repository_ownership import OwnedRepository
 from learn_to_cloud.verification.submission_values import (
     DeployedUrlValue,
@@ -19,7 +17,6 @@ from learn_to_cloud.verification.submission_values import (
     TokenValue,
     submitted_value_from_raw,
 )
-from learn_to_cloud.verification.tasks.phase7 import CAREER_REFLECTION_RUBRIC_TASK
 from tests.support.fakes.github import FakeGitHub
 from tests.support.requirement_factories import make_requirement
 
@@ -79,7 +76,7 @@ async def test_dispatch_passes_typed_inputs_and_preserves_result(
         username_match=False,
         repo_exists=True,
         cloud_provider="azure",
-        error_code="evidence.configuration",
+        error_code="provider_unavailable",
         task_results=[
             TaskResult(task_name="Original", passed=passed, feedback="Details")
         ],
@@ -90,8 +87,7 @@ async def test_dispatch_passes_typed_inputs_and_preserves_result(
 
     check_result = await engine_module._dispatch(job, repository, github)
 
-    assert check_result.validation_result is result
-    assert check_result.grading is None
+    assert check_result is result
     match job.submitted_value:
         case TokenValue(token=token):
             expected = (token, "learner")
@@ -108,8 +104,8 @@ async def test_dispatch_passes_typed_inputs_and_preserves_result(
 async def test_profile_readme_passes_from_ownership_alone():
     job = _job(SubmissionType.PROFILE_README)
     result = await engine_module._dispatch(job, _owned(job), FakeGitHub())
-    assert result.validation_result.is_valid
-    assert result.validation_result.repo_exists
+    assert result.is_valid
+    assert result.repo_exists
 
 
 @pytest.mark.parametrize("parent", ["owner/test-repo", "elsewhere/test-repo", None])
@@ -117,7 +113,7 @@ async def test_repo_fork_uses_parent_from_ownership_metadata(parent):
     job = _job(SubmissionType.REPO_FORK)
     assert job.target is not None
     result = await engine_module._dispatch(job, _owned(job, parent), FakeGitHub())
-    assert result.validation_result.is_valid is (parent == job.target.forked_from)
+    assert result.is_valid is (parent == job.target.forked_from)
 
 
 @pytest.mark.parametrize("submission_type", _REPOSITORY_TYPES)
@@ -149,17 +145,7 @@ def test_career_text_rejects_blank_input_before_verification(text):
         )
 
 
-async def test_career_reflection_rejects_evidence_exceeding_byte_limit():
-    task = CAREER_REFLECTION_RUBRIC_TASK
-    text = "🦊" * (task.evidence.max_file_size_bytes // 4 + 1)
-
-    with pytest.raises(EvidenceError, match="evidence.item_limit"):
-        await engine_module._dispatch(
-            _job(SubmissionType.CAREER_REFLECTION, text), None, FakeGitHub()
-        )
-
-
-async def test_dispatch_wraps_security_scanning_result(monkeypatch):
+async def test_dispatch_preserves_security_scanning_result(monkeypatch):
     job = _job(SubmissionType.SECURITY_SCANNING)
     repository = _owned(job)
     assert repository is not None
@@ -170,7 +156,7 @@ async def test_dispatch_wraps_security_scanning_result(monkeypatch):
 
     check_result = await engine_module._dispatch(job, repository, github)
 
-    assert check_result == CheckResult(validation_result=result)
+    assert check_result is result
     verify.assert_awaited_once_with(repository.target, github)
 
 

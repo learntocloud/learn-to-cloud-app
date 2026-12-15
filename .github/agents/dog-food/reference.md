@@ -86,7 +86,6 @@ All submissions run through the background worker inside the API.
 | 4 | `deployed-journal-api` | `deployed_api` | User-provided URL |
 | 5 | `devops-implementation` | `devops_verification` | Auto-derived |
 | 6 | `security-scanning` | `security_scanning` | Auto-derived |
-| 7 | `career-reflection` | `career_reflection` | Three answers, 200 characters minimum each |
 
 Auto-derived values come from the authenticated GitHub user, and the field is
 rendered read-only. If a prefilled repository is not the one you were asked to
@@ -97,7 +96,8 @@ Lab tokens (`ctf_token`, `networking_token`) are minted locally with
 carries the exact challenge count the verifier expects (18 for the CTF, 4 for
 the networking lab) and is bound to the GitHub username you are signed in as.
 
-For `career_reflection`, fill every rendered textarea with a substantive answer.
+Phase 7 uses a self-review prompt. The `career_reflection` submission type
+remains for historical records only.
 
 ## Report template
 

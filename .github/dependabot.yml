@@ -11,10 +11,6 @@ updates:
       - "dependencies"
       - "python"
     groups:
-      verification-runtime:
-        patterns:
-          - "agent-framework-*"
-          - "openai"
       auth-runtime:
         patterns:
           - "authlib"
@@ -37,8 +33,6 @@ updates:
         patterns:
           - "*"
         exclude-patterns:
-          - "agent-framework-*"
-          - "openai"
           - "authlib"
           - "fastapi"
           - "httpx*"

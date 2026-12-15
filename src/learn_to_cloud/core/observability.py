@@ -2,8 +2,7 @@
 
 Azure Monitor owns FastAPI instrumentation in production; local OTLP configures
 it explicitly with SDK defaults. HTTPX and SQLAlchemy are application-owned:
-the global HTTPX instrumentors trace every httpx and httpx2 client, including
-openai's and authlib's.
+the global HTTPX instrumentors trace outgoing clients, including Authlib's.
 """
 
 from __future__ import annotations
@@ -19,10 +18,7 @@ from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
 from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.instrumentation.httpx import (
-    HTTPX2ClientInstrumentor,
-    HTTPXClientInstrumentor,
-)
+from opentelemetry.instrumentation.httpx import HTTPX2ClientInstrumentor
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.instrumentation.utils import unwrap
@@ -135,7 +131,6 @@ def configure_dependency_instrumentation() -> bool:
         return True
 
     try:
-        HTTPXClientInstrumentor().instrument()
         HTTPX2ClientInstrumentor().instrument()
     except Exception as exc:
         logger.warning(

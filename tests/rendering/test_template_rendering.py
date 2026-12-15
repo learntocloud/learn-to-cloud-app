@@ -142,7 +142,7 @@ def test_privacy_describes_diagnostics_and_separate_retention():
     assert "query values are removed from URL fields" in html
     assert "reflection text" in html
     assert "does not erase database backups" in html
-    assert "Microsoft Foundry / Azure OpenAI" in html
+    assert "Microsoft Foundry / Azure OpenAI" not in html
 
 
 @pytest.mark.unit
