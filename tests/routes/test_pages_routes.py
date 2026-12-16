@@ -5,12 +5,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from learn_to_cloud.models import User
+from learn_to_cloud.rendering.copilot_app import copilot_app_session_url
 from learn_to_cloud.routes.pages_routes import (
     analytics_page,
     analytics_page_redirect,
     lesson_page,
     phase_page,
 )
+from learn_to_cloud.schemas.curriculum import Lesson
 from learn_to_cloud.services.transition_telemetry import build_phase_transition_id
 
 
@@ -145,6 +147,31 @@ class TestLessonPage:
             )
 
         assert template.call_args[0][1] == "pages/404.html"
+
+    async def test_study_url_links_prompt_to_absolute_lesson_url(
+        self, _patch_templates
+    ):
+        request, template = _mock_request(_patch_templates)
+        request.url_for.return_value = "https://learntocloud.guide/phase/1/perms"
+        phase = _fake_phase()
+        phase.lessons = [
+            Lesson(
+                title="Perms", file="p.md", slug="perms", markdown="#", study_prompt="Q"
+            )
+        ]
+
+        with patch(
+            "learn_to_cloud.routes.pages_routes.get_phase_by_slug",
+            return_value=phase,
+        ):
+            await lesson_page(request, phase_id=1, slug="perms", account=None)
+
+        request.url_for.assert_called_once_with("lesson_page", phase_id=1, slug="perms")
+        context = template.call_args[0][2]
+        assert context["study_url"] == copilot_app_session_url(
+            "Q\n\nLesson: https://learntocloud.guide/phase/1/perms"
+        )
+        assert context["study_copy_url"] == "/prompts#study-1-perms"
 
 
 @pytest.mark.unit

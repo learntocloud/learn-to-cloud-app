@@ -9,8 +9,7 @@ from uuid import uuid4
 
 import pytest
 
-from learn_to_cloud.curriculum.prompts import PROMPT_KINDS
-from learn_to_cloud.curriculum.reads import CurriculumPrompt, PromptGroup
+from learn_to_cloud.curriculum.reads import LessonStudyPrompt, PhaseStudyPrompts
 from learn_to_cloud.curriculum.yaml_loader import get_all_phases_from_yaml
 from learn_to_cloud.rendering.feedback import feedback_tasks_and_passed
 from learn_to_cloud.rendering.requirement_cards import (
@@ -66,36 +65,43 @@ def _render(template_name: str, **ctx: object) -> str:
 
 
 @pytest.mark.unit
-def test_prompts_page_escapes_text_and_links_to_source_lesson():
-    def prompt(text: str) -> CurriculumPrompt:
-        return CurriculumPrompt(
-            text=text,
-            phase_order=1,
-            phase_name="Linux",
-            lesson_title="Set up an AI assistant",
-            lesson_url="/phase/1/set-up-an-ai-assistant",
-        )
-
+def test_prompts_page_lists_study_loop_prompts_and_lesson_anchors():
     html = _render(
         "pages/prompts.html",
-        prompt_groups=[
-            PromptGroup(
-                kind=PROMPT_KINDS[0],
-                prompts=(prompt("<script>alert('example')</script>\n"),),
-            ),
-            PromptGroup(kind=PROMPT_KINDS[2], prompts=(prompt("Verify me.\n"),)),
+        study_groups=[
+            PhaseStudyPrompts(
+                phase_order=1,
+                phase_name="Linux",
+                prompts=(
+                    LessonStudyPrompt(
+                        text="<script>alert(1)</script>\n\nLesson: https://x.test/a",
+                        lesson_title="File permissions",
+                        lesson_url="/phase/1/perms",
+                        anchor="study-1-perms",
+                    ),
+                ),
+            )
         ],
     )
-    assert '<h1 class="page-title">Prompts</h1>' in html
+
     assert 'href="/prompts" aria-current="page"' in html
-    assert '<section id="clarify"' in html
-    assert '<section id="verify"' in html
-    assert html.index('id="clarify"') < html.index('id="verify"')
-    assert html.count('href="/phase/1/set-up-an-ai-assistant"') == 2
+    assert (
+        html.index('<section id="clarify"')
+        < html.index('<section id="verify"')
+        < html.index('<section id="study"')
+    )
+    assert 'x-data="openAnchorDetails"' in html
+    assert (
+        html.index("<details")
+        < html.index("Phase 1: Linux")
+        < html.index('<div id="study-1-perms" class="scroll-mt-20">')
+    )
+    assert "1 prompt<" in html
+    assert 'href="/phase/1/perms"' in html
     assert "<script>alert(" not in html
-    assert "&lt;script&gt;" in html
-    assert html.count('x-ref="code"') == 2
-    assert html.count("copy($refs.code.textContent)") == 2
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;\n\nLesson: https://x.test/a" in html
+    assert html.count('x-ref="code"') == 3
+    assert html.count("whitespace-pre-wrap") == 3
 
 
 def _report_links(html: str) -> list[dict[str, str | None]]:
@@ -145,6 +151,30 @@ def test_lesson_report_link_opens_content_form_without_javascript():
     assert 'href="/phase/1#lesson-1"' in html
     assert "Lesson 1 of 1" in html
     assert 'href="/phase/1/verification"' in html
+    assert "Copilot app" not in html
+
+
+@pytest.mark.unit
+def test_lesson_study_link_opens_launcher_outside_htmx():
+    lesson = SimpleNamespace(title="File permissions", slug="perms", markdown="Hi")
+    html = _render(
+        "pages/lesson.html",
+        lesson=lesson,
+        phase=SimpleNamespace(order=1, name="Linux", lessons=[lesson]),
+        phase_id=1,
+        lesson_number=1,
+        next_link={"name": "Next", "url": "/phase/1/next"},
+        study_url="https://github.com/copilot/app/launch?open=ghapp%3A%2F%2Fx&y",
+        study_copy_url="/prompts#study-1-perms",
+    )
+
+    assert (
+        '<a href="https://github.com/copilot/app/launch?open=ghapp%3A%2F%2Fx&amp;y"'
+        ' target="_blank" rel="noopener noreferrer" hx-boost="false"'
+    ) in html
+    link_at = html.index("Test your understanding with GitHub Copilot")
+    copy_at = html.index('href="/prompts#study-1-perms" hx-boost="false"')
+    assert link_at < copy_at < html.index('href="/phase/1/next"')
 
 
 @pytest.mark.unit

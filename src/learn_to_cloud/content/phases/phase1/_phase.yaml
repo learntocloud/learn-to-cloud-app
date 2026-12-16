@@ -31,34 +31,109 @@ lessons:
   title: Practice terminal usage on your operating system
   file: lessons/terminal-practice.md
   slug: practice-terminal-usage
+  study_prompt: >-
+    I just studied the lesson at the link below on terminal practice. Do not
+    summarize or explain the lesson. Test me with short scenarios, one at a
+    time. Cover what whoami, hostname, pwd, and ls -la tell me, absolute and
+    relative paths with cd .. and cd -, the difference between > and >>, why
+    rm -r needs care, and find with -name, -type f, -size, and 2>/dev/null.
+    For some scenarios, show me a command and ask me to predict its output.
+    Ask why find shows .secret.txt but plain ls skips it. Wait for my answer
+    each time. Tell me only what I missed and which lesson section to reread.
+    After five scenarios, list my gaps.
 - action: Read
   title: Set up an AI assistant
   file: lessons/ai-assistant.md
   slug: set-up-an-ai-assistant
+  study_prompt: >-
+    I just studied the lesson at the link below on using an AI assistant as a
+    study partner. Do not summarize the lesson. First, I will explain the
+    four-step study loop in my own words: first pass, second pass, write it
+    down, and verify. Check my explanation against the lesson and list what I
+    missed. Then quiz me, one question at a time, on why a verify prompt says
+    not to explain anything, how I check an answer with man or --help, which
+    commands need extra care, and why I never paste secrets into chat. Wait
+    for each answer. List my gaps only.
 - action: Practice
   title: Communicate using markdown
   file: lessons/markdown.md
   slug: communicate-using-markdown
+  study_prompt: >-
+    I just studied the lesson at the link below on Markdown. I will paste the
+    notes.md file that I wrote for the practice. Do not rewrite or fix it.
+    Check it against the lesson's list: a # title and two ## sections with no
+    skipped levels, one bold word and one inline code value, a bullet list and
+    a task list, a link, a fenced bash code block with two commands, a
+    two-column table, and a blockquote. Tell me which items are missing or
+    will not render. Name the lesson section to reread for each gap. Do not
+    ask for passwords, tokens, or keys.
 - action: Practice
   title: Install Git and practice the Git workflow
   file: lessons/git-fundamentals.md
   slug: practice-git-fundamentals
+  study_prompt: >-
+    I just studied the lesson at the link below and practiced the Git
+    workflow. Do not explain Git to me. Ask me one question at a time, and
+    wait for my answer. Ask me what git status, git diff, and git diff
+    --staged showed at each step. Ask me to predict what cat notes.txt prints
+    on main before and after git merge add-goal. Ask why my commit email must
+    match a verified GitHub email, and what -u does on the first git push. Ask
+    what I do when a push is rejected. After each answer, tell me only what I
+    missed and the section to reread. If I paste output, do not ask for
+    passwords, tokens, or keys.
 - action: Practice
   title: Install and sign in to your cloud CLI
   file: lessons/cloud-cli-auth.md
   slug: configure-authentication
+  study_prompt: >-
+    I just studied the lesson at the link below on signing in to a cloud CLI.
+    Do not summarize it. First, ask which provider I chose. Then quiz me, one
+    question at a time, on the difference between identity and permission,
+    where my CLI stores credentials and why I treat those files like
+    passwords, least privilege, and the command that shows my user and the
+    active account, subscription, or project. Also ask why short-lived
+    credentials are safer than long-lived access keys. Wait for each answer.
+    Tell me only what I missed, then list my gaps. Do not ask for tokens,
+    keys, or credential files.
 - action: Read
   title: What is IaC and Terraform
   file: lessons/what-is-iac.md
   slug: what-is-iac
+  study_prompt: >-
+    I just studied the lesson at the link below on infrastructure as code and
+    Terraform. Do not explain the lesson first. Ask me to explain these ideas
+    back, one at a time: clickops, scripts, and declarative IaC; desired state
+    and idempotence; drift; what a Terraform provider and a resource are; the
+    parts of an HCL block and an address such as aws_s3_bucket.notes; and what
+    the state file records and why it stays out of Git. Wait for my answer
+    each time. Tell me only what is wrong or missing, and name the lesson
+    section to reread. At the end, list my gaps.
 - action: Practice
   title: Install and practice Terraform
   file: lessons/terraform-practice.md
   slug: practice-terraform
+  study_prompt: >-
+    I just studied the lesson at the link below and ran Terraform with the
+    local provider. Do not run or explain the steps for me. Ask me one
+    question at a time. Ask what terraform init created and which of those
+    items I commit. Ask what fmt and validate do, and why hello.txt does not
+    exist after them. Ask me to read the plan symbols +, ~, -/+, and -. Ask
+    why changing the content showed -/+, and why a second apply printed No
+    changes. Ask what my .gitignore must contain. Wait for each answer. Tell
+    me only what I missed and the section to reread. Then list my gaps.
 - action: Read
   title: What is SSH
   file: lessons/what-is-ssh.md
   slug: what-is-ssh
+  study_prompt: >-
+    I just studied the lesson at the link below on SSH. Do not summarize the
+    lesson. Quiz me, one question at a time, on the two questions every SSH
+    connection answers, what known_hosts stores and when to use ssh-keygen -R,
+    which key file stays private and which goes to the server, the -t, -C, and
+    -f flags of ssh-keygen, why I set 600 on the private key and 700 on
+    ~/.ssh, and what a Host entry in ~/.ssh/config does. Wait for my answer
+    before the next question. Tell me only what I missed. After six questions,
+    list my gaps. Never ask me to paste my private key.
 - action: Practice
   description: "Create a VM with your provider and connect to it over SSH:"
   options:
@@ -82,31 +157,101 @@ lessons:
   title: Text Manipulation
   file: lessons/text-manipulation.md
   slug: text-manipulation
+  study_prompt: >-
+    I just studied the lesson at the link below on text manipulation. Do not
+    explain the commands first. Give me commands that run against the lesson's
+    access.log, one at a time, and ask me to predict the output. Cover grep
+    with -n, -i, -v, and -E, the pipeline cut, sort, uniq -c, and sort -rn,
+    why uniq needs sort first, sed with and without -i, and the redirects >,
+    >>, 2>, and 2>&1. Wait for my answer each time. Tell me only what I got
+    wrong and the section to reread. After five questions, list my gaps.
 - action: Read
   title: Analyzing and Managing Networks
   file: lessons/linux-networking.md
   slug: analyzing-and-managing-networks
+  study_prompt: >-
+    I just studied the lesson at the link below on Linux networking. Do not
+    summarize the lesson. Give me "cannot connect" scenarios, one at a time.
+    For each one, ask which command I run and what I look for in its output.
+    Cover ip addr and ip route, dig +short with A, MX, and NS records,
+    /etc/hosts and /etc/resolv.conf, ss -tulpn, and curl -I. Also ask what
+    0.0.0.0 and 127.0.0.1 mean in ss output. Wait for my answer each time.
+    Tell me only what I missed and the section to reread. After five
+    scenarios, list my gaps.
 - action: Read
   title: Adding and Removing Software
   file: lessons/package-management.md
   slug: adding-and-removing-software
+  study_prompt: >-
+    I just studied the lesson at the link below on package management with
+    apt. Do not explain the lesson first. Quiz me, one question at a time, on
+    packages, dependencies, and repositories; the difference between apt
+    update and apt upgrade; apt search and apt show; what ii means in dpkg -l;
+    apt remove, apt purge, and apt autoremove; and the three steps to add a
+    vendor repository with a GPG key. Wait for my answer each time. Tell me
+    only what I missed, and name the section to reread. After six questions,
+    list my gaps.
 - action: Read
   title: Controlling File and Directory Permissions
   file: lessons/permissions.md
   slug: file-and-directory-permissions
+  study_prompt: >-
+    I just studied the lesson at the link below on file and directory
+    permissions. Do not summarize the lesson. Show me ls -l lines and chmod
+    commands, one at a time, and ask me to read or predict the mode. Cover r,
+    w, and x on files and on directories, symbolic modes such as go-r, the
+    octal modes 644, 755, 600, and 700, why cat fails after sudo chown root,
+    umask 0022, and the setuid, setgid, and sticky bits. Wait for my answer
+    each time. Tell me only what I missed and the section to reread. After six
+    questions, list my gaps.
 - action: Read
   title: Process Management
   file: lessons/processes.md
   slug: process-management
+  study_prompt: >-
+    I just studied the lesson at the link below on Linux process management.
+    Do not explain the lesson first. Quiz me, one question at a time, on ps
+    aux, ps -ef, and pgrep -a; jobs with &, Ctrl+Z, fg, and bg; TERM and KILL
+    signals and why I try TERM first; nice values and renice; and systemctl
+    status and journalctl -u. Give me one crontab line, such as 30 2 * * 1,
+    and ask me when it runs. Wait for my answer each time. Tell me only what I
+    missed and the section to reread. After six questions, list my gaps.
 - action: Read
   title: Managing User Environment Variables
   file: lessons/environment-variables.md
   slug: environment-variables
+  study_prompt: >-
+    I just studied the lesson at the link below on environment variables. Do
+    not summarize the lesson. Give me short shell snippets, one at a time, and
+    ask me to predict the output. Cover a shell variable and an exported
+    variable seen from bash -c, unset, how PATH finds a command, and why I
+    keep $PATH in a new value. Also cover ~/.bashrc with >> and source, and
+    loading a .env file with set -a. Ask why .env goes in .gitignore. Wait for
+    my answer each time. Tell me only what I missed and the section to reread.
+    Then list my gaps.
 - action: Read
   title: Bash Scripting
   file: lessons/bash-scripting.md
   slug: bash-scripting
+  study_prompt: >-
+    I just studied the lesson at the link below on Bash scripting. I will
+    paste my report.sh script. Do not ask for passwords, tokens, or keys. Do
+    not rewrite or fix my script. Check it against the lesson: the shebang,
+    set -euo pipefail, the usage function, quoted variables, the [[ -d ]]
+    test, errors sent with >&2, and exit codes 1 and 2. List the gaps only.
+    Then ask me, one question at a time, to predict the exit code for each of
+    the three test runs. Also ask why ./report.sh /etc stops early. Wait for
+    each answer, and tell me only what I missed.
 - action: Read
   title: Compressing and Archiving
   file: lessons/archives.md
   slug: compressing-and-archiving
+  study_prompt: >-
+    I just studied the lesson at the link below on compressing and archiving.
+    Do not explain the lesson first. Quiz me, one question at a time, on the
+    difference between an archive and compression; the tar flags -c, -x, -t,
+    -v, -f, -z, -j, and -C; why I list an archive before I extract it; gzip,
+    bzip2 -k, and zip; how the file command identifies a mystery file; and
+    when to use base64 -d or xxd. Wait for my answer each time. Tell me only
+    what I missed, and name the section to reread. After six questions, list
+    my gaps.

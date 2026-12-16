@@ -27,87 +27,299 @@ lessons:
   title: Docker images and containers
   file: lessons/images-and-containers.md
   slug: images-and-containers
+  study_prompt: >-
+    I just studied the lesson at the link below on Docker images and
+    containers. Do not summarize or explain the lesson. Quiz me, one
+    question at a time. Cover what goes into an image for a FastAPI app, the
+    writable layer each container gets, and what happens to that layer when
+    I stop or remove a container. Also cover why PostgreSQL needs a named
+    volume, how containers differ from VMs on the kernel, and the
+    linux/arm64 and linux/amd64 platforms. Wait for my answer each time.
+    Tell me only what I missed and which section to reread. After six
+    questions, list my gaps.
 - action: Practice
   title: Write a Dockerfile for a FastAPI app
   file: lessons/dockerfile.md
   slug: dockerfile
+  study_prompt: >-
+    I just studied the lesson at the link below on writing a Dockerfile for
+    a FastAPI app. I built the parcel-api:v1 image. Do not explain the
+    lesson or write a Dockerfile for me. I will paste my Dockerfile and
+    .dockerignore. Do not ask for passwords, tokens, or keys. Ask me one
+    question at a time. Ask why I copy pyproject.toml and uv.lock before
+    main.py. Ask what EXPOSE does and does not do, why USER 10001 is there,
+    and what the build context is. Then ask me to predict which step shows
+    CACHED after I edit only main.py. Tell me only what I got wrong. Do not
+    rewrite my files.
 - action: Practice
   title: Run and troubleshoot a container
   file: lessons/run-a-container.md
   slug: run-a-container
+  study_prompt: >-
+    I just studied the lesson at the link below on running and
+    troubleshooting a container. Do not summarize the lesson. Ask me one
+    question at a time. Have me read the port mapping 127.0.0.1:8080:8000
+    from left to right. Ask why Uvicorn listens on 0.0.0.0 inside the
+    container. Ask how north and south can both use port 8000. Give me a
+    symptom from the lesson's table and ask what I check first. Ask me why
+    /parcels/999 returned 404, but the request after docker stop north never
+    reached FastAPI. After each answer, name only my gaps.
 - action: Practice
   title: Push and pull images with a container registry
   file: lessons/container-registries.md
   slug: container-registries
+  study_prompt: >-
+    I just studied the lesson at the link below on pushing and pulling
+    images with a container registry. Do not explain the lesson. Quiz me,
+    one question at a time. Ask me to split an image name into registry
+    host, repository, and tag. Ask how a tag differs from a digest. Ask what
+    docker tag does to the image ID. Ask why docker push to localhost can
+    fail on Docker Desktop while curl works. Ask how many running containers
+    a push updates. Wait for each answer. Tell me only what I missed and the
+    section to reread. End with a list of my gaps.
 - action: Read
   title: Continuous integration, delivery, and deployment
   file: lessons/ci-and-cd.md
   slug: ci-and-cd
+  study_prompt: >-
+    I just studied the lesson at the link below on continuous integration,
+    delivery, and deployment. Do not summarize it. Ask me one question at a
+    time. First, ask me to explain in my own words why checks run on each
+    pull request and again after the merge. Ask how continuous delivery
+    differs from continuous deployment. Give me one piece of evidence from
+    the lesson's table, such as an image tagged abc123, and ask what it
+    proves. Ask why I record both the commit ID and the image digest. Ask
+    what step I did not find in the Journal Starter ci.yml. List my gaps at
+    the end.
 - action: Practice
   title: Run tests with GitHub Actions
   file: lessons/github-actions.md
   slug: github-actions
+  study_prompt: >-
+    I just studied the lesson at the link below on running tests with GitHub
+    Actions. I wrote test_main.py and .github/workflows/checks.yml for the
+    parcel API. Do not write or fix the workflow for me. I will paste my
+    checks.yml. Do not ask for passwords, tokens, or keys. Ask me one
+    question at a time. Ask what on, jobs, runs-on, uses, and run do in my
+    file. Ask why the runner needs actions/checkout, setup-uv, and uv sync
+    --locked when my laptop did not. Ask how TestClient runs the tests
+    without Uvicorn. Check my file against the lesson. List only the gaps.
 - action: Practice
   title: Build an image after the tests pass
   file: lessons/build-after-tests.md
   slug: build-after-tests
+  study_prompt: >-
+    I just studied the lesson at the link below on building an image after
+    the tests pass. Do not explain the lesson. Ask me one question at a
+    time. Ask what needs: checks changes about job order. Ask why the
+    package job checks out the code again. Ask what the import check catches
+    that pytest does not. Ask what GITHUB_SHA identifies on a pull request
+    and on a push to main. Ask me to describe what Actions showed when I
+    broke the test on check-package, and why Skipped differs from Failed.
+    Ask how a later job gets the image. Tell me only what I missed.
 - action: Read
   title: Deployment environments and cloud access
   file: lessons/deployment-environments.md
   slug: deployment-environments
+  study_prompt: >-
+    I just studied the lesson at the link below on deployment environments
+    and cloud access. Do not summarize the lesson. Quiz me, one question at
+    a time. Cover the three OIDC steps for a GitHub Actions job and what
+    id-token: write allows and does not allow. Cover which identity each job
+    and the cluster nodes need. Cover what a GitHub environment records,
+    what it does not create, and how it changes the OIDC subject. Then give
+    me the ImagePullBackOff scenario and ask which identity I check first.
+    After each answer, tell me only what I missed. List my gaps at the end.
 - action: Read
   title: Terraform providers and resource dependencies
   file: lessons/terraform-dependencies.md
   slug: terraform-dependencies
+  study_prompt: >-
+    I just studied the lesson at the link below on Terraform providers and
+    resource dependencies. Do not explain the lesson first. Quiz me, one
+    question at a time. Ask me to name the parts of the address
+    aws_subnet.app. Ask how Terraform knows to create the VPC before the
+    subnet. Ask if moving a block to another .tf file changes the order. Ask
+    what goes wrong if I type a network name as a string instead of a
+    reference. Ask what (known after apply) means. Ask in which order
+    Terraform destroys the network. Tell me only what I missed. List my gaps
+    at the end.
 - action: Practice
   title: Provision a private network with Terraform
   file: lessons/terraform-network.md
   slug: terraform-network
+  study_prompt: >-
+    I just studied the lesson at the link below on provisioning a private
+    network with Terraform. I ran init, fmt, validate, and plan, and then
+    applied the saved plan. Do not write Terraform for me. Ask me one
+    question at a time. Ask what each command did and why. Ask how many
+    additions my plan showed and what each one was. Ask what I checked
+    before terraform apply network.tfplan, and why that command does not
+    prompt again. Ask why .gitignore excludes state, plan, and .tfvars
+    files. I may paste my main.tf. Check only the subnet reference and
+    range. Do not ask for passwords, tokens, or keys. List my gaps.
 - action: Practice
   title: Find drift and protect Terraform state
   file: lessons/terraform-state.md
   slug: terraform-state
+  study_prompt: >-
+    I just studied the lesson at the link below on finding drift and
+    protecting Terraform state. Do not summarize the lesson. Ask me one
+    question at a time. Ask what main.tf, Terraform state, and the cloud
+    console each tell me. Ask why terraform state list still showed the
+    subnet after I deleted it in the console, and what terraform plan
+    showed. Ask what a remote backend with locking prevents. Ask why state
+    stays out of Git but .terraform.lock.hcl goes in. Ask what happens if I
+    delete the state file and leave the network. Tell me only what I missed.
+    List my gaps.
 - action: Read
   title: Kubernetes clusters, nodes, and Pods
   file: lessons/kubernetes-clusters.md
   slug: kubernetes-clusters
+  study_prompt: >-
+    I just studied the lesson at the link below on Kubernetes clusters,
+    nodes, and Pods. Do not explain the lesson. Quiz me, one question at a
+    time. Cover what the control plane, scheduler, and kubelet each do.
+    Cover what a Pod is and why two containers in one Pod cannot use the
+    same port. Cover how a Deployment uses reconciliation to replace a Pod,
+    and why the replacement needs a Service. Cover what happens to two
+    replicas on a one-node cluster when the node goes down. Tell me only
+    what I missed and the section to reread. End with a list of my gaps.
 - action: Practice
   title: Run two replicas in a local Kubernetes cluster
   file: lessons/kubernetes-deployments.md
   slug: kubernetes-deployments
+  study_prompt: >-
+    I just studied the lesson at the link below on running two replicas in a
+    local Kubernetes cluster. Do not explain the lesson or write manifests
+    for me. I will paste my k8s/deployment.yaml. Do not ask for passwords,
+    tokens, or keys. Ask me one question at a time. Ask why the selector and
+    the template label must match. Ask what the readiness probe does. Ask
+    why I ran minikube image load. Ask me to predict the Pod names and AGE
+    after I delete one Pod. Ask where I look first for ImagePullBackOff. Ask
+    which line I change to run one copy. List only my gaps.
 - action: Practice
   title: Connect to Pods through a Service
   file: lessons/kubernetes-services.md
   slug: kubernetes-services
+  study_prompt: >-
+    I just studied the lesson at the link below on connecting to Pods
+    through a Service. Do not summarize the lesson. Ask me one question at a
+    time. Ask why I cannot rely on a Pod IP. Ask me to trace a request from
+    tracking:80 to a Pod on port 8000. Ask what an EndpointSlice records and
+    how it compared with my Pod IPs. Ask why ten requests through kubectl
+    port-forward do not test load balancing. Ask what I saw when I changed
+    the selector to app: parcels, and why restarting the Pods would not fix
+    it. Tell me only what I missed. List my gaps.
 - action: Practice
   title: Test a rollout and undo a failed release
   file: lessons/kubernetes-rollouts.md
   slug: kubernetes-rollouts
+  study_prompt: >-
+    I just studied the lesson at the link below on testing a rollout and
+    undoing a failed release. Do not explain the lesson. Ask me one question
+    at a time. Ask what kubectl set env did to the running Pods. Ask what
+    timed out when rollout status stopped after 45 seconds. Ask why two Pods
+    were still ready during the failed rollout. Ask how readiness and
+    liveness probes differ, and why a restart would not fix the /missing
+    path. Ask what kubectl rollout undo changes and what it leaves in my
+    file. Ask why the deploy job should wait for rollout status. List my
+    gaps.
 - action: Practice
   title: Deploy to a managed cluster and plan HTTPS access
   file: lessons/managed-kubernetes.md
   slug: managed-kubernetes
+  study_prompt: >-
+    I just studied the lesson at the link below on deploying to a managed
+    cluster and planning HTTPS access. Do not summarize the lesson or draw
+    the path for me. Ask me how I checked the context and node architecture,
+    and why linux/amd64 matters. Ask which identity needs pull access to my
+    registry. Then I will describe my public route for my provider. Check
+    that it names the GatewayClass, Gateway, HTTPRoute, and Service. Check
+    that it shows where DNS points and where the certificate belongs. Ask
+    what an empty kubectl get gatewayclass means. Ask what I checked during
+    cleanup. List only my gaps.
 - action: Read
   title: Metrics, logs, and traces
   file: lessons/telemetry-signals.md
   slug: telemetry-signals
+  study_prompt: >-
+    I just studied the lesson at the link below on metrics, logs, and
+    traces. Do not explain the lesson. Quiz me, one question at a time. Ask
+    me to name the three API metrics the lesson starts with. Give me a short
+    list of request durations and ask me for the average and the p95. Ask
+    what a trace and a span record, and where I would look first in the
+    5,000 ms trace. Ask how a trace ID connects logs to a trace. Ask how
+    monitoring differs from observability. Wait for each answer. Tell me
+    only what I missed. End with a list of my gaps.
 - action: Practice
   title: Trace FastAPI requests with OpenTelemetry
   file: lessons/trace-requests.md
   slug: trace-requests
+  study_prompt: >-
+    I just studied the lesson at the link below on tracing FastAPI requests
+    with OpenTelemetry. I ran the parcel API with opentelemetry-instrument
+    and the Aspire Dashboard. Do not explain the lesson. Ask me one question
+    at a time. Ask what instrumentation and an exporter each do. Ask what
+    opentelemetry-instrument sets up before Uvicorn loads the app. Ask why I
+    must not also call FastAPIInstrumentor.instrument_app. Ask what
+    http.route and the status showed for packages 101 and 999. Then give me
+    the case where the dashboard opens but shows no requests. Ask what I
+    check. List my gaps.
 - action: Practice
   title: Add a custom span and metric
   file: lessons/custom-telemetry.md
   slug: custom-telemetry
+  study_prompt: >-
+    I just studied the lesson at the link below on adding a custom span and
+    metric. Do not write the code for me. I will paste my track route from
+    main.py. Do not ask for passwords, tokens, or keys. Check it against the
+    lesson: the parcel.lookup span, the logger calls, and where found.add(1)
+    sits. Ask me what the counter would mean if I moved found.add(1) above
+    the if statement. Ask how many lookup spans and what counter value I
+    predicted for the three requests. Ask why package numbers stay out of
+    metric labels. Ask if my tests would catch a five second delay. List
+    only my gaps.
 - action: Practice
   title: Investigate slow requests and set an alert
   file: lessons/cloud-monitoring.md
   slug: cloud-monitoring
+  study_prompt: >-
+    I just studied the lesson at the link below on investigating slow
+    requests and setting an alert. I sent parcel API telemetry to my cloud
+    provider. Do not write my queries or my incident note for me. Ask me
+    which exporter or collector I used for each signal. Ask how I followed
+    one request from its trace to its log. Ask why a 404 for an unknown
+    package should not wake someone up. Then I will paste my incident note
+    about the slow parcel.lookup span. Do not ask for passwords, tokens, or
+    keys. Check that it has the symptom, the span, the durations before and
+    after the fix, and a useful alert. List only my gaps.
 - action: Practice
   title: Check a workflow run and cloud logs with MCP
   file: lessons/mcp-tools.md
   slug: mcp-tools
+  study_prompt: >-
+    I just studied the lesson at the link below on checking a workflow run
+    and cloud logs with MCP. Do not explain the lesson. Ask me one question
+    at a time. Ask me to walk through the four steps from MCP client to tool
+    result. Ask why reading test_main.py today cannot show what GitHub ran
+    on the first commit. Ask what I checked in the tool inputs before I
+    approved the call. Ask how I compared the agent's request counts with
+    the cloud console. Ask how I tell a real zero failures from a wrong hour
+    or a tool that never ran. Ask why I treat log text as data. List my
+    gaps.
 - action: Practice
   title: Write a release preflight check
   file: lessons/release-checks.md
   slug: release-checks
+  study_prompt: >-
+    I just studied the lesson at the link below on writing a release
+    preflight check. I will paste my
+    .github/skills/preflight-check/SKILL.md. Do not rewrite it. Do not ask
+    for passwords, tokens, or keys. Check it against the lesson: the name
+    and description front matter, approval before commands run, and each
+    check from pytest to the Kubernetes YAML. Also check the passed, failed,
+    or not run report and the limits on edits and deploys. Check that I
+    added a step that compares the probe path with the routes in main.py.
+    Then ask me why the workflow still runs on every pull request. List only
+    my gaps.

@@ -502,6 +502,20 @@
           "default": null,
           "title": "Slug"
         },
+        "study_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Study Prompt"
+        },
         "tips": {
           "items": {
             "$ref": "#/$defs/TipItem"

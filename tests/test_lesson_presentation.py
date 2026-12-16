@@ -53,6 +53,7 @@ class TestLessonShape:
             {"file": "a.md", "markdown": "# A"},
             {"slug": "a", "url": "https://x"},
             {"file": "a.md", "slug": "a", "markdown": "# A", "description": "d"},
+            {"url": "https://x", "study_prompt": "Quiz me."},
         ],
     )
     def test_invalid_combinations_raise(self, fields):

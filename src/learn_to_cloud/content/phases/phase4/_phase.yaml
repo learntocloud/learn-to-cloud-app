@@ -27,67 +27,216 @@ lessons:
   title: Cloud compute, VM sizing, and cost basics
   file: lessons/vm-sizing-and-cost.md
   slug: vm-sizing-and-cost
+  study_prompt: >-
+    I just studied the lesson at the link below on cloud VM sizing and cost. Do
+    not summarize or explain the lesson. Quiz me, one question at a time, on:
+    the four parts of a VM size (vCPU, memory, disk, network), general-purpose
+    burstable families, why a stopped VM still bills, orphaned disks and public
+    IPs, and the line items in a one-month pricing estimate. Wait for my answer
+    before the next question. After each answer, tell me only what I missed and
+    name the lesson section to reread. After five questions, list my gaps.
 - action: Practice
   title: Set a cloud budget and alert
   file: lessons/cloud-budget.md
   slug: cloud-budget
+  study_prompt: >-
+    I just set up a cloud budget by following the lesson at the link below. Do
+    not repeat the steps for me. Ask me, one question at a time, to explain my
+    setup: my monthly amount, my 50% and 80% actual thresholds, my 100%
+    forecasted threshold, and where my alert emails go. Then ask me why a budget
+    does not cap my bill and why billing data lags. After each answer, tell me
+    only what is wrong or missing. Name the lesson section to reread. Do not ask
+    for account IDs, passwords, tokens, or keys. At the end, list my gaps.
 - action: Practice
   title: Launch, inspect, and delete a Linux VM with the CLI
   file: lessons/deploy-vm-cli.md
   slug: deploy-vm-cli
+  study_prompt: >-
+    I just launched, inspected, and deleted a Linux VM with my cloud CLI, using
+    the lesson at the link below. Do not give me the commands. Ask me, one
+    question at a time, to: name the six facts I recorded about my VM, explain
+    why tags or labels matter, predict the power state and IP fields in the
+    inspect output, and describe how I confirmed that no disk or public IP
+    remained after the delete. After each answer, tell me only what I missed and
+    name the lesson section to reread. If I paste CLI output, do not ask for
+    passwords, tokens, or keys. End with a list of my gaps.
 - action: Read
   title: IAM fundamentals and least privilege
   file: lessons/iam-fundamentals.md
   slug: iam-fundamentals
+  study_prompt: >-
+    I just studied the lesson at the link below on IAM fundamentals and least
+    privilege. Do not summarize or explain the lesson. Quiz me, one question at
+    a time, on: authentication versus authorization, the four building blocks
+    (principal, permission set, scope, binding) on my chosen cloud, default
+    deny, why an explicit deny beats an allow, and least privilege habits such
+    as MFA, short-lived credentials, and tight scopes. Wait for my answer before
+    the next question. After each answer, tell me only what I missed and name
+    the lesson section to reread. After five questions, list my gaps.
 - action: Read
   title: Workload identities
   file: lessons/workload-identities.md
   slug: workload-identities
+  study_prompt: >-
+    I just studied the lesson at the link below on workload identities. Do not
+    explain the lesson to me. Ask me to explain each idea back to you, one at a
+    time: the three problems with static keys, how the instance metadata service
+    at 169.254.169.254 issues short-lived tokens, what my cloud calls its
+    workload identity, why each workload needs its own identity, and when I
+    still need a secret. Wait for my answer each time. Tell me only what I got
+    wrong or left out. Name the lesson section to reread. At the end, list my
+    gaps.
 - action: Practice
   title: Create and test a read-only storage role
   file: lessons/practice-least-privilege.md
   slug: practice-least-privilege
+  study_prompt: >-
+    I just finished the read-only storage role lab in the lesson at the link
+    below. Do not write or run the commands for me. Ask me, one question at a
+    time, to describe what I did and why: how I scoped the read-only role to one
+    bucket or container, how I signed in as or assumed the restricted identity,
+    and which error I got for the blocked upload and the blocked delete. Then
+    give me one new storage action and ask me to predict if it succeeds. Tell me
+    only what I missed and name the lesson section to reread. Do not ask for
+    passwords, secrets, tokens, or keys. End with a list of my gaps.
 - action: Read
   title: Virtual networks, CIDRs, and subnets
   file: lessons/virtual-networks.md
   slug: virtual-networks
+  study_prompt: >-
+    I just studied the lesson at the link below on virtual networks, CIDRs, and
+    subnets. Do not design the network for me. I will paste the network CIDR,
+    app subnet CIDR, and database subnet CIDRs that I planned for my provider
+    and region. Check them against the lesson: a non-default range such as
+    10.10.0.0/16, room to grow, a private database tier, and a second
+    Availability Zone subnet if I use Amazon RDS. List gaps only. Do not rewrite
+    my plan. Then ask me why I should not use the default network for the
+    capstone.
 - action: Read
   title: Routes, NAT, and cloud firewalls
   file: lessons/routes-and-firewalls.md
   slug: routes-and-firewalls
+  study_prompt: >-
+    I just studied the lesson at the link below on routes, NAT, and cloud
+    firewalls. Do not summarize or explain the lesson. Quiz me, one question at
+    a time, on: the 0.0.0.0/0 route for the app subnet and the DB subnet, when a
+    NAT gateway is needed, the inbound rules for the app tier and the DB tier,
+    why stateful firewalls need only inbound allow rules, identity-aware access
+    instead of public port 22, and my provider's path diagnostic tool. Wait for
+    my answer each time. Tell me only what I missed and name the lesson section
+    to reread. After six questions, list my gaps.
 - action: Read
   title: Private database connectivity
   file: lessons/private-database-paths.md
   slug: private-database-paths
+  study_prompt: >-
+    I just studied the lesson at the link below on private database
+    connectivity. Do not summarize or explain the lesson. Quiz me, one question
+    at a time, on: how my provider keeps managed PostgreSQL private (VNet
+    integration or Private Endpoint, RDS in private subnets, or Cloud SQL
+    Private IP), why most broken setups are DNS problems, what dig +short on the
+    DB host should return, and what a public IP or NXDOMAIN result means. Then
+    describe one failed connection and ask me for the first check. Tell me only
+    what I missed and name the lesson section to reread. End with my gaps.
 - action: Practice
   title: Build and inspect a segmented network with the CLI
   file: lessons/build-segmented-network.md
   slug: build-segmented-network
+  study_prompt: >-
+    I just built a segmented network with my cloud CLI, using the lesson at the
+    link below. Do not give me commands. I will paste the output of my subnet
+    list and firewall rule list. Check it against the lesson: a 10.10.0.0/16
+    network, an app subnet, a private database subnet, inbound 443 on the app
+    tier, 5432 only from the app tier, and no port 22 open to 0.0.0.0/0. List
+    gaps only. Do not fix my rules for me. Then ask me why the DB rule uses the
+    app tier as its source. Do not ask for passwords, tokens, or keys.
 - action: Practice
   title: Connect privately to a VM and verify traffic paths
   file: lessons/private-vm-access.md
   slug: private-vm-access
+  study_prompt: >-
+    I just connected to a private VM and tested traffic paths, using the lesson
+    at the link below. Do not do the steps for me. Ask me, one question at a
+    time, to explain: how my identity-aware access service opened a shell
+    without public port 22, which IAM permission authorized the session, where I
+    found the audit log entry, and what my diagnostic tool reported for 443 and
+    for public 22. Then ask me to predict the result for 5432 from the internet.
+    Tell me only what I missed and name the lesson section to reread. If I paste
+    output, do not ask for passwords, tokens, or keys. End with my gaps.
 - action: Read
   title: Managed vs. self-hosted PostgreSQL
   file: lessons/postgres-options.md
   slug: postgres-options
+  study_prompt: >-
+    I just studied the lesson at the link below on managed versus self-hosted
+    PostgreSQL. Do not summarize the lesson or choose for me. First, ask me
+    which option I chose and why. Then quiz me, one question at a time, on: who
+    owns backups and point-in-time recovery, who patches the OS and PostgreSQL,
+    who manages TLS certificates, the smallest-tier cost of each option, and my
+    provider's managed service name. After each answer, tell me only what I
+    missed and name the lesson section to reread. At the end, list my gaps.
 - action: Read
   title: PostgreSQL roles, authentication, and TLS
   file: lessons/postgres-access-controls.md
   slug: postgres-access-controls
+  study_prompt: >-
+    I just studied the lesson at the link below on PostgreSQL roles,
+    authentication, and TLS. Do not summarize or explain the lesson. Quiz me,
+    one question at a time, on: why the app must not use the postgres superuser,
+    which privileges journal_app has and lacks, how pg_hba.conf uses the first
+    matching line, what hostssl, 10.10.1.0/24, and scram-sha-256 do, and how I
+    require TLS on my managed service and in DATABASE_URL. Then show me one
+    unsafe pg_hba.conf line and ask me to find the problem. Tell me only what I
+    missed and name the lesson section to reread. End with my gaps.
 - action: Practice
   title: Deploy and validate the private PostgreSQL tier
   file: lessons/deploy-private-postgres.md
   slug: deploy-private-postgres
+  study_prompt: >-
+    I just deployed a private PostgreSQL tier, using the lesson at the link
+    below. Do not do the steps for me. Ask me, one question at a time, to
+    describe: how I disabled public access, what dig +short returned for the DB
+    host from the app VM, how I created career_journal and the journal_app role,
+    and the results of my two psql tests from the app VM and from my laptop. I
+    may paste command output. Do not ask for passwords, tokens, keys, or
+    connection strings that contain a password. Tell me only what I missed,
+    including any test that does not prove private-only access. End with my
+    gaps.
 - action: Read
   title: Cloud AI platforms, models, and safety controls
   file: lessons/cloud-ai-platforms.md
   slug: cloud-ai-platforms
+  study_prompt: >-
+    I just studied the lesson at the link below on cloud AI platforms, models,
+    and safety controls. Do not summarize or explain the lesson. Quiz me, one
+    question at a time, on: my provider's AI platform and its auth options,
+    structured output support, latency under the 30-second limit, input and
+    output token pricing, RPM and TPM quotas, pay-as-you-go versus provisioned
+    billing, and what a blocked response looks like to my app code. Wait for my
+    answer each time. Tell me only what I missed and name the lesson section to
+    reread. After six questions, list my gaps.
 - action: Practice
   title: Test a model and an AI guardrail
   file: lessons/test-cloud-ai.md
   slug: test-cloud-ai
+  study_prompt: >-
+    I just tested a cloud AI model and a guardrail, using the lesson at the link
+    below. I will paste my results table, my blocked-request evidence, and my
+    production AI configuration notes. Check them against the lesson: three test
+    entries (positive, negative, mixed), valid JSON, latency, token cost, quota,
+    the HTTP status and finish reason for the blocked request, and all six
+    production configuration items. List gaps only. Do not rewrite my notes or
+    pick a model for me. Do not ask for API keys, tokens, or passwords.
 - action: Read
   title: Run the Journal API over public HTTPS
   file: lessons/https-and-process-management.md
   slug: https-and-process-management
+  study_prompt: >-
+    I just studied the lesson at the link below on running the Journal API over
+    public HTTPS. Do not summarize or explain the lesson. Quiz me, one question
+    at a time, on: why uvicorn binds to 127.0.0.1:8000 behind a reverse proxy,
+    what Restart=always and EnvironmentFile do in the systemd unit, how Caddy
+    gets a trusted Let's Encrypt certificate, the managed HTTPS hosting option,
+    why the verifier rejects a 301 or 302 redirect, and how I keep secrets out
+    of logs. Tell me only what I missed and name the lesson section to reread.
+    After six questions, list my gaps.

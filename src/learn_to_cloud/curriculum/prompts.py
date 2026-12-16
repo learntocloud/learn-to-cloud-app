@@ -1,62 +1,11 @@
-"""Curriculum prompt kinds and the fence syntax that marks them in lessons."""
+"""Lesson prompt fence kinds and study prompt helpers."""
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 
-
-@dataclass(frozen=True)
-class PromptKind:
-    """One kind of curriculum prompt and where it fits in a study session."""
-
-    slug: str
-    title: str
-    description: str
-
-
-# Ordered as the study loop: clarify, quiz, verify, then tool tasks.
-PROMPT_KINDS: tuple[PromptKind, ...] = (
-    PromptKind(
-        slug="clarify",
-        title="Clarify",
-        description=(
-            "Use these after your first pass through a lesson. Ask about the "
-            "words, commands, and errors you did not understand."
-        ),
-    ),
-    PromptKind(
-        slug="quiz",
-        title="Quiz me",
-        description=(
-            "Use these to test your memory. Answer each question before you "
-            "look anything up."
-        ),
-    ),
-    PromptKind(
-        slug="verify",
-        title="Verify",
-        description=(
-            "Use these after you write what you learned in your own words. The "
-            "AI lists your gaps. It does not explain or rewrite. You close the "
-            "gaps yourself."
-        ),
-    ),
-    PromptKind(
-        slug="tools",
-        title="Use tools",
-        description=(
-            "Use these to give an AI agent a task with tools. Check what the "
-            "agent did before you trust the result."
-        ),
-    ),
-)
-
-PROMPT_KIND_SLUGS = frozenset(kind.slug for kind in PROMPT_KINDS)
-
-PROMPT_FENCE = re.compile(
-    r"^```prompt-([a-z]+)[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL
-)
+# Each lesson prompt fence names one kind, such as ```prompt-clarify.
+PROMPT_KINDS: tuple[str, ...] = ("clarify", "quiz", "verify", "tools")
 
 _PROMPT_FENCE_OPEN = re.compile(r"^```prompt(\S*)", re.MULTILINE)
 
@@ -66,5 +15,15 @@ def invalid_prompt_fences(markdown: str | None) -> list[str]:
     return [
         f"prompt{suffix}"
         for suffix in _PROMPT_FENCE_OPEN.findall(markdown or "")
-        if not (suffix.startswith("-") and suffix[1:] in PROMPT_KIND_SLUGS)
+        if not (suffix.startswith("-") and suffix[1:] in PROMPT_KINDS)
     ]
+
+
+def lesson_study_prompt(study_prompt: str, lesson_url: str) -> str:
+    """Return a lesson's study prompt with the lesson URL the AI should read."""
+    return f"{study_prompt}\n\nLesson: {lesson_url}"
+
+
+def study_prompt_anchor(phase_order: int, lesson_slug: str) -> str:
+    """Return the /prompts page anchor for a lesson's study prompt."""
+    return f"study-{phase_order}-{lesson_slug}"

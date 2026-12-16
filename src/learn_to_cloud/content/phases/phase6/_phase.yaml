@@ -27,31 +27,108 @@ lessons:
   title: Threat model your app and scope its identity
   file: lessons/threat-modeling-and-iam.md
   slug: threat-modeling-and-iam
+  study_prompt: >-
+    I just studied the lesson at the link below on threat modeling and IAM
+    for my Journal API. Do not explain the lesson or do the work for me. I
+    will describe my blast-radius table and the roles my API identity has.
+    Do not ask for passwords, tokens, or keys. Check my description against
+    the four runtime operations in the lesson. Ask me how I tested for
+    inherited roles and control-plane write access. Ask me which secret-read
+    role I used and its scope. Ask me what denial error I saw on actions the
+    API does not need. Ask me why I wait 60 seconds before widening a role.
+    List my gaps only.
 - action: Practice
   title: Move secrets into a managed secret store
   file: lessons/secrets-management.md
   slug: secrets-management
+  study_prompt: >-
+    I just studied the lesson at the link below on managed secret stores. Do
+    not summarize the lesson. Ask me one question at a time. Ask me why a
+    mounted file is safer than an environment variable. Ask me to predict
+    what load_secret does when API_KEY_FILE points to a missing or empty
+    file. Ask me why /health returns only a boolean. Ask me to list the four
+    rotation steps in order. Ask me what I do first when a secret reaches
+    Git, and why I delete old .env files. Wait for my answer each time. Tell
+    me only what I missed. After five questions, list my gaps.
 - action: Practice
   title: Enforce HTTPS and send HSTS
   file: lessons/https-and-hsts.md
   slug: https-and-hsts
+  study_prompt: >-
+    I just studied the lesson at the link below on HTTPS and HSTS. Do not
+    explain the lesson. Ask me one question at a time. Ask me the two ways
+    to block plaintext HTTP. Ask me why the middleware checks
+    x-forwarded-proto behind a Gateway. Ask me to predict the headers that
+    curl -ski returns from /version on port 8443. Ask me why I use -i and
+    not -I, and what curl exit code 7 means on port 8080. Ask me when to add
+    includeSubDomains and preload. Wait for my answer each time. Tell me
+    only what I missed. After five questions, list my gaps.
 - action: Practice
   title: Verify private database isolation with flow logs
   file: lessons/private-networks-and-firewalls.md
   slug: private-networks-and-firewalls
+  study_prompt: >-
+    I just studied the lesson at the link below on private database
+    isolation and flow logs. Do not do the checks for me. I will describe my
+    outside test, my inside test, and a few flow log records for port 5432.
+    Do not ask for passwords, tokens, or keys. Ask me how I confirmed there
+    is no public IP and no 0.0.0.0/0 source on 5432. Ask me what my ACCEPT
+    and REJECT records show, and which sources they came from. Ask me why
+    application logs cannot show dropped packets. Ask me what flow logs do
+    not store and how I limit their cost. List my gaps only.
 - action: Read
   title: Web Application Firewalls and DDoS protection
   file: lessons/waf-and-ddos.md
   slug: waf-and-ddos
+  study_prompt: >-
+    I just studied the lesson at the link below on Web Application Firewalls
+    and DDoS protection. Do not summarize the lesson. Quiz me, one question
+    at a time, on: why IP and port firewalls cannot stop SQL injection over
+    port 443, what a WAF inspects, what managed OWASP rulesets and
+    rate-limiting rules block, why I start in detection mode before
+    prevention mode, what a WAF does not replace in my code, and the free
+    DDoS baseline versus paid tiers. Wait for my answer each time. Tell me
+    only what I missed. After five questions, list my gaps.
 - action: Practice
   title: Scan code and dependencies, and attest your image
   file: lessons/code-and-dependency-scanning.md
   slug: code-and-dependency-scanning
+  study_prompt: >-
+    I just studied the lesson at the link below on code scanning, dependency
+    scanning, and image attestations. Do not write the workflow for me.
+    First, ask me how SAST differs from dependency scanning, and why the
+    unsafe query in query_demo.py returns Bob's row. Then I will paste my
+    .github/workflows/codeql.yml and my deploy job permissions. Do not ask
+    for passwords, tokens, or keys. Check them against the lesson: advanced
+    setup, codeql-action v4, build-mode none, a weekly schedule,
+    security-events write, and id-token and attestations write. Ask me what
+    an SBOM and a provenance attestation each prove. List my gaps only. Do
+    not rewrite my files.
 - action: Practice
   title: Detect risky changes with audit logs and a tested alert
   file: lessons/audit-logging-and-threat-detection.md
   slug: audit-logging-and-threat-detection
+  study_prompt: >-
+    I just studied the lesson at the link below on audit logs and security
+    alerts. Do not explain the lesson or build the alert for me. Ask me one
+    question at a time. Ask me how control-plane events differ from
+    data-plane events. Ask me how I tested an audit event and how long I
+    keep audit logs. Add one new event to audit_events.jsonl and ask me to
+    predict the output of alert_check.py. Ask me which high-signal event my
+    cloud alert watches, and how I proved the alert arrives. Ask me what I
+    check first when an alert never arrives. Tell me only what I missed. At
+    the end, list my gaps.
 - action: Practice
   title: Write an incident response runbook for leaked credentials
   file: lessons/incident-response-runbooks.md
   slug: incident-response-runbooks
+  study_prompt: >-
+    I just studied the lesson at the link below on incident response
+    runbooks for leaked credentials. Do not write or rewrite my runbook.
+    First, ask me to list the five response steps in order and say why
+    rotation comes before Git cleanup. Then I will paste my
+    leaked-credentials.md runbook. I will remove real secret values first.
+    Do not ask for passwords, tokens, or keys. Check that every step names
+    the actual vault, cluster, rollout command, and audit log query. Check
+    that no fill-in markers remain and the time window uses UTC. Tell me if
+    a teammate could follow Step 1 without calling me. List my gaps only.

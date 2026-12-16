@@ -22,35 +22,127 @@ lessons:
   title: Find your own work
   file: lessons/find-your-own-work.md
   slug: find-your-own-work
+  study_prompt: >-
+    I just studied the lesson at the link below on finding my own work
+    beyond the curriculum. I will paste my beyond-the-outline.md table. Do
+    not ask for passwords, tokens, or keys. Do not add rows or rewrite my
+    entries. Check each row against the lesson: a phase, what the lesson
+    asked, what I did beyond it, and a next step I can actually take, not a
+    feeling. Tell me which rows are thin. Then ask me the three questions
+    from the lesson about where I lost track of time, what I searched for on
+    my own, and what I fixed my own way. Ask them one at a time. List my
+    gaps only.
 - action: Practice
   title: Research target roles
   file: lessons/research-target-roles.md
   slug: research-target-roles
+  study_prompt: >-
+    I just studied the lesson at the link below on researching target roles.
+    I will paste the output of my count_skills.py run and the titles of my
+    favorite listings. Do not pick my roles or skills for me. Ask me one
+    question at a time. Ask me why the script counts listings and not
+    mentions. Ask me why it uses lookarounds instead of \b. Ask me which
+    terms I added to SKILLS after I reread the listings. Ask me which skills
+    go near the top of my resume, which form my gap list, and which can
+    wait. Ask me two red flags of a fake job offer. Tell me only what I
+    missed. At the end, list my gaps.
 - action: Practice
   title: Write your uniqueness statement and introduction
   file: lessons/write-your-uniqueness-statement.md
   slug: write-your-uniqueness-statement
+  study_prompt: >-
+    I just studied the lesson at the link below on writing a uniqueness
+    statement and introduction. I will paste my uniqueness.md and intro.md.
+    Do not ask for passwords, tokens, or keys. Do not rewrite them or
+    suggest new wording. Run the swap test: tell me which sentences would
+    still be true for another graduate. Run the link test: list each claim
+    that has no link to a commit, pull request, or post. Check that the
+    introduction goes present, past, then future. Check that the short
+    version is about 75 words and the long version is 150 to 200 words.
+    Check for one variant per favorite listing. List my gaps only.
 - action: Practice
   title: Tailor your resume
   file: lessons/tailor-your-resume.md
   slug: tailor-your-resume
+  study_prompt: >-
+    I just studied the lesson at the link below on tailoring my resume. I
+    will paste my pdftotext output and one favorite job listing. I will
+    remove my phone number and street address first. Do not ask for
+    passwords, tokens, or keys. Do not rewrite any bullet or suggest new
+    wording. Check the page order: name, links, projects first, experience,
+    then grouped skills. Flag any objective statement. Check that each
+    bullet starts with what I did and names the tools. List listing keywords
+    that my bullets do not use where they could be true. Tell me if my name
+    comes first and each job title sits next to its dates. List my gaps
+    only.
 - action: Practice
   title: Prepare your stories and project story
   file: lessons/prepare-your-stories.md
   slug: prepare-your-stories
+  study_prompt: >-
+    I just studied the lesson at the link below on preparing interview
+    stories and a project story. I will paste my stories.md and
+    project-story.md. Do not ask for passwords, tokens, or keys. Do not
+    rewrite my stories. Check each story for all four STAR parts, with most
+    of the detail in the action. Flag each place I say we instead of I, and
+    each action that is a summary, not concrete steps. Check that my stories
+    cover a technical problem, learning fast, working with others, and a
+    mistake. Check that the question table maps a story to all five
+    universal questions. Check that the project story has all five parts and
+    a real reason in Why I built it. List my gaps only.
 - action: Practice
   title: Explain your technical work
   file: lessons/explain-your-technical-work.md
   slug: explain-your-technical-work
+  study_prompt: >-
+    I just studied the lesson at the link below on explaining my technical
+    work. I will paste the tool headings from my tech-notes.md. Do not
+    answer for me. Ask me one question at a time. For each tool, ask me what
+    it is, why teams use it, where I used it, and one level deeper. Ask me
+    to follow one request through my Phase 4 deployment, from DNS to
+    PostgreSQL and back. Ask me to walk one commit through my Phase 5
+    pipeline, including needs and rollback. Give me a site-is-down scenario
+    and let me check one layer at a time. After each answer, tell me only
+    what I missed. At the end, list my gaps.
 - action: Practice
   title: Attend a tech event
   file: lessons/attend-a-tech-event.md
   slug: attend-a-tech-event
+  study_prompt: >-
+    I just studied the lesson at the link below on attending a tech event
+    and following up. I will paste my contacts.md rows and one follow-up
+    message I drafted. I will remove other people's email addresses and
+    phone numbers first. Do not ask for passwords, tokens, or keys. Do not
+    rewrite my message. Check that each row records specifics in What we
+    talked about and a next step. Check that my message names the event,
+    mentions one specific thing from the conversation, stays short, and does
+    not ask for anything yet. Ask me if I reached my goal of three good
+    conversations. List my gaps only.
 - action: Practice
   title: Set up a job search routine (optional)
   file: lessons/job-search-routine.md
   slug: job-search-routine
+  study_prompt: >-
+    I just studied the lesson at the link below on setting up a job search
+    routine. I will paste my plan.md. Do not ask for passwords, tokens, or
+    keys. Do not fill in the plan for me. Check that it names role titles,
+    two or three target companies, and weekly numbers I can keep for months.
+    Check that it includes networking actions and a regular practice
+    session. Check that each tracker row has a YYYY-MM-DD date and a next
+    follow-up about a week out. Then ask me what the awk follow-up command
+    prints and why YYYY-MM-DD dates compare correctly as text. List my gaps
+    only.
 - action: Reflect
   title: Review your job-search readiness
   file: lessons/review-your-readiness.md
   slug: review-your-readiness
+  study_prompt: >-
+    I just studied the lesson at the link below on reviewing my job-search
+    readiness. Run the mock interview from the lesson as a hiring manager. I
+    will paste one favorite job listing. Ask the five questions in order:
+    tell me about yourself, one universal behavioral question, walk me
+    through a project, users say the site is down, and one tool from the
+    listing that I have not used. Ask one follow-up after each answer. Do
+    not answer for me or suggest wording. At the end, list where I stalled
+    or stayed vague, and name the file in my job-search folder to fix for
+    each gap.

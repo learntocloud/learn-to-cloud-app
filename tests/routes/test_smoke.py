@@ -33,7 +33,7 @@ from httpx2 import ASGITransport, AsyncClient
 from learn_to_cloud.core.database import get_db
 from learn_to_cloud.curriculum.reads import (
     get_curriculum_catalog,
-    get_curriculum_prompts,
+    get_lesson_study_prompts,
 )
 from learn_to_cloud.curriculum.yaml_loader import (
     get_all_phases_from_yaml,
@@ -236,25 +236,23 @@ class TestPublicPageSmoke:
         response = await anon_client.get(path)
         assert response.status_code == 200
 
-    async def test_prompts_page_lists_curriculum_prompts(
+    async def test_prompts_page_lists_every_lesson_study_prompt(
         self, anon_client: AsyncClient
     ):
         response = await anon_client.get("/prompts")
         assert response.status_code == 200
-        assert "Explain each part of this command" in response.text
-        assert "Show the query you will use" in response.text
         assert "Do not improve my summary" in response.text
-        assert 'href="/phase/7/review-your-readiness"' in response.text
-        groups = get_curriculum_prompts()
-        prompt_count = sum(len(group.prompts) for group in groups)
-        assert response.text.count('x-ref="code"') == prompt_count
-        lesson_urls = {
-            prompt.lesson_url for group in groups for prompt in group.prompts
-        }
-        for url in lesson_urls:
-            assert f'href="{url}"' in response.text
-            lesson = await anon_client.get(url)
-            assert lesson.status_code == 200, url
+        prompts = [
+            prompt
+            for group in get_lesson_study_prompts("http://test/")
+            for prompt in group.prompts
+        ]
+        assert len(prompts) > 100
+        assert response.text.count('x-ref="code"') == len(prompts) + 2
+        for prompt in prompts:
+            assert f'id="{prompt.anchor}"' in response.text
+            lesson = await anon_client.get(prompt.lesson_url)
+            assert lesson.status_code == 200, prompt.lesson_url
 
     async def test_404_page_renders(self, anon_client: AsyncClient):
         """Unknown URL renders the 404 template (not a JSON error)."""

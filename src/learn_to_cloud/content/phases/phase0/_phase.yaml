@@ -26,22 +26,68 @@ lessons:
   title: Prepare to learn
   file: lessons/prepare-to-learn.md
   slug: how-to-learn
+  study_prompt: >-
+    I just studied the lesson at the link below on how to prepare to learn.
+    Do not summarize or explain the lesson. Quiz me, one question at a time.
+    Cover why I pick one path and park other courses, how I make room to
+    focus, why I explain an idea from memory and retry a failed example, the
+    two jobs AI should do and the steps I keep AI out of, and the four steps
+    of a weekly study plan. Wait for my answer before you ask the next
+    question. After each answer, tell me only what I missed and name the
+    section to reread. After five questions, list my gaps.
 - action: Practice
   title: Explore Linux
   file: lessons/linux.md
   slug: explore-linux
+  study_prompt: >-
+    I just studied the lesson at the link below on exploring Linux. Do not
+    explain the lesson. Ask me one question at a time. Ask me to predict the
+    output of pwd, mkdir, cd, echo with >, cat, ls, and cd .. in the
+    cloud-practice example. Ask me what the kernel, a distribution, a
+    terminal, and a shell each do. Ask me why > is risky and what I check
+    first when cat reports No such file or directory. Wait for my answer
+    each time. Tell me only what I got wrong and which section to reread.
+    After five questions, list my gaps.
 - action: Read
   title: Explore computer networking
   file: lessons/networking.md
   slug: explore-computer-networking
+  study_prompt: >-
+    I just studied the lesson at the link below on computer networking. Do
+    not summarize the lesson. Quiz me, one question at a time, on: what a
+    router does with packets, private and public IP addresses, what DNS
+    returns and what it does not prove, how ports such as 443 and 22 let one
+    server run many services, and the three checks for a site that fails to
+    load, in order. Give me one scenario question about a page that times
+    out after DNS resolves. Wait for my answer before the next question.
+    After each answer, tell me only what I missed. After five questions,
+    list my gaps.
 - action: Practice
   title: Explore programming with Python
   file: lessons/programming.md
   slug: explore-programming-with-python
+  study_prompt: >-
+    I just studied the lesson at the link below on programming with Python.
+    Do not explain the lesson or write code for me. Ask me one question at a
+    time. Ask me to predict the output of services.py with healthy set to 2
+    and then to 3, and why. Ask me what a variable, a string, a list, len, a
+    for loop, and an if statement do in that script. Ask me what json.loads
+    does and how data["service"] reads a field. Ask me what causes
+    IndentationError and JSONDecodeError. Wait for my answer each time. Tell
+    me only what I missed. After five questions, list my gaps.
 - action: Read
   title: Explore cloud computing
   file: lessons/cloud-computing.md
   slug: explore-cloud-computing
+  study_prompt: >-
+    I just studied the lesson at the link below on cloud computing. Do not
+    summarize the lesson. Quiz me, one question at a time, on: what renting
+    removes and what stays my responsibility, who manages what in IaaS,
+    PaaS, and SaaS, what AWS, Azure, and Google Cloud have in common, how I
+    choose one provider from local job listings, and what a billing alert
+    does and does not do. Wait for my answer before the next question. After
+    each answer, tell me only what I missed and name the section to reread.
+    After five questions, list my gaps.
 - action: Practice
   title: Choose One Cloud and Stick With It
   description: Pick one cloud provider and keep it for the whole curriculum. Switching mid-way slows you down because you relearn interfaces instead of concepts. Search local job listings for "sysadmin", "helpdesk", "cloud engineer", and "devops", then choose the provider that appears most often.
@@ -65,7 +111,25 @@ lessons:
   title: Explore DevOps
   file: lessons/devops.md
   slug: explore-devops
+  study_prompt: >-
+    I just studied the lesson at the link below on DevOps. Do not summarize
+    the lesson. Ask me to explain each idea back in my own words, one at a
+    time: why a tool alone does not create a DevOps practice, what version
+    control gives a team, the difference between continuous integration,
+    continuous delivery, and continuous deployment, why teams use
+    infrastructure as code, when a small service does not need Kubernetes,
+    and how metrics, logs, and traces differ. Wait for my answer each time.
+    Tell me only what I missed. At the end, list my gaps.
 - action: Read
   title: Explore cloud engineering
   file: lessons/cloud-engineer.md
   slug: explore-cloud-engineering
+  study_prompt: >-
+    I just studied the lesson at the link below on the cloud engineer role.
+    Do not summarize the lesson. Ask me one question at a time. Ask me what
+    a cloud engineer does before an app launches and after it launches. Ask
+    me to name the technical base and the habits the lesson lists. Ask me to
+    describe the three-step troubleshooting loop and apply it to a slow
+    website. Ask me why the habit of learning matters more than memorizing
+    menus. Wait for my answer each time. Tell me only what I missed. After
+    four questions, list my gaps.
