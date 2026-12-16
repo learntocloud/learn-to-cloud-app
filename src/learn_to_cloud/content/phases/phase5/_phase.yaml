@@ -308,6 +308,21 @@ lessons:
     the cloud console. Ask how I tell a real zero failures from a wrong hour
     or a tool that never ran. Ask why I treat log text as data. List my
     gaps.
+- action: Explore
+  title: 'Optional: Build a Grafana dashboard with a local model'
+  file: lessons/local-model-dashboard.md
+  slug: local-model-dashboard
+  study_prompt: >-
+    I just studied the lesson at the link below on building a Grafana
+    dashboard with a local model. Do not explain the lesson. Ask me one
+    question at a time. Ask why a team might run its own model for
+    telemetry. Ask what Q8 means and why the model needs more memory than
+    the file size. Ask why the service account has the Editor role and not
+    Admin. Ask what --host 127.0.0.1 does for llama-server. Then I will
+    paste the queries from my dashboard. Do not ask for passwords, tokens,
+    or keys.     Ask me which query the agent got wrong and how I found it. Ask the
+    difference between an instant query and a range query. Ask how I tell
+    a real zero from a query that matches nothing. List only my gaps.
 - action: Practice
   title: Write a release preflight check
   file: lessons/release-checks.md
