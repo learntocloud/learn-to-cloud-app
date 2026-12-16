@@ -88,11 +88,14 @@ class Lesson(FrozenModel):
     options: list[ProviderOption] = Field(default_factory=list)
     checklist: list[str] = Field(default_factory=list)
     tips: list[TipItem] = Field(default_factory=list)
+    study_prompt: str | None = Field(default=None, min_length=1, max_length=1000)
 
     @model_validator(mode="after")
     def validate_page(self) -> Self:
         if self.file and self.url:
             raise ValueError("A lesson cannot have both a file and a URL")
+        if self.study_prompt and not self.file:
+            raise ValueError("Only a lesson with a file can have a study prompt")
         if bool(self.file) != bool(self.markdown):
             raise ValueError("A lesson file must have non-empty Markdown")
         if bool(self.file) != bool(self.slug):

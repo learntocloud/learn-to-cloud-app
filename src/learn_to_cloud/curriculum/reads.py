@@ -16,52 +16,50 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from learn_to_cloud.curriculum.catalog import get_curriculum_catalog
-from learn_to_cloud.curriculum.prompts import PROMPT_FENCE, PROMPT_KINDS, PromptKind
+from learn_to_cloud.curriculum.prompts import lesson_study_prompt, study_prompt_anchor
 from learn_to_cloud.schemas.curriculum import LessonOverview, Phase, PhaseOverview
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 
 
 @dataclass(frozen=True)
-class CurriculumPrompt:
-    """One copyable AI prompt and its source lesson."""
+class LessonStudyPrompt:
+    """One lesson's copyable study prompt, including its lesson URL."""
 
     text: str
-    phase_order: int
-    phase_name: str
     lesson_title: str
     lesson_url: str
+    anchor: str
 
 
 @dataclass(frozen=True)
-class PromptGroup:
-    """Curriculum prompts of one kind."""
+class PhaseStudyPrompts:
+    """The study prompts of one phase's lessons, in lesson order."""
 
-    kind: PromptKind
-    prompts: tuple[CurriculumPrompt, ...]
+    phase_order: int
+    phase_name: str
+    prompts: tuple[LessonStudyPrompt, ...]
 
 
-def get_curriculum_prompts() -> tuple[PromptGroup, ...]:
-    """Collect marked AI prompts by kind, in curriculum order within each kind."""
-    by_kind: dict[str, list[CurriculumPrompt]] = {k.slug: [] for k in PROMPT_KINDS}
+def get_lesson_study_prompts(base_url: str) -> tuple[PhaseStudyPrompts, ...]:
+    """Collect each lesson page's study prompt by phase, with absolute lesson URLs."""
+    groups = []
     for phase in get_curriculum_catalog().phases:
-        for lesson in phase.lessons:
-            for kind, text in PROMPT_FENCE.findall(lesson.markdown or ""):
-                if kind not in by_kind:
-                    continue
-                by_kind[kind].append(
-                    CurriculumPrompt(
-                        text=text,
-                        phase_order=phase.order,
-                        phase_name=phase.name,
-                        lesson_title=lesson.title,
-                        lesson_url=f"/phase/{phase.order}/{lesson.slug}",
-                    )
-                )
-    return tuple(
-        PromptGroup(kind=kind, prompts=tuple(by_kind[kind.slug]))
-        for kind in PROMPT_KINDS
-        if by_kind[kind.slug]
-    )
+        prompts = tuple(
+            LessonStudyPrompt(
+                text=lesson_study_prompt(
+                    lesson.study_prompt,
+                    f"{base_url.rstrip('/')}/phase/{phase.order}/{lesson.slug}",
+                ),
+                lesson_title=lesson.title,
+                lesson_url=f"/phase/{phase.order}/{lesson.slug}",
+                anchor=study_prompt_anchor(phase.order, lesson.slug),
+            )
+            for lesson in phase.lessons
+            if lesson.study_prompt and lesson.slug
+        )
+        if prompts:
+            groups.append(PhaseStudyPrompts(phase.order, phase.name, prompts))
+    return tuple(groups)
 
 
 def get_phase_by_slug(slug: str) -> Phase | None:

@@ -5,36 +5,55 @@
 
 {% block page_header %}
 <h1 class="page-title">Prompts</h1>
-<p class="page-meta">AI prompts from across the curriculum</p>
 <div class="mt-4 max-w-2xl space-y-3 text-sm leading-6 text-gray-600 dark:text-gray-400">
     <p>Use AI to go deeper, not faster. Do the hard thinking yourself first:</p>
     <ol class="list-decimal space-y-1 pl-5">
         <li>Read or watch the lesson from start to end. Do not stop to ask AI.</li>
-        <li>Go through it again. Use a <a href="#clarify" class="underline underline-offset-4">Clarify</a> prompt for each part you did not understand.</li>
+        <li>Go through it again. Use the <a href="#clarify" class="underline underline-offset-4">Clarify</a> prompt for each part you did not understand.</li>
         <li>Close everything. Write what you learned from memory.</li>
-        <li>Use a <a href="#verify" class="underline underline-offset-4">Verify</a> prompt. Fix each gap with the lesson, not with AI.</li>
+        <li>Use the <a href="#verify" class="underline underline-offset-4">Verify</a> prompt. Fix each gap with the lesson, not with AI.</li>
+        <li>Use the lesson's <a href="#study" class="underline underline-offset-4">Test your understanding</a> prompt. Answer each question without the lesson.</li>
     </ol>
-    <p>Copy a prompt into the AI assistant you use. Open its lesson for setup steps and context. Replace placeholders before you use it. Never include passwords, tokens, or other secrets. Check every answer.</p>
+    <p>Never include passwords, tokens, or other secrets in a prompt. Check every answer.</p>
 </div>
 {% endblock %}
 
 {% block page_body %}
 <div class="space-y-12">
-    {% for group in prompt_groups %}
-    <section id="{{ group.kind.slug }}" aria-labelledby="prompts-{{ group.kind.slug }}-title" class="scroll-mt-20">
-        <h2 id="prompts-{{ group.kind.slug }}-title" class="font-serif text-xl text-gray-950 dark:text-gray-50">{{ group.kind.title }}</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">{{ group.kind.description }}</p>
-        <div class="mt-4 space-y-6">
-            {% for prompt in group.prompts %}
-            <div>
-                <p class="page-meta">Phase {{ prompt.phase_order }} &middot; <a href="{{ prompt.lesson_url }}" class="underline decoration-gray-300 underline-offset-4">{{ prompt.lesson_title }}</a></p>
-                {{ copy_code(prompt.text) }}
-            </div>
+    <section id="clarify" aria-labelledby="prompts-clarify-title" class="scroll-mt-20">
+        <h2 id="prompts-clarify-title" class="font-serif text-xl text-gray-950 dark:text-gray-50">Clarify</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">Use this on your second pass. Ask about one word, command, or error at a time. Replace the text in brackets.</p>
+        {{ copy_code("I am studying this lesson: [LESSON URL]\n\nExplain [WORD, COMMAND, OR ERROR] in simple words. Give one short example. Do not explain other parts of the lesson.", wrap=true) }}
+    </section>
+    <section id="verify" aria-labelledby="prompts-verify-title" class="scroll-mt-20">
+        <h2 id="prompts-verify-title" class="font-serif text-xl text-gray-950 dark:text-gray-50">Verify</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">Use this after you write what you learned from memory. The AI lists your gaps. It does not explain or rewrite. You close the gaps yourself.</p>
+        {{ copy_code("I just studied [LESSON OR PHASE NAME] and wrote this summary from\nmemory. Check that my writing and my understanding are correct. List\nthe concepts I need to revisit. Do not improve my summary. Do not\nexplain anything.\n\n[PASTE YOUR SUMMARY]", wrap=true) }}
+    </section>
+    {% if study_groups %}
+    <section id="study" aria-labelledby="prompts-study-title" class="scroll-mt-20" x-data="openAnchorDetails" @hashchange.window="reveal()">
+        <h2 id="prompts-study-title" class="font-serif text-xl text-gray-950 dark:text-gray-50">Test your understanding</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-400">Each lesson has one prompt. The AI reads the lesson and asks you questions about it. Use it after you finish the lesson.</p>
+        <div class="mt-4 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+            {% for group in study_groups %}
+            <details class="group py-3">
+                <summary class="flex cursor-pointer list-none items-baseline gap-2 text-base text-gray-950 dark:text-gray-50 [&::-webkit-details-marker]:hidden">
+                    <span aria-hidden="true" class="text-gray-400 transition-transform group-open:rotate-90">&rsaquo;</span>
+                    <h3 class="flex-1 font-semibold">Phase {{ group.phase_order }}: {{ group.phase_name }}</h3>
+                    <span class="shrink-0 text-sm text-gray-500 dark:text-gray-400">{{ group.prompts | length }} {{ "prompt" if group.prompts | length == 1 else "prompts" }}</span>
+                </summary>
+                <div class="mt-4 space-y-6 pb-3">
+                    {% for prompt in group.prompts %}
+                    <div id="{{ prompt.anchor }}" class="scroll-mt-20">
+                        <p class="page-meta"><a href="{{ prompt.lesson_url }}" class="underline decoration-gray-300 underline-offset-4">{{ prompt.lesson_title }}</a></p>
+                        {{ copy_code(prompt.text, wrap=true) }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </details>
             {% endfor %}
         </div>
     </section>
-    {% else %}
-    <p class="text-sm text-gray-600 dark:text-gray-400">No prompts are available yet.</p>
-    {% endfor %}
+    {% endif %}
 </div>
 {% endblock %}

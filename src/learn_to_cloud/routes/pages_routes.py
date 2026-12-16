@@ -16,14 +16,16 @@ from learn_to_cloud.curriculum.legacy_urls import (
     is_retired_module_slug,
     replacement_lesson_slug,
 )
+from learn_to_cloud.curriculum.prompts import lesson_study_prompt, study_prompt_anchor
 from learn_to_cloud.curriculum.reads import (
     find_lesson_index,
     get_curriculum_overview,
-    get_curriculum_prompts,
+    get_lesson_study_prompts,
     get_next_phase,
     get_phase_by_slug,
 )
 from learn_to_cloud.models import User
+from learn_to_cloud.rendering.copilot_app import copilot_app_session_url
 from learn_to_cloud.rendering.lesson_navigation import build_next_link
 from learn_to_cloud.rendering.page_content import FAQS
 from learn_to_cloud.rendering.templates import templates
@@ -305,16 +307,26 @@ async def lesson_page(
         )
 
     has_verification = _has_verification(phase)
+    lesson = phase.lessons[index]
+    study_url = study_copy_url = None
+    if lesson.study_prompt and lesson.slug:
+        lesson_url = request.url_for("lesson_page", phase_id=phase_id, slug=lesson.slug)
+        study_url = copilot_app_session_url(
+            lesson_study_prompt(lesson.study_prompt, str(lesson_url))
+        )
+        study_copy_url = f"/prompts#{study_prompt_anchor(phase.order, lesson.slug)}"
     return templates.TemplateResponse(
         request,
         "pages/lesson.html",
         _template_context(
             user=account,
             phase=phase,
-            lesson=phase.lessons[index],
+            lesson=lesson,
             lesson_number=index + 1,
             total_lessons=len(phase.lessons) + (1 if has_verification else 0),
             phase_id=phase_id,
+            study_url=study_url,
+            study_copy_url=study_copy_url,
             next_link=build_next_link(
                 phase,
                 index,
@@ -392,7 +404,10 @@ async def prompts_page(
     return templates.TemplateResponse(
         request,
         "pages/prompts.html",
-        _template_context(user=account, prompt_groups=get_curriculum_prompts()),
+        _template_context(
+            user=account,
+            study_groups=get_lesson_study_prompts(str(request.base_url)),
+        ),
     )
 
 

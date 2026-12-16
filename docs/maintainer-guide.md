@@ -76,14 +76,35 @@ Tag each block with one kind:
 | `prompt-verify` | Check the learner's own summary. List gaps. Do not explain or rewrite. |
 | `prompt-tools` | Give an AI agent a task with tools. |
 
-The `/prompts` page groups the blocks by kind, in this order. Each prompt links
-to its source lesson. Content validation rejects a plain `prompt` fence or an
-unknown kind. Keep setup steps and placeholder guidance in the lesson. Do not
+Content validation rejects a plain `prompt` fence or an unknown kind. Keep setup steps and placeholder guidance in the lesson. Do not
 mark code, terminal output, or sample messages to people as prompts.
 
 Prompts must work in any AI assistant. Do not name one tool in a prompt unless
 the lesson teaches that tool. Use AI for the clarify and verify steps. Do not
 use it to do the learner's first pass or first draft.
+
+### Study prompts
+
+Each lesson page needs a `study_prompt` in its `_phase.yaml` entry. Content
+validation fails without one. The lesson page ends with a "Test your
+understanding with GitHub Copilot" button. The button uses a
+[deep link](https://docs.github.com/copilot/how-tos/github-copilot-app/open-with-deep-links)
+to start a new session with the prompt pre-filled. The site adds a
+`Lesson: <URL>` line after the prompt. Nothing is sent until the learner
+submits it. Requests use the learner's own Copilot plan.
+
+The `/prompts` page has one reusable Clarify prompt and one reusable Verify
+prompt. It also lists every study prompt by phase, with the same
+`Lesson: <URL>` line. Learners who use a different AI assistant can copy the
+prompt from there. A link under the button opens the lesson's prompt at
+`/prompts#study-<phase>-<slug>`. Lesson prompt fences stay in their lessons.
+The `/prompts` page does not collect them.
+
+Write each study prompt for its lesson. Name the concepts, commands, or files
+that the lesson teaches. Quiz the learner, or check the learner's own work and
+list gaps. Do not summarize the lesson or do the work. Keep the prompt
+tool-neutral and under 1,000 characters. Do not use placeholders, because
+the learner can send the prompt as it is.
 
 After you change lesson content, increase `curriculum_version` and set `updated`
 in `src/learn_to_cloud/content/curriculum.meta.yaml`. Run

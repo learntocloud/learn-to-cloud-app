@@ -92,6 +92,7 @@ class TestCompileCurriculumArtifact:
         phase_data = yaml.safe_load(phase_file.read_text())
         phase_data["lessons"][0]["file"] = "intro.md"
         phase_data["lessons"][0]["slug"] = "intro"
+        phase_data["lessons"][0]["study_prompt"] = "Quiz me."
         phase_file.write_text(yaml.safe_dump(phase_data))
         lesson = phase / "intro.md"
         lesson.write_text("# First", encoding="utf-8")

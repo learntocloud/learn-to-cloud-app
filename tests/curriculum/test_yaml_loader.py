@@ -307,13 +307,25 @@ class TestValidateContent:
     )
     def test_prompt_fences_need_a_known_kind(self, fence, expected):
         lesson = Lesson(
-            title="Page", file="p.md", slug="page", markdown=f"{fence}\nAsk.\n```\n"
+            title="Page",
+            file="p.md",
+            slug="page",
+            markdown=f"{fence}\nAsk.\n```\n",
+            study_prompt="Quiz me.",
         )
         errors = validate_content((self._build_phase(lessons=[lesson]),))
         if expected is None:
             assert errors == []
         else:
             assert any(expected in e and "prompt-clarify" in e for e in errors)
+
+    def test_lesson_pages_need_a_study_prompt(self):
+        lessons = [
+            Lesson(title="Page", file="p.md", slug="page", markdown="#"),
+            Lesson(title="Link", url="https://example.com"),
+        ]
+        errors = validate_content((self._build_phase(lessons=lessons),))
+        assert errors == ["phase[phase0] lesson 'page' needs a study_prompt"]
 
     @pytest.mark.parametrize(
         ("second_slug", "expected"),
@@ -325,7 +337,9 @@ class TestValidateContent:
     )
     def test_lesson_slugs_must_not_clash(self, second_slug, expected):
         def page(slug: str) -> Lesson:
-            return Lesson(title="Page", file="p.md", slug=slug, markdown="#")
+            return Lesson(
+                title="Page", file="p.md", slug=slug, markdown="#", study_prompt="Q"
+            )
 
         phase = self._build_phase(lessons=[page("intro"), page(second_slug)])
         errors = validate_content((phase,))

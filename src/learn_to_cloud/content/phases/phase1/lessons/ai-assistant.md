@@ -61,8 +61,8 @@ Use this loop for each lesson:
    list your gaps. Close each gap with the lesson, not with AI.
 
 AI does steps 2 and 4. You do the rest. The
-[Prompts page](/prompts) collects every prompt in this curriculum by
-step.
+[Prompts page](/prompts) has a prompt for each step. It also has a prompt
+to test your understanding of each lesson.
 
 ## Clarify
 

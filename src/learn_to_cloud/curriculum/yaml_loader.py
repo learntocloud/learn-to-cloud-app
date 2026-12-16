@@ -417,13 +417,23 @@ def _check_phase_order_sequence(phases: tuple[Phase, ...]) -> list[str]:
 
 def _check_prompt_kinds(phases: tuple[Phase, ...]) -> list[str]:
     """Return errors for lesson prompt fences without a known kind."""
-    kinds = ", ".join(f"prompt-{kind.slug}" for kind in PROMPT_KINDS)
+    kinds = ", ".join(f"prompt-{kind}" for kind in PROMPT_KINDS)
     return [
         f"phase[{phase.slug}] lesson '{lesson.slug}' has fence '{tag}'. "
         f"Use one of: {kinds}"
         for phase in phases
         for lesson in phase.lessons
         for tag in invalid_prompt_fences(lesson.markdown)
+    ]
+
+
+def _check_study_prompts(phases: tuple[Phase, ...]) -> list[str]:
+    """Return errors for lesson pages without a study prompt."""
+    return [
+        f"phase[{phase.slug}] lesson '{lesson.slug}' needs a study_prompt"
+        for phase in phases
+        for lesson in phase.lessons
+        if lesson.has_page and not lesson.study_prompt
     ]
 
 
@@ -445,4 +455,5 @@ def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     errors.extend(_check_lesson_slugs(phases))
     errors.extend(_check_phase_order_sequence(phases))
     errors.extend(_check_prompt_kinds(phases))
+    errors.extend(_check_study_prompts(phases))
     return errors

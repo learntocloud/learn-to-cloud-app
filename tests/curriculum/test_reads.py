@@ -15,7 +15,7 @@ import pytest
 
 from learn_to_cloud.curriculum.reads import (
     find_lesson_index,
-    get_curriculum_prompts,
+    get_lesson_study_prompts,
     get_phase_by_slug,
 )
 from learn_to_cloud.schemas.curriculum import Lesson, Phase
@@ -23,70 +23,49 @@ from learn_to_cloud.schemas.curriculum import Lesson, Phase
 pytestmark = pytest.mark.unit
 
 
-def test_prompts_group_by_kind_in_study_loop_order():
-    phases = [
-        Phase(
+def test_study_prompts_group_by_phase_with_absolute_lesson_urls():
+    def phase(order: int, *lessons: Lesson) -> Phase:
+        return Phase(
             uuid=uuid4(),
             name=f"Phase {order}",
             slug=f"phase{order}",
             order=order,
-            lessons=[
-                Lesson(title="External resource", url="https://example.com"),
-                Lesson(
-                    title="Practice",
-                    slug="practice",
-                    file="lessons/practice.md",
-                    markdown=(
-                        "```text\nNot an AI prompt\n```\n\n"
-                        "```prompt-verify\nCheck my summary.\n```\n\n"
-                        "```prompt-clarify\nAsk about <input> & wait.\n\n"
-                        "Keep this line.\n```\n\n"
-                        "```prompt\nNo kind.\n```\n"
-                    ),
-                ),
-            ],
+            lessons=list(lessons),
         )
-        for order in (1, 5)
+
+    def page(slug: str, study_prompt: str | None) -> Lesson:
+        return Lesson(
+            title=slug.title(),
+            slug=slug,
+            file=f"lessons/{slug}.md",
+            markdown="#",
+            study_prompt=study_prompt,
+        )
+
+    phases = [
+        phase(0, page("no-prompt", None)),
+        phase(
+            2,
+            Lesson(title="External resource", url="https://example.com"),
+            page("first", "Quiz me."),
+            page("second", "Ask me."),
+        ),
     ]
     with patch(
         "learn_to_cloud.curriculum.reads.get_curriculum_catalog",
         return_value=SimpleNamespace(phases=phases),
     ):
-        groups = get_curriculum_prompts()
+        (group,) = get_lesson_study_prompts("https://learntocloud.guide/")
 
-    assert [group.kind.slug for group in groups] == ["clarify", "verify"]
-    clarify = groups[0].prompts
-    assert [prompt.lesson_url for prompt in clarify] == [
-        "/phase/1/practice",
-        "/phase/5/practice",
-    ]
-    assert clarify[0].lesson_title == "Practice"
-    assert clarify[0].text == "Ask about <input> & wait.\n\nKeep this line.\n"
-    assert [prompt.text for prompt in groups[1].prompts] == [
-        "Check my summary.\n",
-        "Check my summary.\n",
-    ]
-
-
-def test_prompt_collection_uses_the_packaged_lessons():
-    groups = get_curriculum_prompts()
-    assert [group.kind.slug for group in groups] == [
-        "clarify",
-        "quiz",
-        "verify",
-        "tools",
-    ]
-    for group in groups:
-        for prompt in group.prompts:
-            phase = get_phase_by_slug(f"phase{prompt.phase_order}")
-            assert phase is not None
-            lesson = next(
-                lesson
-                for lesson in phase.lessons
-                if prompt.lesson_url.endswith(f"/{lesson.slug}")
-            )
-            assert lesson.markdown is not None
-            assert prompt.text in lesson.markdown
+    assert (group.phase_order, group.phase_name) == (2, "Phase 2")
+    first, second = group.prompts
+    assert first.text == "Quiz me.\n\nLesson: https://learntocloud.guide/phase/2/first"
+    assert (first.lesson_title, first.lesson_url, first.anchor) == (
+        "First",
+        "/phase/2/first",
+        "study-2-first",
+    )
+    assert second.anchor == "study-2-second"
 
 
 class TestGetPhaseBySlug:

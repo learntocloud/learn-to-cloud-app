@@ -27,10 +27,27 @@ lessons:
   title: IP Addresses Explained
   file: lessons/ip-addresses.md
   slug: ip-addresses
+  study_prompt: >-
+    I just studied the lesson at the link below on IP addresses. Do not
+    summarize or explain the lesson. Quiz me, one question at a time. Cover
+    converting one octet between binary and decimal, the three private ranges,
+    loopback and link-local addresses, the 169.254.169.254 metadata address,
+    and shortening IPv6 addresses with ::. Wait for my answer before you ask
+    the next question. After each answer, tell me only what I missed and name
+    the lesson section to reread. After six questions, list my gaps.
 - action: Read
   title: Subnetting Made Simple
   file: lessons/subnetting.md
   slug: subnetting
+  study_prompt: >-
+    I just studied the lesson at the link below on subnetting with CIDR. Do
+    not explain the lesson or solve problems for me. Give me one subnetting
+    problem at a time. Use a different address and prefix each time, such as
+    /24, /26, or /28. Ask me for the subnet mask, network address, broadcast
+    address, and usable host count. Also ask how many addresses stay usable on
+    AWS or Azure. Wait for my answer. Then tell me only which values are wrong
+    and name the lesson section to reread. Do not show the full working unless
+    I ask. After five problems, list my gaps.
 - action: Practice
   title: Practice subnetting until it is fast
   url: https://subnetipv4.com/
@@ -38,67 +55,220 @@ lessons:
   title: How Routing Works
   file: lessons/routing.md
   slug: routing
+  study_prompt: >-
+    I just studied the lesson at the link below on how routing works. Do not
+    summarize the lesson. Quiz me one question at a time. Give me small route
+    tables and destination addresses, and ask me which route wins by
+    longest-prefix match. Also ask about the local-versus-remote decision, the
+    default gateway, the 0.0.0.0/0 default route, TTL, and how to read ip
+    route get output. Wait for my answer each time. Tell me only what I missed
+    and name the section to reread. After five questions, list my gaps.
 - action: Read
   title: Network Address Translation
   file: lessons/nat.md
   slug: network-address-translation
+  study_prompt: >-
+    I just studied the lesson at the link below on Network Address
+    Translation. Do not explain the lesson first. Ask me to explain these
+    ideas back to you, one at a time: why private addresses need NAT, how a
+    source NAT translation table uses ports to share one public address, why
+    unsolicited inbound packets are dropped, how DNAT and port forwarding
+    differ from SNAT, and what a cloud NAT gateway allows and blocks. Wait for
+    each explanation. Tell me only what is wrong or missing, and name the
+    lesson section to reread. At the end, list my gaps.
 - action: Read
   title: DNS Explained
   file: lessons/dns.md
   slug: dns
+  study_prompt: >-
+    I just studied the lesson at the link below on DNS. Do not summarize or
+    explain the lesson. Quiz me, one question at a time. Cover the roles of
+    the stub resolver, recursive resolver, root, TLD, and authoritative
+    servers. Cover what a referral is and how TTL and caching affect a record
+    change. Ask when to use A, AAAA, CNAME, MX, TXT, and NS records, and why
+    /etc/hosts can override DNS. Wait for my answer before the next question.
+    After each answer, tell me only what I missed and name the section to
+    reread. After six questions, list my gaps.
 - action: Practice
   title: Using dig and nslookup
   file: lessons/dig-and-nslookup.md
   slug: dig-and-nslookup
+  study_prompt: >-
+    I just practiced the lesson at the link below on dig and nslookup. Do not
+    run commands for me or explain the lesson. Ask me one question at a time.
+    Show me short dig outputs and ask me to read the status, flags, ANSWER
+    section, TTL, and SERVER lines. Ask what NXDOMAIN versus SERVFAIL tells
+    me. Ask what it means when @1.1.1.1 disagrees with my resolver. Ask me to
+    predict what +trace and -x show. Wait for my answer. Tell me only what I
+    missed and name the section to reread. After five questions, list my gaps.
 - action: Read
   title: TCP and UDP Explained
   file: lessons/tcp-and-udp.md
   slug: tcp-and-udp
+  study_prompt: >-
+    I just studied the lesson at the link below on TCP and UDP. Do not
+    summarize the lesson. Quiz me one question at a time. Cover the four
+    things TCP gives you, why UDP has no handshake or retry, why DNS needs
+    both UDP and TCP port 53, why HTTP/3 uses QUIC over UDP 443, and what
+    UNCONN means in ss -uan output. Also name an app and ask which protocol it
+    uses and why. Wait for my answer each time. Tell me only what I missed and
+    name the section to reread. After five questions, list my gaps.
 - action: Read
   title: TCP Three-Way Handshake
   file: lessons/tcp-handshake.md
   slug: tcp-handshake
+  study_prompt: >-
+    I just studied the lesson at the link below on the TCP three-way
+    handshake. Do not explain the lesson first. Quiz me one question at a
+    time. Give me starting sequence numbers and ask me for the seq and ack
+    values in SYN, SYN-ACK, and ACK. Describe a failed connection and ask me
+    if it is a timeout, a refusal, or a reset, and where to look next. Show me
+    tcpdump flags such as [S.], [P.], and [R] and ask what they mean. Ask how
+    FIN differs from RST. Wait for each answer. Tell me only what I missed and
+    name the section to reread. After six questions, list my gaps.
 - action: Read
   title: Common Port Numbers
   file: lessons/ports.md
   slug: common-port-numbers
+  study_prompt: >-
+    I just studied the lesson at the link below on common port numbers. Do not
+    summarize the lesson. Quiz me one question at a time. Name a service and
+    ask for its port and protocol, or give me a port and ask for the service.
+    Include SSH, DNS, HTTPS, PostgreSQL, MySQL, RDP, Redis, and SMTP on 25 and
+    587. Also ask about the well-known, registered, and ephemeral ranges, why
+    stateless rules need the ephemeral range, and which ports must never be
+    open to the whole internet. Wait for my answer. Tell me only what I
+    missed. After eight questions, list my gaps.
 - action: Read
   title: Firewalls and Cloud Security Groups
   file: lessons/firewalls.md
   slug: how-firewalls-work
+  study_prompt: >-
+    I just studied the lesson at the link below on firewalls and cloud
+    security groups. Do not explain the lesson first. Quiz me one question at
+    a time. Give me a short rule list with priorities and a packet. Ask me if
+    the packet is allowed and which rule matched. Ask how stateful and
+    stateless firewalls handle return traffic. Ask how AWS security groups
+    differ from network ACLs, how Azure NSGs on a subnet and a NIC combine,
+    and how Google Cloud targets rules with network tags. Ask why SSH needs a
+    /32 source. Wait for each answer. Tell me only what I missed and name the
+    section to reread. After six questions, list my gaps.
 - action: Read
   title: How Load Balancers Work
   file: lessons/load-balancers.md
   slug: how-load-balancers-work
+  study_prompt: >-
+    I just studied the lesson at the link below on load balancers. Do not
+    summarize the lesson. Ask me to explain these ideas back to you, one at a
+    time: how health checks remove a server from rotation, why a bad health
+    check path can cause a 502 or 503, when to pick round robin, least
+    connections, or hashing, the trade-offs of sticky sessions, Layer 4 versus
+    Layer 7, and TLS termination with X-Forwarded-For. Wait for each
+    explanation. Tell me only what is wrong or missing, and name the section
+    to reread. At the end, list my gaps.
 - action: Read
   title: Cloud VPC Walkthrough
   file: lessons/cloud-vpc.md
   slug: cloud-vpc
+  study_prompt: >-
+    I just studied the lesson at the link below on cloud VPC design. Do not
+    explain the lesson first. Quiz me one question at a time on the public and
+    private subnet design. Ask me to trace a user request to the web VM,
+    web-to-database traffic on 5432, and a database patch download. For each
+    one, I will name the route, firewall rule, and gateway that the traffic
+    uses. Ask how network scope differs between AWS, Azure, and Google Cloud.
+    Describe one planted fault, such as a missing default route or an
+    unattached NAT, and ask me what breaks. Wait for my answer. Tell me only
+    what I missed. After five questions, list my gaps.
 - action: Practice
   title: Troubleshoot Connectivity by Layer
   file: lessons/connectivity.md
   slug: testing-network-connectivity
+  study_prompt: >-
+    I just practiced the lesson at the link below on troubleshooting
+    connectivity by layer. Do not run commands for me or solve the problems
+    for me. Describe one broken connection at a time, with sample output from
+    dig +short, ping, traceroute, nc -zv, or ss -lntp. Ask me which layer I
+    would check next and why. Ask me what the output proves and what it does
+    not prove. Include a service bound to 127.0.0.1 and a host that ignores
+    ping but has an open port. Wait for my answer. Tell me only what I missed
+    and name the section to reread. After five cases, list my gaps.
 - action: Read
   title: How HTTP Works
   file: lessons/http.md
   slug: how-http-works
+  study_prompt: >-
+    I just studied the lesson at the link below on how HTTP works. Do not
+    summarize the lesson. Quiz me one question at a time. Show me a short raw
+    request or response and ask me to name the request line or status line,
+    the headers, the blank line, and the body. Ask which methods are safe and
+    which are idempotent, and why a retried POST is risky. Ask how cookies add
+    state to stateless HTTP. Ask what the *, >, and < lines in curl -v output
+    mean. Wait for each answer. Tell me only what I missed and name the
+    section to reread. After six questions, list my gaps.
 - action: Read
   title: Status Code Categories
   file: lessons/status-codes.md
   slug: status-codes
+  study_prompt: >-
+    I just studied the lesson at the link below on HTTP status code
+    categories. Do not explain the lesson first. Quiz me one question at a
+    time. Describe a short scenario and ask me which status code fits and who
+    should act. Cover the five classes, 4xx versus 5xx, 401 versus 403, 301
+    versus 302 with the Location header, and 502, 503, and 504 behind a load
+    balancer. Also ask what a curl result of 000 means. Wait for my answer
+    each time. Tell me only what I missed and name the section to reread.
+    After six questions, list my gaps.
 - action: Read
   title: Common HTTP Headers
   file: lessons/http-headers.md
   slug: http-headers
+  study_prompt: >-
+    I just studied the lesson at the link below on common HTTP headers. Do not
+    summarize the lesson. Quiz me one question at a time. Describe a bug and
+    ask me which header I would check first. Cover Host on a shared IP, Accept
+    versus Content-Type when an API returns HTML, Cache-Control mistakes in
+    front of a CDN, Location, Strict-Transport-Security, and X-Forwarded-For
+    behind a load balancer. Ask which two headers must never be logged and
+    why. Wait for each answer. Tell me only what I missed and name the section
+    to reread. After six questions, list my gaps.
 - action: Read
   title: TLS/SSL Explained
   file: lessons/tls.md
   slug: tls
+  study_prompt: >-
+    I just studied the lesson at the link below on TLS. Do not explain the
+    lesson first. Ask me to explain these ideas back to you, one at a time:
+    the three TLS guarantees and what each one stops, how a client walks the
+    certificate chain to a root in its trust store, what breaks when a server
+    forgets the intermediate, what SNI does in the ClientHello, why
+    certificates expire and how managed certificates help, and why curl -k is
+    dangerous. Wait for each explanation. Tell me only what is wrong or
+    missing, and name the section to reread. At the end, list my gaps.
 - action: Practice
   title: curl for HTTP Testing
   file: lessons/curl.md
   slug: curl
+  study_prompt: >-
+    I just practiced the lesson at the link below on curl for HTTP testing. Do
+    not run commands for me or explain the lesson. Ask me one question at a
+    time. Give me a curl command and ask me to predict its output or its
+    method. Cover -v, -I, -i, -sS, -L, -d versus --json, and -X DELETE. Give
+    me a -w timing line with dns, connect, tls, and total values, and ask
+    where the delay is. Ask what error 28 from --max-time means and when I
+    would use --resolve. Wait for my answer. Tell me only what I missed and
+    name the section to reread. After six questions, list my gaps.
 - action: Practice
   title: Inspect Network Traffic
   file: lessons/browser-devtools.md
   slug: inspect-network-traffic
+  study_prompt: >-
+    I just practiced the lesson at the link below on inspecting network
+    traffic in browser developer tools. Do not explain the lesson first. Ask
+    me one question at a time about what I did in the Network tab. Ask what
+    the Status, Size, and Waterfall columns showed me, and what (memory cache)
+    means. Ask when I would use the Fetch/XHR filter, Preserve log, and
+    Disable cache. Ask how the Timing tab maps to curl -w timing. Ask what I
+    must remove from a Copy as cURL command before I share it. Do not ask me
+    for cookies, tokens, or keys. Wait for each answer. Tell me only what I
+    missed. After six questions, list my gaps.
