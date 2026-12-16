@@ -8,8 +8,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from learn_to_cloud.core.config import SiteTrafficConfig
-from learn_to_cloud.models import DailyPageViews, PageViewDimension
-from learn_to_cloud.repositories.site_traffic_repository import PageViewCount
+from learn_to_cloud.models import DailyPageReads, DailyPageViews, PageViewDimension
+from learn_to_cloud.repositories.site_traffic_repository import (
+    PageReadCount,
+    PageViewCount,
+)
 from learn_to_cloud.services import site_traffic_service as service
 
 TODAY = date(2026, 3, 31)
@@ -95,6 +98,36 @@ def test_parse_counts_rejects_unexpected_responses(payload):
 
 
 @pytest.mark.unit
+def test_parse_reads_reads_log_analytics_rows():
+    columns = [
+        "day",
+        "page",
+        "reads",
+        "finished_reads",
+        "active_seconds",
+        "median_active_seconds",
+    ]
+    payload = {
+        "tables": [
+            {
+                "columns": [{"name": name} for name in columns],
+                "rows": [
+                    ["2026-03-30T00:00:00Z", "", 4, 2, 3730, 120],
+                    ["2026-03-30T00:00:00Z", "Linux", 3, 5, 3720, 1800],
+                ],
+            }
+        ]
+    }
+
+    assert service.parse_reads(payload) == [
+        PageReadCount(days_ago(1), "", 4, 2, 3730, 120),
+        PageReadCount(days_ago(1), "Linux", 3, 3, 3720, 1800),
+    ]
+    with pytest.raises(service.SiteTrafficQueryError):
+        service.parse_reads({"tables": [{"columns": [{"name": "day"}], "rows": []}]})
+
+
+@pytest.mark.unit
 def test_site_traffic_config_rejects_values_outside_retention():
     with pytest.raises(ValueError):
         SiteTrafficConfig(backfill_days=90)
@@ -114,17 +147,28 @@ async def test_copy_site_traffic_stores_every_planned_day(db_session):
         PageViewCount(days_ago(1), PageViewDimension.PAGE, "Home", 7),
         PageViewCount(TODAY, PageViewDimension.TOTAL, "", 99),
     ]
+    reads = [
+        PageReadCount(days_ago(1), "", 2, 1, 300, 150),
+        PageReadCount(TODAY, "", 9, 9, 900, 100),
+    ]
     query = AsyncMock(return_value=counts)
+    query_reads = AsyncMock(return_value=reads)
     now = datetime(2026, 3, 31, 12, tzinfo=UTC)
 
     with (
         patch.object(service, "utcnow", return_value=now),
         patch.object(service, "query_page_views", query),
+        patch.object(service, "query_page_reads", query_reads),
     ):
         copied = await service.copy_site_traffic(sessions, CONFIG)
 
     assert copied == 5
     query.assert_awaited_once_with(CONFIG, days_ago(5), TODAY)
+    query_reads.assert_awaited_once_with(CONFIG, days_ago(5), TODAY)
+    read_rows = await db_session.execute(
+        select(DailyPageReads.day, DailyPageReads.page, DailyPageReads.active_seconds)
+    )
+    assert [tuple(row) for row in read_rows] == [(days_ago(1), "", 300)]
     rows = await db_session.execute(
         select(
             DailyPageViews.day, DailyPageViews.dimension, DailyPageViews.page_views

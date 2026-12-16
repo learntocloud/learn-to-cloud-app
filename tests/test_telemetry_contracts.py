@@ -57,9 +57,11 @@ const calls = [];
 const listeners = {{}};
 let initializer;
 global.document = {{
-  addEventListener: (name, callback) => {{ listeners[name] = callback; }}
+  addEventListener: (name, callback) => {{ listeners[name] = callback; }},
+  querySelector: () => null
 }};
 global.window = {{
+  addEventListener: () => {{}},
   location: {{ origin: 'https://learntocloud.guide' }},
   appInsights: {{
     addTelemetryInitializer: value => {{ initializer = value; calls.push('init'); }},
@@ -128,9 +130,11 @@ const clickElement = {{
 }};
 global.document = {{
   addEventListener: (name, callback) => {{ listeners[name] = callback; }},
+  querySelector: () => null,
   querySelectorAll: () => [viewElement]
 }};
 global.window = {{
+  addEventListener: () => {{}},
   location: {{ origin: 'https://learntocloud.guide' }},
   appInsights: {{
     addTelemetryInitializer: () => {{}},
@@ -174,6 +178,65 @@ console.log(JSON.stringify(events));
     ]
     assert "secret" not in result.stdout
     assert "password" not in result.stdout
+
+
+def test_frontend_reports_active_reading_time_and_depth_per_page_view():
+    script = _ROOT / "src/learn_to_cloud/static/js/frontend-telemetry.js"
+    test_script = f"""
+const events = [];
+const listeners = {{}};
+const windowListeners = {{}};
+let now = 0;
+let flushes = 0;
+let mainTop = 0;
+Date.now = () => now;
+global.document = {{
+  title: 'Linux basics',
+  visibilityState: 'visible',
+  addEventListener: (name, callback) => {{ listeners[name] = callback; }},
+  querySelector: () => ({{
+    getBoundingClientRect: () => ({{ top: mainTop, height: 2000 }})
+  }}),
+  querySelectorAll: () => []
+}};
+global.window = {{
+  innerHeight: 1000,
+  addEventListener: (name, callback) => {{ windowListeners[name] = callback; }},
+  location: {{ origin: 'https://learntocloud.guide' }},
+  appInsights: {{
+    addTelemetryInitializer: () => {{}},
+    loadAppInsights: () => {{}},
+    trackPageView: () => {{}},
+    onunloadFlush: () => {{ flushes += 1; }},
+    trackEvent: (event, properties) => events.push({{ event, properties }})
+  }}
+}};
+require({str(script)!r});
+now = 30000; mainTop = -1000; listeners.scroll();
+now = 500000; document.visibilityState = 'hidden'; listeners.visibilitychange();
+now = 600000; document.visibilityState = 'visible'; listeners.visibilitychange();
+now = 610000; document.title = 'Networking'; mainTop = 0;
+listeners['htmx:afterSettle']({{ detail: {{ boosted: true }} }});
+now = 625000; windowListeners.pagehide();
+console.log(JSON.stringify({{ events, flushes }}));
+"""
+    result = subprocess.run(
+        ["node", "-e", test_script], check=True, capture_output=True, text=True
+    )
+    payload = json.loads(result.stdout)
+    reads = [event["properties"] for event in payload["events"]]
+    assert all(event["event"] == {"name": "page.read"} for event in payload["events"])
+    assert [
+        (read["page"], read["activeSeconds"], read["scrollDepth"]) for read in reads
+    ] == [
+        ("Linux basics", "90", "100"),
+        ("Linux basics", "10", "100"),
+        ("Networking", "15", "50"),
+    ]
+    assert reads[0]["readId"] == reads[1]["readId"]
+    assert reads[2]["readId"] != reads[0]["readId"]
+    assert set(reads[0]) == {"page", "readId", "activeSeconds", "scrollDepth"}
+    assert payload["flushes"] == 2
 
 
 def test_stuck_alert_uses_only_canonical_attributes():

@@ -29,6 +29,28 @@ confirmation before executing a transaction.
 If temporary firewall access is necessary, obtain confirmation before adding a
 narrow rule for the current IP, record its name, and remove it after the query.
 
+## Learner funnel
+
+Use this for internal questions about sign-ups, progress, drop-off, or
+graduates. The results are for maintainers only. Do not publish ratios that
+use sign-ups as the denominator.
+
+```bash
+uv run python scripts/learner_funnel.py | psql -h "$PG_HOST" -d learntocloud \
+  -U "$PG_USER" --set=sslmode=require -v ON_ERROR_STOP=1 -P pager=off
+```
+
+The script builds read-only SQL from the packaged curriculum, so phase and
+requirement mappings stay current. It prints two tables:
+
+- **Learner funnel**: learners per stage, for all users and per sign-up year.
+  `pct_of_passed_one` uses learners who passed one or more verifications as
+  the denominator. Phases do not have to be done in order, so
+  `pct_of_previous` can be more than 100.
+- **Requirement drop-off**: for each requirement, the learners who tried it,
+  passed it, and have not passed it yet. The requirement with the highest
+  `not_yet_passed` count is where most learners stop.
+
 ## Reset verification attempts
 
 This is a destructive production operation.

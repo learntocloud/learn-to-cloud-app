@@ -4,7 +4,7 @@
 
 {% block page_header %}
 <h1 class="page-title">Privacy Policy</h1>
-<p class="page-meta">Last updated: December 15, 2026</p>
+<p class="page-meta">Last updated: December 16, 2026</p>
 {% endblock %}
 
 {% block page_body %}
@@ -71,6 +71,7 @@
             <li>Track your learning progress across phases</li>
             <li>Verify completion of hands-on exercises</li>
             <li>Compute aggregate community statistics and display graduates' public usernames and avatars</li>
+            <li>Measure, in aggregate, which pages are read and for how long</li>
             <li>Diagnose server and client-side errors and performance issues</li>
         </ul>
     </section>
@@ -97,6 +98,10 @@
             events, such as opening a phase or selecting the next-phase action, without attaching a GitHub identity.
             Completion and next-phase events share a one-way, phase-specific identifier so we can measure whether
             learners continue within one or seven days without tracking their activity across unrelated phases.
+            We also measure reading time for each page view: how long the page was open and in use, and how far
+            you scrolled. This uses a random identifier for that single page view, which is not linked to your
+            account or to other pages. Raw events expire with other diagnostics; long-term history keeps only daily
+            totals per page.
         </p>
         <p>
             Your browser stores your theme choice locally. You can clear it using your browser's site-data

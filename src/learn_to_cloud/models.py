@@ -274,3 +274,25 @@ class DailyPageViews(Base):
     value: Mapped[str] = mapped_column(Text, primary_key=True)
     page_views: Mapped[int] = mapped_column(BigInteger, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class DailyPageReads(Base):
+    """Active reading time for one UTC day, overall or for one page title."""
+
+    __tablename__ = "daily_page_reads"
+    __table_args__ = (
+        CheckConstraint(
+            "reads >= 0 AND finished_reads BETWEEN 0 AND reads "
+            "AND active_seconds >= 0 AND median_active_seconds >= 0",
+            name="ck_daily_page_reads_counts",
+        ),
+    )
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    # An empty page is the total for the day.
+    page: Mapped[str] = mapped_column(Text, primary_key=True)
+    reads: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    finished_reads: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    active_seconds: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    median_active_seconds: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
