@@ -1,4 +1,4 @@
-"""Daily page-view history; callers own transaction completion."""
+"""Daily page-view and reading history; callers own transaction completion."""
 
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
@@ -7,7 +7,12 @@ from datetime import date
 from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from learn_to_cloud.models import DailyPageViews, PageViewDimension, utcnow
+from learn_to_cloud.models import (
+    DailyPageReads,
+    DailyPageViews,
+    PageViewDimension,
+    utcnow,
+)
 
 SITE_TRAFFIC_LOCK_KEY = "site_traffic_copy"
 
@@ -20,6 +25,18 @@ class PageViewCount:
     dimension: PageViewDimension
     value: str
     page_views: int
+
+
+@dataclass(frozen=True, slots=True)
+class PageReadCount:
+    """Reading time for one day, overall when ``page`` is empty."""
+
+    day: date
+    page: str
+    reads: int
+    finished_reads: int
+    active_seconds: int
+    median_active_seconds: int
 
 
 class SiteTrafficRepository:
@@ -73,6 +90,34 @@ class SiteTrafficRepository:
         )
         if rows:
             await self.db.execute(insert(DailyPageViews), rows)
+
+    async def replace_read_days(
+        self, days: Iterable[date], reads: Iterable[PageReadCount]
+    ) -> None:
+        """Replace every reading row for the given days with the given rows."""
+        days = sorted(set(days))
+        if not days:
+            return
+        now = utcnow()
+        rows = [
+            {
+                "day": read.day,
+                "page": read.page,
+                "reads": read.reads,
+                "finished_reads": read.finished_reads,
+                "active_seconds": read.active_seconds,
+                "median_active_seconds": read.median_active_seconds,
+                "updated_at": now,
+            }
+            for read in reads
+        ]
+        if any(row["day"] not in days for row in rows):
+            raise ValueError("Every reading row must belong to a replaced day.")
+        await self.db.execute(
+            delete(DailyPageReads).where(DailyPageReads.day.in_(days))
+        )
+        if rows:
+            await self.db.execute(insert(DailyPageReads), rows)
 
     async def list_daily_totals(self) -> list[tuple[date, int]]:
         """Return all stored daily total page views ordered by day."""

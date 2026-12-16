@@ -51,6 +51,20 @@ nothing and logs `site_traffic.copy_failed`; the next run tries again. See the
 [`service`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/src/learn_to_cloud/services/site_traffic_service.py)
 for the query.
 
+## Reading time
+
+The browser sends a `page.read` event with the page title, active seconds, and
+the deepest 25% step of `<main>` that was visible. Time counts only while the
+tab is visible and the reader has interacted in the last 60 seconds, up to
+30 minutes. A read is sent when the tab is hidden, the page is left, or HTMX
+navigates. One read can arrive in parts; the parts share a random `readId`
+that belongs to that page view only. Do not add account, session, or
+cross-page identifiers to this event.
+
+The same copy job sums the parts of each read and writes the `daily_page_reads`
+table: reads, reads that reached 100%, total active seconds, and the median per
+read. Each day has one total row (empty `page`) and the top pages by reads.
+
 ## Changing signals
 
 Preserve event names and fields consumed by alerts. Review changes together with

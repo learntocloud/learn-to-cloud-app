@@ -1,4 +1,4 @@
-"""Copy daily page-view totals from frontend Application Insights into Postgres.
+"""Copy daily page views and reading time from frontend Application Insights.
 
 Postgres keeps the history after Log Analytics retention deletes raw telemetry.
 """
@@ -15,6 +15,7 @@ from learn_to_cloud.core.azure_auth import get_token
 from learn_to_cloud.core.config import SiteTrafficConfig
 from learn_to_cloud.models import PageViewDimension, utcnow
 from learn_to_cloud.repositories.site_traffic_repository import (
+    PageReadCount,
     PageViewCount,
     SiteTrafficRepository,
 )
@@ -25,6 +26,7 @@ LOG_ANALYTICS_URL = "https://api.loganalytics.io/v1"
 LOG_ANALYTICS_SCOPE = "https://api.loganalytics.io/.default"
 TOP_VALUES_PER_DAY = 100
 MAX_VALUE_LENGTH = 200
+MAX_READ_SECONDS = 30 * 60
 
 # itemCount restores sampled page views; the browser SDK may sample.
 _QUERY = """
@@ -65,6 +67,63 @@ union
 """
 
 
+# A read can arrive in several parts; parts share one random per-page-view ID.
+_READS_QUERY = """
+let start = datetime({start});
+let end = datetime({end});
+let reads = customEvents
+    | where timestamp >= start and timestamp < end and name == "page.read"
+    | extend
+        read_id = tostring(customDimensions.readId),
+        page = substring(tostring(customDimensions.page), 0, {length}),
+        seconds = todouble(customDimensions.activeSeconds),
+        depth = todouble(customDimensions.scrollDepth),
+        weight = toint(coalesce(itemCount, 1))
+    | where isnotempty(read_id)
+    | summarize
+        first_seen = min(timestamp),
+        page = take_any(page),
+        seconds = sum(seconds),
+        depth = max(depth),
+        weight = max(weight)
+        by read_id
+    | extend
+        day = startofday(first_seen),
+        seconds = tolong(min_of(seconds, {max_seconds}));
+union
+    (reads
+        | summarize
+            reads = sum(weight),
+            finished_reads = sumif(weight, depth >= 100),
+            active_seconds = sum(seconds * weight),
+            median_active_seconds = tolong(percentilew(seconds, weight, 50))
+            by day
+        | extend page = ""),
+    (reads
+        | where isnotempty(page)
+        | summarize
+            reads = sum(weight),
+            finished_reads = sumif(weight, depth >= 100),
+            active_seconds = sum(seconds * weight),
+            median_active_seconds = tolong(percentilew(seconds, weight, 50))
+            by day, page
+        | order by day asc, reads desc, page asc
+        | extend rank = row_number(1, prev(day) != day)
+        | where rank <= {top}
+        | project-away rank)
+| project day, page, reads, finished_reads, active_seconds, median_active_seconds
+"""
+
+_READ_COLUMNS = [
+    "day",
+    "page",
+    "reads",
+    "finished_reads",
+    "active_seconds",
+    "median_active_seconds",
+]
+
+
 class SiteTrafficQueryError(RuntimeError):
     """Log Analytics returned a response the job cannot use."""
 
@@ -86,6 +145,17 @@ def build_query(start: date, end: date) -> str:
         end=end.isoformat(),
         top=TOP_VALUES_PER_DAY,
         length=MAX_VALUE_LENGTH,
+    )
+
+
+def build_reads_query(start: date, end: date) -> str:
+    """Build the reading-time KQL query for the half-open range [start, end)."""
+    return _READS_QUERY.format(
+        start=start.isoformat(),
+        end=end.isoformat(),
+        top=TOP_VALUES_PER_DAY,
+        length=MAX_VALUE_LENGTH,
+        max_seconds=MAX_READ_SECONDS,
     )
 
 
@@ -111,19 +181,57 @@ def parse_counts(payload: Any) -> list[PageViewCount]:
         raise SiteTrafficQueryError("Malformed Log Analytics response.") from exc
 
 
-async def query_page_views(
-    config: SiteTrafficConfig, start: date, end: date
-) -> list[PageViewCount]:
-    """Read page-view counts for the half-open range [start, end)."""
+def parse_reads(payload: Any) -> list[PageReadCount]:
+    """Turn a Log Analytics reading-time response into reading rows."""
+    try:
+        table = payload["tables"][0]
+        columns = [column["name"] for column in table["columns"]]
+        if columns != _READ_COLUMNS:
+            raise SiteTrafficQueryError("Unexpected Log Analytics columns.")
+        reads = []
+        for day, page, total, finished, seconds, median in table["rows"]:
+            total = max(int(total), 0)
+            reads.append(
+                PageReadCount(
+                    day=datetime.fromisoformat(day).date(),
+                    page=page or "",
+                    reads=total,
+                    finished_reads=min(max(int(finished), 0), total),
+                    active_seconds=max(int(seconds), 0),
+                    median_active_seconds=max(int(median), 0),
+                )
+            )
+        return reads
+    except SiteTrafficQueryError:
+        raise
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise SiteTrafficQueryError("Malformed Log Analytics response.") from exc
+
+
+async def _run_query(config: SiteTrafficConfig, query: str) -> Any:
     token = await get_token(LOG_ANALYTICS_SCOPE)
     async with httpx2.AsyncClient(timeout=config.query_timeout_seconds) as client:
         response = await client.post(
             f"{LOG_ANALYTICS_URL}{config.application_insights_resource_id}/query",
             headers={"Authorization": f"Bearer {token}"},
-            json={"query": build_query(start, end)},
+            json={"query": query},
         )
     response.raise_for_status()
-    return parse_counts(response.json())
+    return response.json()
+
+
+async def query_page_views(
+    config: SiteTrafficConfig, start: date, end: date
+) -> list[PageViewCount]:
+    """Read page-view counts for the half-open range [start, end)."""
+    return parse_counts(await _run_query(config, build_query(start, end)))
+
+
+async def query_page_reads(
+    config: SiteTrafficConfig, start: date, end: date
+) -> list[PageReadCount]:
+    """Read reading-time rows for the half-open range [start, end)."""
+    return parse_reads(await _run_query(config, build_reads_query(start, end)))
 
 
 async def copy_site_traffic(
@@ -149,11 +257,18 @@ async def copy_site_traffic(
             for day in days
             if day not in totals
         ]
+        reads = await query_page_reads(config, start, end)
+        reads = [read for read in reads if start <= read.day < end]
         await repository.replace_days(days, counts)
+        await repository.replace_read_days(days, reads)
         await db.commit()
     logger.info(
         "site_traffic.copied",
-        extra={"site_traffic.days": len(days), "site_traffic.rows": len(counts)},
+        extra={
+            "site_traffic.days": len(days),
+            "site_traffic.rows": len(counts),
+            "site_traffic.read_rows": len(reads),
+        },
     )
     return len(days)
 
