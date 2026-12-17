@@ -46,16 +46,17 @@ the full model is about 55 GB. Grafana publishes smaller files:
 
 | File | Size | Runs with |
 | --- | --- | --- |
-| `O11y-1-Flash-Q8_0.gguf` | 29 GB | llama.cpp |
+| `O11y-1-Flash-Q8_0.gguf` | 29 GB | llama.cpp, Ollama, LM Studio |
 | FP8 weights | About 31 GB | vLLM |
 
-**GGUF** is a single-file model format for llama.cpp. **Q8** means
-each weight is stored in 8 bits, so the file is about half the
-size. The model needs the file plus memory for its **context
-window**: the tokens that it holds at one time. Plan for a GPU with
-more than 32 GB of memory, or a computer with that much unified
-memory. For reference, this lesson was tested on an NVIDIA RTX
-Spark laptop with 80 GB of GPU memory, in WSL.
+**GGUF** is a single-file model format for local inference servers
+such as llama.cpp, Ollama, and LM Studio. **Q8** means each weight
+is stored in 8 bits, so the file is about half the size. The model
+needs the file plus memory for its **context window**: the tokens
+that it holds at one time. Plan for a GPU with more than 32 GB of
+memory, or a computer with that much unified memory. For reference,
+this lesson was tested on an NVIDIA RTX Spark laptop with 80 GB of
+GPU memory, in WSL.
 
 People in the community also publish smaller GGUF files of the
 same model. A
@@ -273,11 +274,12 @@ names, test the queries, build the dashboard, and verify it.
 Review each tool call before you approve it. The calls that
 create or change a dashboard are the only ones that write.
 
-A local model is slower than a cloud model. When we tested this,
-the run took about 15 minutes. It used about 1.6 million input
-tokens. The model fees were $0, because the model ran on our own
-GPU. You still pay for the power, or for the GPU that you rent.
-Watch what the agent does while you wait.
+A local model is slower than a cloud model. In our tests, a full
+run took about 15 to 30 minutes and used roughly 1.6 million to
+3.5 million input tokens, depending on panel count and retries.
+The model fees were $0, because the model ran on our own GPU. You
+still pay for the power, or for the GPU that you rent. Watch what
+the agent does while you wait.
 
 ## Check its work
 
@@ -288,8 +290,8 @@ with it. Open the dashboard and check these:
   code. For example, the counter `parcel.found` becomes
   `parcel_found_total`. Did the agent use the names that you wrote
   down in Explore? Did it invent a name?
-- **Failed queries.** Did any PromQL or LogQL query fail? Did the
-  agent read the error and fix it, or did it give up?
+- **Failed queries.** Did any PromQL, LogQL, or TraceQL query fail?
+  Did the agent read the error and fix it, or did it give up?
 - **Query type.** An **instant query** returns one value now. A
   **range query** returns values over time and needs a step. In
   our run, the agent sent a step with an instant query, and the
@@ -302,6 +304,11 @@ with it. Open the dashboard and check these:
 - **The slow lookup.** Add `time.sleep(0.5)` back to
   `parcel.lookup`, as in the custom telemetry lesson. Does any
   panel show it?
+- **Visual check.** The `grafana/otel-lgtm` container does not
+  include the Grafana image renderer. If the agent tries to verify
+  a panel with `get_panel_image`, it gets an HTTP 500 error and
+  falls back to checking the dashboard JSON. Open Grafana and
+  inspect every panel yourself.
 
 Run each query yourself in **Explore** and compare the numbers. We
 tested these queries against the parcel API. Your label names can
