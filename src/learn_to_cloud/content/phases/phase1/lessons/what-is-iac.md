@@ -117,7 +117,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws" # Where to find the provider
-      version = "~> 5.0"        # Which versions are allowed
+      version = "~> 6.0"        # Which versions are allowed
     }
   }
 }
