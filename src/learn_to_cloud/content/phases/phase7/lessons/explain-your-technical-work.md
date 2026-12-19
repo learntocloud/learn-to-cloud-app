@@ -100,8 +100,9 @@ protects you from.
 
 ## Explain your pipeline
 
-Do the same for your Phase 5 pipeline. Open your workflow file and
-explain it as a story about one commit:
+Do the same for your Phase 5 pipeline. Open
+`.github/workflows/checks.yml` in your `parcel-api` repo and explain
+it as a story about one commit:
 
 1. I push a change. Which event starts the workflow?
 2. The `checks` job installs dependencies and runs the tests. Why
@@ -145,8 +146,10 @@ Connection to learntocloud.guide (172.168.237.201) 443 port [tcp/https] succeede
 That output came from a healthy site, so every layer passed. Here is
 what each line tells you when one fails:
 
-- **DNS.** An empty `dig +short` result means the name does not
-  resolve. Run `dig` without `+short` and look for `status: NXDOMAIN`.
+- **DNS.** An empty `dig +short` result means no address came back.
+  Run `dig` without `+short` and check `status:`. `NXDOMAIN` means
+  the name does not exist. `NOERROR` with no answers means the name
+  exists but publishes no address records.
 - **Network.** A failed `nc` means DNS works, but the port is not
   answering. `Connection refused` means you reached the host and
   nothing is listening. A timeout points to a firewall, a security

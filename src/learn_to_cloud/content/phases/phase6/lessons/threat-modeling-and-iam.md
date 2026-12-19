@@ -55,11 +55,11 @@ three gaps:
 1. **Inherited roles.** Try to update or delete one of the API's
    secrets as that identity. If it *succeeds*, look above the
    resource. A role assigned at the subscription, account, or
-   project level overrides a tighter rule on the secret itself.
+   project level stacks with the tighter rule on the secret itself.
 2. **Control-plane write access.** List who can edit permissions.
-   An identity with `Contributor` or `iam:*` on a resource group or
-   account can grant itself access to secrets later, even if it has
-   no secret-read role today.
+   An identity with `Owner`, `User Access Administrator`, or `iam:*`
+   on a resource group, project, or account can grant itself a
+   secret-read role later, even if it has no secret-read role today.
 3. **Impatient widening.** If a read fails right after you assign a
    role, wait 60 seconds and try again. Role assignments on Azure
    and Google Cloud take a minute to propagate. Widening the role

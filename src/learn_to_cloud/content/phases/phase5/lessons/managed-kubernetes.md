@@ -67,7 +67,8 @@ does that job with three resources:
 - An **HTTPRoute** sends requests for a host and path to a Service.
 
 Older guides use **Ingress** for this. The Kubernetes project froze
-the Ingress API and recommends Gateway API instead.
+the Ingress API and recommends Gateway API instead. The widely used
+Ingress-NGINX controller was retired in March 2026.
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1

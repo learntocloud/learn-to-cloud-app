@@ -53,7 +53,9 @@ Why check `x-forwarded-proto`? Behind a cloud load balancer or
 Kubernetes Gateway, TLS terminates at the proxy. The proxy forwards
 plain HTTP to Uvicorn and adds `X-Forwarded-Proto: https`. If you do
 not check that header (or set HSTS at the proxy), the header never
-appears in production.
+appears in production. The header is only trustworthy when the proxy
+is the only way in: a client that could reach Uvicorn directly could
+set it themselves.
 
 ## Test HTTPS and HSTS locally
 

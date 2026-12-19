@@ -35,7 +35,7 @@ export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 ```hcl
 terraform {
   required_providers {
-    azurerm = { source = "hashicorp/azurerm", version = "~> 4.0" }
+    azurerm = { source = "hashicorp/azurerm", version = "~> 5.0" }
   }
 }
 
@@ -100,7 +100,7 @@ to sign in for Terraform.
 ```hcl
 terraform {
   required_providers {
-    google = { source = "hashicorp/google", version = "~> 7.0" }
+    google = { source = "hashicorp/google", version = "~> 8.0" }
   }
 }
 

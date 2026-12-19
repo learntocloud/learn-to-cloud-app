@@ -24,7 +24,7 @@ python3 --version
 ```
 
 On Windows, use `python --version` or `py --version`. You should see a
-version number such as `Python 3.13.1`. If the terminal reports that the
+version number such as `Python 3.14.2`. If the terminal reports that the
 command is not found, close the terminal, open a new one, and try again.
 On Windows, confirm you checked **Add python.exe to PATH**.
 
