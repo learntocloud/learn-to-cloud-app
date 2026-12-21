@@ -44,6 +44,7 @@ from learn_to_cloud.services.transition_telemetry import (
     is_valid_phase_transition_id,
 )
 from learn_to_cloud.services.verification_page_service import (
+    build_anonymous_verification_workspace,
     get_phase_verification_workspace,
 )
 
@@ -215,10 +216,10 @@ async def phase_verification_page(
     request: Request,
     phase_id: int,
     db: DbSession,
-    account: CurrentAccount,
+    account: OptionalCurrentAccount,
     history_page: Annotated[int, Query(ge=1)] = 1,
 ) -> HTMLResponse:
-    """One phase's verification requirements and feedback (requires auth)."""
+    """One phase's verification requirements; submitting requires auth."""
     phase = get_phase_by_slug(f"phase{phase_id}")
     if phase is None:
         return templates.TemplateResponse(
@@ -228,16 +229,20 @@ async def phase_verification_page(
             status_code=404,
         )
 
-    workspace = await get_phase_verification_workspace(
-        db,
-        account.id,
-        phase,
-        account.github_username,
-        history_page=history_page,
-    )
-    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
-        account, phase
-    )
+    if account is None:
+        workspace = build_anonymous_verification_workspace(phase)
+    else:
+        workspace = await get_phase_verification_workspace(
+            db,
+            account.id,
+            phase,
+            account.github_username,
+            history_page=history_page,
+        )
+    next_phase = get_next_phase(phase.order)
+    next_phase_start_url = phase_transition_id = None
+    if account is not None and next_phase is not None:
+        _, next_phase_start_url, phase_transition_id = _next_phase_link(account, phase)
     return templates.TemplateResponse(
         request,
         "pages/verification_phase.html",

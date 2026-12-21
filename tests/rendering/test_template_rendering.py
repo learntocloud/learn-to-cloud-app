@@ -824,7 +824,8 @@ class TestPhaseVerificationCardStates:
         assert "Why can't I edit this URL?" in html
         assert "organization" in html
 
-    def test_active_card_uses_concise_requirement_description(self):
+    def test_card_omits_requirement_description(self):
+        """The verification guide above the cards already carries it."""
         req = _requirement(
             "linux-token",
             "Linux token",
@@ -833,7 +834,8 @@ class TestPhaseVerificationCardStates:
 
         html = self._render_phase([req], {})
 
-        assert "Paste the completion token." in html
+        assert "Paste the completion token." not in html
+        assert "Linux token" in html
 
     def test_failed_feedback_precedes_resubmission_form(self):
         req = _requirement("journal-api", "Journal API")

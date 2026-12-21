@@ -22,6 +22,7 @@ from learn_to_cloud.schemas.progress import (
 from learn_to_cloud.schemas.verification import PhaseSubmissionContext
 from learn_to_cloud.services.verification_page_service import (
     VerificationAttemptHistoryItem,
+    build_anonymous_verification_workspace,
     get_phase_verification_workspace,
 )
 from tests.support.requirement_factories import (
@@ -284,3 +285,31 @@ async def test_phase_workspace_maps_safe_history_and_suppresses_reflection_feedb
         limit=11,
         offset=10,
     )
+
+
+@pytest.mark.unit
+def test_anonymous_workspace_lists_requirements_without_personal_state():
+    requirement = repo_fork_requirement(slug="verify-repository")
+    phase = Phase(
+        uuid=uuid4(),
+        order=4,
+        name="Deploy",
+        slug="phase4",
+        hands_on_verification=PhaseHandsOnVerificationOverview(
+            requirements=[requirement]
+        ),
+    )
+
+    workspace = build_anonymous_verification_workspace(phase)
+
+    assert workspace.requirements == [requirement]
+    assert workspace.card_contexts_by_req == {}
+    assert workspace.verification_locked is False
+    assert workspace.prerequisite_phase_id is None
+    assert workspace.history.items == []
+    verification = workspace.phase_progress.verification
+    assert (verification.requirements_verified, verification.requirements_required) == (
+        0,
+        1,
+    )
+    assert workspace.phase_progress.is_complete is False
