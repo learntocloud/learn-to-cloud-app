@@ -100,7 +100,6 @@ tfplan
 
 # Dogfood / QA artifacts
 .dogfood/
-.playwright-mcp/
 
 # Book files (copyrighted material)
 *.epub

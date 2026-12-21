@@ -29,11 +29,8 @@ The
 owns workflow instructions and authorization boundaries. Consult the relevant
 skill rather than maintaining a second command reference here.
 
-Install only the integrations you use, as configured in
-[`.github/mcp.json`](https://github.com/learntocloud/learn-to-cloud-app/blob/main/.github/mcp.json).
-Configure Tavily and Context7 at the user level.
-Browser QA uses a separate Playwright Python installation, not MCP browser
-setup.
+The repository does not configure MCP servers. Configure Tavily and Context7 at
+the user level. Browser QA uses a separate Playwright Python installation.
 
 ## Issue triage
 
