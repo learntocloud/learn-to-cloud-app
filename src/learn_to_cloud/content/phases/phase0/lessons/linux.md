@@ -1,27 +1,28 @@
 When you rent a server in the cloud, you rarely get a desktop or a
-mouse. You get a text prompt on a Linux machine. Knowing a few Linux
-concepts now will keep that prompt from feeling foreign in Phase 1.
+mouse. You get a command line on a Linux machine. Knowing a few Linux
+concepts now will make that command line feel familiar in Phase 1.
 
 ## What is Linux?
 
-An operating system manages a computer's hardware and runs programs.
-**Linux** is the kernel, the core layer that manages memory, processes,
-and devices. People often say "Linux" to mean a full operating system
-built around that kernel.
-
-Linus Torvalds started the Linux kernel in 1991. Its source code is open,
-so anyone can read, change, and share it under its license. A large
-community and many organizations maintain the software around it. Cloud
-servers run Linux because it is reliable without a graphical desktop,
-runs well in automation, and supports most server software.
+Many people think Linux is an operating system, like Windows or macOS.
+Linux is actually a **kernel**, the core of an operating system. The
+kernel controls memory, runs programs, and talks to hardware such as
+disks and network cards. Linus Torvalds started it in 1991 and shared its
+source code so anyone could read, change, and share it.
 
 ## Distributions
 
-A **Linux distribution** bundles the kernel with a package manager,
-utilities, and default configuration. Ubuntu and Debian are common
-distributions. Fedora and Red Hat Enterprise Linux are other examples.
-They share core Linux commands, but their package managers and release
-schedules differ.
+A kernel alone is not something you can use. You also need a shell to
+type commands into, basic tools, and a package manager to install
+software. A **Linux distribution** bundles the Linux kernel with those
+pieces into a full operating system. Ubuntu is a Linux distribution. So
+are Debian, Fedora, and Red Hat Enterprise Linux. They share core Linux
+commands, but their package managers and release schedules differ.
+
+When people say "Linux," they usually mean one of these distributions.
+Cloud servers run them because they are widely supported thanks to their
+open source nature, run well without a graphical desktop, and come with
+built-in tools that make them easy to automate.
 
 You do not need to master every distribution. Start with one, such as
 Ubuntu, and learn how to read its documentation.

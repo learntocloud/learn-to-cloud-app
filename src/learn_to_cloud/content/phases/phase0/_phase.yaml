@@ -29,12 +29,12 @@ lessons:
   study_prompt: >-
     I just studied the lesson at the link below on how to prepare to learn.
     Do not summarize or explain the lesson. Quiz me, one question at a time.
-    Cover why I pick one path and park other courses, how I make room to
-    focus, why I explain an idea from memory and retry a failed example, the
-    two jobs AI should do and the steps I keep AI out of, and the four steps
-    of a weekly study plan. Wait for my answer before you ask the next
-    question. After each answer, tell me only what I missed and name the
-    section to reread. After five questions, list my gaps.
+    Cover why I stick to one path, how I make room to focus each day, why I
+    run every exercise and the review prompt at the end of each lesson, how
+    AI should and should not fit into my study, and where to get help when I
+    am stuck. Wait for my answer before you ask the next question. After
+    each answer, tell me only what I missed and name the section to reread.
+    After five questions, list my gaps.
 - action: Practice
   title: Explore Linux
   file: lessons/linux.md
