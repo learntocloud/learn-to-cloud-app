@@ -58,6 +58,7 @@
     <script defer src="{{ static_url('js/alpine-collapse.min.js') }}"></script>
     <script defer src="{{ static_url('js/copy-to-clipboard.js') }}"></script>
     <script defer src="{{ static_url('js/open-anchor-details.js') }}"></script>
+    <script defer src="{{ static_url('js/lesson-toc.js') }}"></script>
     <script defer src="{{ static_url('js/verification.js') }}"></script>
     <script defer src="{{ static_url('js/alpine.min.js') }}"></script>
 
@@ -143,7 +144,7 @@
     {% include "partials/navbar.html" %}
 
     <main
-        class="flex-1 w-full mx-auto max-w-content px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
+        class="flex-1 w-full mx-auto max-w-content xl:max-w-lesson-page px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
     >
         {% block content %}{% endblock %}
     </main>

@@ -1102,14 +1102,17 @@ def test_verification_page_ends_with_next_phase_link(is_complete, expected_href)
         ),
         next_phase_start_url="/phase/4?from_phase=3",
     )
-    aside = html[html.index("<aside") : html.index("</aside>")]
+    help_idx = html.index('aria-label="Help and community"')
+    help_aside = html[
+        html.rindex("<aside", 0, help_idx) : html.index("</aside>", help_idx)
+    ]
 
     assert f'href="{expected_href}"' in html
     assert ("Phase 3 complete." in html) is is_complete
     assert ("next_phase_cta_clicked" in html) is is_complete
     assert "Phase 4 &middot; Cloud Platform</a>" in html
     assert '<footer class="lg:hidden' in html
-    assert 'aria-label="Footer"' in aside
+    assert 'aria-label="Footer"' in help_aside
 
 
 @pytest.mark.unit

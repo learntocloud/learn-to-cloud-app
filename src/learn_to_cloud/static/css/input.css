@@ -3,6 +3,9 @@
 @theme {
     --container-content: 60rem;
     --container-reading: 38rem;
+    --container-reading-wide: 42rem;
+    --container-lesson-page: 76rem;
+    --container-lesson-prose: 40rem;
 
     --font-serif: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -71,7 +74,7 @@
     }
 
     .lesson-content {
-        @apply mt-14 max-w-reading font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200;
+        @apply mt-14 max-w-reading font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200 lg:max-w-reading-wide xl:max-w-lesson-prose;
     }
 
     .lesson-content > p,
@@ -149,6 +152,18 @@
 
     .lesson-content td {
         @apply border-b border-gray-900/10 py-2.5 pr-6 align-top dark:border-gray-100/10;
+    }
+
+    .lesson-toc-link {
+        @apply block min-h-8 border-l-2 border-transparent py-1 pl-3 wrap-anywhere text-sm leading-6 text-gray-600 transition-colors hover:text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-400 dark:hover:text-gray-50;
+    }
+
+    .lesson-toc-link[aria-current="true"] {
+        @apply border-gray-950 font-medium text-gray-950 dark:border-gray-50 dark:text-gray-50;
+    }
+
+    .lesson-toc-link[data-toc-level="3"] {
+        @apply pl-6;
     }
 
     .button-primary,
@@ -265,6 +280,21 @@
 
     .verification-seal {
         @apply flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 ring-8 ring-green-100/40 dark:bg-green-900 dark:text-green-300 dark:ring-green-900/30;
+    }
+}
+
+/* Wide lesson layout: code blocks and tables break out of the prose
+   measure into the margin. Only applies where the lesson container is
+   widened (xl:max-w-lesson-page on <main>). */
+@media (min-width: 80rem) {
+    .lesson-content > pre,
+    .lesson-content .code-output pre {
+        margin-right: -6rem;
+    }
+
+    .lesson-content > table {
+        width: calc(100% + 6rem);
+        margin-right: -6rem;
     }
 }
 

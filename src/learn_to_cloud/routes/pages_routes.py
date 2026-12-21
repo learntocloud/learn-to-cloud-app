@@ -26,7 +26,8 @@ from learn_to_cloud.curriculum.reads import (
 )
 from learn_to_cloud.models import User
 from learn_to_cloud.rendering.copilot_app import copilot_app_session_url
-from learn_to_cloud.rendering.lesson_navigation import build_next_link
+from learn_to_cloud.rendering.lesson_navigation import build_next_link, build_prev_link
+from learn_to_cloud.rendering.markdown import render_lesson_md
 from learn_to_cloud.rendering.page_content import FAQS
 from learn_to_cloud.rendering.templates import templates
 from learn_to_cloud.schemas.curriculum import Phase
@@ -308,6 +309,7 @@ async def lesson_page(
 
     has_verification = _has_verification(phase)
     lesson = phase.lessons[index]
+    lesson_html, lesson_toc = render_lesson_md(lesson.markdown)
     study_url = study_copy_url = None
     if lesson.study_prompt and lesson.slug:
         lesson_url = request.url_for("lesson_page", phase_id=phase_id, slug=lesson.slug)
@@ -322,11 +324,14 @@ async def lesson_page(
             user=account,
             phase=phase,
             lesson=lesson,
+            lesson_html=lesson_html,
+            lesson_toc=lesson_toc,
             lesson_number=index + 1,
             total_lessons=len(phase.lessons) + (1 if has_verification else 0),
             phase_id=phase_id,
             study_url=study_url,
             study_copy_url=study_copy_url,
+            prev_link=build_prev_link(phase, index),
             next_link=build_next_link(
                 phase,
                 index,

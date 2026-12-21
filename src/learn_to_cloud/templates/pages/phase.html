@@ -13,7 +13,8 @@
     data-telemetry-transition-id="{{ phase_started_transition_id }}"
 ></span>
 {% endif %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14 xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10">
+{% include "partials/index_rail.html" %}
 <div class="min-w-0">
 <header>
     <p class="eyebrow">Phase {{ phase.order }}{% if not phase.required_for_graduation %} &middot; Optional{% endif %}</p>

@@ -1,0 +1,65 @@
+{# Left index rail for curriculum pages: heading TOC + prev/next on lesson
+   pages, a compact lesson index on phase and verification pages. #}
+{% set row = "flex min-h-9 items-center gap-3 text-sm text-gray-700 hover:text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50" %}
+{% set icon = "flex h-4 w-4 shrink-0 items-center justify-center text-gray-400 dark:text-gray-500 [&>svg]:h-4 [&>svg]:w-4" %}
+<aside class="hidden xl:block" aria-label="Page index">
+    <div class="xl:sticky xl:top-8 xl:max-h-[calc(100vh-4rem)] xl:overflow-y-auto xl:pb-10">
+    {% if lesson_toc %}
+    <h2 class="text-sm font-medium text-gray-950 dark:text-gray-50">On this page</h2>
+    <nav id="lesson-toc" class="mt-3" aria-label="On this page">
+        <ul>
+            {% for item in lesson_toc %}
+            <li><a href="#{{ item.id }}" data-toc-level="{{ item.level }}" class="lesson-toc-link">{{ item.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% if prev_link or next_link %}
+    <h2 class="mt-8 text-sm font-medium text-gray-950 dark:text-gray-50">Lesson</h2>
+    <ul class="mt-3">
+        {% if prev_link %}
+        <li>
+            <a href="{{ prev_link.url }}" class="{{ row }}" aria-label="Previous lesson: {{ prev_link.name }}">
+                <span class="{{ icon }}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg></span>
+                Previous
+            </a>
+        </li>
+        {% endif %}
+        {% if next_link %}
+        <li>
+            <a href="{{ next_link.url }}" class="{{ row }}" aria-label="Next: {{ next_link.name }}">
+                <span class="{{ icon }}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m13.5 4.5 7.5 7.5-7.5 7.5M21 12H3"/></svg></span>
+                Next
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+    {% endif %}
+    {% elif phase is defined and phase %}
+    <h2 class="text-sm font-medium text-gray-950 dark:text-gray-50">Lessons</h2>
+    <nav class="mt-3" aria-label="Lesson index">
+        <ul>
+            {% for lesson in phase.lessons %}
+            {% set lesson_number = loop.index %}
+            {% if lesson.has_page %}
+            {% set href = "/phase/" ~ phase.order ~ "/" ~ lesson.slug %}
+            {% elif lesson.url %}
+            {% set href = lesson.url %}
+            {% else %}
+            {% set href = "/phase/" ~ phase.order ~ "#lesson-" ~ lesson_number %}
+            {% endif %}
+            <li>
+                <a href="{{ href }}" {% if lesson.url %}target="_blank" rel="noopener noreferrer" hx-boost="false" {% endif %}class="lesson-toc-link">
+                    <span class="mr-1 font-mono text-xs text-gray-400 dark:text-gray-500">{{ lesson_number }}</span>{{ lesson.title }}
+                </a>
+            </li>
+            {% endfor %}
+            <li>
+                <a href="/phase/{{ phase.order }}/verification" {% if rail_current | default("") == "verification" %}aria-current="true" {% endif %}class="lesson-toc-link">
+                    <span class="mr-1 font-mono text-xs text-gray-400 dark:text-gray-500">{{ phase.lessons | length + 1 }}</span>Verification
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+    </div>
+</aside>

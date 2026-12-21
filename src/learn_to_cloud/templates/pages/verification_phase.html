@@ -6,7 +6,9 @@
 {% block title %}Phase {{ phase.order }} Verification - Learn to Cloud{% endblock %}
 
 {% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
+{% set rail_current = "verification" %}
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14 xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10">
+{% include "partials/index_rail.html" %}
 <div id="verification-workspace" class="min-w-0" data-phase-complete="{{ 'true' if phase_progress.verification.is_complete else 'false' }}">
 <p data-verification-announcement class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <header>

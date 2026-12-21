@@ -173,6 +173,35 @@ class TestLessonPage:
         )
         assert context["study_copy_url"] == "/prompts#study-1-perms"
 
+    async def test_lesson_context_includes_anchored_html_toc_and_navigation(
+        self, _patch_templates
+    ):
+        request, template = _mock_request(_patch_templates)
+        phase = _fake_phase()
+        phase.lessons = [
+            Lesson(title="Intro", file="i.md", slug="intro", markdown="## Start\n"),
+            Lesson(
+                title="Perms",
+                file="p.md",
+                slug="perms",
+                markdown="## Manage permissions\n",
+            ),
+        ]
+
+        with patch(
+            "learn_to_cloud.routes.pages_routes.get_phase_by_slug",
+            return_value=phase,
+        ):
+            await lesson_page(request, phase_id=1, slug="perms", account=None)
+
+        context = template.call_args[0][2]
+        assert '<h2 id="manage-permissions">' in context["lesson_html"]
+        assert context["lesson_toc"] == [
+            {"id": "manage-permissions", "title": "Manage permissions", "level": 2}
+        ]
+        assert context["prev_link"] == {"name": "Intro", "url": "/phase/1/intro"}
+        assert context["next_link"]["url"] == "/phase/1"
+
 
 @pytest.mark.unit
 class TestAnalyticsPage:

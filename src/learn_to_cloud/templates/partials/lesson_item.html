@@ -27,7 +27,7 @@
 
     {% if has_body %}
     <div>
-        <div class="pb-8 pt-2 sm:pl-9">
+        <div class="max-w-reading-wide pb-8 pt-2 sm:pl-9">
             {% if lesson.description %}
             <div class="prose max-w-none text-base leading-7 text-gray-700 dark:prose-invert dark:text-gray-300" x-data="proseCopyButtons">
                 {{ lesson.description | md | safe }}
