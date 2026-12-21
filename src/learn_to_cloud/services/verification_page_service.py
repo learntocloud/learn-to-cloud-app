@@ -23,7 +23,7 @@ from learn_to_cloud.repositories.verification_attempt_repository import (
     VerificationAttemptRepository,
 )
 from learn_to_cloud.schemas.curriculum import Phase
-from learn_to_cloud.schemas.progress import PhaseProgress
+from learn_to_cloud.schemas.progress import PhaseProgress, VerificationProgress
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 from learn_to_cloud.services.progress_service import fetch_phase_progress
 from learn_to_cloud.services.requirements import is_phase_verification_locked
@@ -96,6 +96,37 @@ class PhaseVerificationWorkspace:
     verification_locked: bool
     prerequisite_phase_id: int | None
     history: VerificationHistoryPage
+
+
+def build_anonymous_verification_workspace(
+    phase: Phase,
+) -> PhaseVerificationWorkspace:
+    """Read-only workspace for visitors who are not signed in.
+
+    Shows the phase's requirements without personal progress, cards, or
+    history; submitting still requires signing in.
+    """
+    requirements = (
+        list(phase.hands_on_verification.requirements)
+        if phase.hands_on_verification
+        else []
+    )
+    return PhaseVerificationWorkspace(
+        phase=phase,
+        phase_progress=PhaseProgress(
+            verification=VerificationProgress(
+                requirements_verified=0,
+                requirements_required=len(requirements),
+            )
+        ),
+        requirements=requirements,
+        card_contexts_by_req={},
+        verification_locked=False,
+        prerequisite_phase_id=None,
+        history=VerificationHistoryPage(
+            items=[], page=1, has_previous=False, has_next=False
+        ),
+    )
 
 
 async def get_phase_verification_workspace(

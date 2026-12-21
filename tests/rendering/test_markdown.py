@@ -8,7 +8,11 @@ Covers:
 
 import pytest
 
-from learn_to_cloud.rendering.markdown import _process_admonitions, render_md
+from learn_to_cloud.rendering.markdown import (
+    _process_admonitions,
+    render_lesson_md,
+    render_md,
+)
 
 
 @pytest.mark.unit
@@ -79,6 +83,39 @@ class TestRenderMd:
         assert '<a href="https://example.com/first-document">' in first
         assert "[reference][first-document-only]" in second
         assert "<a " not in second
+
+
+@pytest.mark.unit
+class TestRenderLessonMd:
+    def test_headings_get_ids_and_toc(self):
+        html, toc = render_lesson_md("## Install Terraform\n\n### Details\n")
+        assert '<h2 id="install-terraform">Install Terraform</h2>' in html
+        assert '<h3 id="details">Details</h3>' in html
+        assert toc == [
+            {"id": "install-terraform", "title": "Install Terraform", "level": 2},
+            {"id": "details", "title": "Details", "level": 3},
+        ]
+
+    def test_inline_markup_is_stripped_from_toc_titles(self):
+        html, toc = render_lesson_md("## Run `terraform init`\n")
+        assert "<code>" in html
+        assert toc == [
+            {"id": "run-terraform-init", "title": "Run terraform init", "level": 2}
+        ]
+
+    def test_duplicate_headings_get_unique_ids(self):
+        html, toc = render_lesson_md("## Setup\n\n## Setup\n")
+        assert '<h2 id="setup">' in html and '<h2 id="setup-1">' in html
+        assert [item["id"] for item in toc] == ["setup", "setup-1"]
+
+    def test_h1_is_not_anchored(self):
+        html, toc = render_lesson_md("# Title\n\n## Body\n")
+        assert "<h1>Title</h1>" in html
+        assert [item["title"] for item in toc] == ["Body"]
+
+    def test_empty_input(self):
+        assert render_lesson_md(None) == ("", [])
+        assert render_lesson_md("") == ("", [])
 
 
 @pytest.mark.unit

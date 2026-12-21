@@ -4,7 +4,10 @@
 {% block content %}
 {% set show_sidebar = with_sidebar | default(true) %}
 {% if show_sidebar %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14{% if lesson_toc %} xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10{% endif %}">
+{% if lesson_toc %}
+{% include "partials/index_rail.html" %}
+{% endif %}
 <div class="min-w-0">
 {% endif %}
 {# Page header: breadcrumb + title + optional description/progress #}

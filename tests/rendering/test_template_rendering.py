@@ -824,7 +824,8 @@ class TestPhaseVerificationCardStates:
         assert "Why can't I edit this URL?" in html
         assert "organization" in html
 
-    def test_active_card_uses_concise_requirement_description(self):
+    def test_card_omits_requirement_description(self):
+        """The verification guide above the cards already carries it."""
         req = _requirement(
             "linux-token",
             "Linux token",
@@ -833,7 +834,8 @@ class TestPhaseVerificationCardStates:
 
         html = self._render_phase([req], {})
 
-        assert "Paste the completion token." in html
+        assert "Paste the completion token." not in html
+        assert "Linux token" in html
 
     def test_failed_feedback_precedes_resubmission_form(self):
         req = _requirement("journal-api", "Journal API")
@@ -1102,14 +1104,17 @@ def test_verification_page_ends_with_next_phase_link(is_complete, expected_href)
         ),
         next_phase_start_url="/phase/4?from_phase=3",
     )
-    aside = html[html.index("<aside") : html.index("</aside>")]
+    help_idx = html.index('aria-label="Help and community"')
+    help_aside = html[
+        html.rindex("<aside", 0, help_idx) : html.index("</aside>", help_idx)
+    ]
 
     assert f'href="{expected_href}"' in html
     assert ("Phase 3 complete." in html) is is_complete
     assert ("next_phase_cta_clicked" in html) is is_complete
     assert "Phase 4 &middot; Cloud Platform</a>" in html
     assert '<footer class="lg:hidden' in html
-    assert 'aria-label="Footer"' in aside
+    assert 'aria-label="Footer"' in help_aside
 
 
 @pytest.mark.unit

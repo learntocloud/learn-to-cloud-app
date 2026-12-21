@@ -490,7 +490,7 @@ class TestRedirectSmoke:
 
     @pytest.mark.parametrize(
         "path",
-        ["/account", "/phase/1/verification"],
+        ["/account"],
     )
     async def test_auth_required_redirects_to_login(
         self,
@@ -548,6 +548,16 @@ async def test_guests_can_read_phases_and_lessons(anon_client: AsyncClient):
     lesson = await anon_client.get("/phase/1/practice-git-fundamentals")
     assert lesson.status_code == 200
     assert "<pre><code" in lesson.text
+
+
+@pytest.mark.smoke
+async def test_guests_can_read_verification_but_not_submit(anon_client: AsyncClient):
+    response = await anon_client.get("/phase/1/verification")
+    assert response.status_code == 200
+    assert "Sign in with GitHub" in response.text
+    assert "Fork the Linux CTFs Repository" in response.text
+    assert "<form" not in response.text
+    assert "Past attempts" not in response.text
 
 
 @pytest.mark.smoke

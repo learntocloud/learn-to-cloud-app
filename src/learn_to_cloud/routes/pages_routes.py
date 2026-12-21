@@ -26,7 +26,8 @@ from learn_to_cloud.curriculum.reads import (
 )
 from learn_to_cloud.models import User
 from learn_to_cloud.rendering.copilot_app import copilot_app_session_url
-from learn_to_cloud.rendering.lesson_navigation import build_next_link
+from learn_to_cloud.rendering.lesson_navigation import build_next_link, build_prev_link
+from learn_to_cloud.rendering.markdown import render_lesson_md
 from learn_to_cloud.rendering.page_content import FAQS
 from learn_to_cloud.rendering.templates import templates
 from learn_to_cloud.schemas.curriculum import Phase
@@ -43,6 +44,7 @@ from learn_to_cloud.services.transition_telemetry import (
     is_valid_phase_transition_id,
 )
 from learn_to_cloud.services.verification_page_service import (
+    build_anonymous_verification_workspace,
     get_phase_verification_workspace,
 )
 
@@ -214,10 +216,10 @@ async def phase_verification_page(
     request: Request,
     phase_id: int,
     db: DbSession,
-    account: CurrentAccount,
+    account: OptionalCurrentAccount,
     history_page: Annotated[int, Query(ge=1)] = 1,
 ) -> HTMLResponse:
-    """One phase's verification requirements and feedback (requires auth)."""
+    """One phase's verification requirements; submitting requires auth."""
     phase = get_phase_by_slug(f"phase{phase_id}")
     if phase is None:
         return templates.TemplateResponse(
@@ -227,16 +229,20 @@ async def phase_verification_page(
             status_code=404,
         )
 
-    workspace = await get_phase_verification_workspace(
-        db,
-        account.id,
-        phase,
-        account.github_username,
-        history_page=history_page,
-    )
-    next_phase, next_phase_start_url, phase_transition_id = _next_phase_link(
-        account, phase
-    )
+    if account is None:
+        workspace = build_anonymous_verification_workspace(phase)
+    else:
+        workspace = await get_phase_verification_workspace(
+            db,
+            account.id,
+            phase,
+            account.github_username,
+            history_page=history_page,
+        )
+    next_phase = get_next_phase(phase.order)
+    next_phase_start_url = phase_transition_id = None
+    if account is not None and next_phase is not None:
+        _, next_phase_start_url, phase_transition_id = _next_phase_link(account, phase)
     return templates.TemplateResponse(
         request,
         "pages/verification_phase.html",
@@ -308,6 +314,7 @@ async def lesson_page(
 
     has_verification = _has_verification(phase)
     lesson = phase.lessons[index]
+    lesson_html, lesson_toc = render_lesson_md(lesson.markdown)
     study_url = study_copy_url = None
     if lesson.study_prompt and lesson.slug:
         lesson_url = request.url_for("lesson_page", phase_id=phase_id, slug=lesson.slug)
@@ -322,11 +329,14 @@ async def lesson_page(
             user=account,
             phase=phase,
             lesson=lesson,
+            lesson_html=lesson_html,
+            lesson_toc=lesson_toc,
             lesson_number=index + 1,
             total_lessons=len(phase.lessons) + (1 if has_verification else 0),
             phase_id=phase_id,
             study_url=study_url,
             study_copy_url=study_copy_url,
+            prev_link=build_prev_link(phase, index),
             next_link=build_next_link(
                 phase,
                 index,

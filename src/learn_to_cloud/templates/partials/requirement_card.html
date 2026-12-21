@@ -66,11 +66,8 @@
     {% endwith %}
     {% endif %}
 
-    {% if card.kind in ('not_started', 'failed') and card.requirement.description %}
-    <div class="mb-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-        {{ card.requirement.description | md | safe }}
-    </div>
-    {% endif %}
+    {# The requirement description is not rendered: the phase's verification
+       guide above the requirements already carries that information. #}
 
     <form
         hx-post="{{ card.verification_form.action }}"

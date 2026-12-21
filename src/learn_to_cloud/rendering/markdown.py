@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from functools import cache
+from html import unescape
 
 import markdown
 
@@ -38,6 +39,9 @@ _ADMONITION_P_RE = re.compile(
 _OUTPUT_FENCE_RE = re.compile(
     r'<pre><code class="language-output">(.*?)</code></pre>', re.DOTALL
 )
+
+_HEADING_RE = re.compile(r"<h([23])>(.*?)</h\1>", re.DOTALL)
+_TAG_RE = re.compile(r"<[^>]+>")
 
 
 def _process_output_blocks(html: str) -> str:
@@ -116,3 +120,33 @@ def render_md(text: str | None) -> str:
     html = _process_admonitions(html)
     html = _process_output_blocks(html)
     return html
+
+
+def _slugify_heading(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "section"
+
+
+@cache
+def render_lesson_md(
+    text: str | None,
+) -> tuple[str, list[dict[str, object]]]:
+    """Render lesson markdown with h2/h3 anchors and a table-of-contents list."""
+    if not text:
+        return "", []
+    html = render_md(text)
+    toc: list[dict[str, object]] = []
+    seen: dict[str, int] = {}
+
+    def _anchor(match: re.Match) -> str:
+        level = int(match.group(1))
+        inner = match.group(2)
+        title = unescape(_TAG_RE.sub("", inner)).strip()
+        base = _slugify_heading(title)
+        count = seen.get(base, 0)
+        seen[base] = count + 1
+        slug = base if count == 0 else f"{base}-{count}"
+        toc.append({"id": slug, "title": title, "level": level})
+        return f'<h{level} id="{slug}">{inner}</h{level}>'
+
+    return _HEADING_RE.sub(_anchor, html), toc

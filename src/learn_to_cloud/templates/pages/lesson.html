@@ -8,8 +8,20 @@
 {% endblock %}
 
 {% block page_body %}
+{% if lesson_toc %}
+<details class="xl:hidden">
+    <summary class="inline-flex min-h-11 cursor-pointer items-center text-sm text-gray-500 hover:text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-400 dark:hover:text-gray-50">On this page</summary>
+    <nav class="mt-2" aria-label="On this page">
+        <ul>
+            {% for item in lesson_toc %}
+            <li><a href="#{{ item.id }}" data-toc-level="{{ item.level }}" class="lesson-toc-link">{{ item.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+</details>
+{% endif %}
 <article class="lesson-content" x-data="proseCopyButtons">
-    {{ lesson.markdown | md | safe }}
+    {{ lesson_html | safe }}
 </article>
 {% if study_url %}
 <aside class="mt-12 border-t border-gray-200 pt-6 dark:border-gray-800" aria-label="Study with AI">
@@ -22,7 +34,10 @@
     {% endif %}
 </aside>
 {% endif %}
-<nav class="mt-12 text-base text-gray-600 dark:text-gray-400" aria-label="Lesson navigation">
-    Next: <a href="{{ next_link.url }}" class="quiet-link break-words">{{ next_link.name }}</a> <span aria-hidden="true" class="text-gray-400">&rarr;</span>
+<nav class="mt-12 flex flex-col gap-2 text-base text-gray-600 dark:text-gray-400 sm:flex-row sm:items-baseline sm:justify-between" aria-label="Lesson navigation">
+    {% if prev_link %}
+    <a href="{{ prev_link.url }}" class="quiet-link break-words"><span aria-hidden="true" class="text-gray-400">&larr;</span> {{ prev_link.name }}</a>
+    {% endif %}
+    <span {% if prev_link %}class="sm:text-right"{% endif %}>Next: <a href="{{ next_link.url }}" class="quiet-link break-words">{{ next_link.name }}</a> <span aria-hidden="true" class="text-gray-400">&rarr;</span></span>
 </nav>
 {% endblock %}

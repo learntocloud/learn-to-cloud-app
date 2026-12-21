@@ -905,7 +905,7 @@ async def test_malformed_identity_telemetry_has_no_private_values(
             "/phase/1/verification",
             False,
             False,
-            303,
+            200,
             "/phase/{phase_id:int}/verification",
         ),
         (
@@ -913,7 +913,7 @@ async def test_malformed_identity_telemetry_has_no_private_values(
             "/phase/1/verification",
             True,
             False,
-            401,
+            200,
             "/phase/{phase_id:int}/verification",
         ),
         ("GET", "/account", False, True, 200, "/account"),

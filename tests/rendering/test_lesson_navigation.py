@@ -2,7 +2,10 @@
 
 import pytest
 
-from learn_to_cloud.rendering.lesson_navigation import build_next_link
+from learn_to_cloud.rendering.lesson_navigation import (
+    build_next_link,
+    build_prev_link,
+)
 from learn_to_cloud.schemas.curriculum import Lesson, Phase
 
 
@@ -59,3 +62,21 @@ class TestBuildNextLink:
         assert build_next_link(
             _phase(), 2, has_verification=False, is_last_phase=True
         ) == {"name": "You’re done", "url": "/done"}
+
+
+@pytest.mark.unit
+class TestBuildPrevLink:
+    def test_first_lesson_has_no_previous(self):
+        assert build_prev_link(_phase(), 0) is None
+
+    def test_inline_lesson_links_to_phase_anchor(self):
+        assert build_prev_link(_phase(), 2) == {
+            "name": "Link B",
+            "url": "/phase/1#lesson-2",
+        }
+
+    def test_page_lesson_links_to_its_page(self):
+        assert build_prev_link(_phase(), 1) == {
+            "name": "Page A",
+            "url": "/phase/1/a",
+        }

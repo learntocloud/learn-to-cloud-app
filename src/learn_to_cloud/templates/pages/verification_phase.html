@@ -6,7 +6,9 @@
 {% block title %}Phase {{ phase.order }} Verification - Learn to Cloud{% endblock %}
 
 {% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
+{% set rail_current = "verification" %}
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14 xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10">
+{% include "partials/index_rail.html" %}
 <div id="verification-workspace" class="min-w-0" data-phase-complete="{{ 'true' if phase_progress.verification.is_complete else 'false' }}">
 <p data-verification-announcement class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <header>
@@ -18,9 +20,16 @@
         {% endif %}
     </div>
     <p class="page-meta">
-        {% if lesson_number and total_lessons %}Lesson {{ lesson_number }} of {{ total_lessons }}{% if phase_progress.verification.requirements_required > 0 %} &middot; {% endif %}{% endif %}
-        {% if phase_progress.verification.requirements_required > 0 %}{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified{% endif %}
+        {% if lesson_number and total_lessons %}Lesson {{ lesson_number }} of {{ total_lessons }}{% if user and phase_progress.verification.requirements_required > 0 %} &middot; {% endif %}{% endif %}
+        {% if user and phase_progress.verification.requirements_required > 0 %}{{ phase_progress.verification.requirements_verified }} of {{ phase_progress.verification.requirements_required }} requirements verified{% endif %}
     </p>
+    {% if not user %}
+    <div class="mt-6 border-l-2 border-blue-700 pl-4 dark:border-blue-300">
+        <p class="text-sm leading-6 text-gray-700 dark:text-gray-300">
+            You can read every requirement below. <a href="/auth/login" hx-boost="false" class="text-link">Sign in with GitHub</a> to submit your work for verification.
+        </p>
+    </div>
+    {% endif %}
     {% if verification_locked %}
     <div class="mt-6 border-l-2 border-amber-500 pl-4" data-verification-lock>
         <div class="flex items-start gap-3">
@@ -50,6 +59,7 @@
 
 {% if requirements %}
 <section class="mt-10" aria-label="Requirements">
+    {% if user %}
     {% set ns = namespace(found_active=false) %}
     <ol class="verification-timeline mt-6" aria-label="Verification requirements">
         {% for req in requirements %}
@@ -71,6 +81,18 @@
         </li>
         {% endfor %}
     </ol>
+    {% else %}
+    <ol class="verification-timeline mt-6" aria-label="Verification requirements">
+        {% for req in requirements %}
+        <li class="verification-step">
+            <span class="verification-step-marker" aria-hidden="true">{{ loop.index }}.</span>
+            <div class="verification-card">
+                <h3 class="font-medium text-gray-900 dark:text-gray-100">{{ req.name }}</h3>
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+    {% endif %}
 </section>
 {% else %}
 <section class="mt-10" aria-labelledby="requirements-empty-heading">
@@ -83,6 +105,7 @@
 
 
 
+{% if user %}
 <section class="mt-10" aria-label="Attempt history">
     <details {% if history.page > 1 %}open{% endif %}>
     <summary class="inline-flex min-h-11 cursor-pointer items-center text-sm text-gray-500 hover:text-gray-950 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-400 dark:hover:text-gray-50">
@@ -152,8 +175,9 @@
     {% endif %}
     </details>
 </section>
+{% endif %}
 
-{% if phase_progress.is_complete %}
+{% if user and phase_progress.is_complete %}
 {% include "partials/phase_complete_next.html" %}
 {% else %}
 <p class="mt-12 text-base text-gray-600 dark:text-gray-400">
