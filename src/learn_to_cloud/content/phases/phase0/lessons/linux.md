@@ -1,6 +1,6 @@
 When you rent a server in the cloud, you rarely get a desktop or a
-mouse. You get a text prompt on a Linux machine. Knowing a few Linux
-concepts now will keep that prompt from feeling foreign in Phase 1.
+mouse. You get a command line on a Linux machine. Knowing a few Linux
+concepts now will make that command line feel familiar in Phase 1.
 
 ## What is Linux?
 
