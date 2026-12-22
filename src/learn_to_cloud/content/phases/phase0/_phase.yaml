@@ -1,135 +1,229 @@
 # yaml-language-server: $schema=../../schemas/phase.schema.json
-uuid: be385f44-1086-4b97-bfbb-b652540ad228
-name: Starting from Zero
+uuid: 2cc27dfe-e922-4e98-89bb-c0555af94472
+name: Linux and Bash
 slug: phase0
-description: Start here if you have no IT or cloud background. You will build a working mental model of Linux, networking, Python, cloud computing, and DevOps, choose one cloud provider, and set up a public GitHub profile. Each later phase builds directly on these ideas.
-short_description: Build your beginner-friendly IT foundation across Linux, networking, programming, cloud computing, and DevOps.
+description: "Start here if you have no IT or cloud background. This phase puts you on the command line right away: you choose a cloud provider and create your account, set up your tools, learn the Linux and Bash skills cloud engineers use every day, and prove them in a Capture The Flag lab. Each later phase builds directly on these ideas."
+short_description: Build practical Linux and Bash skills with Git, your first cloud account and CLI, SSH, and Infrastructure as Code fundamentals through hands-on CTF lab work.
 order: 0
 estimated_learning_time:
-  minimum_hours: 8
-  maximum_hours: 12
+  minimum_hours: 11
+  maximum_hours: 17
 estimated_project_time:
-  minimum_hours: 1
-  maximum_hours: 2
-project_summary: Create a public GitHub profile README that introduces your learning goals.
-completion_summary: You built a foundation in Linux, networking, programming, cloud computing, and DevOps and created a public learning profile.
+  minimum_hours: 4
+  maximum_hours: 8
+project_summary: Create your GitHub profile README, complete all 18 Linux CTF challenges, and submit the completion token.
+completion_summary: You chose a cloud provider, created your cloud account and GitHub profile, and demonstrated practical Linux navigation, permissions, Bash, Git, cloud CLI, Infrastructure as Code, and SSH skills.
 prerequisites:
 - A GitHub account
-- A computer with a modern web browser
+- A local Linux environment or WSL
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md
   requirements:
   - profile-readme
+  - linux-ctfs-fork
+  - linux-ctfs-token
 lessons:
-- action: Read
-  title: Prepare to learn
-  file: lessons/prepare-to-learn.md
-  slug: how-to-learn
+- title: Set up your toolkit
+  file: lessons/set-up-your-toolkit.md
+  slug: set-up-your-toolkit
   study_prompt: >-
-    I just studied the lesson at the link below on how to prepare to learn.
-    Do not summarize or explain the lesson. Quiz me, one question at a time.
-    Cover why I stick to one path, how I make room to focus each day, why I
-    run every exercise and the review prompt at the end of each lesson, how
-    AI should and should not fit into my study, and where to get help when I
-    am stuck. Wait for my answer before you ask the next question. After
-    each answer, tell me only what I missed and name the section to reread.
-    After five questions, list my gaps.
-- action: Practice
-  title: Explore Linux
-  file: lessons/linux.md
-  slug: explore-linux
+    I just studied the lesson at the link below on setting up VS Code, the
+    terminal, and Markdown. Do not summarize or explain the lesson. Test me
+    one question at a time: what whoami, pwd, and ls -la tell me, the
+    difference between > and >>, why rm -r needs care, how find's -name and
+    -type filters work, and why find shows .secret.txt but ls skips it.
+    Then I will paste my notes.md practice file. Do not fix it; check it
+    against the lesson's list: a # title, two ## sections with no skipped
+    levels, one bold word, one inline code value, a bullet and a task list,
+    a link, a fenced bash block with two commands, a two-column table, and a
+    blockquote. Tell me only what I got wrong or what is missing, and which
+    section to reread. At the end, list my gaps.
+- title: Set up an AI assistant
+  file: lessons/ai-assistant.md
+  slug: set-up-an-ai-assistant
   study_prompt: >-
-    I just studied the lesson at the link below on exploring Linux. Do not
-    explain the lesson. Ask me one question at a time. Ask me to predict the
-    output of pwd, mkdir, cd, echo with >, cat, ls, and cd .. in the
-    cloud-practice example. Ask me what the kernel, a distribution, a
-    terminal, and a shell each do. Ask me why > is risky and what I check
-    first when cat reports No such file or directory. Wait for my answer
-    each time. Tell me only what I got wrong and which section to reread.
-    After five questions, list my gaps.
-- action: Read
-  title: Explore computer networking
-  file: lessons/networking.md
-  slug: explore-computer-networking
+    I just studied the lesson at the link below on using an AI assistant as a
+    study partner. Do not summarize the lesson. First, I will explain the
+    four-step study loop in my own words: first pass, second pass, write it
+    down, and verify. Check my explanation against the lesson and list what I
+    missed. Then quiz me, one question at a time, on why a verify prompt says
+    not to explain anything, how I check an answer with man or --help, which
+    commands need extra care, and why I never paste secrets into chat. Wait
+    for each answer. List my gaps only.
+- title: Install Git and practice the Git workflow
+  file: lessons/git-fundamentals.md
+  slug: practice-git-fundamentals
   study_prompt: >-
-    I just studied the lesson at the link below on computer networking. Do
-    not summarize the lesson. Quiz me, one question at a time, on: what a
-    router does with packets, private and public IP addresses, what DNS
-    returns and what it does not prove, how ports such as 443 and 22 let one
-    server run many services, and the three checks for a site that fails to
-    load, in order. Give me one scenario question about a page that times
-    out after DNS resolves. Wait for my answer before the next question.
-    After each answer, tell me only what I missed. After five questions,
-    list my gaps.
-- action: Practice
-  title: Explore programming with Python
-  file: lessons/programming.md
-  slug: explore-programming-with-python
+    I just studied the lesson at the link below and practiced the Git
+    workflow. Do not explain Git to me. Ask me one question at a time, and
+    wait for my answer. Ask me what git status, git diff, and git diff
+    --staged showed at each step. Ask me to predict what cat notes.txt prints
+    on main before and after git merge add-goal. Ask why my commit email must
+    match a verified GitHub email, and what -u does on the first git push. Ask
+    what I do when a push is rejected. After each answer, tell me only what I
+    missed and the section to reread. If I paste output, do not ask for
+    passwords, tokens, or keys.
+- title: Select your cloud and install the CLI
+  file: lessons/select-your-cloud.md
+  slug: select-your-cloud
   study_prompt: >-
-    I just studied the lesson at the link below on programming with Python.
-    Do not explain the lesson or write code for me. Ask me one question at a
-    time. Ask me to predict the output of services.py with healthy set to 2
-    and then to 3, and why. Ask me what a variable, a string, a list, len, a
-    for loop, and an if statement do in that script. Ask me what json.loads
-    does and how data["service"] reads a field. Ask me what causes
-    IndentationError and JSONDecodeError. Wait for my answer each time. Tell
+    I just studied the lesson at the link below on choosing a cloud provider
+    and signing in to its CLI. Do not summarize it. Quiz me, one question at
+    a time. Cover why I should pick one provider from job listings and stick
+    with it, why signup terms and billing alerts matter, the difference
+    between identity and permission, where my CLI stores credentials and why
+    I treat those files like passwords, least privilege, and the command that
+    shows my user and the active account, subscription, or project. Also ask
+    why short-lived credentials are safer than long-lived access keys. Wait
+    for each answer. Tell me only what I missed, then list my gaps. Do not
+    ask for tokens, keys, or credential files.
+- title: What is IaC and Terraform
+  file: lessons/what-is-iac.md
+  slug: what-is-iac
+  study_prompt: >-
+    I just studied the lesson at the link below on infrastructure as code and
+    Terraform. Do not explain the lesson first. Ask me to explain these ideas
+    back, one at a time: clickops, scripts, and declarative IaC; desired state
+    and idempotence; drift; what a Terraform provider and a resource are; the
+    parts of an HCL block and an address such as aws_s3_bucket.notes; and what
+    the state file records and why it stays out of Git. Wait for my answer
+    each time. Tell me only what is wrong or missing, and name the lesson
+    section to reread. At the end, list my gaps.
+- title: Install and practice Terraform
+  file: lessons/terraform-practice.md
+  slug: practice-terraform
+  study_prompt: >-
+    I just studied the lesson at the link below and ran Terraform with the
+    local provider. Do not run or explain the steps for me. Ask me one
+    question at a time. Ask what terraform init created and which of those
+    items I commit. Ask what fmt and validate do, and why hello.txt does not
+    exist after them. Ask me to read the plan symbols +, ~, -/+, and -. Ask
+    why changing the content showed -/+, and why a second apply printed No
+    changes. Ask what my .gitignore must contain. Wait for each answer. Tell
+    me only what I missed and the section to reread. Then list my gaps.
+- title: What is SSH
+  file: lessons/what-is-ssh.md
+  slug: what-is-ssh
+  study_prompt: >-
+    I just studied the lesson at the link below on SSH. Do not summarize the
+    lesson. Quiz me, one question at a time, on the two questions every SSH
+    connection answers, what known_hosts stores and when to use ssh-keygen -R,
+    which key file stays private and which goes to the server, the -t, -C, and
+    -f flags of ssh-keygen, why I set 600 on the private key and 700 on
+    ~/.ssh, and what a Host entry in ~/.ssh/config does. Wait for my answer
+    before the next question. Tell me only what I missed. After six questions,
+    list my gaps. Never ask me to paste my private key.
+- title: Practice connecting to a VM
+  file: lessons/connect-to-a-vm.md
+  slug: connect-to-a-vm
+  study_prompt: >-
+    I just studied the lesson at the link below on connecting to a cloud VM
+    over SSH. Do not summarize the lesson. Quiz me, one question at a time,
+    on the two things that must line up before SSH connects, which port the
+    VM firewall must allow, what the security group is called on each
+    provider, why I chmod 400 the AWS key file, what gcloud compute ssh does
+    for me that plain ssh does not, and what I must delete when I am done so
+    nothing keeps billing. Wait for my answer before the next question. Tell
     me only what I missed. After five questions, list my gaps.
-- action: Read
-  title: Explore cloud computing
-  file: lessons/cloud-computing.md
-  slug: explore-cloud-computing
+- title: Text Manipulation
+  file: lessons/text-manipulation.md
+  slug: text-manipulation
   study_prompt: >-
-    I just studied the lesson at the link below on cloud computing. Do not
-    summarize the lesson. Quiz me, one question at a time, on: what renting
-    removes and what stays my responsibility, who manages what in IaaS,
-    PaaS, and SaaS, what AWS, Azure, and Google Cloud have in common, how I
-    choose one provider from local job listings, and what a billing alert
-    does and does not do. Wait for my answer before the next question. After
-    each answer, tell me only what I missed and name the section to reread.
-    After five questions, list my gaps.
-- action: Practice
-  title: Choose One Cloud and Stick With It
-  description: Pick one cloud provider and keep it for the whole curriculum. Switching mid-way slows you down because you relearn interfaces instead of concepts. Search local job listings for "sysadmin", "helpdesk", "cloud engineer", and "devops", then choose the provider that appears most often.
-- action: Practice
-  title: Create Your Cloud Account
-  description: Create an account with the provider you chose in the previous step. Read the current free-tier and billing terms before you add payment details.
-  options:
-  - provider: azure
-    title: Create an Azure account
-    url: https://portal.azure.com
-    description: Sign in or create your Azure account in the Azure portal.
-  - provider: aws
-    title: Create an AWS account
-    url: https://console.aws.amazon.com
-    description: Sign in or create your AWS account in the AWS Management Console.
-  - provider: gcp
-    title: Create a Google Cloud account
-    url: https://console.cloud.google.com
-    description: Sign in or create your Google Cloud account in the Google Cloud console.
-- action: Read
-  title: Explore DevOps
-  file: lessons/devops.md
-  slug: explore-devops
+    I just studied the lesson at the link below on text manipulation. Do not
+    explain the commands first. Give me commands that run against the lesson's
+    access.log, one at a time, and ask me to predict the output. Cover grep
+    with -n, -i, -v, and -E, the pipeline cut, sort, uniq -c, and sort -rn,
+    why uniq needs sort first, sed with and without -i, and the redirects >,
+    >>, 2>, and 2>&1. Wait for my answer each time. Tell me only what I got
+    wrong and the section to reread. After five questions, list my gaps.
+- title: Analyzing and Managing Networks
+  file: lessons/linux-networking.md
+  slug: analyzing-and-managing-networks
   study_prompt: >-
-    I just studied the lesson at the link below on DevOps. Do not summarize
-    the lesson. Ask me to explain each idea back in my own words, one at a
-    time: why a tool alone does not create a DevOps practice, what version
-    control gives a team, the difference between continuous integration,
-    continuous delivery, and continuous deployment, why teams use
-    infrastructure as code, when a small service does not need Kubernetes,
-    and how metrics, logs, and traces differ. Wait for my answer each time.
-    Tell me only what I missed. At the end, list my gaps.
-- action: Read
-  title: Explore cloud engineering
-  file: lessons/cloud-engineer.md
-  slug: explore-cloud-engineering
+    I just studied the lesson at the link below on Linux networking. Do not
+    summarize the lesson. Give me "cannot connect" scenarios, one at a time.
+    For each one, ask which command I run and what I look for in its output.
+    Cover ip addr and ip route, dig +short with A, MX, and NS records,
+    /etc/hosts and /etc/resolv.conf, ss -tulpn, and curl -I. Also ask what
+    0.0.0.0 and 127.0.0.1 mean in ss output. Wait for my answer each time.
+    Tell me only what I missed and the section to reread. After five
+    scenarios, list my gaps.
+- title: Adding and Removing Software
+  file: lessons/package-management.md
+  slug: adding-and-removing-software
   study_prompt: >-
-    I just studied the lesson at the link below on the cloud engineer role.
-    Do not summarize the lesson. Ask me one question at a time. Ask me what
-    a cloud engineer does before an app launches and after it launches. Ask
-    me to name the technical base and the habits the lesson lists. Ask me to
-    describe the three-step troubleshooting loop and apply it to a slow
-    website. Ask me why the habit of learning matters more than memorizing
-    menus. Wait for my answer each time. Tell me only what I missed. After
-    four questions, list my gaps.
+    I just studied the lesson at the link below on package management with
+    apt. Do not explain the lesson first. Quiz me, one question at a time, on
+    packages, dependencies, and repositories; the difference between apt
+    update and apt upgrade; apt search and apt show; what ii means in dpkg -l;
+    apt remove, apt purge, and apt autoremove; and the three steps to add a
+    vendor repository with a GPG key. Wait for my answer each time. Tell me
+    only what I missed, and name the section to reread. After six questions,
+    list my gaps.
+- title: Controlling File and Directory Permissions
+  file: lessons/permissions.md
+  slug: file-and-directory-permissions
+  study_prompt: >-
+    I just studied the lesson at the link below on file and directory
+    permissions. Do not summarize the lesson. Show me ls -l lines and chmod
+    commands, one at a time, and ask me to read or predict the mode. Cover r,
+    w, and x on files and on directories, symbolic modes such as go-r, the
+    octal modes 644, 755, 600, and 700, why cat fails after sudo chown root,
+    umask 0022, and the setuid, setgid, and sticky bits. Wait for my answer
+    each time. Tell me only what I missed and the section to reread. After six
+    questions, list my gaps.
+- title: Process Management
+  file: lessons/processes.md
+  slug: process-management
+  study_prompt: >-
+    I just studied the lesson at the link below on Linux process management.
+    Do not explain the lesson first. Quiz me, one question at a time, on ps
+    aux, ps -ef, and pgrep -a; jobs with &, Ctrl+Z, fg, and bg; TERM and KILL
+    signals and why I try TERM first; nice values and renice; and systemctl
+    status and journalctl -u. Give me one crontab line, such as 30 2 * * 1,
+    and ask me when it runs. Wait for my answer each time. Tell me only what I
+    missed and the section to reread. After six questions, list my gaps.
+- title: Managing User Environment Variables
+  file: lessons/environment-variables.md
+  slug: environment-variables
+  study_prompt: >-
+    I just studied the lesson at the link below on environment variables. Do
+    not summarize the lesson. Give me short shell snippets, one at a time, and
+    ask me to predict the output. Cover a shell variable and an exported
+    variable seen from bash -c, unset, how PATH finds a command, and why I
+    keep $PATH in a new value. Also cover ~/.bashrc with >> and source, and
+    loading a .env file with set -a. Ask why .env goes in .gitignore. Wait for
+    my answer each time. Tell me only what I missed and the section to reread.
+    Then list my gaps.
+- title: Bash Scripting
+  file: lessons/bash-scripting.md
+  slug: bash-scripting
+  study_prompt: >-
+    I just studied the lesson at the link below on Bash scripting. I will
+    paste my report.sh script. Do not ask for passwords, tokens, or keys. Do
+    not rewrite or fix my script. Check it against the lesson: the shebang,
+    set -euo pipefail, the usage function, quoted variables, the [[ -d ]]
+    test, errors sent with >&2, and exit codes 1 and 2. List the gaps only.
+    Then ask me, one question at a time, to predict the exit code for each of
+    the three test runs. Also ask why ./report.sh /etc stops early. Wait for
+    each answer, and tell me only what I missed.
+- title: Compressing and Archiving
+  file: lessons/archives.md
+  slug: compressing-and-archiving
+  study_prompt: >-
+    I just studied the lesson at the link below on compressing and archiving.
+    Do not explain the lesson first. Quiz me, one question at a time, on the
+    difference between an archive and compression; the tar flags -c, -x, -t,
+    -v, -f, -z, -j, and -C; why I list an archive before I extract it; gzip,
+    bzip2 -k, and zip; how the file command identifies a mystery file; and
+    when to use base64 -d or xxd. Wait for my answer each time. Tell me only
+    what I missed, and name the section to reread. After six questions, list
+    my gaps.
+additional_resources:
+- title: Linux Basics for Hackers, 2nd Edition
+  url: https://nostarch.com/linux-basics-hackers-2nd-edition
+  description: >-
+    Optional book that covers this whole phase's Linux ground in depth, with
+    exercises. Grab it if you want more Linux practice than the CTF lab
+    provides.

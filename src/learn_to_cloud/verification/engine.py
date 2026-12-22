@@ -98,7 +98,7 @@ async def _dispatch(
                 verification_completed=False,
                 message=(
                     "Career reflection verification has been retired. "
-                    "Use the Phase 7 self-review instead."
+                    "Use the Phase 6 self-review instead."
                 ),
             )
         case _:

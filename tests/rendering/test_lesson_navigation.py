@@ -17,29 +17,39 @@ def _phase() -> Phase:
         description="",
         uuid="00000000-0000-4000-8000-000000000001",
         lessons=[
-            Lesson(title="Page A", file="a.md", slug="a", markdown="# A"),
-            Lesson(title="Link B", url="https://example.com"),
-            Lesson(title="Page C", file="c.md", slug="c", markdown="# C"),
+            Lesson(
+                title="Page A",
+                file="a.md",
+                slug="a",
+                markdown="# A",
+                study_prompt="Quiz me.",
+            ),
+            Lesson(
+                title="Page B",
+                file="b.md",
+                slug="b",
+                markdown="# B",
+                study_prompt="Quiz me.",
+            ),
+            Lesson(
+                title="Page C",
+                file="c.md",
+                slug="c",
+                markdown="# C",
+                study_prompt="Quiz me.",
+            ),
         ],
     )
 
 
 @pytest.mark.unit
 class TestBuildNextLink:
-    def test_inline_lesson_links_to_phase_anchor(self):
+    def test_page_lesson_links_to_its_page(self):
         assert build_next_link(
             _phase(), 0, has_verification=False, is_last_phase=False
         ) == {
-            "name": "Link B",
-            "url": "/phase/1#lesson-2",
-        }
-
-    def test_page_lesson_links_to_its_page(self):
-        assert build_next_link(
-            _phase(), 1, has_verification=False, is_last_phase=False
-        ) == {
-            "name": "Page C",
-            "url": "/phase/1/c",
+            "name": "Page B",
+            "url": "/phase/1/b",
         }
 
     def test_last_lesson_goes_to_verification_when_available(self):
@@ -68,12 +78,6 @@ class TestBuildNextLink:
 class TestBuildPrevLink:
     def test_first_lesson_has_no_previous(self):
         assert build_prev_link(_phase(), 0) is None
-
-    def test_inline_lesson_links_to_phase_anchor(self):
-        assert build_prev_link(_phase(), 2) == {
-            "name": "Link B",
-            "url": "/phase/1#lesson-2",
-        }
 
     def test_page_lesson_links_to_its_page(self):
         assert build_prev_link(_phase(), 1) == {

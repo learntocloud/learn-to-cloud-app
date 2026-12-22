@@ -1,7 +1,5 @@
-You have practiced Linux navigation, text search, permissions, processes,
-environment variables, Bash, archives, Terraform, and SSH. Now put all of
-those skills to work on a live Linux server without step-by-step
-handholding.
+Put your troubleshooting sequence (DNS, routes, firewalls, ports, and
+HTTP) to work on broken cloud networks.
 
 ## Explain it back
 
@@ -12,35 +10,41 @@ AI.
 
 ## What to complete
 
-1. Fork [learntocloud/linux-ctfs](https://github.com/learntocloud/linux-ctfs)
-   into your signed-in GitHub account. Keep the fork public.
-2. Follow the README instructions for your chosen cloud provider to deploy
-   the CTF VM with Terraform and connect over SSH.
-3. Solve all 18 challenges using the `verify` CLI on the VM.
-4. Export your completion token using the exact GitHub username you signed
-   in to Learn to Cloud with, then submit both requirements below.
+1. Fork the [Networking Lab repository](https://github.com/learntocloud/networking-lab)
+   into your GitHub account. Keep your fork public.
+2. Follow the repository README to deploy the lab for your chosen cloud
+   provider (AWS, Azure, or Google Cloud).
+3. Diagnose and fix all four broken network incidents using `dig`,
+   `ip route`, `nc`, `ss`, and `curl`.
+4. Generate your completion token using the exact GitHub username you
+   are signed in with here.
+5. Submit both your fork URL and your completion token below.
 
 ## What verification checks
 
-- **Fork requirement:** A public repository named `linux-ctfs` exists
-  under your signed-in GitHub account and is a fork of
-  `learntocloud/linux-ctfs`.
-- **Token requirement:** The submitted completion token decodes cleanly,
-  carries a valid signature, matches your signed-in GitHub username, and
-  records all 18 challenges complete.
+Verification runs two automated checks:
 
-If token verification reports a username mismatch, re-run the export
-command on the VM with your exact GitHub username. If the token fails to
-decode, copy the entire base64 string again without missing the start or
-end characters.
+- **Networking Lab Fork.** Confirms that your signed-in GitHub account
+  owns a public fork of `learntocloud/networking-lab`.
+- **Networking Lab Completion Token.** Verifies the cryptographic
+  signature on your token, confirms it came from the AWS, Azure, or
+  Google Cloud networking lab, matches your signed-in GitHub username,
+  and confirms that all four incidents are complete.
 
-> [!NOTE]
-> Automated verification checks only your GitHub fork and the signed
-> completion token. It does not inspect your VM or your notes.
+If token verification fails, check these three things first:
+
+- Copy the entire token string with no extra spaces or line breaks.
+- Confirm the GitHub username embedded in the token matches your
+  signed-in GitHub username (case does not matter, spelling does).
+- Confirm you pasted the Networking Lab token, not your Phase 0 Linux
+  CTF token.
 
 ## Clean up your cloud resources
 
-After both checks pass below, run `terraform destroy` in your local
-`linux-ctfs` folder to delete the CTF VM and its supporting resources.
-Confirm in your cloud console that no VM, disk, or public IP remains so
-you avoid ongoing charges.
+> [!WARNING]
+> Cloud networking resources such as VMs, NAT gateways, load balancers,
+> and public IP addresses bill while they stay deployed.
+
+After verification passes, follow the lab README to destroy your
+deployed resources (for example, `terraform destroy`). Open your cloud
+console and confirm that no lab resources remain running.

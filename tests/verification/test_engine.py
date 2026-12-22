@@ -557,7 +557,7 @@ async def test_retired_reflection_does_not_pass_or_read_repository():
     )
     assert not result.validation_result.is_valid
     assert not result.validation_result.verification_completed
-    assert "Phase 7 self-review" in result.validation_result.message
+    assert "Phase 6 self-review" in result.validation_result.message
     assert repo.method_calls == []
 
 

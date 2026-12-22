@@ -12,10 +12,6 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from learn_to_cloud.core.database import DbSession
 from learn_to_cloud.core.routing import LoginRedirectRoute
-from learn_to_cloud.curriculum.legacy_urls import (
-    is_retired_module_slug,
-    replacement_lesson_slug,
-)
 from learn_to_cloud.curriculum.prompts import lesson_study_prompt, study_prompt_anchor
 from learn_to_cloud.curriculum.reads import (
     find_lesson_index,
@@ -265,25 +261,6 @@ async def phase_verification_page(
 
 
 @router.get(
-    "/phase/{phase_id:int}/{module_slug}/{lesson_slug}",
-    include_in_schema=False,
-)
-async def legacy_lesson_redirect(
-    request: Request, phase_id: int, module_slug: str, lesson_slug: str
-) -> Response:
-    """Redirect module-scoped lesson URLs to the lesson or its phase."""
-    phase = get_phase_by_slug(f"phase{phase_id}")
-    if phase is None or not is_retired_module_slug(phase_id, module_slug):
-        return templates.TemplateResponse(
-            request, "pages/404.html", _template_context(), status_code=404
-        )
-    lesson_slug = replacement_lesson_slug(phase_id, lesson_slug) or lesson_slug
-    if find_lesson_index(phase, lesson_slug) is not None:
-        return RedirectResponse(url=f"/phase/{phase_id}/{lesson_slug}", status_code=301)
-    return RedirectResponse(url=f"/phase/{phase_id}", status_code=301)
-
-
-@router.get(
     "/phase/{phase_id:int}/{slug}",
     response_class=HTMLResponse,
     summary="Lesson",
@@ -294,17 +271,10 @@ async def lesson_page(
     slug: str,
     account: OptionalCurrentAccount,
 ) -> Response:
-    """One in-app lesson page; retired module and lesson URLs redirect."""
+    """One in-app lesson page."""
     phase = get_phase_by_slug(f"phase{phase_id}")
     index = find_lesson_index(phase, slug) if phase is not None else None
     if phase is None or index is None:
-        if phase is not None and is_retired_module_slug(phase_id, slug):
-            return RedirectResponse(url=f"/phase/{phase_id}", status_code=301)
-        replacement = replacement_lesson_slug(phase_id, slug)
-        if phase is not None and replacement is not None:
-            return RedirectResponse(
-                url=f"/phase/{phase_id}/{replacement}", status_code=301
-            )
         return templates.TemplateResponse(
             request,
             "pages/404.html",

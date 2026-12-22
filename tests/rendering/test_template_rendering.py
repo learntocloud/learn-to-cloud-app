@@ -957,8 +957,7 @@ def test_phase_page_lists_every_lesson():
     assert 'type="checkbox"' not in main
     for number, lesson in enumerate(phase.lessons, start=1):
         assert f'id="lesson-{number}"' in main
-        if lesson.has_page:
-            assert f'href="/phase/1/{lesson.slug}"' in main
+        assert f'href="/phase/1/{lesson.slug}"' in main
 
 
 @pytest.mark.unit
@@ -982,8 +981,8 @@ def test_phase_complete_line_links_directly_to_next_phase():
 @pytest.mark.unit
 def test_required_curriculum_completion_offers_optional_job_prep():
     phases = get_all_phases_from_yaml()
-    phase = phases[6]
-    next_phase = phases[7]
+    phase = phases[5]
+    next_phase = phases[6]
 
     html = _render(
         "partials/phase_complete_next.html",
@@ -994,7 +993,7 @@ def test_required_curriculum_completion_offers_optional_job_prep():
 
     assert "You completed the required curriculum." in html
     assert "Optional next:" in html
-    assert "Phase 7 &middot;" in html
+    assert "Phase 6 &middot;" in html
 
 
 @pytest.mark.unit
@@ -1191,32 +1190,6 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
         assert html.count("&lt;script&gt;unsafe&lt;/script&gt;") == 2
     elif cause:
         assert html.count(cause) == 2
-
-
-@pytest.mark.unit
-def test_lesson_body_stays_visible_without_toggle_or_checkbox():
-    phase = get_all_phases_from_yaml()[1]
-    lesson = next(lesson for lesson in phase.lessons if lesson.description)
-    html = _render(
-        "partials/lesson_item.html",
-        lesson=lesson,
-        lesson_number=3,
-        phase=phase,
-    )
-
-    assert 'id="lesson-3"' in html
-    assert 'class="prose' in html
-    page_lesson = next(lesson for lesson in phase.lessons if lesson.has_page)
-    page_html = _render(
-        "partials/lesson_item.html",
-        lesson=page_lesson,
-        lesson_number=1,
-        phase=phase,
-    )
-    assert f'href="/phase/{phase.order}/{page_lesson.slug}"' in page_html
-    assert 'class="prose' not in page_html
-    assert "aria-expanded" not in html
-    assert 'type="checkbox"' not in html
 
 
 @pytest.mark.unit

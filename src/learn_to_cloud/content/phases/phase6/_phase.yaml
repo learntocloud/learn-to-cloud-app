@@ -1,134 +1,139 @@
 # yaml-language-server: $schema=../../schemas/phase.schema.json
-uuid: 4fb2871c-ba79-4de7-933c-76bad9639f8e
+uuid: b73ba847-5c51-449e-9e61-4b96af6175f3
 slug: phase6
-name: Securing Your Cloud Applications
-description: Your Journal API builds, tests, and deploys automatically. Now assume something goes wrong. A dependency has a bug, a credential leaks, or a firewall rule stays open. In this phase, you practice least-privilege identities, secrets management, HTTPS with HSTS, private network checks, CodeQL scanning, SBOMs and build attestations, security alerts, and incident response, then harden your Journal API for production.
-short_description: Secure your Journal API with IAM, secrets management, network controls, monitoring, and incident response. Make it production-ready.
+name: Interview & Job Prep
+description: Finishing this curriculum proves discipline, but it does not make you unique. What makes you stand out is what you explored, improved, and built beyond the outline, and this phase helps you turn that into interviews and opportunities. A lot of it is inspired by Cassidoo's [getting-a-gig](https://github.com/cassidoo/getting-a-gig) guide and her excellent [weekly newsletter](https://cassidoo.co/newsletter/), and by [some thoughts I wrote in a community discussion](https://github.com/learntocloud/learn-to-cloud-app/discussions/330#discussioncomment-16742472).
+short_description: Turn your cloud skills into a job. Network, tailor your resume, prepare your interview stories, and learn to talk about your work with confidence.
 order: 6
 estimated_learning_time:
-  minimum_hours: 12
-  maximum_hours: 20
-estimated_project_time:
   minimum_hours: 8
-  maximum_hours: 16
-project_summary: Harden the Journal API and provide verifiable evidence from its security controls and scans.
-completion_summary: You hardened a cloud application with identity, secret, network, monitoring, vulnerability-management, and incident-response controls.
+  maximum_hours: 12
+estimated_project_time:
+  minimum_hours: 3
+  maximum_hours: 6
+project_summary: Produce a focused resume, interview stories, networking plan, and repeatable job-search workflow.
+completion_summary: You turned your technical work into a focused resume, interview stories, networking plan, and repeatable job-search strategy.
 prerequisites:
-- Completion of Phase 5
-- A deployed Journal API with CI/CD
-- Access to your cloud platform security controls
-required_for_graduation: true
-hands_on_verification:
-  file: lessons/verification.md
-  requirements:
-  - security-scanning
+- Completion of the technical curriculum through Phase 5
+- Access to your completed project repositories
+required_for_graduation: false
 lessons:
-- action: Practice
-  title: Threat model your app and scope its identity
-  file: lessons/threat-modeling-and-iam.md
-  slug: threat-modeling-and-iam
+- title: Find your own work
+  file: lessons/find-your-own-work.md
+  slug: find-your-own-work
   study_prompt: >-
-    I just studied the lesson at the link below on threat modeling and IAM
-    for my Journal API. Do not explain the lesson or do the work for me. I
-    will describe my blast-radius table and the roles my API identity has.
-    Do not ask for passwords, tokens, or keys. Check my description against
-    the four runtime operations in the lesson. Ask me how I tested for
-    inherited roles and control-plane write access. Ask me which secret-read
-    role I used and its scope. Ask me what denial error I saw on actions the
-    API does not need. Ask me why I wait 60 seconds before widening a role.
-    List my gaps only.
-- action: Practice
-  title: Move secrets into a managed secret store
-  file: lessons/secrets-management.md
-  slug: secrets-management
+    I just studied the lesson at the link below on finding my own work
+    beyond the curriculum. I will paste my beyond-the-outline.md table. Do
+    not ask for passwords, tokens, or keys. Do not add rows or rewrite my
+    entries. Check each row against the lesson: a phase, what the lesson
+    asked, what I did beyond it, and a next step I can actually take, not a
+    feeling. Tell me which rows are thin. Then ask me the three questions
+    from the lesson about where I lost track of time, what I searched for on
+    my own, and what I fixed my own way. Ask them one at a time. List my
+    gaps only.
+- title: Research target roles
+  file: lessons/research-target-roles.md
+  slug: research-target-roles
   study_prompt: >-
-    I just studied the lesson at the link below on managed secret stores. Do
-    not summarize the lesson. Ask me one question at a time. Ask me why a
-    mounted file is safer than an environment variable. Ask me to predict
-    what load_secret does when API_KEY_FILE points to a missing or empty
-    file. Ask me why /health returns only a boolean. Ask me to list the four
-    rotation steps in order. Ask me what I do first when a secret reaches
-    Git, and why I delete old .env files. Wait for my answer each time. Tell
-    me only what I missed. After five questions, list my gaps.
-- action: Practice
-  title: Enforce HTTPS and send HSTS
-  file: lessons/https-and-hsts.md
-  slug: https-and-hsts
+    I just studied the lesson at the link below on researching target roles.
+    I will paste the output of my count_skills.py run and the titles of my
+    favorite listings. Do not pick my roles or skills for me. Ask me one
+    question at a time. Ask me why the script counts listings and not
+    mentions. Ask me why it uses lookarounds instead of \b. Ask me which
+    terms I added to SKILLS after I reread the listings. Ask me which skills
+    go near the top of my resume, which form my gap list, and which can
+    wait. Ask me two red flags of a fake job offer. Tell me only what I
+    missed. At the end, list my gaps.
+- title: Write your uniqueness statement and introduction
+  file: lessons/write-your-uniqueness-statement.md
+  slug: write-your-uniqueness-statement
   study_prompt: >-
-    I just studied the lesson at the link below on HTTPS and HSTS. Do not
-    explain the lesson. Ask me one question at a time. Ask me the two ways
-    to block plaintext HTTP. Ask me why the middleware checks
-    x-forwarded-proto behind a Gateway. Ask me to predict the headers that
-    curl -ski returns from /version on port 8443. Ask me why I use -i and
-    not -I, and what curl exit code 7 means on port 8080. Ask me when to add
-    includeSubDomains and preload. Wait for my answer each time. Tell me
-    only what I missed. After five questions, list my gaps.
-- action: Practice
-  title: Verify private database isolation with flow logs
-  file: lessons/private-networks-and-firewalls.md
-  slug: private-networks-and-firewalls
+    I just studied the lesson at the link below on writing a uniqueness
+    statement and introduction. I will paste my uniqueness.md and intro.md.
+    Do not ask for passwords, tokens, or keys. Do not rewrite them or
+    suggest new wording. Run the swap test: tell me which sentences would
+    still be true for another graduate. Run the link test: list each claim
+    that has no link to a commit, pull request, or post. Check that the
+    introduction goes present, past, then future. Check that the short
+    version is about 75 words and the long version is 150 to 200 words.
+    Check for one variant per favorite listing. List my gaps only.
+- title: Tailor your resume
+  file: lessons/tailor-your-resume.md
+  slug: tailor-your-resume
   study_prompt: >-
-    I just studied the lesson at the link below on private database
-    isolation and flow logs. Do not do the checks for me. I will describe my
-    outside test, my inside test, and a few flow log records for port 5432.
-    Do not ask for passwords, tokens, or keys. Ask me how I confirmed there
-    is no public IP and no 0.0.0.0/0 source on 5432. Ask me what my ACCEPT
-    and REJECT records show, and which sources they came from. Ask me why
-    application logs cannot show dropped packets. Ask me what flow logs do
-    not store and how I limit their cost. List my gaps only.
-- action: Read
-  title: Web Application Firewalls and DDoS protection
-  file: lessons/waf-and-ddos.md
-  slug: waf-and-ddos
+    I just studied the lesson at the link below on tailoring my resume. I
+    will paste my pdftotext output and one favorite job listing. I will
+    remove my phone number and street address first. Do not ask for
+    passwords, tokens, or keys. Do not rewrite any bullet or suggest new
+    wording. Check the page order: name, links, projects first, experience,
+    then grouped skills. Flag any objective statement. Check that each
+    bullet starts with what I did and names the tools. List listing keywords
+    that my bullets do not use where they could be true. Tell me if my name
+    comes first and each job title sits next to its dates. List my gaps
+    only.
+- title: Prepare your stories and project story
+  file: lessons/prepare-your-stories.md
+  slug: prepare-your-stories
   study_prompt: >-
-    I just studied the lesson at the link below on Web Application Firewalls
-    and DDoS protection. Do not summarize the lesson. Quiz me, one question
-    at a time, on: why IP and port firewalls cannot stop SQL injection over
-    port 443, what a WAF inspects, what managed OWASP rulesets and
-    rate-limiting rules block, why I start in detection mode before
-    prevention mode, what a WAF does not replace in my code, and the free
-    DDoS baseline versus paid tiers. Wait for my answer each time. Tell me
-    only what I missed. After five questions, list my gaps.
-- action: Practice
-  title: Scan code and dependencies, and attest your image
-  file: lessons/code-and-dependency-scanning.md
-  slug: code-and-dependency-scanning
+    I just studied the lesson at the link below on preparing interview
+    stories and a project story. I will paste my stories.md and
+    project-story.md. Do not ask for passwords, tokens, or keys. Do not
+    rewrite my stories. Check each story for all four STAR parts, with most
+    of the detail in the action. Flag each place I say we instead of I, and
+    each action that is a summary, not concrete steps. Check that my stories
+    cover a technical problem, learning fast, working with others, and a
+    mistake. Check that the question table maps a story to all five
+    universal questions. Check that the project story has all five parts and
+    a real reason in Why I built it. List my gaps only.
+- title: Explain your technical work
+  file: lessons/explain-your-technical-work.md
+  slug: explain-your-technical-work
   study_prompt: >-
-    I just studied the lesson at the link below on code scanning, dependency
-    scanning, and image attestations. Do not write the workflow for me.
-    First, ask me how SAST differs from dependency scanning, and why the
-    unsafe query in query_demo.py returns Bob's row. Then I will paste my
-    .github/workflows/codeql.yml and my deploy job permissions. Do not ask
-    for passwords, tokens, or keys. Check them against the lesson: advanced
-    setup, codeql-action v4, build-mode none, a weekly schedule,
-    security-events write, and id-token and attestations write. Ask me what
-    an SBOM and a provenance attestation each prove. List my gaps only. Do
-    not rewrite my files.
-- action: Practice
-  title: Detect risky changes with audit logs and a tested alert
-  file: lessons/audit-logging-and-threat-detection.md
-  slug: audit-logging-and-threat-detection
+    I just studied the lesson at the link below on explaining my technical
+    work. I will paste the tool headings from my tech-notes.md. Do not
+    answer for me. Ask me one question at a time. For each tool, ask me what
+    it is, why teams use it, where I used it, and one level deeper. Ask me
+    to follow one request through my Phase 3 deployment, from DNS to
+    PostgreSQL and back. Ask me to walk one commit through my Phase 4
+    pipeline, including needs and rollback. Give me a site-is-down scenario
+    and let me check one layer at a time. After each answer, tell me only
+    what I missed. At the end, list my gaps.
+- title: Attend a tech event
+  file: lessons/attend-a-tech-event.md
+  slug: attend-a-tech-event
   study_prompt: >-
-    I just studied the lesson at the link below on audit logs and security
-    alerts. Do not explain the lesson or build the alert for me. Ask me one
-    question at a time. Ask me how control-plane events differ from
-    data-plane events. Ask me how I tested an audit event and how long I
-    keep audit logs. Add one new event to audit_events.jsonl and ask me to
-    predict the output of alert_check.py. Ask me which high-signal event my
-    cloud alert watches, and how I proved the alert arrives. Ask me what I
-    check first when an alert never arrives. Tell me only what I missed. At
-    the end, list my gaps.
-- action: Practice
-  title: Write an incident response runbook for leaked credentials
-  file: lessons/incident-response-runbooks.md
-  slug: incident-response-runbooks
+    I just studied the lesson at the link below on attending a tech event
+    and following up. I will paste my contacts.md rows and one follow-up
+    message I drafted. I will remove other people's email addresses and
+    phone numbers first. Do not ask for passwords, tokens, or keys. Do not
+    rewrite my message. Check that each row records specifics in What we
+    talked about and a next step. Check that my message names the event,
+    mentions one specific thing from the conversation, stays short, and does
+    not ask for anything yet. Ask me if I reached my goal of three good
+    conversations. List my gaps only.
+- title: Set up a job search routine (optional)
+  file: lessons/job-search-routine.md
+  slug: job-search-routine
   study_prompt: >-
-    I just studied the lesson at the link below on incident response
-    runbooks for leaked credentials. Do not write or rewrite my runbook.
-    First, ask me to list the five response steps in order and say why
-    rotation comes before Git cleanup. Then I will paste my
-    leaked-credentials.md runbook. I will remove real secret values first.
-    Do not ask for passwords, tokens, or keys. Check that every step names
-    the actual vault, cluster, rollout command, and audit log query. Check
-    that no fill-in markers remain and the time window uses UTC. Tell me if
-    a teammate could follow Step 1 without calling me. List my gaps only.
+    I just studied the lesson at the link below on setting up a job search
+    routine. I will paste my plan.md. Do not ask for passwords, tokens, or
+    keys. Do not fill in the plan for me. Check that it names role titles,
+    two or three target companies, and weekly numbers I can keep for months.
+    Check that it includes networking actions and a regular practice
+    session. Check that each tracker row has a YYYY-MM-DD date and a next
+    follow-up about a week out. Then ask me what the awk follow-up command
+    prints and why YYYY-MM-DD dates compare correctly as text. List my gaps
+    only.
+- title: Review your job-search readiness
+  file: lessons/review-your-readiness.md
+  slug: review-your-readiness
+  study_prompt: >-
+    I just studied the lesson at the link below on reviewing my job-search
+    readiness. Run the mock interview from the lesson as a hiring manager. I
+    will paste one favorite job listing. Ask the five questions in order:
+    tell me about yourself, one universal behavioral question, walk me
+    through a project, users say the site is down, and one tool from the
+    listing that I have not used. Ask one follow-up after each answer. Do
+    not answer for me or suggest wording. At the end, list where I stalled
+    or stayed vague, and name the file in my job-search folder to fix for
+    each gap.
