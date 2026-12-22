@@ -13,6 +13,11 @@ from learn_to_cloud.rendering.markdown import (
     render_lesson_md,
     render_md,
 )
+from learn_to_cloud.rendering.pipeline import render_pipeline_fence
+from learn_to_cloud.schemas.pipeline_diagram import (
+    PipelineDiagramError,
+    pipeline_fence_errors,
+)
 
 
 @pytest.mark.unit
@@ -46,6 +51,101 @@ class TestRenderMd:
         md = "| a | b |\n|---|---|\n| 1 | 2 |"
         result = render_md(md)
         assert "<table>" in result
+
+    def test_pipeline_fence_renders_staged_figure(self):
+        md = (
+            "```pipeline\n"
+            "caption: Two stages\n"
+            "blocks:\n"
+            "  - label: cut\n"
+            "    code: |\n"
+            "      10.0.0.5\n"
+            "    note: keeps field one\n"
+            "  - label: sort\n"
+            "    text: Groups equal lines < together.\n"
+            "    kind: accent\n"
+            "```\n"
+        )
+        result = render_md(md)
+        assert '<figure class="pipeline-figure">' in result
+        assert '<figcaption class="pipeline-caption">Two stages</figcaption>' in result
+        assert '<li class="pipeline-step pipeline-step-data">' in result
+        assert '<li class="pipeline-step pipeline-step-accent">' in result
+        assert "<code>10.0.0.5\n</code>" in result
+        assert "Groups equal lines &lt; together." in result
+        assert "language-pipeline" not in result
+
+    def test_pipeline_chip_block_renders_colored_chips(self):
+        md = (
+            "```pipeline\n"
+            "blocks:\n"
+            "  - label: access.log\n"
+            "    columns: [ip, status]\n"
+            "    lines:\n"
+            '      - ["10.0.0.5", "200"]\n'
+            "```\n"
+        )
+        result = render_md(md)
+        assert '<figure class="pipeline-figure" data-player="chips">' in result
+        assert '<div class="pipeline-rows" role="list">' in result
+        assert '<div class="pipeline-row" role="listitem">' in result
+        assert (
+            '<span class="pipeline-chip chip-ip" data-col="ip">10.0.0.5</span>'
+            in result
+        )
+        assert (
+            '<span class="pipeline-chip chip-status" data-col="status">200</span>'
+            in result
+        )
+
+    def test_pipeline_code_block_has_no_player(self):
+        result = render_md("```pipeline\nblocks:\n  - label: sort\n    code: x\n```\n")
+        assert "data-player" not in result
+        assert "pipeline-rows" not in result
+
+    def test_pipeline_with_five_stages_emits_count_class(self):
+        blocks = "\n".join(
+            f"  - label: step{i}\n    text: content {i}" for i in range(1, 6)
+        )
+        result = render_md(f"```pipeline\nblocks:\n{blocks}\n```\n")
+        assert '<ol class="pipeline pipeline-n5" role="list">' in result
+
+    def test_pipeline_with_four_stages_emits_count_class(self):
+        blocks = "\n".join(
+            f"  - label: step{i}\n    text: content {i}" for i in range(1, 5)
+        )
+        result = render_md(f"```pipeline\nblocks:\n{blocks}\n```\n")
+        assert '<ol class="pipeline pipeline-n4" role="list">' in result
+
+    def test_pipeline_with_three_stages_uses_plain_class(self):
+        blocks = "\n".join(
+            f"  - label: step{i}\n    text: content {i}" for i in range(1, 4)
+        )
+        result = render_md(f"```pipeline\nblocks:\n{blocks}\n```\n")
+        assert '<ol class="pipeline" role="list">' in result
+
+    def test_pipeline_fence_without_caption(self):
+        result = render_md(
+            "```pipeline\nblocks:\n  - label: only\n    text: one\n```\n"
+        )
+        assert "pipeline-caption" not in result
+        assert "only" in result
+
+    def test_invalid_pipeline_fence_raises_at_render_time(self):
+        with pytest.raises(PipelineDiagramError):
+            render_md("```pipeline\nblocks: []\n```\n")
+
+    def test_pipeline_fence_errors_scans_raw_markdown(self):
+        good = "```pipeline\nblocks:\n  - label: ok\n    text: fine\n```\n"
+        bad = "```pipeline\nblocks: []\n```\n"
+        assert pipeline_fence_errors(good) == []
+        errors = pipeline_fence_errors(f"before\n{bad}after\n")
+        assert len(errors) == 1
+        assert "'blocks' must be a non-empty list" in errors[0]
+
+    def test_render_pipeline_fence_rejects_unknown_top_level_key(self):
+        with pytest.raises(PipelineDiagramError, match="unknown top-level key"):
+            render_pipeline_fence("steps:\n  - label: x\n")
 
     def test_is_cached(self):
         # Sentinel: two calls with the same input return the *exact same*

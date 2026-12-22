@@ -5,7 +5,7 @@
 # lessons, objectives, or requirements). The compiler enforces that this
 # value strictly increases relative to the previously committed
 # curriculum.json artifact -- it will refuse to compile otherwise.
-curriculum_version: 62
+curriculum_version: 64
 
 # "Last updated" date shown to learners. Set it to the day you change content.
 updated: 2026-12-22

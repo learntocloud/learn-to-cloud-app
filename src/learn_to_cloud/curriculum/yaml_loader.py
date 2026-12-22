@@ -25,6 +25,7 @@ from pydantic import ValidationError
 from learn_to_cloud.core.config import get_worker_settings
 from learn_to_cloud.curriculum.prompts import PROMPT_KINDS, invalid_prompt_fences
 from learn_to_cloud.schemas.curriculum import Phase
+from learn_to_cloud.schemas.pipeline_diagram import pipeline_fence_errors
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
 
 logger = logging.getLogger(__name__)
@@ -418,6 +419,16 @@ def _check_prompt_kinds(phases: tuple[Phase, ...]) -> list[str]:
     ]
 
 
+def _check_pipeline_fences(phases: tuple[Phase, ...]) -> list[str]:
+    """Return errors for lesson ```pipeline fences with invalid payloads."""
+    return [
+        f"phase[{phase.slug}] lesson '{lesson.slug}' {error}"
+        for phase in phases
+        for lesson in phase.lessons
+        for error in pipeline_fence_errors(lesson.markdown)
+    ]
+
+
 def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     """Run all cross-file validators against the given (or YAML-loaded) content.
 
@@ -436,4 +447,5 @@ def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     errors.extend(_check_lesson_slugs(phases))
     errors.extend(_check_phase_order_sequence(phases))
     errors.extend(_check_prompt_kinds(phases))
+    errors.extend(_check_pipeline_fences(phases))
     return errors

@@ -1,13 +1,11 @@
-{% extends "base.html" %}
+{% extends "layouts/content_page.html" %}
 {% set footer_margin = "mt-8" %}
 {% set footer_in_sidebar = true %}
 {% set sidebar_offset = "lg:pt-16" %}
 {% block title %}Learn to Cloud - Free Cloud Engineering Curriculum{% endblock %}
 {% block description %}A free, open, and living cloud engineering curriculum. New lessons are shared as they are learned.{% endblock %}
 
-{% block content %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14">
-<div class="min-w-0">
+{% block page_body %}
 <section class="pt-12 sm:pt-16" aria-labelledby="home-heading">
     <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
@@ -139,7 +137,4 @@
     </nav>
 </section>
 {% endif %}
-</div>
-{% include "partials/sidebar.html" %}
-</div>
 {% endblock %}

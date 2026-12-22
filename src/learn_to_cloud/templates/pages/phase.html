@@ -1,9 +1,17 @@
-{% extends "base.html" %}
+{% extends "layouts/content_page.html" %}
 {% set footer_margin = "mt-8" %}
 {% set footer_in_sidebar = true %}
 {% block title %}{{ phase.name }} - Learn to Cloud{% endblock %}
 
-{% block content %}
+{% block page_header %}
+<header>
+    <p class="eyebrow">Phase {{ phase.order }}{% if not phase.required_for_graduation %} &middot; Optional{% endif %}</p>
+    <h1 class="page-title mt-3">{{ phase.name }}</h1>
+    <div class="phase-description mt-6 text-base leading-7 text-gray-700 dark:text-gray-300 [&>p]:m-0">{{ phase.description | md | safe }}</div>
+</header>
+{% endblock %}
+
+{% block page_body %}
 {% if phase_started_transition_id %}
 <span
     class="hidden"
@@ -13,14 +21,6 @@
     data-telemetry-transition-id="{{ phase_started_transition_id }}"
 ></span>
 {% endif %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14 xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10">
-{% include "partials/index_rail.html" %}
-<div class="min-w-0">
-<header>
-    <p class="eyebrow">Phase {{ phase.order }}{% if not phase.required_for_graduation %} &middot; Optional{% endif %}</p>
-    <h1 class="page-title mt-3">{{ phase.name }}</h1>
-    <div class="phase-description mt-6 max-w-2xl text-base leading-7 text-gray-700 dark:text-gray-300 [&>p]:m-0">{{ phase.description | md | safe }}</div>
-</header>
 
 {% if phase.lessons or has_verification %}
 <section class="mt-12" aria-labelledby="lessons-heading">
@@ -63,7 +63,7 @@
         <li>
             <a href="{{ resource.url }}" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50" target="_blank" rel="noopener">{{ resource.title }}</a>
             {% if resource.description %}
-            <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-300">{{ resource.description }}</p>
+            <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{{ resource.description }}</p>
             {% endif %}
         </li>
         {% endfor %}
@@ -74,7 +74,4 @@
 {% if phase_progress and phase_progress.is_complete %}
 {% include "partials/phase_complete_next.html" %}
 {% endif %}
-</div>
-{% include "partials/sidebar.html" %}
-</div>
 {% endblock %}

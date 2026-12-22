@@ -333,6 +333,83 @@ class TestValidateContent:
             assert any(expected in e and "prompt-clarify" in e for e in errors)
 
     @pytest.mark.parametrize(
+        ("fence", "expected"),
+        [
+            (
+                "```pipeline\ncaption: Ok\nblocks:\n  - label: cut\n    code: x\n",
+                None,
+            ),
+            (
+                "```pipeline\nblocks: []\n",
+                "'blocks' must be a non-empty list",
+            ),
+            (
+                "```pipeline\nblocks:\n  - text: no label\n",
+                "'label'",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n",
+                "needs 'text', 'code', or 'lines'",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    code: x\n    kind: loud\n",
+                "kind 'loud'",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    code: x\n    colour: red\n",
+                "unknown key",
+            ),
+            (
+                "```pipeline\n- not: a mapping\n",
+                "must be a mapping",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    columns: [ip]\n"
+                '    lines:\n      - ["10.0.0.5"]\n',
+                None,
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    lines:\n"
+                '      - ["10.0.0.5"]\n',
+                "needs a non-empty 'columns'",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    columns: [ip]\n"
+                '    lines:\n      - ["10.0.0.5", "GET"]\n',
+                "exactly 1 cell(s)",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    columns: [ip, ip]\n"
+                '    lines:\n      - ["1", "2"]\n',
+                "must not repeat",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    code: x\n"
+                '    columns: [ip]\n    lines:\n      - ["1"]\n',
+                "cannot combine 'code' with 'lines'",
+            ),
+            (
+                "```pipeline\nblocks:\n  - label: cut\n    columns: [ip]\n"
+                "    lines:\n      - [1]\n",
+                "non-string cell",
+            ),
+        ],
+    )
+    def test_pipeline_fences_need_a_valid_payload(self, fence, expected):
+        lesson = Lesson(
+            title="Page",
+            file="p.md",
+            slug="page",
+            markdown=f"{fence}```\n",
+            study_prompt="Quiz me.",
+        )
+        errors = validate_content((self._build_phase(lessons=[lesson]),))
+        if expected is None:
+            assert errors == []
+        else:
+            assert any(expected in e and "phase0" in e for e in errors)
+
+    @pytest.mark.parametrize(
         ("second_slug", "expected"),
         [
             ("intro", "duplicate lesson slug 'intro'"),

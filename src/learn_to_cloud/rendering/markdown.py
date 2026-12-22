@@ -16,6 +16,8 @@ from html import unescape
 
 import markdown
 
+from learn_to_cloud.rendering.pipeline import render_pipeline_html_fences
+
 _md = markdown.Markdown(extensions=["fenced_code", "tables"])
 
 # GitHub-style admonition types → (CSS class suffix, label)
@@ -109,6 +111,7 @@ def render_md(text: str | None) -> str:
     ``> [!HINT] Hint text``
 
     Fences tagged ``output`` render as a labeled figure with no copy button.
+    Fences tagged ``pipeline`` render as staged explainer diagrams.
 
     Returns empty string if falsy input. Results are memoized across
     the process lifetime keyed by raw input.
@@ -119,6 +122,7 @@ def render_md(text: str | None) -> str:
     html = _md.convert(text)
     html = _process_admonitions(html)
     html = _process_output_blocks(html)
+    html = render_pipeline_html_fences(html)
     return html
 
 

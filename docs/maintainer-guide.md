@@ -83,6 +83,35 @@ Prompts must work in any AI assistant. Do not name one tool in a prompt unless
 the lesson teaches that tool. Use AI for the clarify and verify steps. Do not
 use it to do the learner's first pass or first draft.
 
+### Pipeline diagrams
+
+Use a `pipeline` fence to show data or a request moving through ordered
+stages. The payload is small YAML: an optional `caption` plus a `blocks`
+list. Each block needs a `label` and `text`, `code`, or `lines`, and may
+add a `note` and a `kind` of `data`, `action`, `accent`, or `warn`.
+
+Blocks that carry tabular data use chip mode: give the block `columns`
+(field names, e.g. `ip`, `method`, `path`, `status`, `count`) and `lines`
+(one array of cells per row, each row matching the column count). Cells
+with the same column name render with the same color across stages, so
+learners can watch a field survive or disappear as data moves. Column
+colors live in `static/css/input.css`; unknown column names fall back to
+the neutral chip style. A diagram with any chip block also gets a player
+from `static/js/pipeline-player.js`: one panel replaces the card grid and
+morphs the data between stages (rows slide, dropped chips fade, added
+chips pop, merged rows collapse). The panel header shows the stage
+command and a subtitle for what changed. Play/Step/Reset drive it, and
+Reset returns to the raw input. The panel height stays constant across
+stages (the canvas is pinned to the tallest stage and re-measured when
+the width changes). It is progressive enhancement: without JavaScript
+the card grid stays fully visible.
+
+Content validation rejects invalid payloads. Diagrams render to plain
+HTML and CSS on the server, and the payload stays readable in the raw
+lesson markdown that AI assistants read. Do not put HTML or scripts in a
+payload. Keep a diagram to the few stages that match commands or steps
+the lesson actually teaches.
+
 ### Study prompts
 
 Each lesson page needs a `study_prompt` in its `_phase.yaml` entry. Content
