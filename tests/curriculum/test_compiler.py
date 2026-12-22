@@ -61,13 +61,21 @@ def _write_minimal_phase(
     """Write a single-phase, single-lesson content tree."""
     phase_dir = phases_dir / "phase0"
     phase_dir.mkdir(parents=True, exist_ok=True)
+    (phase_dir / "intro.md").write_text("# First", encoding="utf-8")
     (phase_dir / "_phase.yaml").write_text(
         yaml.safe_dump(
             {
                 "uuid": phase_uuid,
                 "name": "Phase Zero",
                 "order": order,
-                "lessons": [{"title": "First lesson"}],
+                "lessons": [
+                    {
+                        "title": "First lesson",
+                        "file": "intro.md",
+                        "slug": "intro",
+                        "study_prompt": "Quiz me.",
+                    }
+                ],
             }
         )
     )
@@ -88,12 +96,6 @@ class TestCompileCurriculumArtifact:
         self, minimal_content_root: Path
     ):
         phase = minimal_content_root / "phases" / "phase0"
-        phase_file = phase / "_phase.yaml"
-        phase_data = yaml.safe_load(phase_file.read_text())
-        phase_data["lessons"][0]["file"] = "intro.md"
-        phase_data["lessons"][0]["slug"] = "intro"
-        phase_data["lessons"][0]["study_prompt"] = "Quiz me."
-        phase_file.write_text(yaml.safe_dump(phase_data))
         lesson = phase / "intro.md"
         lesson.write_text("# First", encoding="utf-8")
 

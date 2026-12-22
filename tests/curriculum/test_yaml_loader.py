@@ -13,6 +13,7 @@ from uuid import UUID
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from learn_to_cloud.curriculum.yaml_loader import (
     ContentValidationError,
@@ -49,7 +50,6 @@ class TestValidateLessonsPayload:
     def test_valid_payload(self):
         lessons = [
             {"title": "Intro", "file": "intro.md", "slug": "intro"},
-            {"title": "Read", "url": "https://example.com"},
         ]
         _validate_lessons_payload(lessons, "phase0")
 
@@ -58,9 +58,9 @@ class TestValidateLessonsPayload:
         with pytest.raises(ContentValidationError, match="invalid lesson slug"):
             _validate_lessons_payload(lessons, "phase0")
 
-    def test_rejects_slug_without_file(self):
-        lessons = [{"title": "Read", "slug": "read", "url": "https://x"}]
-        with pytest.raises(ContentValidationError, match="slug requires a file"):
+    def test_rejects_lesson_without_file(self):
+        lessons = [{"title": "Read", "slug": "read", "study_prompt": "Quiz me."}]
+        with pytest.raises(ContentValidationError, match="non-empty file"):
             _validate_lessons_payload(lessons, "phase0")
 
     @pytest.mark.parametrize("slug", ["Uppercase", "two words"])
@@ -126,8 +126,14 @@ def _load(tmp_path: Path, *, strict: bool = True) -> Phase | None:
         return _load_phase("phase0", strict=strict)
 
 
-def _file_lesson(file: str, **fields: str) -> dict:
-    return {"title": "Introduction", "file": file, "slug": "intro", **fields}
+def _file_lesson(file: str, **fields: object) -> dict:
+    return {
+        "title": "Introduction",
+        "file": file,
+        "slug": "intro",
+        "study_prompt": "Quiz me.",
+        **fields,
+    }
 
 
 @pytest.mark.unit
@@ -140,11 +146,12 @@ class TestLoadPhase:
             tmp_path,
             [
                 _file_lesson("lessons/intro.md"),
-                {"title": "Read more", "url": "https://example.com"},
+                _file_lesson("lessons/more.md", title="Read more", slug="read-more"),
             ],
         )
         (phase_dir / "lessons").mkdir()
         (phase_dir / "lessons" / "intro.md").write_text("# Hello\n", encoding="utf-8")
+        (phase_dir / "lessons" / "more.md").write_text("# More\n", encoding="utf-8")
 
         phase = _load(tmp_path)
         assert phase is not None
@@ -154,8 +161,6 @@ class TestLoadPhase:
             "Read more",
         ]
         assert phase.lessons[0].markdown == "# Hello\n"
-        assert phase.lessons[0].has_page
-        assert not phase.lessons[1].has_page
 
     @pytest.mark.parametrize(
         "file",
@@ -172,12 +177,12 @@ class TestLoadPhase:
         with pytest.raises(ContentValidationError, match="invalid lesson file"):
             _load(tmp_path)
 
-    def test_rejects_lesson_with_file_and_url(self, tmp_path: Path):
+    def test_rejects_unknown_lesson_fields(self, tmp_path: Path):
         phase_dir = _write_phase(
             tmp_path, [_file_lesson("intro.md", url="https://example.com")]
         )
         (phase_dir / "intro.md").write_text("# Hello", encoding="utf-8")
-        with pytest.raises(ValueError, match="both a file and a URL"):
+        with pytest.raises(ValidationError, match="Extra inputs"):
             _load(tmp_path)
 
     def test_rejects_retired_modules_key(self, tmp_path: Path):
@@ -209,19 +214,19 @@ class TestGetAllPhases:
 
         assert any(req.slug == "journal-api-implementation" for req in requirements)
 
-    def test_phase3_exposes_single_final_journal_verification(self):
-        phase3 = next(phase for phase in get_all_phases() if phase.order == 3)
+    def test_phase2_exposes_single_final_journal_verification(self):
+        phase2 = next(phase for phase in get_all_phases() if phase.order == 2)
 
-        assert phase3.hands_on_verification is not None
+        assert phase2.hands_on_verification is not None
         assert [
             requirement.slug
-            for requirement in phase3.hands_on_verification.requirements
+            for requirement in phase2.hands_on_verification.requirements
         ] == ["journal-api-implementation"]
 
-    def test_phase5_aws_observability_link_uses_current_adot_guide(self):
-        phase5 = next(phase for phase in get_all_phases() if phase.slug == "phase5")
+    def test_phase4_aws_observability_link_uses_current_adot_guide(self):
+        phase4 = next(phase for phase in get_all_phases() if phase.slug == "phase4")
         lesson = next(
-            lesson for lesson in phase5.lessons if lesson.slug == "cloud-monitoring"
+            lesson for lesson in phase4.lessons if lesson.slug == "cloud-monitoring"
         )
         guide = "https://aws-otel.github.io/docs/getting-started/x-ray"
 
@@ -274,7 +279,15 @@ class TestValidateContent:
             name="phase0",
             slug="phase0",
             order=0,
-            lessons=lessons or [Lesson(title="Read", url="https://example.com")],
+            lessons=lessons
+            or [
+                Lesson(
+                    title="Read",
+                    file="p.md",
+                    slug="read",
+                    study_prompt="Quiz me.",
+                )
+            ],
             hands_on_verification=(
                 PhaseHandsOnVerificationOverview(requirements=requirements)
                 if requirements is not None
@@ -319,19 +332,10 @@ class TestValidateContent:
         else:
             assert any(expected in e and "prompt-clarify" in e for e in errors)
 
-    def test_lesson_pages_need_a_study_prompt(self):
-        lessons = [
-            Lesson(title="Page", file="p.md", slug="page", markdown="#"),
-            Lesson(title="Link", url="https://example.com"),
-        ]
-        errors = validate_content((self._build_phase(lessons=lessons),))
-        assert errors == ["phase[phase0] lesson 'page' needs a study_prompt"]
-
     @pytest.mark.parametrize(
         ("second_slug", "expected"),
         [
             ("intro", "duplicate lesson slug 'intro'"),
-            ("prepare-to-learn", "retired module slug"),
             ("outro", None),
         ],
     )

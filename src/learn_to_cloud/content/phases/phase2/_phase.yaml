@@ -1,274 +1,420 @@
 # yaml-language-server: $schema=../../schemas/phase.schema.json
-uuid: 9a45b1ee-ff89-4b59-9708-6c7c6229e8bb
-name: Networking Fundamentals
+uuid: 5edbc820-fe9c-4b17-bdb1-91991f0fe9f6
+name: Programming Fundamentals
 slug: phase2
-description: "Phase 2 is about how data moves. You learn addressing, routing, DNS, ports, and HTTP, then use them to fix a broken cloud network."
-short_description: 'Learn core networking: IP/subnetting, routing, DNS, HTTP, ports, and troubleshooting. Build the foundation for cloud networking.'
+description: In this phase you learn the Python, FastAPI, PostgreSQL, and AI API skills that the Journal Starter uses, in the order you need them. Each lesson points to the starter code that uses the idea. By the end, you can read every file in the starter, and then you build the missing parts.
+short_description: Learn Python programming, FastAPI, and databases. Build a real-world Journal API project.
 order: 2
 estimated_learning_time:
-  minimum_hours: 8
-  maximum_hours: 12
+  minimum_hours: 18
+  maximum_hours: 30
 estimated_project_time:
-  minimum_hours: 3
-  maximum_hours: 6
-project_summary: Complete the networking troubleshooting lab and submit its completion token.
-completion_summary: You demonstrated how IP addressing, routing, DNS, HTTP, ports, and network troubleshooting fit together.
+  minimum_hours: 12
+  maximum_hours: 20
+project_summary: Build a working Journal API with FastAPI, database persistence, tests, and AI integration.
+completion_summary: You built and tested a Python API with FastAPI, database persistence, and an external AI integration.
 prerequisites:
 - Completion of Phase 1
-- A local Linux environment or WSL
+- Python and Git installed locally
+- A GitHub account
 required_for_graduation: true
 hands_on_verification:
   file: lessons/verification.md
   requirements:
-  - networking-lab-fork
-  - networking-lab-token
+  - journal-api-implementation
 lessons:
-- action: Read
-  title: IP Addresses Explained
-  file: lessons/ip-addresses.md
-  slug: ip-addresses
+- title: Set up Python with uv and VS Code
+  file: lessons/getting-started.md
+  slug: getting-started
   study_prompt: >-
-    I just studied the lesson at the link below on IP addresses. Do not
-    summarize or explain the lesson. Quiz me, one question at a time. Cover
-    converting one octet between binary and decimal, the three private ranges,
-    loopback and link-local addresses, the 169.254.169.254 metadata address,
-    and shortening IPv6 addresses with ::. Wait for my answer before you ask
-    the next question. After each answer, tell me only what I missed and name
-    the lesson section to reread. After six questions, list my gaps.
-- action: Read
-  title: Subnetting Made Simple
-  file: lessons/subnetting.md
-  slug: subnetting
+    I just studied the lesson at the link below on setting up Python with
+    uv and VS Code. Do not explain the setup or run commands for me. Ask
+    me to describe, step by step, how I set up my python-practice project
+    and why each step matters. Cover uv python install, uv init
+    --no-package, the .venv folder, uv add versus uv add --dev, why I
+    commit uv.lock but not .venv, and when I run uv sync. Then ask me how
+    I picked the interpreter in VS Code. Ask one question at a time and
+    wait for my answer. After each answer, tell me only what I got wrong
+    or left out. At the end, list my gaps and the lesson section to reread
+    for each.
+- title: Variables, strings, and numbers
+  file: lessons/variables.md
+  slug: variables
   study_prompt: >-
-    I just studied the lesson at the link below on subnetting with CIDR. Do
-    not explain the lesson or solve problems for me. Give me one subnetting
-    problem at a time. Use a different address and prefix each time, such as
-    /24, /26, or /28. Ask me for the subnet mask, network address, broadcast
-    address, and usable host count. Also ask how many addresses stay usable on
-    AWS or Azure. Wait for my answer. Then tell me only which values are wrong
-    and name the lesson section to reread. Do not show the full working unless
-    I ask. After five problems, list my gaps.
-- action: Practice
-  title: Practice subnetting until it is fast
-  url: https://subnetipv4.com/
-- action: Read
-  title: How Routing Works
-  file: lessons/routing.md
-  slug: routing
+    I just studied the lesson at the link below on Python variables,
+    strings, and numbers. Do not summarize the lesson. Quiz me, one
+    question at a time, on: variable naming rules, why strip() does not
+    change the original string, f-strings, the difference between /, //,
+    and %, and converting types with int(), float(), and str(). Include at
+    least two questions where I predict the output of a short snippet,
+    such as "Tasks: " + 3. Wait for my answer before you ask the next
+    question. After each answer, tell me only what I missed. After six
+    questions, list my gaps and the lesson section to reread for each.
+- title: Lists and loops
+  file: lessons/lists.md
+  slug: lists
   study_prompt: >-
-    I just studied the lesson at the link below on how routing works. Do not
-    summarize the lesson. Quiz me one question at a time. Give me small route
-    tables and destination addresses, and ask me which route wins by
-    longest-prefix match. Also ask about the local-versus-remote decision, the
-    default gateway, the 0.0.0.0/0 default route, TTL, and how to read ip
-    route get output. Wait for my answer each time. Tell me only what I missed
-    and name the section to reread. After five questions, list my gaps.
-- action: Read
-  title: Network Address Translation
-  file: lessons/nat.md
-  slug: network-address-translation
+    I just practiced the lesson at the link below on Python lists and
+    loops. Do not explain the lesson or write code for me. Show me short
+    snippets, one at a time, and ask me to predict the output or the
+    error. Cover negative indexes, IndexError, alias = original versus
+    copy(), sorted() versus the original list, a line indented into a for
+    loop by mistake, range(), list comprehensions, join() and split(), and
+    tuple unpacking. Wait for my answer before the next snippet. After
+    each answer, tell me only what I got wrong and why. After six
+    snippets, list my gaps and name the lesson section to reread for each.
+- title: If statements
+  file: lessons/if-statements.md
+  slug: if-statements
   study_prompt: >-
-    I just studied the lesson at the link below on Network Address
-    Translation. Do not explain the lesson first. Ask me to explain these
-    ideas back to you, one at a time: why private addresses need NAT, how a
-    source NAT translation table uses ports to share one public address, why
-    unsolicited inbound packets are dropped, how DNAT and port forwarding
-    differ from SNAT, and what a cloud NAT gateway allows and blocks. Wait for
-    each explanation. Tell me only what is wrong or missing, and name the
-    lesson section to reread. At the end, list my gaps.
-- action: Read
-  title: DNS Explained
-  file: lessons/dns.md
-  slug: dns
+    I just studied the lesson at the link below on Python if statements.
+    Do not summarize the lesson. Quiz me, one question at a time. Cover =
+    versus ==, why the order of an if/elif chain matters, truthiness of
+    values such as 0, "", " ", and [], when to use is None instead of if
+    not value, conditional expressions, and isinstance() with a tuple of
+    types. Also ask me to explain the "handle the problem case first and
+    stop" pattern for a lookup by ID. Wait for my answer each time. After
+    each answer, tell me only what I missed. After six questions, list my
+    gaps and the lesson section to reread for each.
+- title: Dictionaries and comprehensions
+  file: lessons/dictionaries.md
+  slug: dictionaries
   study_prompt: >-
-    I just studied the lesson at the link below on DNS. Do not summarize or
-    explain the lesson. Quiz me, one question at a time. Cover the roles of
-    the stub resolver, recursive resolver, root, TLD, and authoritative
-    servers. Cover what a referral is and how TTL and caching affect a record
-    change. Ask when to use A, AAAA, CNAME, MX, TXT, and NS records, and why
-    /etc/hosts can override DNS. Wait for my answer before the next question.
-    After each answer, tell me only what I missed and name the section to
-    reread. After six questions, list my gaps.
-- action: Practice
-  title: Using dig and nslookup
-  file: lessons/dig-and-nslookup.md
-  slug: dig-and-nslookup
+    I just studied the lesson at the link below on Python dictionaries and
+    comprehensions. Do not summarize the lesson. Quiz me, one question at
+    a time. Cover when to use square brackets versus get(), what in checks
+    on a dictionary, pop(key, None), looping with items(), reading a
+    nested value such as tasks[0]["tags"][-1], merging with {**current,
+    **changes}, a dictionary comprehension that keeps only allowed fields,
+    and the JSON to Python type mapping in json.dumps() and json.loads().
+    Ask me to predict output for at least two questions. Wait for my
+    answer each time. After each answer, tell me only what I missed. After
+    six questions, list my gaps and the lesson section to reread for each.
+- title: Functions
+  file: lessons/functions.md
+  slug: functions
   study_prompt: >-
-    I just practiced the lesson at the link below on dig and nslookup. Do not
-    run commands for me or explain the lesson. Ask me one question at a time.
-    Show me short dig outputs and ask me to read the status, flags, ANSWER
-    section, TTL, and SERVER lines. Ask what NXDOMAIN versus SERVFAIL tells
-    me. Ask what it means when @1.1.1.1 disagrees with my resolver. Ask me to
-    predict what +trace and -x show. Wait for my answer. Tell me only what I
-    missed and name the section to reread. After five questions, list my gaps.
-- action: Read
-  title: TCP and UDP Explained
-  file: lessons/tcp-and-udp.md
-  slug: tcp-and-udp
+    I just practiced the lesson at the link below on Python functions. Do
+    not explain the lesson or write functions for me. Show me short
+    snippets, one at a time, and ask me to predict the output or the
+    error. Cover a function with no return, a lookup that returns None,
+    default and keyword arguments, a bare * that makes parameters
+    keyword-only, calling with **data, and sorted() with key=lambda. Also
+    ask me why the starter passes get_database to Depends() without
+    parentheses. Wait for my answer each time. After each answer, tell me
+    only what I got wrong and why. After six questions, list my gaps and
+    the lesson section to reread for each.
+- title: Type hints
+  file: lessons/type-hints.md
+  slug: type-hints
   study_prompt: >-
-    I just studied the lesson at the link below on TCP and UDP. Do not
-    summarize the lesson. Quiz me one question at a time. Cover the four
-    things TCP gives you, why UDP has no handshake or retry, why DNS needs
-    both UDP and TCP port 53, why HTTP/3 uses QUIC over UDP 443, and what
-    UNCONN means in ss -uan output. Also name an app and ask which protocol it
-    uses and why. Wait for my answer each time. Tell me only what I missed and
-    name the section to reread. After five questions, list my gaps.
-- action: Read
-  title: TCP Three-Way Handshake
-  file: lessons/tcp-handshake.md
-  slug: tcp-handshake
+    I just studied the lesson at the link below on Python type hints. Do
+    not summarize the lesson. Quiz me, one question at a time. Cover why
+    Python still runs add_task(todo, 42), what str | None tells the
+    caller, what a type alias with Literal does and how Pydantic treats a
+    value outside it, how to read Annotated[X, ...], and what Pyright
+    reports for careless.py. Also give me one signature from the lesson
+    and ask me to read it aloud in plain words: what goes in, what comes
+    back, and whether it can return None. Wait for my answer each time.
+    After each answer, tell me only what I missed. At the end, list my
+    gaps and the lesson section to reread.
+- title: Classes
+  file: lessons/classes.md
+  slug: classes
   study_prompt: >-
-    I just studied the lesson at the link below on the TCP three-way
-    handshake. Do not explain the lesson first. Quiz me one question at a
-    time. Give me starting sequence numbers and ask me for the seq and ack
-    values in SYN, SYN-ACK, and ACK. Describe a failed connection and ask me
-    if it is a timeout, a refusal, or a reset, and where to look next. Show me
-    tcpdump flags such as [S.], [P.], and [R] and ask what they mean. Ask how
-    FIN differs from RST. Wait for each answer. Tell me only what I missed and
-    name the section to reread. After six questions, list my gaps.
-- action: Read
-  title: Common Port Numbers
-  file: lessons/ports.md
-  slug: common-port-numbers
+    I just practiced the lesson at the link below on Python classes. Do
+    not explain the lesson or write classes for me. Ask me questions one
+    at a time. Ask me to explain what __init__ and self do, and why
+    tagging one Task instance does not change another. Ask me to predict
+    the output when I read TaskBoard("Week 2").tasks before open(). Ask me
+    when to use @property, @staticmethod, and @classmethod. Ask me what
+    super().summary() does in UrgentTask. Ask me what class
+    EntryCreate(BaseModel) inherits. Wait for my answer each time. After
+    each answer, tell me only what I got wrong or left out. At the end,
+    list my gaps and the lesson section to reread for each.
+- title: Abstract base classes and interfaces
+  file: lessons/abstract-base-classes.md
+  slug: abstract-base-classes
   study_prompt: >-
-    I just studied the lesson at the link below on common port numbers. Do not
-    summarize the lesson. Quiz me one question at a time. Name a service and
-    ask for its port and protocol, or give me a port and ask for the service.
-    Include SSH, DNS, HTTPS, PostgreSQL, MySQL, RDP, Redis, and SMTP on 25 and
-    587. Also ask about the well-known, registered, and ephemeral ranges, why
-    stateless rules need the ephemeral range, and which ports must never be
-    open to the whole internet. Wait for my answer. Tell me only what I
-    missed. After eight questions, list my gaps.
-- action: Read
-  title: Firewalls and Cloud Security Groups
-  file: lessons/firewalls.md
-  slug: how-firewalls-work
+    I just studied the lesson at the link below on abstract base classes
+    and interfaces in Python. Do not summarize the lesson. Quiz me, one
+    question at a time. Cover what ABC and @abstractmethod do, when Python
+    raises the "Can't instantiate abstract class" TypeError, what
+    HalfDoneStore teaches, what an ABC does not check and which tool
+    catches that, and why EntryService asks for DatabaseInterface instead
+    of PostgresDB. Also ask what a Mapping[str, str] parameter promises.
+    Wait for my answer each time. After each answer, tell me only what I
+    missed. After six questions, list my gaps and the lesson section to
+    reread for each.
+- title: Exceptions
+  file: lessons/exceptions.md
+  slug: exceptions
   study_prompt: >-
-    I just studied the lesson at the link below on firewalls and cloud
-    security groups. Do not explain the lesson first. Quiz me one question at
-    a time. Give me a short rule list with priorities and a packet. Ask me if
-    the packet is allowed and which rule matched. Ask how stateful and
-    stateless firewalls handle return traffic. Ask how AWS security groups
-    differ from network ACLs, how Azure NSGs on a subnet and a NIC combine,
-    and how Google Cloud targets rules with network tags. Ask why SSH needs a
-    /32 source. Wait for each answer. Tell me only what I missed and name the
-    section to reread. After six questions, list my gaps.
-- action: Read
-  title: How Load Balancers Work
-  file: lessons/load-balancers.md
-  slug: how-load-balancers-work
+    I just practiced the lesson at the link below on Python exceptions. Do
+    not explain the lesson or write code for me. Ask me questions one at a
+    time. First, show me a short traceback and ask me to find the cause,
+    reading from the bottom up. Then ask me when try, except, else, and
+    finally each run. Ask why except ValueError placed first catches
+    InvalidTaskError. Ask what raise ... from error adds to a traceback.
+    Ask why a bare except is dangerous. Ask why the starter catches
+    RateLimitError before OpenAIError. Wait for my answer each time. After
+    each answer, tell me only what I got wrong or left out. At the end,
+    list my gaps and the lesson section to reread for each.
+- title: Modules, packages, and imports
+  file: lessons/modules-and-packages.md
+  slug: modules-and-packages
   study_prompt: >-
-    I just studied the lesson at the link below on load balancers. Do not
-    summarize the lesson. Ask me to explain these ideas back to you, one at a
-    time: how health checks remove a server from rotation, why a bad health
-    check path can cause a 502 or 503, when to pick round robin, least
-    connections, or hashing, the trade-offs of sticky sessions, Layer 4 versus
-    Layer 7, and TLS termination with X-Forwarded-For. Wait for each
-    explanation. Tell me only what is wrong or missing, and name the section
-    to reread. At the end, list my gaps.
-- action: Read
-  title: Cloud VPC Walkthrough
-  file: lessons/cloud-vpc.md
-  slug: cloud-vpc
+    I just studied the lesson at the link below on Python modules,
+    packages, and imports. Do not summarize the lesson. Quiz me, one
+    question at a time. Cover what __init__.py does, what an absolute
+    import such as from tasks.models import Task means, the value of
+    __name__ when I run a module with -m versus when I import it, why uv
+    run tasks/service.py fails with ModuleNotFoundError, what api.main:app
+    tells Uvicorn, and how __all__ and as aliases work in api/__init__.py.
+    Wait for my answer each time. After each answer, tell me only what I
+    missed. After six questions, list my gaps and the lesson section to
+    reread for each.
+- title: Testing with pytest
+  file: lessons/testing.md
+  slug: testing
   study_prompt: >-
-    I just studied the lesson at the link below on cloud VPC design. Do not
-    explain the lesson first. Quiz me one question at a time on the public and
-    private subnet design. Ask me to trace a user request to the web VM,
-    web-to-database traffic on 5432, and a database patch download. For each
-    one, I will name the route, firewall rule, and gateway that the traffic
-    uses. Ask how network scope differs between AWS, Azure, and Google Cloud.
-    Describe one planted fault, such as a missing default route or an
-    unattached NAT, and ask me what breaks. Wait for my answer. Tell me only
-    what I missed. After five questions, list my gaps.
-- action: Practice
-  title: Troubleshoot Connectivity by Layer
-  file: lessons/connectivity.md
-  slug: testing-network-connectivity
+    I just practiced the lesson at the link below on testing with pytest.
+    Do not write tests for me. First, show me a short pytest failure with
+    > and E lines, and ask me to explain what failed and why. Then ask me,
+    one at a time: how pytest finds tests, what @pytest.mark.parametrize
+    does, what code after yield in a fixture does, why each test gets a
+    fresh store, what pytest.raises with match checks, and why tests use
+    monkeypatch.setattr or setitem. Then I will paste my tests/conftest.py
+    and one test file. Check them against the lesson only. Do not rewrite
+    them. Do not ask for passwords, tokens, or keys. Wait for my answer
+    each time. At the end, list my gaps.
+- title: FastAPI first steps, routers, and path parameters
+  file: lessons/fastapi-first-steps.md
+  slug: fastapi-first-steps
   study_prompt: >-
-    I just practiced the lesson at the link below on troubleshooting
-    connectivity by layer. Do not run commands for me or solve the problems
-    for me. Describe one broken connection at a time, with sample output from
-    dig +short, ping, traceroute, nc -zv, or ss -lntp. Ask me which layer I
-    would check next and why. Ask me what the output proves and what it does
-    not prove. Include a service bound to 127.0.0.1 and a host that ignores
-    ping but has an open port. Wait for my answer. Tell me only what I missed
-    and name the section to reread. After five cases, list my gaps.
-- action: Read
-  title: How HTTP Works
-  file: lessons/http.md
-  slug: how-http-works
+    I just practiced the lesson at the link below on FastAPI first steps,
+    routers, and path parameters. Do not explain the lesson or write
+    routes for me. Ask me questions one at a time. Ask me to describe how
+    I built my notes-api and why routes live in routers/notes.py. Ask what
+    happens to /notes if I forget app.include_router. Ask me to predict
+    the status code and body for GET /notes/two, POST / and POST
+    /notes?title=..., and to read the loc, msg, and input fields of a 422.
+    Ask what main:app and --host 0.0.0.0 mean. Wait for my answer each
+    time. After each answer, tell me only what I got wrong or left out. At
+    the end, list my gaps and the lesson section to reread for each.
+- title: Request bodies and Pydantic validation
+  file: lessons/request-body.md
+  slug: request-body
   study_prompt: >-
-    I just studied the lesson at the link below on how HTTP works. Do not
-    summarize the lesson. Quiz me one question at a time. Show me a short raw
-    request or response and ask me to name the request line or status line,
-    the headers, the blank line, and the body. Ask which methods are safe and
-    which are idempotent, and why a retried POST is risky. Ask how cookies add
-    state to stateless HTTP. Ask what the *, >, and < lines in curl -v output
-    mean. Wait for each answer. Tell me only what I missed and name the
-    section to reread. After six questions, list my gaps.
-- action: Read
-  title: Status Code Categories
-  file: lessons/status-codes.md
-  slug: status-codes
+    I just practiced the lesson at the link below on request bodies and
+    Pydantic validation. Do not explain the lesson or write models for me.
+    Ask me questions one at a time. Show me a curl --json body for
+    NoteCreate and ask me to predict the response or the 422 errors. Cover
+    StringConstraints with strip_whitespace and min_length, Field() rules
+    such as ge, le, and strict=True, what lax mode converts, what the
+    lowercase_tag field_validator does, why the -> Note response model
+    hides owner_email, and why a PATCH uses
+    model_dump(exclude_unset=True). Wait for my answer each time. After
+    each answer, tell me only what I got wrong and why. At the end, list
+    my gaps and the lesson section to reread.
+- title: Handling errors
+  file: lessons/handling-errors.md
+  slug: handling-errors
   study_prompt: >-
-    I just studied the lesson at the link below on HTTP status code
-    categories. Do not explain the lesson first. Quiz me one question at a
-    time. Describe a short scenario and ask me which status code fits and who
-    should act. Cover the five classes, 4xx versus 5xx, 401 versus 403, 301
-    versus 302 with the Location header, and 502, 503, and 504 behind a load
-    balancer. Also ask what a curl result of 000 means. Wait for my answer
-    each time. Tell me only what I missed and name the section to reread.
-    After six questions, list my gaps.
-- action: Read
-  title: Common HTTP Headers
-  file: lessons/http-headers.md
-  slug: http-headers
+    I just practiced the lesson at the link below on handling errors in
+    FastAPI. Do not explain the lesson or write code for me. Ask me
+    questions one at a time. Ask why an API should not return 200 with an
+    error message. Give me failure cases and ask me to pick the status
+    code: a missing note, bad input, a bug, a timeout, a rate limit, and a
+    bad upstream answer. Ask why I raise HTTPException instead of
+    returning it, and what from e adds. Ask what /search?q=slow returns if
+    except SearchError moves to the top. Ask why the route logs
+    type(e).__name__ and not str(e). Wait for my answer each time. After
+    each answer, tell me only what I missed. At the end, list my gaps.
+- title: Async, context managers, and lifespan
+  file: lessons/async-and-lifespan.md
+  slug: async-and-lifespan
   study_prompt: >-
-    I just studied the lesson at the link below on common HTTP headers. Do not
-    summarize the lesson. Quiz me one question at a time. Describe a bug and
-    ask me which header I would check first. Cover Host on a shared IP, Accept
-    versus Content-Type when an API returns HTML, Cache-Control mistakes in
-    front of a CDN, Location, Strict-Transport-Security, and X-Forwarded-For
-    behind a load balancer. Ask which two headers must never be logged and
-    why. Wait for each answer. Tell me only what I missed and name the section
-    to reread. After six questions, list my gaps.
-- action: Read
-  title: TLS/SSL Explained
-  file: lessons/tls.md
-  slug: tls
+    I just studied the lesson at the link below on async, context
+    managers, and lifespan in FastAPI. Do not summarize the lesson. Quiz
+    me, one question at a time. Ask me to explain the event loop in my own
+    words. Ask me to predict the time for five requests to each of the
+    three /slow endpoints, and why. Ask what each common async mistake
+    prints, such as asyncio.sleep(1) with no await. Ask what __aenter__
+    and __aexit__ do in NoteStore when the block raises. Ask what code
+    before and after yield does in the lifespan, and where app.state.store
+    comes from in a route. Wait for my answer each time. After each
+    answer, tell me only what I missed. At the end, list my gaps and the
+    lesson section to reread.
+- title: Dependency injection
+  file: lessons/dependency-injection.md
+  slug: dependency-injection
   study_prompt: >-
-    I just studied the lesson at the link below on TLS. Do not explain the
-    lesson first. Ask me to explain these ideas back to you, one at a time:
-    the three TLS guarantees and what each one stops, how a client walks the
-    certificate chain to a root in its trust store, what breaks when a server
-    forgets the intermediate, what SNI does in the ClientHello, why
-    certificates expire and how managed certificates help, and why curl -k is
-    dangerous. Wait for each explanation. Tell me only what is wrong or
-    missing, and name the section to reread. At the end, list my gaps.
-- action: Practice
-  title: curl for HTTP Testing
-  file: lessons/curl.md
-  slug: curl
+    I just practiced the lesson at the link below on dependency injection
+    in FastAPI. Do not explain the lesson or write code for me. Ask me
+    questions one at a time. Ask me to walk through, step by step, how
+    FastAPI builds the TaskServiceDep for one GET /tasks request, from
+    get_store to the route. Ask why the store is built in the lifespan but
+    TaskService is built per request. Ask why the test overrides get_store
+    and not get_task_service. Ask what app.dependency_overrides.clear() in
+    finally prevents. Ask me to explain the AttributeError I get when I
+    remove the override, given that ASGITransport does not run the
+    lifespan. Wait for my answer each time. After each answer, tell me
+    only what I got wrong or left out. At the end, list my gaps.
+- title: Configuration and secrets
+  file: lessons/configuration.md
+  slug: configuration
   study_prompt: >-
-    I just practiced the lesson at the link below on curl for HTTP testing. Do
-    not run commands for me or explain the lesson. Ask me one question at a
-    time. Give me a curl command and ask me to predict its output or its
-    method. Cover -v, -I, -i, -sS, -L, -d versus --json, and -X DELETE. Give
-    me a -w timing line with dns, connect, tls, and total values, and ask
-    where the delay is. Ask what error 28 from --max-time means and when I
-    would use --resolve. Wait for my answer. Tell me only what I missed and
-    name the section to reread. After six questions, list my gaps.
-- action: Practice
-  title: Inspect Network Traffic
-  file: lessons/browser-devtools.md
-  slug: inspect-network-traffic
+    I just practiced the lesson at the link below on configuration and
+    secrets with pydantic-settings. Do not explain the lesson or write
+    code for me. Ask me questions one at a time. Ask the difference
+    between os.getenv and os.environ[...]. Ask what git check-ignore -v
+    .env proves and what to do if a real key leaks. Ask what
+    extra="ignore" and hide_input_in_errors=True do. Ask what SecretStr
+    prints and when to call get_secret_value(). Ask which wins: an
+    exported variable, .env, or a default. Ask why tests call
+    get_settings.cache_clear(). Then I will paste my settings.py, not my
+    .env. Check it against the lesson only. Do not rewrite it. Do not ask
+    for passwords, tokens, or keys. At the end, list my gaps.
+- title: Logging
+  file: lessons/logging.md
+  slug: logging
   study_prompt: >-
-    I just practiced the lesson at the link below on inspecting network
-    traffic in browser developer tools. Do not explain the lesson first. Ask
-    me one question at a time about what I did in the Network tab. Ask what
-    the Status, Size, and Waterfall columns showed me, and what (memory cache)
-    means. Ask when I would use the Fetch/XHR filter, Preserve log, and
-    Disable cache. Ask how the Timing tab maps to curl -w timing. Ask what I
-    must remove from a Copy as cURL command before I share it. Do not ask me
-    for cookies, tokens, or keys. Wait for each answer. Tell me only what I
-    missed. After six questions, list my gaps.
+    I just practiced the lesson at the link below on Python logging. Do
+    not explain the lesson or write code for me. Ask me questions one at a
+    time. Ask me to predict what run.py prints before and after
+    basicConfig, and why only the WARNING line shows at first. Ask which
+    level fits a given event. Ask how propagation lets
+    logging.getLogger("tasks").setLevel(logging.DEBUG) show DEBUG lines
+    from tasks.store. Ask why a second basicConfig call can do nothing.
+    Ask why I pass %d arguments instead of an f-string. Ask why
+    logger.exception can leak private data and what to log instead. Wait
+    for my answer each time. After each answer, tell me only what I got
+    wrong or left out. At the end, list my gaps and the lesson section to
+    reread.
+- title: PostgreSQL with Docker, Compose, and Dev Containers
+  file: lessons/dev-containers.md
+  slug: dev-containers
+  study_prompt: >-
+    I just practiced the lesson at the link below on PostgreSQL with
+    Docker, Compose, and Dev Containers. Do not explain the lesson or do
+    the setup for me. Ask me questions one at a time. Ask me to explain
+    each flag in my docker run command, including -p 127.0.0.1:5432:5432.
+    Ask what the healthcheck and depends_on with service_healthy do. Ask
+    why a changed setup.sql does nothing after a rebuild, and what down -v
+    costs. Ask which host goes in DATABASE_URL inside the dev container
+    versus my Ubuntu terminal, and why. Then I will paste my
+    docker-compose.yml and devcontainer.json. Check them against the
+    lesson only. Do not rewrite them. Do not ask for passwords, tokens, or
+    keys. At the end, list my gaps.
+- title: SQL basics in VS Code
+  file: lessons/sql-basics.md
+  slug: sql-basics
+  study_prompt: >-
+    I just practiced the lesson at the link below on SQL basics in VS
+    Code. Do not explain the lesson or write queries for me. Ask me
+    questions one at a time. Ask what PRIMARY KEY, NOT NULL, and DEFAULT
+    do in my tasks table. Show me two bad INSERT statements and ask me to
+    predict the error. Ask what RETURNING gives back when the WHERE
+    matches no row, and how code uses that. Ask when a B-tree index helps.
+    Ask why \d tasks works in psql but not in the extension's query
+    editor. Ask what I check before I run an UPDATE or DELETE. Wait for my
+    answer each time. After each answer, tell me only what I got wrong or
+    left out. At the end, list my gaps and the lesson section to reread
+    for each.
+- title: JSON in PostgreSQL with JSONB
+  file: lessons/jsonb.md
+  slug: jsonb
+  study_prompt: >-
+    I just practiced the lesson at the link below on JSON in PostgreSQL
+    with JSONB. Do not explain the lesson or write SQL for me. Ask me
+    questions one at a time. Ask how json and jsonb differ for '{"b": 1,
+    "a": 2, "a": 3}'. Ask me to predict the output of data->'title' and
+    data->>'title', and which one I use in a WHERE. Ask what a missing key
+    returns. Ask me to predict the stored data after an UPDATE with data
+    || '{...}'::jsonb, and why that merge is safe for two concurrent
+    requests. Ask when a GIN index helps and why a B-tree does not. Ask
+    what UPDATE 0 tells application code. Wait for my answer each time.
+    After each answer, tell me only what I missed. At the end, list my
+    gaps.
+- title: Query PostgreSQL from Python with asyncpg
+  file: lessons/asyncpg.md
+  slug: asyncpg
+  study_prompt: >-
+    I just practiced the lesson at the link below on querying PostgreSQL
+    from Python with asyncpg. Do not explain the lesson or write code for
+    me. Ask me questions one at a time. Ask which of fetch, fetchrow,
+    fetchval, and execute fits a given query, and what each returns. Ask
+    why my connection to localhost failed inside the dev container. Ask
+    what create_pool and pool.acquire() do in an async with block. Ask why
+    I call json.dumps before a query and json.loads after it. Ask me to
+    explain why the f-string query in injection.py returned 3 rows and the
+    placeholder query returned 0. Ask what happens to the first insert in
+    tx.py, and why. Wait for my answer each time. After each answer, tell
+    me only what I got wrong. At the end, list my gaps.
+- title: Routers, services, and repositories
+  file: lessons/layers.md
+  slug: layers
+  study_prompt: >-
+    I just studied the lesson at the link below on routers, services, and
+    repositories in the Journal Starter. Do not summarize the lesson. Quiz
+    me, one question at a time. Ask me to trace POST /entries from the
+    router to the row in PostgreSQL and back, naming the file and function
+    at each step. Ask what each layer knows about and does not know about.
+    Ask where the ID and timestamps are set, and why. Ask which layer
+    turns None into a 404. Then give me three new change requests that are
+    not in the lesson, and ask which layer each belongs in. Wait for my
+    answer each time. After each answer, tell me only what I missed. At
+    the end, list my gaps and the lesson section to reread.
+- title: Call a model with the Responses API
+  file: lessons/responses-api.md
+  slug: responses-api
+  study_prompt: >-
+    I just practiced the lesson at the link below on calling a model with
+    the Responses API. Do not explain the lesson or write code for me. Ask
+    me questions one at a time. Ask what OPENAI_API_KEY, OPENAI_BASE_URL,
+    and OPENAI_MODEL each do. Ask why main.py closes AsyncOpenAI in
+    finally. Ask how instructions and input differ. Ask why I read
+    response.output_text and not response.output[0].content[0].text. Give
+    me an exception line, such as openai.NotFoundError: Error code: 404,
+    and ask me the likely cause. Ask why I never compare model output to
+    an exact string or pass it to eval(). Then I will paste my main.py,
+    not my .env. Check it against the lesson only. Do not ask for
+    passwords, tokens, or keys. At the end, list my gaps.
+- title: Structured output
+  file: lessons/structured-output.md
+  slug: structured-output
+  study_prompt: >-
+    I just practiced the lesson at the link below on structured output. Do
+    not explain the lesson or write code for me. Ask me questions one at a
+    time. Ask why I describe the shape twice, in TRIAGE_SCHEMA and in
+    NoteTriage, and which one has the final say. Ask the two rules that
+    strict mode needs. Ask the order of check_reply(), json.loads(), and
+    model_validate(), and why. Give me a reply that is incomplete,
+    refused, or blank, and ask what check_reply() does. Ask why triage()
+    takes the client as an argument. Ask why the model must not set the ID
+    or created_at. Then I will paste my triage.py. Check it against the
+    lesson only. Do not rewrite it. Do not ask for passwords, tokens, or
+    keys. At the end, list my gaps.
+- title: Handle API failures
+  file: lessons/api-failures.md
+  slug: api-failures
+  study_prompt: >-
+    I just practiced the lesson at the link below on handling model API
+    failures. Do not explain the lesson or write code for me. Ask me
+    questions one at a time. Give me a failure, such as RateLimitError,
+    APITimeoutError, a ValidationError, or a 401, and ask me which status
+    code my API returns and whether the client should retry. Ask what
+    Timeout(60.0, connect=5.0) and max_retries=1 do. Ask why the route
+    logs request_id but not the note or the provider message. Ask how
+    httpx.MockTransport and app.dependency_overrides keep the tests
+    offline. Ask me to predict which test fails if I delete the except
+    RateLimitError block, and why. Do not ask for passwords, tokens, or
+    keys. Wait for my answer each time. At the end, list my gaps.
+additional_resources:
+- title: Automate the Boring Stuff with Python
+  url: https://automatetheboringstuff.com/
+  description: >-
+    Free Creative Commons book by Al Sweigart. Project-based and written
+    for total beginners, with chapters that pair well with this phase's
+    Python fundamentals.

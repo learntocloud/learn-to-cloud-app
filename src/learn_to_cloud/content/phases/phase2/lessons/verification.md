@@ -1,5 +1,5 @@
-Put your troubleshooting sequence (DNS, routes, firewalls, ports, and
-HTTP) to work on broken cloud networks.
+Put your Python, FastAPI, PostgreSQL, and AI API skills together by
+finishing the Journal API capstone.
 
 ## Explain it back
 
@@ -8,43 +8,40 @@ phase from memory, in your own words. Then check it with the
 [verify prompt](/prompts#verify). Fix each gap with the lessons, not with
 AI.
 
-## What to complete
+## What to build
 
-1. Fork the [Networking Lab repository](https://github.com/learntocloud/networking-lab)
+1. Fork the [Journal Starter Repository](https://github.com/learntocloud/journal-starter)
    into your GitHub account. Keep your fork public.
-2. Follow the repository README to deploy the lab for your chosen cloud
-   provider (AWS, Azure, or Google Cloud).
-3. Diagnose and fix all four broken network incidents using `dig`,
-   `ip route`, `nc`, `ss`, and `curl`.
-4. Generate your completion token using the exact GitHub username you
-   are signed in with here.
-5. Submit both your fork URL and your completion token below.
+2. Complete the repository README chapters in order, implementing the
+   missing routes, database persistence, tests, and AI integration.
+3. Commit and push your finished implementation to your fork's `main`
+   branch.
+4. In GitHub, open **Actions > Verify capstone > Run workflow**, select
+   the `main` branch, and wait for the workflow run to succeed.
+5. Submit your fork URL below.
 
 ## What verification checks
 
-Verification runs two automated checks:
+Verification checks your public fork against four automated rules:
 
-- **Networking Lab Fork.** Confirms that your signed-in GitHub account
-  owns a public fork of `learntocloud/networking-lab`.
-- **Networking Lab Completion Token.** Verifies the cryptographic
-  signature on your token, confirms it came from the AWS, Azure, or
-  Google Cloud networking lab, matches your signed-in GitHub username,
-  and confirms that all four incidents are complete.
+- **Public fork.** Confirms your signed-in GitHub account owns a public
+  fork of `learntocloud/journal-starter`.
+- **Manual run on `main`.** Confirms the latest run of
+  `.github/workflows/verify-capstone.yml` was triggered manually
+  (`workflow_dispatch`) on the `main` branch.
+- **Passing conclusion.** Confirms that run finished with status
+  `completed` and conclusion `success`.
+- **Current commit.** Confirms that run tested the latest commit
+  (`HEAD`) on your fork's `main` branch.
 
-If token verification fails, check these three things first:
+## If verification fails
 
-- Copy the entire token string with no extra spaces or line breaks.
-- Confirm the GitHub username embedded in the token matches your
-  signed-in GitHub username (case does not matter, spelling does).
-- Confirm you pasted the Networking Lab token, not your Phase 1 Linux
-  CTF token.
-
-## Clean up your cloud resources
-
-> [!WARNING]
-> Cloud networking resources such as VMs, NAT gateways, load balancers,
-> and public IP addresses bill while they stay deployed.
-
-After verification passes, follow the lab README to destroy your
-deployed resources (for example, `terraform destroy`). Open your cloud
-console and confirm that no lab resources remain running.
+- **Pushed a new commit after the run passed.** Rerun
+  **Actions > Verify capstone > Run workflow** on `main` so the passing
+  run matches your latest commit.
+- **Workflow file not found.** Sync your fork with
+  `learntocloud/journal-starter` to pull in
+  `.github/workflows/verify-capstone.yml`, and enable GitHub Actions on
+  your fork.
+- **Workflow still running.** Wait for the run to complete, then submit
+  again.

@@ -1,152 +1,26 @@
 """Curriculum content models: phases and lessons."""
 
-from enum import StrEnum
 from typing import Self
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
-from learn_to_cloud.schemas.base import FrozenModel
+from learn_to_cloud.schemas.base import FrozenModel, StrictFrozenModel
 from learn_to_cloud.schemas.requirements import HandsOnRequirement
 
 
-class LessonAction(StrEnum):
-    """Categorical action label for a lesson.
+class Lesson(StrictFrozenModel):
+    """A lesson in a phase: one authored Markdown page."""
 
-    Authored in YAML as ``action: Practice``. The validator also accepts
-    the legacy ``'Practice:'`` form and normalizes both to the lowercase
-    enum value at load time.
-    """
-
-    BUILD = "build"
-    EXPLORE = "explore"
-    NOTE = "note"
-    PRACTICE = "practice"
-    READ = "read"
-    REFLECT = "reflect"
-    REVIEW = "review"
-    WATCH = "watch"
-
-    @property
-    def label(self) -> str:
-        """Display label shown inside the badge (e.g. ``Practice``)."""
-        return self.value.capitalize()
-
-
-class TipType(StrEnum):
-    """Categorical type for a callout/tip attached to a lesson."""
-
-    TIP = "tip"
-    NOTE = "note"
-    WARNING = "warning"
-    IMPORTANT = "important"
-
-
-def _normalize_lesson_action(raw: str) -> LessonAction | None:
-    """Normalize a YAML action label, returning None for an empty string."""
-    cleaned = raw.strip().rstrip(":").strip().lower()
-    if not cleaned:
-        return None
-    try:
-        return LessonAction(cleaned)
-    except ValueError as exc:
-        allowed = ", ".join(a.value for a in LessonAction)
-        raise ValueError(f"Unknown lesson action {raw!r}; allowed: {allowed}") from exc
-
-
-class ProviderOption(FrozenModel):
-    """Cloud provider or platform-specific option for a lesson."""
-
-    provider: str
-    title: str
-    url: str
-    description: str | None = None
-
-
-class TipItem(FrozenModel):
-    """A tip, note, or warning callout for a lesson."""
-
-    type: TipType = TipType.TIP
-    text: str
-
-
-class Lesson(FrozenModel):
-    """A lesson in a phase: an in-app Markdown page or an inline resource."""
-
-    slug: str | None = Field(
-        default=None,
+    slug: str = Field(
         max_length=100,
         pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
     )
-    action: LessonAction | None = None
     title: str = Field(min_length=1)
-    url: str | None = None
-    file: str | None = None
+    file: str = Field(min_length=1)
+    study_prompt: str = Field(min_length=1, max_length=1000)
+    # Compiled body: the loader fills this from ``file``; authors never set it.
     markdown: str | None = None
-    description: str | None = None
-    code: str | None = None
-    options: list[ProviderOption] = Field(default_factory=list)
-    checklist: list[str] = Field(default_factory=list)
-    tips: list[TipItem] = Field(default_factory=list)
-    study_prompt: str | None = Field(default=None, min_length=1, max_length=1000)
-
-    @model_validator(mode="after")
-    def validate_page(self) -> Self:
-        if self.file and self.url:
-            raise ValueError("A lesson cannot have both a file and a URL")
-        if self.study_prompt and not self.file:
-            raise ValueError("Only a lesson with a file can have a study prompt")
-        if bool(self.file) != bool(self.markdown):
-            raise ValueError("A lesson file must have non-empty Markdown")
-        if bool(self.file) != bool(self.slug):
-            raise ValueError(
-                "A lesson file must have a slug, and other lessons must not"
-            )
-        if self.file and self.has_inline_body:
-            raise ValueError("A lesson with a file keeps its content in the file")
-        return self
-
-    @property
-    def has_inline_body(self) -> bool:
-        return bool(
-            self.description or self.code or self.options or self.checklist or self.tips
-        )
-
-    @property
-    def has_page(self) -> bool:
-        """Whether this lesson renders as its own page."""
-        return bool(self.markdown)
-
-    @field_validator("action", mode="before")
-    @classmethod
-    def _normalize_action(cls, value: object) -> LessonAction | None:
-        if isinstance(value, LessonAction) or value is None:
-            return value
-        if isinstance(value, str):
-            return _normalize_lesson_action(value)
-        raise TypeError(f"action must be a string or LessonAction, got {type(value)}")
-
-    @property
-    def sorted_options(self) -> list[ProviderOption]:
-        """Options sorted by canonical provider order (Azure, AWS, GCP, ...).
-
-        Implemented as a plain ``@property`` rather than ``@computed_field``
-        so the serialized payload doesn't grow a duplicate list. Lists
-        are small (~3 items) so recomputing per render is negligible.
-        """
-        return sorted(self.options, key=_provider_sort_key)
-
-
-def _provider_sort_key(option: ProviderOption) -> tuple[int, str]:
-    """Canonical provider ordering: Azure → AWS → GCP → everything else."""
-    key = (option.provider or "").strip().lower()
-    if key == "azure":
-        return (0, key)
-    if key == "aws":
-        return (1, key)
-    if key == "gcp":
-        return (2, key)
-    return (3, key)
 
 
 class PhaseHandsOnVerificationOverview(FrozenModel):
@@ -183,10 +57,18 @@ class TimeEstimate(FrozenModel):
         return self
 
 
+class AdditionalResource(FrozenModel):
+    """An optional external resource recommended at the bottom of a phase."""
+
+    title: str = Field(min_length=1)
+    url: str = Field(min_length=1)
+    description: str | None = None
+
+
 class Phase(FrozenModel):
     """A phase in the curriculum.
 
-    Phases use ``slug`` (e.g. ``"phase0"``) and ``order`` (int ``0..7``)
+    Phases use ``slug`` (e.g. ``"phase0"``) and ``order`` (int ``0..N``)
     as their human keys. The slug is what shows up in URLs and is the
     primary lookup key; ``order`` drives display ordering and is also
     used in URL paths today (``/phase/{order}``).
@@ -213,6 +95,7 @@ class Phase(FrozenModel):
     required_for_graduation: bool = True
     hands_on_verification: PhaseHandsOnVerificationOverview | None = None
     lessons: list[Lesson] = Field(default_factory=list)
+    additional_resources: list[AdditionalResource] = Field(default_factory=list)
 
 
 class LessonOverview(FrozenModel):

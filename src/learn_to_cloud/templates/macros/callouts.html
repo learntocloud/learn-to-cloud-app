@@ -1,20 +1,9 @@
 {# Callout / banner components.
 
 Macros:
-- tip_callout(type, html) — quiet labeled note for a TipType
-  (type is a TipType enum from learn_to_cloud.schemas)
-- error_banner(message, variant) — small error/warning box used below forms
+- banner(message, variant) — small error/warning box used below forms
   (variant ∈ "error" | "warning")
 #}
-
-{% macro tip_callout(type, html) %}
-<div class="border-l-2 {% if type.value in ('warning', 'important') %}border-amber-500 dark:border-amber-400{% else %}border-gray-300 dark:border-gray-600{% endif %} pl-4 text-sm">
-    <p class="eyebrow">{{ type.value }}</p>
-    <div class="prose prose-sm mt-1 max-w-none text-gray-700 dark:prose-invert dark:text-gray-300 [&>p]:m-0">
-        {{ html | safe }}
-    </div>
-</div>
-{% endmacro %}
 
 {% set _BANNER_CLASSES = {
     "error": "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200",

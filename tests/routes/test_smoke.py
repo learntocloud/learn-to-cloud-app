@@ -212,7 +212,7 @@ class TestPublicPageSmoke:
         """GET / renders the curriculum section."""
         response = await anon_client.get("/")
         assert 'id="curriculum"' in response.text
-        assert 'href="/phase/1/practice-git-fundamentals"' in response.text
+        assert 'href="/phase/0/practice-git-fundamentals"' in response.text
 
     @pytest.mark.parametrize(
         ("path", "location"),
@@ -356,10 +356,10 @@ class TestAuthPageSmoke:
             response = await auth_client.get("/phase/1")
         assert response.status_code == 200
 
-    async def test_phase7_renders_self_review_without_verification(
+    async def test_phase6_renders_self_review_without_verification(
         self, auth_client: AsyncClient
     ):
-        """Phase 7 omits in-app verification and serves the self-review lesson."""
+        """Phase 6 omits in-app verification and serves the self-review lesson."""
         detail = PhaseProgress(
             verification=VerificationProgress(
                 requirements_verified=0, requirements_required=0
@@ -369,15 +369,15 @@ class TestAuthPageSmoke:
             "learn_to_cloud.routes.pages_routes.fetch_phase_progress",
             return_value=detail,
         ):
-            phase_response = await auth_client.get("/phase/7")
+            phase_response = await auth_client.get("/phase/6")
         assert phase_response.status_code == 200
         assert 'id="verification-section"' not in phase_response.text
-        assert 'href="/phase/7/review-your-readiness"' in phase_response.text
+        assert 'href="/phase/6/review-your-readiness"' in phase_response.text
 
-        lesson_response = await auth_client.get("/phase/7/review-your-readiness")
+        lesson_response = await auth_client.get("/phase/6/review-your-readiness")
         assert lesson_response.status_code == 200
         assert "<pre><code" in lesson_response.text
-        assert "/phase/7/verification" not in lesson_response.text
+        assert "/phase/6/verification" not in lesson_response.text
 
     async def test_phase_verification_page_shows_feedback(
         self, auth_client: AsyncClient
@@ -452,32 +452,6 @@ class TestAuthPageSmoke:
         assert "Review summary" in response.text
         assert "You clearly explained what you explored." in response.text
 
-    async def test_retired_module_url_redirects_to_phase(
-        self, auth_client: AsyncClient
-    ):
-        """GET /phase/1/{retired_module_slug} redirects to the phase page."""
-        response = await auth_client.get(
-            "/phase/1/developer-setup", follow_redirects=False
-        )
-        assert response.status_code == 301
-        assert response.headers["location"] == "/phase/1"
-
-    @pytest.mark.parametrize(
-        ("path", "replacement"),
-        [
-            ("/phase/1/terraform-apply", "practice-terraform"),
-            ("/phase/1/iac/terraform-apply", "practice-terraform"),
-            ("/phase/1/set-up-github-copilot", "set-up-an-ai-assistant"),
-        ],
-    )
-    async def test_retired_lesson_url_redirects_to_replacement(
-        self, auth_client: AsyncClient, path: str, replacement: str
-    ):
-        """A merged or renamed lesson's old URL redirects to its replacement."""
-        response = await auth_client.get(path, follow_redirects=False)
-        assert response.status_code == 301
-        assert response.headers["location"] == f"/phase/1/{replacement}"
-
 
 # =============================================================================
 # Redirect behavior
@@ -507,52 +481,45 @@ class TestRedirectSmoke:
 async def test_lesson_page_links_to_next_lesson_without_completion(
     auth_client: AsyncClient,
 ):
-    phase = get_curriculum_catalog().phases_by_slug["phase1"]
+    phase = get_curriculum_catalog().phases_by_slug["phase0"]
     index, lesson = next(
         (i, lesson)
         for i, lesson in enumerate(phase.lessons)
         if lesson.slug == "practice-git-fundamentals"
     )
-    lesson_url = f"/phase/1/{lesson.slug}"
+    lesson_url = f"/phase/0/{lesson.slug}"
 
     page = await auth_client.get(lesson_url)
     assert page.status_code == 200
     assert "<pre><code" in page.text
     assert 'class="callout callout-note"' in page.text
-    assert f"/phase/1#lesson-{index + 1}" in page.text
+    assert f"/phase/0#lesson-{index + 1}" in page.text
     following = phase.lessons[index + 1]
-    if following.has_page:
-        next_url = f"/phase/1/{following.slug}"
-    else:
-        next_url = f"/phase/1#lesson-{index + 2}"
+    next_url = f"/phase/0/{following.slug}"
     lesson_nav = page.text.split('aria-label="Lesson navigation"', 1)[1]
     lesson_nav = lesson_nav.split("</nav>", 1)[0]
     assert f'href="{next_url}"' in lesson_nav
     assert "hx-post" not in lesson_nav
     assert "Mark complete" not in page.text
 
-    legacy = await auth_client.get(
-        f"/phase/1/developer-setup/{lesson.slug}", follow_redirects=False
-    )
-    assert legacy.status_code == 301
-    assert legacy.headers["location"] == lesson_url
-
 
 @pytest.mark.smoke
 async def test_guests_can_read_phases_and_lessons(anon_client: AsyncClient):
-    phase = await anon_client.get("/phase/1")
+    phase = await anon_client.get("/phase/0")
     assert phase.status_code == 200
-    assert 'href="/phase/1/verification"' in phase.text
+    assert 'href="/phase/0/verification"' in phase.text
     assert not re.search(r"\d+/\d+ verified", phase.text)
+    assert "Additional resources" in phase.text
+    assert "https://nostarch.com/linux-basics-hackers-2nd-edition" in phase.text
 
-    lesson = await anon_client.get("/phase/1/practice-git-fundamentals")
+    lesson = await anon_client.get("/phase/0/practice-git-fundamentals")
     assert lesson.status_code == 200
     assert "<pre><code" in lesson.text
 
 
 @pytest.mark.smoke
 async def test_guests_can_read_verification_but_not_submit(anon_client: AsyncClient):
-    response = await anon_client.get("/phase/1/verification")
+    response = await anon_client.get("/phase/0/verification")
     assert response.status_code == 200
     assert "Sign in with GitHub" in response.text
     assert "Fork the Linux CTFs Repository" in response.text
@@ -563,12 +530,7 @@ async def test_guests_can_read_verification_but_not_submit(anon_client: AsyncCli
 @pytest.mark.smoke
 async def test_lesson_page_rejects_unknown_lessons(auth_client: AsyncClient):
     assert (await auth_client.get(f"/lesson/{uuid4()}")).status_code == 404
-    assert (await auth_client.get("/phase/1/not-a-lesson")).status_code == 404
-    renamed = await auth_client.get(
-        "/phase/1/developer-setup/not-a-lesson", follow_redirects=False
-    )
-    assert renamed.status_code == 301
-    assert renamed.headers["location"] == "/phase/1"
+    assert (await auth_client.get("/phase/0/not-a-lesson")).status_code == 404
     assert (
-        await auth_client.get("/phase/1/not-a-module/practice-git-fundamentals")
+        await auth_client.get("/phase/0/not-a-module/practice-git-fundamentals")
     ).status_code == 404

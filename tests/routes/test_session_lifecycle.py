@@ -311,9 +311,7 @@ async def test_touch_once_reuses_account_and_skips_static_health(
             assert queries == []
             phase = get_phase_by_slug("phase1")
             assert phase is not None
-            lesson_slug = next(
-                lesson.slug for lesson in phase.lessons if lesson.has_page
-            )
+            lesson_slug = next(lesson.slug for lesson in phase.lessons)
             for path in (
                 "/api/user/me",
                 "/account",

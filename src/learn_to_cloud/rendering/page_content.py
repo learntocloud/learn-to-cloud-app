@@ -31,8 +31,10 @@ FAQS: list[tuple[str, str]] = [
     ),
     (
         "Do I need prior experience?",
-        "No prior cloud experience is needed. Phase 0 covers prerequisites like"
-        " Linux, networking, and programming fundamentals.",
+        "No prior cloud experience is needed. Phase 0 starts from zero with"
+        " Linux, your first cloud account, and the tools cloud engineers use"
+        " every day. Networking and programming fundamentals follow in"
+        " Phases 1 and 2.",
     ),
     (
         "How long does it take?",

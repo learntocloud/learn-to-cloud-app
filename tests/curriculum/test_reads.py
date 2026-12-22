@@ -33,7 +33,7 @@ def test_study_prompts_group_by_phase_with_absolute_lesson_urls():
             lessons=list(lessons),
         )
 
-    def page(slug: str, study_prompt: str | None) -> Lesson:
+    def page(slug: str, study_prompt: str) -> Lesson:
         return Lesson(
             title=slug.title(),
             slug=slug,
@@ -43,10 +43,9 @@ def test_study_prompts_group_by_phase_with_absolute_lesson_urls():
         )
 
     phases = [
-        phase(0, page("no-prompt", None)),
+        phase(0),
         phase(
             2,
-            Lesson(title="External resource", url="https://example.com"),
             page("first", "Quiz me."),
             page("second", "Ask me."),
         ),

@@ -40,15 +40,8 @@
         <ul>
             {% for lesson in phase.lessons %}
             {% set lesson_number = loop.index %}
-            {% if lesson.has_page %}
-            {% set href = "/phase/" ~ phase.order ~ "/" ~ lesson.slug %}
-            {% elif lesson.url %}
-            {% set href = lesson.url %}
-            {% else %}
-            {% set href = "/phase/" ~ phase.order ~ "#lesson-" ~ lesson_number %}
-            {% endif %}
             <li>
-                <a href="{{ href }}" {% if lesson.url %}target="_blank" rel="noopener noreferrer" hx-boost="false" {% endif %}class="lesson-toc-link">
+                <a href="/phase/{{ phase.order }}/{{ lesson.slug }}" class="lesson-toc-link">
                     <span class="mr-1 font-mono text-xs text-gray-400 dark:text-gray-500">{{ lesson_number }}</span>{{ lesson.title }}
                 </a>
             </li>

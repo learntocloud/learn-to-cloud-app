@@ -13,11 +13,7 @@ def build_prev_link(phase: Phase, index: int) -> dict[str, str] | None:
     if index <= 0:
         return None
     lesson = phase.lessons[index - 1]
-    if lesson.has_page:
-        url = f"/phase/{phase.order}/{lesson.slug}"
-    else:
-        url = f"/phase/{phase.order}#lesson-{index}"
-    return {"name": lesson.title, "url": url}
+    return {"name": lesson.title, "url": f"/phase/{phase.order}/{lesson.slug}"}
 
 
 def build_next_link(
@@ -26,11 +22,10 @@ def build_next_link(
     """Return the link after a lesson: next lesson, verification, or the end."""
     if index + 1 < len(phase.lessons):
         lesson = phase.lessons[index + 1]
-        if lesson.has_page:
-            url = f"/phase/{phase.order}/{lesson.slug}"
-        else:
-            url = f"/phase/{phase.order}#lesson-{index + 2}"
-        return {"name": lesson.title, "url": url}
+        return {
+            "name": lesson.title,
+            "url": f"/phase/{phase.order}/{lesson.slug}",
+        }
     if has_verification:
         return {
             "name": f"Phase {phase.order} verification",

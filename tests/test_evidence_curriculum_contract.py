@@ -31,7 +31,7 @@ def _lessons_text(catalog, phase_slug):
 def test_devops_run_and_job_contract_is_published() -> None:
     catalog = load_curriculum_catalog()
     requirement = _requirement(catalog, "devops-implementation")
-    lessons_text = _lessons_text(catalog, "phase5")
+    lessons_text = _lessons_text(catalog, "phase4")
     assert str(requirement.uuid) == "623a87ae-156f-42da-a83c-09241d523e00"
     assert requirement.submission_type == "devops_verification"
     for text in (requirement.description, lessons_text):
@@ -60,24 +60,24 @@ def test_capstone_workflow_and_starter_link_are_published() -> None:
     assert "`main` branch" in journal.description
     assert "canonical" not in journal.description
     assert "evidence limit" not in journal.description
-    phase3_hov = catalog.phases_by_slug["phase3"].hands_on_verification
-    assert phase3_hov is not None
-    assert phase3_hov.markdown is not None
-    assert "https://github.com/learntocloud/journal-starter" in phase3_hov.markdown
+    phase2_hov = catalog.phases_by_slug["phase2"].hands_on_verification
+    assert phase2_hov is not None
+    assert phase2_hov.markdown is not None
+    assert "https://github.com/learntocloud/journal-starter" in phase2_hov.markdown
 
 
-def test_phase7_uses_self_review_prompt_without_verification() -> None:
+def test_phase6_uses_self_review_prompt_without_verification() -> None:
     catalog = load_curriculum_catalog()
-    phase7 = catalog.phases_by_slug["phase7"]
-    assert phase7.hands_on_verification is None
-    assert catalog.requirements_by_phase_slug["phase7"] == ()
+    phase6 = catalog.phases_by_slug["phase6"]
+    assert phase6.hands_on_verification is None
+    assert catalog.requirements_by_phase_slug["phase6"] == ()
     assert all(
         requirement.submission_type != "career_reflection"
         for requirement in catalog.requirements_by_uuid.values()
     )
 
     review_lesson = next(
-        lesson for lesson in phase7.lessons if lesson.slug == "review-your-readiness"
+        lesson for lesson in phase6.lessons if lesson.slug == "review-your-readiness"
     )
     assert review_lesson.markdown is not None
     assert "```prompt" in review_lesson.markdown
@@ -93,5 +93,5 @@ def test_phase7_uses_self_review_prompt_without_verification() -> None:
 
     assert all(
         requirement.submission_type != "deployment_architecture"
-        for requirement in catalog.requirements_by_phase_slug["phase4"]
+        for requirement in catalog.requirements_by_phase_slug["phase3"]
     )

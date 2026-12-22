@@ -23,7 +23,6 @@ import yaml
 from pydantic import ValidationError
 
 from learn_to_cloud.core.config import get_worker_settings
-from learn_to_cloud.curriculum.legacy_urls import is_retired_module_slug
 from learn_to_cloud.curriculum.prompts import PROMPT_KINDS, invalid_prompt_fences
 from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
@@ -36,7 +35,7 @@ class ContentValidationError(Exception):
 
 
 def _validate_lessons_payload(lessons: object, phase_slug: str) -> None:
-    """Validate that lesson slugs exist only on file lessons and are unique."""
+    """Validate that every lesson is a file lesson with a valid, unique slug."""
     if not isinstance(lessons, list):
         raise ContentValidationError(f"phase '{phase_slug}': lessons must be a list")
 
@@ -50,13 +49,11 @@ def _validate_lessons_payload(lessons: object, phase_slug: str) -> None:
             raise ContentValidationError(
                 f"phase '{phase_slug}': markdown is generated, not authored"
             )
+        if not isinstance(lesson.get("file"), str) or not lesson["file"].strip():
+            raise ContentValidationError(
+                f"phase '{phase_slug}': every lesson needs a non-empty file"
+            )
         slug = lesson.get("slug")
-        if "file" not in lesson:
-            if slug is not None:
-                raise ContentValidationError(
-                    f"phase '{phase_slug}': lesson slug requires a file"
-                )
-            continue
         if not isinstance(slug, str) or not re.fullmatch(
             r"[a-z0-9]+(?:-[a-z0-9]+)*", slug
         ):
@@ -190,8 +187,7 @@ def _build_phase(
     lessons = data.setdefault("lessons", [])
     _validate_lessons_payload(lessons, phase_slug)
     for lesson in lessons:
-        if "file" in lesson:
-            lesson["markdown"] = _read_lesson_markdown(meta_file, lesson["file"])
+        lesson["markdown"] = _read_lesson_markdown(meta_file, lesson["file"])
 
     hov = data.get("hands_on_verification")
     if isinstance(hov, dict):
@@ -389,11 +385,6 @@ def _check_lesson_slugs(phases: tuple[Phase, ...]) -> list[str]:
                     f"phase[{phase.slug}] duplicate lesson slug '{lesson.slug}'"
                 )
             seen.add(lesson.slug)
-            if is_retired_module_slug(phase.order, lesson.slug):
-                errors.append(
-                    f"phase[{phase.slug}] lesson slug '{lesson.slug}' is a "
-                    "retired module slug that redirects to the phase page"
-                )
     return errors
 
 
@@ -427,16 +418,6 @@ def _check_prompt_kinds(phases: tuple[Phase, ...]) -> list[str]:
     ]
 
 
-def _check_study_prompts(phases: tuple[Phase, ...]) -> list[str]:
-    """Return errors for lesson pages without a study prompt."""
-    return [
-        f"phase[{phase.slug}] lesson '{lesson.slug}' needs a study_prompt"
-        for phase in phases
-        for lesson in phase.lessons
-        if lesson.has_page and not lesson.study_prompt
-    ]
-
-
 def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     """Run all cross-file validators against the given (or YAML-loaded) content.
 
@@ -455,5 +436,4 @@ def validate_content(phases: tuple[Phase, ...] | None = None) -> list[str]:
     errors.extend(_check_lesson_slugs(phases))
     errors.extend(_check_phase_order_sequence(phases))
     errors.extend(_check_prompt_kinds(phases))
-    errors.extend(_check_study_prompts(phases))
     return errors

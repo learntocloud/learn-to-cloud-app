@@ -4,7 +4,7 @@ A web application for tracking your progress through the [Learn to Cloud](https:
 
 ## Features
 
-- All 8 phases of the Learn to Cloud curriculum, with in-app lessons
+- All 7 phases of the Learn to Cloud curriculum, with in-app lessons
 - A collection of copyable AI prompts linked to their curriculum lessons
 - Progress tracking for lesson steps and hands-on projects
 - Sign-in with GitHub

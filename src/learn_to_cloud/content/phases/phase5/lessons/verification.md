@@ -1,12 +1,11 @@
-In Phase 4, you gave us a URL and we used it to create a journal
-entry. You could give us that same URL today and the API might
-still work perfectly. How would we know if it was running the code
-you pushed this morning?
+Phase 4 ended with tearing down your cloud resources. Now bring
+your [Journal Starter](https://github.com/learntocloud/journal-starter)
+fork back online and lock it down for production.
 
-That is the question behind this project. Go back to your fork of
-[Journal Starter](https://github.com/learntocloud/journal-starter).
-Use what you learned with the parcel API to release a change to
-your Journal API with a push to `main`.
+Run your Phase 4 Terraform configuration and delivery pipeline
+first. Confirm that your Journal API responds over HTTPS, your
+latest `ci.yml` run on `main` is green, and the `deploy` job
+recorded a `production` deployment URL.
 
 ## Explain it back
 
@@ -15,85 +14,92 @@ phase from memory, in your own words. Then check it with the
 [verify prompt](/prompts#verify). Fix each gap with the lessons, not with
 AI.
 
-## Build the release
+## Harden your Journal API
 
-1. Package the Journal API in a Docker image. Install the locked
-   dependencies. Keep credentials out of the image. Run the API on
-   port `8000`. Test it locally.
-2. Use Terraform to create a container registry, a managed Kubernetes
-   cluster, and a private managed PostgreSQL database. Protect the
-   state. Initialize the database schema. Allow the cluster to pull
-   the image and the API to reach the database.
-3. Write a Deployment and a Service. Configure health probes. Supply
-   settings at runtime. Expose the API through a Gateway and an
-   HTTPRoute with a trusted TLS certificate.
-4. Extend `.github/workflows/ci.yml`. Keep the starter checks.
-   Use short-lived cloud access. Make a failed rollout fail the job.
-5. Instrument the API with OpenTelemetry. Add a custom span and a
-   metric. Follow one request from a trace to its logs. Check the
-   results in your cloud dashboard. Set an alert for a problem
-   that affects users.
+Apply each control from this phase to your Journal API deployment:
 
-> [!WARNING]
-> The starter has no user authentication. Use test data only.
-> Restrict access to the journal and AI routes. Only `GET /version`
-> needs public access for Phase 5 verification.
+1. **Scope a dedicated workload identity.** Grant only secret read,
+   database access, and registry pull. Remove personal credentials
+   from your server and `.env` files.
+2. **Move secrets to a cloud secret store.** Store `DATABASE_URL`,
+   your AI API key, and other tokens in Azure Key Vault, AWS Secrets
+   Manager, or GCP Secret Manager. Load them at startup, then delete
+   any leftover `.env` file on the server.
+3. **Verify private database isolation.** PostgreSQL has no public
+   IP and accepts TCP port `5432` only from your API subnet CIDR (or
+   API security group). Your laptop must fail to connect, and your
+   API VM or Pod must succeed.
+4. **Enforce HTTPS and send HSTS.** Plain `http://` must redirect to
+   `https://` or fail to connect. HTTPS responses must send
+   `Strict-Transport-Security` with a `max-age` such as `31536000`.
+5. **Enable audit logging and one security alert.** Keep CloudTrail
+   (AWS), Activity Log + Diagnostic Settings (Azure), or Cloud Audit
+   Logs (GCP) for at least 90 days. Confirm a test action appears in
+   the log. Create and test at least one security alert.
+6. **Enable CodeQL advanced setup and Dependabot.** Commit
+   `.github/workflows/codeql.yml` targeting `python` with `push`,
+   `pull_request`, and `schedule` triggers. Confirm GitHub Actions
+   is enabled on your fork and the CodeQL run on `main` is green.
+   Enable Dependabot alerts and triage any Critical or High
+   findings.
 
-## Follow one commit
+## Check your live endpoint before submitting
 
-Follow the same commit through three jobs. Use each job name below
-as both the ID and the display name, with no matrix suffix.
+Replace `yourdomain` with the host recorded on your `production`
+deployment:
 
-| Job | Depends on | What it must do |
-| --- | --- | --- |
-| `test` | | Run lint checks and tests with PostgreSQL. |
-| `build` | `needs: test` | Publish an image tagged with the full commit SHA. |
-| `deploy` | `needs: build` | Deploy that image to Kubernetes. Wait for the rollout to finish. |
-
-Set the `deploy` job's environment name to `production` and its `url`
-to your public HTTPS API base URL. GitHub records the deployment there.
-
-Add `GET /version`. Have it report the commit you built the image
-from, not the latest commit from GitHub. Otherwise an old Pod can
-give the right answer. Compare the response with the current `main`
-commit:
-
-```output
-{"commit": "<full commit SHA>"}
+```bash
+curl -si https://yourdomain/version
+curl -si http://yourdomain/version
 ```
 
-In your README, explain how to deploy the app and how you would
-investigate a failed release.
+The HTTPS request must return `200 OK` with a
+`strict-transport-security` header. The HTTP request must fail to
+connect or return a `301` or `308` redirect to `https://`.
 
-> [!IMPORTANT]
-> A README commit is a new commit on `main`, so it triggers a new
-> release. Wait for that release to finish before you check
-> `/version`. Submit your fork below while the app is running.
+Wait for both `ci.yml` (including the `production` deployment) and
+`codeql.yml` to finish on your latest `main` commit before
+submitting your fork below.
 
 ## What verification checks
 
-- The latest run of `.github/workflows/ci.yml` must succeed on your current
-  `main` commit, with exactly one successful job named `test`, `build`, and
-  `deploy`. A failed, skipped, or missing job does not pass.
-- The `deploy` job must record a successful `production` deployment over HTTPS,
-  and `GET /version` at that environment's URL must return your current `main`
-  commit.
+- The latest run of `.github/workflows/codeql.yml` on `main` must
+  succeed on your current `main` commit. (CodeQL **default setup**
+  commits no workflow file and will not pass; use **advanced
+  setup**.)
+- Your latest `main` commit must have a successful `production`
+  deployment recorded by your Phase 4 `deploy` job with a public
+  HTTPS URL.
+- Plain `http://<your-host>/version` must either refuse the
+  connection or redirect to `https://`.
+- `https://<your-host>/version` must return a
+  `Strict-Transport-Security` header with a `max-age` greater than
+  `0`.
 
 > [!NOTE]
-> Automated verification uses run and job results, the `production` deployment
-> recorded by your `deploy` job, and one `GET /version` request to your live
-> API. It does not read source files, commands, or logs, or use AI review.
-> Implementing these practices well remains your responsibility.
-
-> [!NOTE]
-> Choose **Re-run all jobs** if you rerun a workflow. Verification reads only
-> the latest attempt, so rerunning just failed jobs may leave required jobs
-> missing.
+> Automated verification checks your committed CodeQL workflow run
+> on `main` and probes your live `production` URL for HTTPS-only
+> and HSTS. It does not inspect your private cloud IAM roles,
+> secrets manager, private subnet, audit logs, or alerts.
+> Implementing those controls well remains your responsibility.
 
 ## Clean up your cloud resources
 
-After verification passes, remove the Gateway, the HTTPRoute, and
-any Services that created load balancers. Review `terraform plan -destroy` in your
-project directory. Run `terraform destroy` for the project resources.
-Check the console for leftover clusters, registries, databases,
-disks, public IPs, and monitoring charges.
+> [!WARNING]
+> Pass Phase 5 verification first. Verification probes your live
+> API, so it fails once your cloud resources are deleted.
+
+Once Phase 5 verification passes, delete **all** cloud resources to
+avoid ongoing charges. Phase 6 (Interview & Job Prep) needs no
+cloud infrastructure.
+
+- VMs, clusters, load balancers, disks, and public IPs
+- Virtual networks, subnets, and security groups
+- Managed databases, container registries, and AI deployments
+- Secrets manager entries, vaults, and workload identities
+- Flow logs, audit log exports, threat detection trials, and alerts
+  that incur cost
+
+If you grouped your resources by resource group or tags, delete the
+group and verify in your billing dashboard that no paid resources
+remain.

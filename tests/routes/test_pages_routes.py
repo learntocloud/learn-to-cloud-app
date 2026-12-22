@@ -179,12 +179,19 @@ class TestLessonPage:
         request, template = _mock_request(_patch_templates)
         phase = _fake_phase()
         phase.lessons = [
-            Lesson(title="Intro", file="i.md", slug="intro", markdown="## Start\n"),
+            Lesson(
+                title="Intro",
+                file="i.md",
+                slug="intro",
+                markdown="## Start\n",
+                study_prompt="Quiz me.",
+            ),
             Lesson(
                 title="Perms",
                 file="p.md",
                 slug="perms",
                 markdown="## Manage permissions\n",
+                study_prompt="Quiz me.",
             ),
         ]
 

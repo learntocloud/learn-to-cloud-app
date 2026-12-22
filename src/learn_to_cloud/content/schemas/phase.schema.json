@@ -1,5 +1,38 @@
 {
   "$defs": {
+    "AdditionalResource": {
+      "description": "An optional external resource recommended at the bottom of a phase.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "AdditionalResource",
+      "type": "object"
+    },
     "CareerReflectionConfig": {
       "additionalProperties": false,
       "description": "Config for career_reflection requirements.",
@@ -362,213 +395,40 @@
     },
     "Lesson": {
       "additionalProperties": false,
-      "allOf": [
-        {
-          "else": {
-            "not": {
-              "required": [
-                "slug"
-              ]
-            }
-          },
-          "if": {
-            "required": [
-              "file"
-            ]
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "url"
-                  ]
-                },
-                {
-                  "required": [
-                    "description"
-                  ]
-                },
-                {
-                  "required": [
-                    "code"
-                  ]
-                },
-                {
-                  "required": [
-                    "options"
-                  ]
-                },
-                {
-                  "required": [
-                    "checklist"
-                  ]
-                },
-                {
-                  "required": [
-                    "tips"
-                  ]
-                }
-              ]
-            },
-            "properties": {
-              "slug": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "slug"
-            ]
-          }
-        }
-      ],
-      "description": "A lesson in a phase: an in-app Markdown page or an inline resource.",
+      "description": "A lesson in a phase: one authored Markdown page.",
       "properties": {
-        "action": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/LessonAction"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "checklist": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Checklist",
-          "type": "array"
-        },
-        "code": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Code"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Description"
-        },
         "file": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "pattern": "\\.[mM][dD]$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "File"
-        },
-        "options": {
-          "items": {
-            "$ref": "#/$defs/ProviderOption"
-          },
-          "title": "Options",
-          "type": "array"
+          "minLength": 1,
+          "pattern": "\\.[mM][dD]$",
+          "title": "File",
+          "type": "string"
         },
         "slug": {
-          "anyOf": [
-            {
-              "maxLength": 100,
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Slug"
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
         },
         "study_prompt": {
-          "anyOf": [
-            {
-              "maxLength": 1000,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Study Prompt"
-        },
-        "tips": {
-          "items": {
-            "$ref": "#/$defs/TipItem"
-          },
-          "title": "Tips",
-          "type": "array"
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Study Prompt",
+          "type": "string"
         },
         "title": {
           "minLength": 1,
           "title": "Title",
           "type": "string"
-        },
-        "url": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Url"
         }
       },
       "required": [
-        "title"
+        "slug",
+        "title",
+        "file",
+        "study_prompt"
       ],
       "title": "Lesson",
       "type": "object"
-    },
-    "LessonAction": {
-      "description": "Categorical action label for a lesson.\n\nAuthored in YAML as ``action: Practice``. The validator also accepts\nthe legacy ``'Practice:'`` form and normalizes both to the lowercase\nenum value at load time.",
-      "enum": [
-        "build",
-        "explore",
-        "note",
-        "practice",
-        "read",
-        "reflect",
-        "review",
-        "watch",
-        "Build",
-        "Explore",
-        "Note",
-        "Practice",
-        "Read",
-        "Reflect",
-        "Review",
-        "Watch"
-      ],
-      "title": "LessonAction",
-      "type": "string"
     },
     "NetworkingTokenConfig": {
       "additionalProperties": false,
@@ -772,42 +632,6 @@
       "title": "ProfileReadmeRequirement",
       "type": "object"
     },
-    "ProviderOption": {
-      "description": "Cloud provider or platform-specific option for a lesson.",
-      "properties": {
-        "description": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Description"
-        },
-        "provider": {
-          "title": "Provider",
-          "type": "string"
-        },
-        "title": {
-          "title": "Title",
-          "type": "string"
-        },
-        "url": {
-          "title": "Url",
-          "type": "string"
-        }
-      },
-      "required": [
-        "provider",
-        "title",
-        "url"
-      ],
-      "title": "ProviderOption",
-      "type": "object"
-    },
     "RepoForkConfig": {
       "additionalProperties": false,
       "description": "Config for repo_fork requirements.",
@@ -940,39 +764,17 @@
       ],
       "title": "TimeEstimate",
       "type": "object"
-    },
-    "TipItem": {
-      "description": "A tip, note, or warning callout for a lesson.",
-      "properties": {
-        "text": {
-          "title": "Text",
-          "type": "string"
-        },
-        "type": {
-          "$ref": "#/$defs/TipType",
-          "default": "tip"
-        }
-      },
-      "required": [
-        "text"
-      ],
-      "title": "TipItem",
-      "type": "object"
-    },
-    "TipType": {
-      "description": "Categorical type for a callout/tip attached to a lesson.",
-      "enum": [
-        "tip",
-        "note",
-        "warning",
-        "important"
-      ],
-      "title": "TipType",
-      "type": "string"
     }
   },
-  "description": "A phase in the curriculum.\n\nPhases use ``slug`` (e.g. ``\"phase0\"``) and ``order`` (int ``0..7``)\nas their human keys. The slug is what shows up in URLs and is the\nprimary lookup key; ``order`` drives display ordering and is also\nused in URL paths today (``/phase/{order}``).",
+  "description": "A phase in the curriculum.\n\nPhases use ``slug`` (e.g. ``\"phase0\"``) and ``order`` (int ``0..N``)\nas their human keys. The slug is what shows up in URLs and is the\nprimary lookup key; ``order`` drives display ordering and is also\nused in URL paths today (``/phase/{order}``).",
   "properties": {
+    "additional_resources": {
+      "items": {
+        "$ref": "#/$defs/AdditionalResource"
+      },
+      "title": "Additional Resources",
+      "type": "array"
+    },
     "completion_summary": {
       "default": "",
       "title": "Completion Summary",

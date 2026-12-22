@@ -35,9 +35,10 @@ async def test_funnel_counts_learners_at_each_stage(db_session: AsyncSession):
     for requirement_uuid, order in catalog.phase_order_by_requirement_uuid.items():
         by_phase.setdefault(order, []).append(requirement_uuid)
     names = {phase.order: phase.name for phase in catalog.phases}
-    first, second = sorted(by_phase)[:2]
-    two_part = next(order for order, uuids in by_phase.items() if len(uuids) > 1)
-    failed_uuid = by_phase[second][0]
+    orders_with_reqs = sorted(by_phase)
+    two_part = max(orders_with_reqs, key=lambda order: len(by_phase[order]))
+    first = next(order for order in orders_with_reqs if len(by_phase[order]) == 1)
+    failed_uuid = by_phase[two_part][0]
 
     db_session.add_all(
         [
@@ -67,9 +68,13 @@ async def test_funnel_counts_learners_at_each_stage(db_session: AsyncSession):
         ]
         + [
             _attempt(2, by_phase[first][0], "succeeded"),
+            *[
+                _attempt(2, uuid, "succeeded")
+                for uuid in by_phase[two_part]
+                if uuid != failed_uuid
+            ],
             _attempt(2, failed_uuid, "failed"),
             _attempt(2, failed_uuid, "failed"),
-            _attempt(2, by_phase[two_part][-1], "succeeded"),
         ]
     )
     await db_session.flush()

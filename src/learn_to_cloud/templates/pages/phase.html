@@ -55,6 +55,22 @@
 <p class="mt-12 text-sm leading-6 text-gray-600 dark:text-gray-300">Lessons for this phase are being prepared.</p>
 {% endif %}
 
+{% if phase.additional_resources %}
+<section class="mt-12" aria-labelledby="resources-heading">
+    <h2 id="resources-heading" class="section-title">Additional resources</h2>
+    <ul class="mt-4 space-y-4">
+        {% for resource in phase.additional_resources %}
+        <li>
+            <a href="{{ resource.url }}" class="inline-flex min-h-11 items-center break-words text-base underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:decoration-gray-600 dark:hover:decoration-gray-200 text-gray-950 dark:text-gray-50" target="_blank" rel="noopener">{{ resource.title }}</a>
+            {% if resource.description %}
+            <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-300">{{ resource.description }}</p>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 {% if phase_progress and phase_progress.is_complete %}
 {% include "partials/phase_complete_next.html" %}
 {% endif %}

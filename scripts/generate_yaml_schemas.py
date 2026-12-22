@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from learn_to_cloud.schemas.curriculum import LessonAction, Phase
+from learn_to_cloud.schemas.curriculum import Phase
 from learn_to_cloud.schemas.requirements import HandsOnRequirementAdapter
 
 SCHEMAS_DIR = (
@@ -47,43 +47,12 @@ def _phase_authoring_schema() -> dict:
     lesson_schema = schema["$defs"]["Lesson"]
     lesson_schema["properties"].pop("markdown")
     lesson_schema["properties"]["file"] = {
-        "anyOf": [
-            {"type": "string", "minLength": 1, "pattern": r"\.[mM][dD]$"},
-            {"type": "null"},
-        ],
-        "default": None,
+        "type": "string",
+        "minLength": 1,
+        "pattern": r"\.[mM][dD]$",
         "title": "File",
     }
     lesson_schema["additionalProperties"] = False
-    lesson_schema["allOf"] = [
-        {
-            "if": {"required": ["file"]},
-            "then": {
-                "required": ["slug"],
-                "properties": {"slug": {"type": "string", "minLength": 1}},
-                "not": {
-                    "anyOf": [
-                        {"required": [field]}
-                        for field in (
-                            "url",
-                            "description",
-                            "code",
-                            "options",
-                            "checklist",
-                            "tips",
-                        )
-                    ]
-                },
-            },
-            "else": {"not": {"required": ["slug"]}},
-        },
-    ]
-
-    action_schema = schema["$defs"]["LessonAction"]
-    action_schema["enum"] = [
-        *(action.value for action in LessonAction),
-        *(action.label for action in LessonAction),
-    ]
     return schema
 
 
