@@ -27,7 +27,6 @@ from learn_to_cloud.rendering.markdown import render_lesson_md
 from learn_to_cloud.rendering.page_content import FAQS
 from learn_to_cloud.rendering.templates import templates
 from learn_to_cloud.schemas.curriculum import Phase
-from learn_to_cloud.services.community_service import get_community_page_data
 from learn_to_cloud.services.dashboard_service import get_dashboard_data
 from learn_to_cloud.services.progress_service import fetch_phase_progress
 from learn_to_cloud.services.requirements import is_phase_verification_locked
@@ -35,6 +34,7 @@ from learn_to_cloud.services.sessions_service import (
     CurrentAccount,
     OptionalCurrentAccount,
 )
+from learn_to_cloud.services.site_traffic_summary import get_site_traffic_summary
 from learn_to_cloud.services.transition_telemetry import (
     build_phase_transition_id,
     is_valid_phase_transition_id,
@@ -342,15 +342,15 @@ async def analytics_page(
     db: DbSession,
     account: OptionalCurrentAccount,
 ) -> HTMLResponse:
-    """Public learner progress, phase activity, and graduates."""
-    community = await get_community_page_data(db)
+    """Public site traffic analytics."""
+    traffic = await get_site_traffic_summary(db)
 
     return templates.TemplateResponse(
         request,
         "pages/analytics.html",
         _template_context(
             user=account,
-            community=community,
+            traffic=traffic,
         ),
     )
 

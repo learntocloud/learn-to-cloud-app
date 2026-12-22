@@ -1193,55 +1193,29 @@ def test_incomplete_history_and_current_card_share_safe_explanation(cause, error
 
 
 @pytest.mark.unit
-def test_analytics_page_renders_activity_and_sidebar_link():
-    community = SimpleNamespace(
-        activity=SimpleNamespace(
-            active_learners=42,
-            attempts=75,
-            projects_verified=20,
-        ),
-        phase_activity=[
-            SimpleNamespace(
-                label="Starting from Zero",
-                active_learners=30,
-                attempts=50,
-                projects_verified=12,
-            )
-        ],
-        graduates=[],
-    )
-
+def test_analytics_page_renders_without_traffic_and_preserves_sidebar_link():
     html = _render(
         "pages/analytics.html",
-        community=community,
+        traffic=build_site_traffic_summary([]),
         user=None,
         curriculum_updated_on=date(2026, 12, 3),
     )
 
     assert '<h1 class="page-title">Analytics</h1>' in html
     assert '<time datetime="2026-12-03">Dec 3, 2026</time>' in html
-    assert "42" in html
-    assert "This week" in html
-    assert "Starting from Zero" in html
+    assert "Site traffic" in html
+    assert 'id="breakdowns-heading"' not in html
+    assert "This week" not in html
+    assert "Graduates" not in html
     assert 'href="/analytics" aria-current="page"' in html
     assert 'href="/community"' not in html
 
 
 @pytest.mark.unit
 def test_analytics_page_renders_safe_external_resource_links():
-    community = SimpleNamespace(
-        activity=SimpleNamespace(
-            active_learners=0,
-            attempts=0,
-            projects_verified=0,
-        ),
-        phase_activity=[],
-        graduates=[],
-    )
-
     html = _render(
         "pages/analytics.html",
-        community=community,
+        traffic=build_site_traffic_summary([]),
         user=None,
     )
 
@@ -1255,7 +1229,6 @@ def test_analytics_page_renders_safe_external_resource_links():
     for url in expected_links:
         assert f'href="{url}"' in html
     assert html.count('rel="noopener noreferrer"') >= len(expected_links)
-    assert "No verification activity has been recorded in the past 7 days." in html
     assert "discord.gg" not in html
     assert "Ask a question" in html
     assert "Follow @madebygps" in html
@@ -1280,24 +1253,13 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
             (date(2026, 12, 1), 1500),
             (date(2026, 12, 2), 1800),
         ],
-        page_rows=[("Starting from Zero - Learn to Cloud", 900)],
+        page_rows=[("Example top page - Learn to Cloud", 900)],
         country_rows=[("United States", 750)],
         referrer_rows=[("news.ycombinator.com", 320)],
     )
-    community = SimpleNamespace(
-        activity=SimpleNamespace(
-            active_learners=0,
-            attempts=0,
-            projects_verified=0,
-        ),
-        phase_activity=[],
-        graduates=[],
-        traffic=traffic,
-    )
-
     html = _render(
         "pages/analytics.html",
-        community=community,
+        traffic=traffic,
         user=None,
     )
     collector = TextCollector()
@@ -1313,8 +1275,8 @@ def test_analytics_page_renders_site_traffic_chart_history_and_breakdowns():
     assert "Monthly history" in html
     assert "November" in html
     assert "3,000" in html
-    assert "Top pages" in html
-    assert "Starting from Zero" in html
+    assert "Top pages" not in html
+    assert "Example top page" not in html
     assert "Top countries" in html
     assert "United States" in html
     assert "Top referring sites" in html

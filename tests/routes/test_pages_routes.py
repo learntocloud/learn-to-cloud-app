@@ -214,23 +214,22 @@ class TestLessonPage:
 class TestAnalyticsPage:
     """Tests for the public analytics routes."""
 
-    async def test_analytics_renders_with_community_context(self, _patch_templates):
+    async def test_analytics_renders_with_traffic_context(self, _patch_templates):
         request, template = _mock_request(_patch_templates)
         mock_db = AsyncMock()
-        mock_community = MagicMock()
+        mock_traffic = MagicMock()
 
-        with (
-            patch(
-                "learn_to_cloud.routes.pages_routes.get_community_page_data",
-                autospec=True,
-                return_value=mock_community,
-            ),
-        ):
+        with patch(
+            "learn_to_cloud.routes.pages_routes.get_site_traffic_summary",
+            autospec=True,
+            return_value=mock_traffic,
+        ) as get_traffic:
             await analytics_page(request, mock_db, account=None)
 
+        get_traffic.assert_awaited_once_with(mock_db)
         assert template.call_args[0][1] == "pages/analytics.html"
         ctx = template.call_args[0][2]
-        assert ctx["community"] is mock_community
+        assert ctx["traffic"] is mock_traffic
         assert ctx["user"] is None
 
     async def test_former_urls_redirect_permanently_to_analytics(self):
