@@ -4,8 +4,9 @@
     --container-content: 60rem;
     --container-reading: 38rem;
     --container-reading-wide: 42rem;
-    --container-lesson-page: 76rem;
-    --container-lesson-prose: 40rem;
+    --container-lesson-page: 96rem;
+    --container-center: 66rem;
+    --container-curriculum: 44rem;
 
     --font-serif: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -41,6 +42,30 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer components {
+    .content-layout {
+        @apply lg:grid lg:gap-14 xl:gap-10;
+
+        @variant lg {
+            grid-template-columns: minmax(0, var(--content-column-width, 1fr)) 12rem;
+        }
+
+        @variant xl {
+            grid-template-columns: 9rem minmax(0, var(--content-column-width, var(--container-center))) 12rem;
+        }
+    }
+
+    .content-layout-with-index {
+        @apply mx-auto max-w-reading lg:max-w-none lg:justify-center;
+
+        @variant lg {
+            --content-column-width: var(--container-reading-wide);
+        }
+
+        @variant xl {
+            --content-column-width: var(--container-curriculum);
+        }
+    }
+
     .page-title {
         @apply text-balance font-serif text-3xl font-normal leading-snug text-gray-950 dark:text-gray-50 sm:text-4xl;
     }
@@ -74,7 +99,7 @@
     }
 
     .lesson-content {
-        @apply mt-14 max-w-reading font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200 lg:max-w-reading-wide xl:max-w-lesson-prose;
+        @apply mt-14 font-serif text-[1.0625rem] leading-8 text-gray-900 dark:text-gray-200;
     }
 
     .lesson-content > p,
@@ -128,6 +153,216 @@
 
     .lesson-content .code-output pre {
         @apply border-l-2 border-gray-300 bg-transparent py-1 pr-5 pl-5 text-gray-600 dark:border-gray-600 dark:bg-transparent dark:text-gray-400;
+    }
+
+    /* Staged explainer diagrams rendered from ```pipeline fences. */
+    .lesson-content .pipeline-figure {
+        @apply my-8;
+    }
+
+    /* Four or more stages use a grid instead of the stretched flex row so
+       each card keeps room for its content. Counts come from the renderer.
+       The ol element selector out-specifies the base .pipeline flex rule
+       regardless of output order. */
+    @container (min-width: 40rem) {
+        .lesson-content ol.pipeline-n4,
+        .lesson-content ol.pipeline-n5 {
+            @apply grid grid-cols-2 gap-4;
+        }
+    }
+
+    @container (min-width: 56rem) {
+        .lesson-content ol.pipeline-n4 {
+            @apply grid-cols-4;
+        }
+
+        .lesson-content ol.pipeline-n5 {
+            @apply grid-cols-3;
+        }
+    }
+
+    .lesson-content ol.pipeline-n4 .pipeline-step,
+    .lesson-content ol.pipeline-n5 .pipeline-step {
+        @apply min-w-0;
+    }
+
+    .lesson-content .pipeline-caption {
+        @apply mb-3 font-mono text-xs uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400;
+    }
+
+    .lesson-content .pipeline {
+        @apply m-0 flex list-none flex-col gap-7 p-0;
+    }
+
+    @media (min-width: 40rem) {
+        .lesson-content .pipeline {
+            @apply flex-row flex-wrap items-stretch gap-4;
+        }
+    }
+
+    .lesson-content .pipeline-step {
+        @apply relative flex flex-1 flex-col gap-2 rounded-md border border-gray-900/15 bg-gray-900/[0.03] p-4 text-left hyphens-none sm:min-w-44 dark:border-gray-100/15 dark:bg-white/[0.03];
+    }
+
+    /* Connector arrow: below the step on mobile, right of it on desktop. */
+    .lesson-content .pipeline-step:not(:last-child)::after {
+        content: "↓";
+        @apply absolute top-full left-1/2 -translate-x-1/2 font-mono text-gray-400 dark:text-gray-500 sm:top-1/2 sm:left-full sm:translate-x-0 sm:-translate-y-1/2 sm:pl-1.5;
+    }
+
+    @media (min-width: 40rem) {
+        .lesson-content .pipeline-step:not(:last-child)::after {
+            content: "→";
+        }
+    }
+
+    .lesson-content .pipeline-label {
+        @apply m-0 font-mono text-xs font-medium tracking-[0.08em] text-gray-950 uppercase dark:text-gray-50;
+    }
+
+    .lesson-content .pipeline-text {
+        @apply m-0 text-sm leading-6 text-gray-700 dark:text-gray-300;
+    }
+
+    .lesson-content .pipeline-code {
+        @apply m-0 overflow-x-auto bg-transparent p-0 font-mono text-[0.8125rem] leading-6 whitespace-pre text-gray-700 dark:bg-transparent dark:text-gray-300;
+    }
+
+    .lesson-content .pipeline-note {
+        @apply m-0 mt-auto text-xs leading-5 text-gray-500 italic dark:text-gray-400;
+    }
+
+    /* Chip rows: structured data rendered as color-coded field chips. */
+    .lesson-content .pipeline-rows {
+        @apply flex flex-col gap-1.5;
+    }
+
+    .lesson-content .pipeline-row {
+        @apply flex flex-wrap items-center gap-1.5;
+    }
+
+    .lesson-content .pipeline-chip {
+        @apply inline-block rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-5 whitespace-nowrap;
+    }
+
+    .lesson-content .chip-ip {
+        @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
+    }
+
+    .lesson-content .chip-method {
+        @apply border-[#b2dfc0] bg-[#eefbf1] text-[#2b8a3e] dark:border-[#40c057]/40 dark:bg-[#40c057]/15 dark:text-[#8ce99a];
+    }
+
+    .lesson-content .chip-path {
+        @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
+    }
+
+    .lesson-content .chip-status {
+        @apply border-[#f0d9a8] bg-[#fdf6e3] text-[#b07310] dark:border-[#fcc419]/40 dark:bg-[#fcc419]/15 dark:text-[#ffd43b];
+    }
+
+    .lesson-content .chip-count {
+        @apply border-[#f5c4a3] bg-[#fdeee3] text-[#c2410c] dark:border-[#fd7e14]/40 dark:bg-[#fd7e14]/15 dark:text-[#ffa94d];
+    }
+
+    /* Workbench player: single canvas that morphs stage data in place
+       (pipeline-player.js). The card grid hides while the tour runs. */
+    .lesson-content .pipeline-workbench {
+        @apply mb-8 rounded-md border border-gray-900/15 bg-gray-900/[0.02] p-5 dark:border-gray-100/15 dark:bg-white/[0.02];
+    }
+
+    .lesson-content .pipeline-head {
+        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .lesson-content .pipeline-stage-command {
+        @apply m-0 font-mono text-sm font-medium text-gray-950 dark:text-gray-50;
+    }
+
+    .lesson-content .pipeline-stage-subtitle {
+        @apply m-0 mt-0.5 text-sm leading-6 text-gray-600 dark:text-gray-400;
+    }
+
+    .lesson-content .pipeline-dots {
+        @apply flex items-center gap-1;
+    }
+
+    .lesson-content .pipeline-dot {
+        @apply flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700;
+    }
+
+    .lesson-content .pipeline-dot::before {
+        content: "";
+        @apply block h-2 w-2 rounded-full border border-gray-900/40 dark:border-gray-100/40;
+    }
+
+    .lesson-content .pipeline-dot.is-current::before {
+        @apply border-gray-950 bg-gray-950 dark:border-gray-50 dark:bg-gray-50;
+    }
+
+    .lesson-content .pipeline-canvas {
+        @apply relative flex flex-col gap-1.5;
+    }
+
+    .lesson-content .pipeline.is-hidden {
+        @apply hidden;
+    }
+
+    .lesson-content .pipeline-controls {
+        @apply mt-4 flex flex-wrap items-center gap-2;
+    }
+
+    .lesson-content .pipeline-controls button {
+        @apply min-h-11 rounded-sm border border-gray-900/20 px-3 font-mono text-xs tracking-[0.08em] text-gray-700 uppercase hover:border-gray-900/50 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-40 dark:border-gray-100/20 dark:text-gray-300 dark:hover:border-gray-100/50 dark:hover:text-gray-50;
+    }
+
+    .lesson-content .pipeline-progress {
+        @apply ml-1 font-mono text-xs text-gray-500 dark:text-gray-400;
+    }
+
+    .lesson-content .pipeline-row.is-entering {
+        animation: pipeline-row-enter 0.35s ease-out both;
+    }
+
+    @keyframes pipeline-row-enter {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .lesson-content .pipeline-chip.is-added {
+        animation: pipeline-chip-pop 0.3s ease-out 0.15s both;
+    }
+
+    @keyframes pipeline-chip-pop {
+        from {
+            opacity: 0;
+            transform: scale(0.7);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lesson-content .pipeline-row.is-entering,
+        .lesson-content .pipeline-chip.is-added {
+            animation: none;
+        }
+    }
+
+    .lesson-content .pipeline-step-accent {
+        @apply border-gray-950/50 dark:border-gray-100/50;
+    }
+
+    .lesson-content .pipeline-step-warn {
+        @apply border-dashed;
     }
 
     pre .copy-btn {
@@ -280,21 +515,6 @@
 
     .verification-seal {
         @apply flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 ring-8 ring-green-100/40 dark:bg-green-900 dark:text-green-300 dark:ring-green-900/30;
-    }
-}
-
-/* Wide lesson layout: code blocks and tables break out of the prose
-   measure into the margin. Only applies where the lesson container is
-   widened (xl:max-w-lesson-page on <main>). */
-@media (min-width: 80rem) {
-    .lesson-content > pre,
-    .lesson-content .code-output pre {
-        margin-right: -6rem;
-    }
-
-    .lesson-content > table {
-        width: calc(100% + 6rem);
-        margin-right: -6rem;
     }
 }
 

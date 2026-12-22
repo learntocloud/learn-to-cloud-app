@@ -24,29 +24,50 @@ from learn_to_cloud.rendering.page_content import COMMUNITY_LINKS, DISCUSSIONS_U
 _templates_dir = Path(__file__).resolve().parent.parent / "templates"
 _static_dir = Path(__file__).resolve().parent.parent / "static"
 
-_static_hashes: dict[str, str] = {}
+# path -> (mtime, size, short content hash)
+_static_hashes: dict[str, tuple[float, int, str]] = {}
 
 
-def _build_static_file_hashes(static_dir: Path) -> dict[str, str]:
+def _static_file_hash(file_path: Path) -> tuple[float, int, str]:
+    stat = file_path.stat()
+    digest = hashlib.md5(file_path.read_bytes(), usedforsecurity=False).hexdigest()[:8]
+    return stat.st_mtime, stat.st_size, digest
+
+
+def _build_static_file_hashes(
+    static_dir: Path,
+) -> dict[str, tuple[float, int, str]]:
     """Compute short content hashes for static files (cache-busting)."""
-    hashes: dict[str, str] = {}
+    hashes: dict[str, tuple[float, int, str]] = {}
     if not static_dir.exists():
         return hashes
     for file_path in static_dir.rglob("*"):
         if file_path.is_file():
             rel = file_path.relative_to(static_dir).as_posix()
-            digest = hashlib.md5(
-                file_path.read_bytes(), usedforsecurity=False
-            ).hexdigest()[:8]
-            hashes[rel] = digest
+            hashes[rel] = _static_file_hash(file_path)
     return hashes
 
 
 def static_url(path: str) -> str:
-    """Return a cache-busted static URL, e.g. /static/css/styles.css?v=a1b2c3d4."""
-    version = _static_hashes.get(path, "")
-    if version:
-        return f"/static/{path}?v={version}"
+    """Return a cache-busted static URL, e.g. /static/css/styles.css?v=a1b2c3d4.
+
+    The cached hash is revalidated against the file's mtime and size, so a
+    long-running dev server busts the cache when static files change
+    instead of keeping browsers on a stale ?v= URL.
+    """
+    file_path = _static_dir / path
+    try:
+        stat = file_path.stat()
+    except OSError:
+        stat = None
+    entry = _static_hashes.get(path)
+    if stat is not None and (
+        entry is None or entry[0] != stat.st_mtime or entry[1] != stat.st_size
+    ):
+        entry = _static_file_hash(file_path)
+        _static_hashes[path] = entry
+    if entry is not None:
+        return f"/static/{path}?v={entry[2]}"
     return f"/static/{path}"
 
 

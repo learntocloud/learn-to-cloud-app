@@ -4,23 +4,22 @@
 {% block content %}
 {% set show_sidebar = with_sidebar | default(true) %}
 {% if show_sidebar %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14{% if lesson_toc %} xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10{% endif %}">
-{% if lesson_toc %}
-{% include "partials/index_rail.html" %}
+{% set has_index_rail = lesson_toc or (phase is defined and phase) %}
+<div class="content-layout{% if has_index_rail %} content-layout-with-index{% endif %}">
+    {% if has_index_rail %}
+    {% include "partials/index_rail.html" %}
+    {% else %}
+    <div class="hidden xl:block" aria-hidden="true"></div>
+    {% endif %}
+    <div class="min-w-0 @container">
 {% endif %}
-<div class="min-w-0">
-{% endif %}
-{# Page header: breadcrumb + title + optional description/progress #}
-<div class="mb-10">
-    {% block breadcrumb %}{% endblock %}
-    {% block page_header %}{% endblock %}
-</div>
-
-{# Page body #}
-{% block page_body %}{% endblock %}
+        {# Page header: breadcrumb + title + optional description/progress.
+           empty:mb-0 collapses the gap on pages with no header (home). #}
+        <div class="mb-10 empty:mb-0">{% block breadcrumb %}{% endblock %}{% block page_header %}{% endblock %}</div>
+        {% block page_body %}{% endblock %}
 {% if show_sidebar %}
-</div>
-{% include "partials/sidebar.html" %}
+    </div>
+    {% include "partials/sidebar.html" %}
 </div>
 {% endif %}
 {% endblock %}

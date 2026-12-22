@@ -1,14 +1,12 @@
-{% extends "base.html" %}
+{% extends "layouts/content_page.html" %}
 {% set footer_margin = "mt-8" %}
 {% set footer_in_sidebar = true %}
+{% set rail_current = "verification" %}
 {% from "macros/badges.html" import status_pill %}
 {% from "macros/callouts.html" import banner %}
 {% block title %}Phase {{ phase.order }} Verification - Learn to Cloud{% endblock %}
 
-{% block content %}
-{% set rail_current = "verification" %}
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-14 xl:grid-cols-[9rem_minmax(0,1fr)_12rem] xl:gap-10">
-{% include "partials/index_rail.html" %}
+{% block page_body %}
 <div id="verification-workspace" class="min-w-0" data-phase-complete="{{ 'true' if phase_progress.verification.is_complete else 'false' }}">
 <p data-verification-announcement class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <header>
@@ -190,7 +188,5 @@
     <span aria-hidden="true" class="text-gray-400">&rarr;</span>
 </p>
 {% endif %}
-</div>
-{% include "partials/sidebar.html" %}
 </div>
 {% endblock %}

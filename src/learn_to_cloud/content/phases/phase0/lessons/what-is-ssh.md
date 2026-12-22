@@ -15,6 +15,22 @@ The connection has to answer two questions:
 - **Is this the right server?** The server proves it with a host key.
 - **Are you allowed in?** You prove it, usually with a key pair.
 
+```pipeline
+caption: Every connection answers the two questions in this order
+blocks:
+  - label: Server proves identity
+    text: On port 22, the server presents its host key.
+    kind: action
+  - label: You check the key
+    text: Compare the fingerprint with known_hosts. The first time, you are asked to accept it.
+  - label: You prove access
+    text: Sign a challenge with your private key. The private key never leaves your machine.
+    kind: action
+  - label: Server opens the shell
+    text: It verifies your public key against authorized_keys, then everything after this point is encrypted.
+    kind: accent
+```
+
 Check that the client is installed:
 
 ```bash
