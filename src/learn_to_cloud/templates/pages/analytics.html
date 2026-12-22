@@ -2,16 +2,14 @@
 {% set footer_margin = "mt-8" %}
 {% set sidebar_page = "analytics" %}
 {% block title %}Analytics - Learn to Cloud{% endblock %}
-{% block description %}Public site analytics for Learn to Cloud: daily and monthly page views, top pages, countries, referrers, learner activity, and graduates.{% endblock %}
+{% block description %}Public site analytics for Learn to Cloud: daily and monthly page views, top countries, and referring sites.{% endblock %}
 
 {% block page_header %}
 <h1 class="page-title">Analytics</h1>
-<p class="page-meta">Public traffic and learner progress for Learn to Cloud.</p>
+<p class="page-meta">Public site traffic for Learn to Cloud.</p>
 {% endblock %}
 
 {% block page_body %}
-{% set traffic = community.traffic if community.traffic is defined else none %}
-
 <section aria-labelledby="collection-heading">
     <h2 id="collection-heading" class="section-title">How the data is collected</h2>
     <p class="mt-3 max-w-reading text-sm leading-6 text-gray-600 dark:text-gray-400">
@@ -201,32 +199,11 @@
 </section>
 {% endif %}
 
-{% if traffic and (traffic.top_pages or traffic.top_countries or traffic.top_referrers) %}
+{% if traffic and (traffic.top_countries or traffic.top_referrers) %}
 <section class="mt-14" aria-labelledby="breakdowns-heading">
     <h2 id="breakdowns-heading" class="section-title">Last {{ traffic.breakdown_days }} days</h2>
 
-    {% if traffic.top_pages %}
-    {% set max_page_views = traffic.top_pages[0].page_views %}
-    <div class="mt-6">
-        <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">Top pages</h3>
-        <ol class="mt-3 space-y-2.5">
-            {% for item in traffic.top_pages %}
-            <li class="space-y-1">
-                <div class="flex items-baseline justify-between gap-4 text-sm">
-                    <span class="min-w-0 truncate text-gray-900 dark:text-gray-100">{{ item.label }}</span>
-                    <span class="shrink-0 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ "{:,}".format(item.page_views) }}</span>
-                </div>
-                <div class="h-1 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-gray-800" aria-hidden="true">
-                    <div class="h-full rounded-full bg-gray-700 dark:bg-gray-300" style="width: {{ ((item.page_views / max_page_views) * 100) | round(1) if max_page_views > 0 else 0 }}%"></div>
-                </div>
-            </li>
-            {% endfor %}
-        </ol>
-    </div>
-    {% endif %}
-
-    {% if traffic.top_countries or traffic.top_referrers %}
-    <div class="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
+    <div class="mt-6 grid grid-cols-1 gap-10 sm:grid-cols-2">
         {% if traffic.top_countries %}
         {% set max_country_views = traffic.top_countries[0].page_views %}
         <div>
@@ -268,64 +245,6 @@
         </div>
         {% endif %}
     </div>
-    {% endif %}
 </section>
 {% endif %}
-
-<section class="mt-14" aria-labelledby="activity-heading">
-    <h2 id="activity-heading" class="section-title">This week</h2>
-    {% if community.activity.active_learners or community.activity.projects_verified %}
-    <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
-        <div class="flex flex-col-reverse">
-            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Active learners</dt>
-            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ community.activity.active_learners }}</dd>
-        </div>
-        <div class="flex flex-col-reverse">
-            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Verification attempts</dt>
-            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ community.activity.attempts }}</dd>
-        </div>
-        <div class="flex flex-col-reverse">
-            <dt class="mt-1 text-sm text-gray-500 dark:text-gray-400">Projects verified</dt>
-            <dd class="font-serif text-3xl lining-nums tabular-nums text-gray-950 dark:text-gray-50">{{ community.activity.projects_verified }}</dd>
-        </div>
-    </dl>
-    {% if community.phase_activity %}
-    <h3 class="mt-10 text-sm text-gray-500 dark:text-gray-400">Where learners are working</h3>
-    <ol class="mt-4 space-y-2">
-        {% for phase in community.phase_activity %}
-        <li class="flex flex-wrap items-baseline gap-x-4 text-sm">
-            <span class="min-w-0 flex-1 font-medium text-gray-950 dark:text-gray-50">{{ phase.label }}</span>
-            <span class="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ phase.active_learners }} learner{% if phase.active_learners != 1 %}s{% endif %} &middot; {{ phase.attempts }} attempt{% if phase.attempts != 1 %}s{% endif %} &middot; {{ phase.projects_verified }} verified</span>
-        </li>
-        {% endfor %}
-    </ol>
-    {% endif %}
-    {% else %}
-    <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-400">No verification activity has been recorded in the past 7 days.</p>
-    {% endif %}
-</section>
-
-<section class="mt-14" aria-labelledby="graduates-heading">
-    <h2 id="graduates-heading" class="section-title">Graduates</h2>
-    <p class="page-meta mt-2">{{ community.graduates | length }} learner{% if community.graduates | length != 1 %}s{% endif %} verified every project in the required technical curriculum.</p>
-    {% if community.graduates %}
-    <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-        {% for member in community.graduates %}
-        <li class="min-w-0">
-            <a href="https://github.com/{{ member.github_username }}" target="_blank" rel="noopener noreferrer" class="group flex min-h-9 items-center gap-3 text-sm text-gray-700 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-gray-300 dark:hover:text-gray-50">
-                {% if member.avatar_url %}
-                <img src="{{ member.avatar_url }}" alt="" class="h-7 w-7 shrink-0 rounded-full grayscale group-hover:grayscale-0" loading="lazy">
-                {% else %}
-                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 font-mono text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300" aria-hidden="true">{{ member.github_username[0] | upper }}</span>
-                {% endif %}
-                <span class="truncate underline-offset-4 group-hover:underline">{{ member.github_username }}</span>
-                <span class="sr-only">on GitHub</span>
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-400">The first graduate will appear here.</p>
-    {% endif %}
-</section>
 {% endblock %}
