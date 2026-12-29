@@ -16,18 +16,27 @@ The connection has to answer two questions:
 - **Are you allowed in?** You prove it, usually with a key pair.
 
 ```pipeline
-caption: Every connection answers the two questions in this order
+caption: One handshake, four steps
 blocks:
-  - label: Server proves identity
-    text: On port 22, the server presents its host key.
-    kind: action
-  - label: You check the key
-    text: Compare the fingerprint with known_hosts. The first time, you are asked to accept it.
-  - label: You prove access
-    text: Sign a challenge with your private key. The private key never leaves your machine.
-    kind: action
-  - label: Server opens the shell
-    text: It verifies your public key against authorized_keys, then everything after this point is encrypted.
+  - label: Nothing is encrypted yet, this is a plain TCP connection
+    columns: [who, message]
+    lines:
+      - ["you", "open a connection to the server on port 22"]
+  - label: Question 1, is this the right server?
+    columns: [who, message]
+    lines:
+      - ["server", "sends its host key"]
+      - ["you", "compare the fingerprint with known_hosts, first time, accept"]
+  - label: Question 2, are you allowed in?
+    columns: [who, message]
+    lines:
+      - ["server", "sends a random challenge"]
+      - ["you", "sign it with your private key, it never leaves your machine"]
+  - label: Verified, the shell is encrypted from here on
+    columns: [who, message]
+    lines:
+      - ["server", "check the signature against authorized_keys"]
+      - ["you and the server", "exchange commands, all encrypted"]
     kind: accent
 ```
 

@@ -14,7 +14,6 @@
 (function () {
     "use strict";
 
-    const STAGE_MS = 1200;
     const MORPH_MS = 450;
     const ROW_STAGGER_MS = 45;
 
@@ -151,9 +150,6 @@
 
         const controls = document.createElement("div");
         controls.className = "pipeline-controls";
-        const playButton = document.createElement("button");
-        playButton.type = "button";
-        playButton.textContent = "Play";
         const stepButton = document.createElement("button");
         stepButton.type = "button";
         stepButton.textContent = "Step";
@@ -163,15 +159,13 @@
         const progress = document.createElement("span");
         progress.className = "pipeline-progress";
         progress.setAttribute("aria-live", "polite");
-        controls.append(playButton, stepButton, resetButton, progress);
+        controls.append(stepButton, resetButton, progress);
 
         workbench.append(head, canvas, controls);
         grid.before(workbench);
         grid.classList.add("is-hidden");
 
         let current = -1;
-        let playing = false;
-        let timer = null;
 
         const dotButtons = stages.map((stage, index) => {
             const dot = document.createElement("button");
@@ -179,7 +173,6 @@
             dot.className = "pipeline-dot";
             dot.setAttribute("aria-label", `Stage ${index + 1}: ${stage.label}`);
             dot.addEventListener("click", () => {
-                stopPlayback();
                 goTo(index, true);
             });
             dots.appendChild(dot);
@@ -269,6 +262,15 @@
             const oldChips = oldRowEls.map((rowEl) =>
                 Array.from(rowEl.querySelectorAll(".pipeline-chip")),
             );
+            // Chips carried over from an earlier morph may still wear the
+            // pop-in animation classes; its filled end state pins opacity
+            // and would defeat fadeOut(), so clear them first.
+            for (const chips of oldChips) {
+                for (const chip of chips) {
+                    chip.classList.remove("is-added");
+                    chip.style.animationDelay = "";
+                }
+            }
 
             // Rows that merge away leave the flow and fade in place.
             const collapsing = collapsed.map((j) => ({
@@ -279,25 +281,33 @@
 
             // Build next-stage rows, reusing surviving chip elements.
             const pairByNew = new Map(pairs.map((p) => [p.newIndex, p.oldIndex]));
+            const addedByNew = new Map();
             const newRowEls = next.map((row, i) => {
                 const rowEl = buildRow(row);
                 const oldIndex = pairByNew.get(i);
-                if (oldIndex !== undefined && oldIndex >= 0) {
-                    for (const chip of Array.from(rowEl.querySelectorAll(".pipeline-chip"))) {
-                        let reused = false;
-                        for (const oldChip of oldChips[oldIndex]) {
-                            if (
-                                oldChip.dataset.col === chip.dataset.col &&
-                                oldChip.textContent === chip.textContent
-                            ) {
-                                chip.replaceWith(oldChip);
-                                reused = true;
-                                break;
-                            }
+                if (oldIndex === undefined || oldIndex < 0) {
+                    rowEl.classList.add("is-entering");
+                    return rowEl;
+                }
+                const added = [];
+                for (const chip of Array.from(rowEl.querySelectorAll(".pipeline-chip"))) {
+                    let reused = false;
+                    for (const oldChip of oldChips[oldIndex]) {
+                        if (
+                            oldChip.dataset.col === chip.dataset.col &&
+                            oldChip.textContent === chip.textContent
+                        ) {
+                            chip.replaceWith(oldChip);
+                            reused = true;
+                            break;
                         }
-                        if (!reused) chip.classList.add("is-added");
+                    }
+                    if (!reused) {
+                        chip.classList.add("is-added");
+                        added.push(chip);
                     }
                 }
+                if (added.length > 0) addedByNew.set(i, added);
                 return rowEl;
             });
 
@@ -308,6 +318,18 @@
                 const newRowEl = newRowEls[pair.newIndex];
                 for (const oldChip of oldChips[pair.oldIndex]) {
                     if (!newRowEl.contains(oldChip)) dropping.push(oldChip);
+                }
+            });
+            // New content waits for any fade-out, then appears top to
+            // bottom so the eye is never pulled to a bottom row first.
+            const appearBase = dropping.length > 0 || collapsing.length > 0 ? 350 : 150;
+            newRowEls.forEach((rowEl, i) => {
+                const delay = `${appearBase + i * 120}ms`;
+                if (rowEl.classList.contains("is-entering")) {
+                    rowEl.style.animationDelay = delay;
+                }
+                for (const chip of addedByNew.get(i) ?? []) {
+                    chip.style.animationDelay = delay;
                 }
             });
             for (const chip of dropping) detach(chip, chip.getBoundingClientRect(), "is-leaving");
@@ -327,10 +349,7 @@
             const flips = [];
             pairs.forEach((pair, order) => {
                 const rowEl = newRowEls[pair.newIndex];
-                if (pair.oldIndex < 0) {
-                    rowEl.classList.add("is-entering");
-                    return;
-                }
+                if (pair.oldIndex < 0) return;
                 const oldRect = oldRowRects[pair.oldIndex];
                 const newRect = rowEl.getBoundingClientRect();
                 const dx = oldRect.left - newRect.left;
@@ -379,47 +398,13 @@
             morphTo(target);
         }
 
-        function stopPlayback() {
-            playing = false;
-            playButton.textContent = "Play";
-            if (timer !== null) {
-                clearTimeout(timer);
-                timer = null;
-            }
-        }
-
-        function advance() {
-            if (!playing) return;
-            if (current >= stages.length - 1) {
-                stopPlayback();
-                progress.textContent = `Stage ${stages.length} of ${stages.length} — done`;
-                return;
-            }
-            morphTo(current + 1);
-            timer = window.setTimeout(advance, STAGE_MS);
-        }
-
-        playButton.addEventListener("click", () => {
-            if (playing) {
-                stopPlayback();
-                return;
-            }
-            const fresh = current >= stages.length - 1;
-            if (fresh) renderInstant(0);
-            playing = true;
-            playButton.textContent = "Pause";
-            timer = window.setTimeout(advance, fresh ? STAGE_MS : 0);
-        });
-
         stepButton.addEventListener("click", () => {
-            stopPlayback();
             goTo(current + 1, true);
         });
 
         // Reset returns to the starting rectangle (the raw log), not the
         // card grid — the panel is the figure now.
         resetButton.addEventListener("click", () => {
-            stopPlayback();
             renderInstant(0);
         });
 
