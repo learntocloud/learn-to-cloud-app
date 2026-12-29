@@ -265,6 +265,15 @@
         @apply border-[#f5c4a3] bg-[#fdeee3] text-[#c2410c] dark:border-[#fd7e14]/40 dark:bg-[#fd7e14]/15 dark:text-[#ffa94d];
     }
 
+    /* SSH handshake diagram: who sends each message, and the message itself. */
+    .lesson-content .chip-who {
+        @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
+    }
+
+    .lesson-content .chip-message {
+        @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
+    }
+
     /* Workbench player: single canvas that morphs stage data in place
        (pipeline-player.js). The card grid hides while the tour runs. */
     .lesson-content .pipeline-workbench {
