@@ -17,6 +17,22 @@ import yaml
 # Visual weight of a block. "data" is the neutral default.
 BLOCK_KINDS: tuple[str, ...] = ("data", "action", "accent", "warn")
 
+# Stage layout CSS (ol.pipeline-n4/n5 in input.css) supports at most five.
+MAX_STAGES = 5
+
+MAX_ROWS = 6
+
+# Column names with a .chip-<name> color rule in static/css/input.css.
+CHIP_COLUMNS: tuple[str, ...] = (
+    "ip",
+    "method",
+    "path",
+    "status",
+    "count",
+    "who",
+    "message",
+)
+
 _BLOCK_KEYS = frozenset({"label", "text", "code", "note", "kind", "columns", "lines"})
 
 # Matches a ```pipeline fence in raw lesson markdown.
@@ -85,8 +101,19 @@ def _parse_block(block: object, index: int) -> PipelineBlock:
         if len(set(raw_columns)) != len(raw_columns):
             raise PipelineDiagramError(f"{where} 'columns' must not repeat a name")
         columns = [_as_str(column, f"{where} column") for column in raw_columns]
+        uncolored = [column for column in columns if column not in CHIP_COLUMNS]
+        if uncolored:
+            raise PipelineDiagramError(
+                f"{where} has column(s) without a chip color: "
+                f"{', '.join(uncolored)}. Use one of: {', '.join(CHIP_COLUMNS)}, "
+                "or add a .chip-<name> rule to input.css and to CHIP_COLUMNS"
+            )
         if not isinstance(lines, list) or not lines:
             raise PipelineDiagramError(f"{where} 'lines' must be a non-empty list")
+        if len(lines) > MAX_ROWS:
+            raise PipelineDiagramError(
+                f"{where} has {len(lines)} lines. Use at most {MAX_ROWS}"
+            )
         for row_index, row in enumerate(lines):
             if not isinstance(row, list) or len(row) != len(columns):
                 raise PipelineDiagramError(
@@ -131,6 +158,10 @@ def parse_pipeline(payload: str) -> tuple[str | None, list[PipelineBlock]]:
     blocks = data.get("blocks")
     if not isinstance(blocks, list) or not blocks:
         raise PipelineDiagramError("'blocks' must be a non-empty list")
+    if len(blocks) > MAX_STAGES:
+        raise PipelineDiagramError(
+            f"'blocks' has {len(blocks)} stages. Use at most {MAX_STAGES}"
+        )
     caption = data.get("caption")
     if caption is not None:
         caption = _as_str(caption, "'caption'")

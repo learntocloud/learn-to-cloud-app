@@ -95,22 +95,26 @@ Blocks that carry tabular data use chip mode: give the block `columns`
 (one array of cells per row, each row matching the column count). Cells
 with the same column name render with the same color across stages, so
 learners can watch a field survive or disappear as data moves. Column
-colors live in `static/css/input.css`; unknown column names fall back to
-the neutral chip style. A diagram with any chip block also gets a player
-from `static/js/pipeline-player.js`: one panel replaces the card grid and
-morphs the data between stages (rows slide, dropped chips fade, added
-chips pop, merged rows collapse). The panel header shows the stage
-command and a subtitle for what changed. Play/Step/Reset drive it, and
-Reset returns to the raw input. The panel height stays constant across
-stages (the canvas is pinned to the tallest stage and re-measured when
-the width changes). It is progressive enhancement: without JavaScript
-the card grid stays fully visible.
+names must be in `CHIP_COLUMNS` in `schemas/pipeline_diagram.py`, and each
+needs a `.chip-<name>` rule in `static/css/input.css`. A diagram with any
+chip block also gets a player from `static/js/pipeline-player.js`: one
+panel replaces the card grid and morphs the data between stages (rows
+slide, dropped chips fade, added chips pop, merged rows collapse). The
+panel header shows the stage label and a subtitle for what changed.
+Step and Reset drive it, and Reset returns to the raw input. The panel
+height stays constant across stages (the canvas is pinned to the tallest
+stage and re-measured when the width changes). It is progressive
+enhancement: without JavaScript the card grid stays fully visible.
 
-Content validation rejects invalid payloads. Diagrams render to plain
-HTML and CSS on the server, and the payload stays readable in the raw
-lesson markdown that AI assistants read. Do not put HTML or scripts in a
-payload. Keep a diagram to the few stages that match commands or steps
-the lesson actually teaches.
+Content validation rejects invalid payloads, more than five stages, more
+than six rows in a chip block, and chip columns without a color. Diagrams
+render to plain HTML and CSS on the server, and the payload stays readable
+in the raw lesson markdown that AI assistants read. Do not put HTML or
+scripts in a payload.
+
+For when to add a diagram, which pattern to use, and the authoring
+workflow, see the `lesson-diagram` skill in
+`.github/skills/lesson-diagram/SKILL.md`.
 
 ### Study prompts
 

@@ -6,8 +6,11 @@ Covers:
 - ``render_md`` is memoized so repeated calls hit the cache
 """
 
+from pathlib import Path
+
 import pytest
 
+import learn_to_cloud
 from learn_to_cloud.rendering.markdown import (
     _process_admonitions,
     render_lesson_md,
@@ -15,6 +18,9 @@ from learn_to_cloud.rendering.markdown import (
 )
 from learn_to_cloud.rendering.pipeline import render_pipeline_fence
 from learn_to_cloud.schemas.pipeline_diagram import (
+    CHIP_COLUMNS,
+    MAX_ROWS,
+    MAX_STAGES,
     PipelineDiagramError,
     pipeline_fence_errors,
 )
@@ -146,6 +152,31 @@ class TestRenderMd:
     def test_render_pipeline_fence_rejects_unknown_top_level_key(self):
         with pytest.raises(PipelineDiagramError, match="unknown top-level key"):
             render_pipeline_fence("steps:\n  - label: x\n")
+
+    def test_pipeline_rejects_more_stages_than_layout_supports(self):
+        blocks = "".join(
+            f"  - label: s{i}\n    text: t\n" for i in range(MAX_STAGES + 1)
+        )
+        with pytest.raises(PipelineDiagramError, match="at most"):
+            render_pipeline_fence(f"blocks:\n{blocks}")
+
+    def test_pipeline_rejects_too_many_chip_rows(self):
+        rows = "".join('      - ["1"]\n' for _ in range(MAX_ROWS + 1))
+        payload = f"blocks:\n  - label: x\n    columns: [count]\n    lines:\n{rows}"
+        with pytest.raises(PipelineDiagramError, match="at most"):
+            render_pipeline_fence(payload)
+
+    def test_pipeline_rejects_column_without_chip_color(self):
+        payload = 'blocks:\n  - label: x\n    columns: [host]\n    lines: [["a"]]\n'
+        with pytest.raises(PipelineDiagramError, match="without a chip color: host"):
+            render_pipeline_fence(payload)
+
+    def test_every_chip_column_has_a_css_color(self):
+        css = (
+            Path(learn_to_cloud.__file__).parent / "static" / "css" / "input.css"
+        ).read_text()
+        missing = [c for c in CHIP_COLUMNS if f".chip-{c} {{" not in css]
+        assert missing == []
 
     def test_is_cached(self):
         # Sentinel: two calls with the same input return the *exact same*
