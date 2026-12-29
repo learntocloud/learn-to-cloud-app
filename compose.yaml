@@ -1,6 +1,6 @@
 services:
-  # Just PostgreSQL for local development
-  # Start the app locally with uv (see README for uvicorn/Tailwind commands)
+  # Local PostgreSQL and Aspire Dashboard. scripts/setup.sh starts them;
+  # see docs/development.md to run the API.
   db:
     image: docker.io/library/postgres:16-alpine
     ports:
