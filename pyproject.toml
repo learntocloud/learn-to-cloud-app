@@ -133,6 +133,11 @@ cmd = "python scripts/dev_server.py start"
 help = "Stop the API dev server started from this worktree"
 cmd = "python scripts/dev_server.py stop"
 
+[tool.poe.tasks.css]
+help = "Rebuild static/css/styles.css with Tailwind (requires npm ci)"
+cmd = "npx --no-install @tailwindcss/cli -i static/css/input.css -o static/css/styles.css --minify"
+cwd = "src/learn_to_cloud"
+
 [tool.poe.tasks.dogfood-preflight]
 help = "Check the local dog-food environment and ensure the dog-food user exists"
 cmd = "python scripts/dogfood_preflight.py"

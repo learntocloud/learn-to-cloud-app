@@ -6,7 +6,7 @@ description: Decide whether a lesson concept needs a staged diagram, then author
 # Lesson Diagram
 
 The fence format, field reference, and validation limits live in
-`docs/maintainer-guide.md` under "Pipeline diagrams". Read that first. This
+`docs/curriculum.md` under "Pipeline diagrams". Read that first. This
 skill covers judgment: when to add a diagram and how to shape it.
 
 ## Decide
@@ -50,8 +50,7 @@ it.
    `src/learn_to_cloud/static/css/input.css` and add the name to
    `CHIP_COLUMNS` in `src/learn_to_cloud/schemas/pipeline_diagram.py`.
    Reuse an existing color family when the column plays the same role.
-   Then rebuild the CSS from `src/learn_to_cloud`:
-   `npx @tailwindcss/cli -i static/css/input.css -o static/css/styles.css --minify`.
+   Then rebuild the CSS with `uv run poe css`.
 3. Increase `curriculum_version` and set `updated` in
    `src/learn_to_cloud/content/curriculum.meta.yaml`, then run
    `uv run python scripts/compile_curriculum.py --base origin/main`.

@@ -99,7 +99,7 @@ does not prove runtime-role access.
 ## Running Migrations Locally
 
 Start the local database and install dependencies using the
-[README](../README.md), then run:
+[development guide](development.md#setup), then run:
 
 ```bash
 uv run alembic upgrade head
