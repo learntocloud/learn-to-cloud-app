@@ -178,17 +178,20 @@ blocks:
   - label: echo "I am learning to use Git." >> notes.txt
     columns: [location, value]
     lines:
-      - ["Working tree", "My Git practice / I am learning to use Git."]
+      - ["Working tree", "My Git practice"]
+      - ["Working tree", "I am learning to use Git."]
       - ["Staging area", "My Git practice"]
       - ["Last commit", "My Git practice"]
-    note: "Only the working tree changed. git diff shows the new line, git diff --staged shows nothing."
+    note: "Only the working tree has the new line. git diff shows it, git diff --staged shows nothing."
   - label: git add notes.txt
     columns: [location, value]
     lines:
-      - ["Working tree", "My Git practice / I am learning to use Git."]
-      - ["Staging area", "My Git practice / I am learning to use Git."]
+      - ["Working tree", "My Git practice"]
+      - ["Working tree", "I am learning to use Git."]
+      - ["Staging area", "My Git practice"]
+      - ["Staging area", "I am learning to use Git."]
       - ["Last commit", "My Git practice"]
-    note: "Now git diff shows nothing and git diff --staged shows the new line. git commit records it."
+    note: "Now git diff shows nothing, git diff --staged shows the new line, and the next commit will include it."
     kind: accent
 ```
 

@@ -47,25 +47,25 @@ blocks:
     lines:
       - ["Parent shell", "GREETING=hello, not exported"]
     note: Only this shell has the variable. echo "$GREETING" prints hello.
-  - label: First bash -c
+  - label: "bash -c 'echo \"child sees: $GREETING\"'"
     columns: [location, value]
     lines:
       - ["Parent shell", "GREETING=hello, not exported"]
-      - ["First child", "child sees: (nothing)"]
-    note: The child starts without GREETING, so the value is empty.
+      - ["First child", "GREETING not set"]
+    note: "A new child shell starts without GREETING and prints child sees: with nothing after it."
   - label: export GREETING
     columns: [location, value]
     lines:
       - ["Parent shell", "GREETING=hello, exported"]
-      - ["First child", "child sees: (nothing)"]
-    note: The value is unchanged. The first child has already exited, so export does not reach it.
-  - label: Second bash -c
+      - ["First child (exited)", "GREETING not set"]
+    note: The first child already exited, so export cannot reach it. It only affects children started later.
+  - label: "bash -c 'echo \"child sees: $GREETING\"'"
     columns: [location, value]
     lines:
       - ["Parent shell", "GREETING=hello, exported"]
-      - ["First child", "child sees: (nothing)"]
-      - ["Second child", "child sees: hello"]
-    note: A child started after export gets a copy of GREETING.
+      - ["First child (exited)", "GREETING not set"]
+      - ["Second child", "GREETING=hello"]
+    note: "Same command, new child. It gets a copy of GREETING and prints child sees: hello."
     kind: accent
 ```
 

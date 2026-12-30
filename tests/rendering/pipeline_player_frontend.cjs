@@ -60,6 +60,21 @@ const cell = (col, value) => ({ col, value });
     assert.deepEqual(collapsed, [0]);
 }
 
+// Inserted row: unchanged rows keep their exact match, the new row enters.
+{
+    const row = (location, value) => [cell('location', location), cell('value', value)];
+    const oldRows = [row('Working tree', 'a'), row('Staging area', 'a'), row('Last commit', 'a')];
+    const newRows = [
+        row('Working tree', 'a'),
+        row('Working tree', 'b'),
+        row('Staging area', 'a'),
+        row('Last commit', 'a'),
+    ];
+    const { pairs, collapsed } = pairRows(oldRows, newRows);
+    assert.deepEqual(pairs.map((p) => p.oldIndex), [0, -1, 1, 2]);
+    assert.deepEqual(collapsed, []);
+}
+
 // pairScore weights value matches over plain column overlap.
 assert.equal(pairScore([cell('ip', '5')], [cell('ip', '5')]), 3);
 assert.equal(pairScore([cell('ip', '5')], [cell('ip', '7')]), 1);

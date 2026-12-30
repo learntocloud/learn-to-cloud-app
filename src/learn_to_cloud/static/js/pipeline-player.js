@@ -39,27 +39,29 @@
     }
 
     /**
-     * Greedily pair old-stage rows with new-stage rows by shared-column
-     * value matches (best score wins, ties keep source order). Returns the
-     * pair list (oldIndex -1 = animate in) and collapsed old-row indexes.
+     * Pair old-stage rows with new-stage rows by shared-column value matches.
+     * Highest-scoring pairs claim rows first across the whole stage, so an
+     * inserted row cannot steal an unchanged row's exact match; ties keep
+     * source order. Returns the pair list (oldIndex -1 = animate in) and
+     * collapsed old-row indexes.
      */
     function pairRows(oldRows, newRowRows) {
-        const used = new Set();
-        const pairs = [];
+        const candidates = [];
         for (let i = 0; i < newRowRows.length; i += 1) {
-            let best = -1;
-            let bestScore = 0;
             for (let j = 0; j < oldRows.length; j += 1) {
-                if (used.has(j)) continue;
                 const score = pairScore(oldRows[j], newRowRows[i]);
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = j;
-                }
+                if (score > 0) candidates.push({ score, i, j });
             }
-            if (best >= 0) used.add(best);
-            pairs.push({ oldIndex: best, newIndex: i });
         }
+        candidates.sort((a, b) => b.score - a.score || a.i - b.i || a.j - b.j);
+        const oldFor = new Array(newRowRows.length).fill(-1);
+        const used = new Set();
+        for (const { i, j } of candidates) {
+            if (oldFor[i] !== -1 || used.has(j)) continue;
+            oldFor[i] = j;
+            used.add(j);
+        }
+        const pairs = oldFor.map((oldIndex, newIndex) => ({ oldIndex, newIndex }));
         const collapsed = [];
         for (let j = 0; j < oldRows.length; j += 1) {
             if (!used.has(j)) collapsed.push(j);
