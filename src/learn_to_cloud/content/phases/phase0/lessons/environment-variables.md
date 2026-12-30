@@ -39,6 +39,34 @@ No spaces around `=`. The first `bash -c` starts a child shell, and it sees
 nothing. After `export`, it prints `hello`. You can do both at once with
 `export GREETING=hello`.
 
+```pipeline
+caption: What does a new child shell inherit?
+blocks:
+  - label: Where is GREETING set?
+    columns: [who, message]
+    lines:
+      - ["parent shell", "sets GREETING=hello"]
+    note: The parent can expand $GREETING, but has not exported it.
+  - label: What does the first child see?
+    columns: [who, message]
+    lines:
+      - ["parent shell", "starts bash -c"]
+      - ["child shell", "prints child sees:"]
+    note: The first child gets no GREETING value, prints an empty value, and exits.
+  - label: What changes when you export?
+    columns: [who, message]
+    lines:
+      - ["parent shell", "runs export GREETING"]
+    note: The parent's value is still hello. Now it can pass that value to new programs.
+  - label: The next child inherits GREETING
+    columns: [who, message]
+    lines:
+      - ["parent shell", "starts bash -c"]
+      - ["child shell", "prints child sees: hello"]
+    note: This is a new child. It receives GREETING=hello when it starts.
+    kind: accent
+```
+
 If a program cannot see a variable you set, check whether you exported it.
 That is the fix more often than not.
 

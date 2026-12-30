@@ -89,8 +89,31 @@ ls -l notes.txt
 ```
 
 After the first `chown`, `root` owns the file and the mode is still `600`.
-`cat` fails with `Permission denied`, because you now fall into "others".
+Your `cat` fails with `Permission denied`: you are not the owner, and
+neither the group nor others have read permission.
 The next commands give the file back and reset its group.
+
+```pipeline
+caption: The same mode, but a different result for your user
+blocks:
+  - label: Before changing ownership
+    columns: [who, mode, status]
+    lines:
+      - ["Owner: you", "rw- --- ---", "You can read it"]
+    note: Your user matches the owner, so the first triplet applies.
+  - label: sudo chown root notes.txt
+    columns: [who, mode, status]
+    lines:
+      - ["Owner: root", "rw- --- ---", "Permission denied"]
+    note: Now try cat as your own user. Both non-owner triplets lack read permission.
+    kind: warn
+  - label: sudo chown "$USER" notes.txt
+    columns: [who, mode, status]
+    lines:
+      - ["Owner: you", "rw- --- ---", "You can read it"]
+    note: The owner triplet applies to you again. The mode never changed.
+    kind: accent
+```
 
 New files get their mode from the umask, the bits to turn off. Run `umask`.
 A value of `0022` removes write from group and others. New files get `644`

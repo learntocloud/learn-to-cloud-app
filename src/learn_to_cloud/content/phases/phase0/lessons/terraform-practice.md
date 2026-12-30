@@ -191,6 +191,47 @@ Terraform reports `No changes. Your infrastructure matches the configuration.`
 and does not ask you to confirm. That is idempotence. The files describe what
 should exist, it already does, so there is nothing to do.
 
+```pipeline
+caption: Configuration, recorded state, and the actual file
+blocks:
+  - label: terraform plan
+    columns: [location, value]
+    lines:
+      - ["main.tf", "Hello from Terraform"]
+      - ["Terraform state", "No entry"]
+      - ["hello.txt", "Missing"]
+    note: The plan says + create, but it does not create the file.
+  - label: terraform apply
+    columns: [location, value]
+    lines:
+      - ["main.tf", "Hello from Terraform"]
+      - ["Terraform state", "Tracks local_file.hello"]
+      - ["hello.txt", "Hello from Terraform"]
+    note: After you confirm, Terraform creates the file and records it in state.
+  - label: Edit main.tf
+    columns: [location, value]
+    lines:
+      - ["main.tf", "Hello again from Terraform"]
+      - ["Terraform state", "Tracks local_file.hello"]
+      - ["hello.txt", "Hello from Terraform"]
+    note: The new content is only in the configuration. The actual file still has the old line.
+  - label: terraform apply
+    columns: [location, value]
+    lines:
+      - ["main.tf", "Hello again from Terraform"]
+      - ["Terraform state", "Tracks local_file.hello"]
+      - ["hello.txt", "Hello again from Terraform"]
+    note: "The plan shows -/+. After you confirm, Terraform replaces the file and records the replacement at the same address."
+  - label: terraform apply again
+    columns: [location, value]
+    lines:
+      - ["main.tf", "Hello again from Terraform"]
+      - ["Terraform state", "Tracks local_file.hello"]
+      - ["hello.txt", "Hello again from Terraform"]
+    note: No changes. The actual file already matches the configuration.
+    kind: accent
+```
+
 ## Destroy
 
 ```bash

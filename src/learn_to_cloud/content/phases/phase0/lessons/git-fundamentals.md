@@ -135,6 +135,40 @@ git commit -m "Add practice notes"
 staged snapshot. A later edit is not part of that snapshot until you stage
 and commit it.
 
+```pipeline
+caption: Where the contents of notes.txt live
+blocks:
+  - label: Create notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "1 line"]
+      - ["Staging area", "No snapshot"]
+      - ["Last commit", "No commit yet"]
+    note: The file exists on disk, but Git reports it as untracked.
+  - label: git add notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "1 line"]
+      - ["Staging area", "1 line"]
+      - ["Last commit", "No commit yet"]
+    note: Git copies the current contents into the staging area.
+  - label: git commit -m "Add practice notes"
+    columns: [location, value]
+    lines:
+      - ["Working tree", "1 line"]
+      - ["Staging area", "1 line"]
+      - ["Last commit", "1 line"]
+    note: All three copies match. There are no changes waiting to commit.
+  - label: Add a second line to notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "2 lines"]
+      - ["Staging area", "1 line"]
+      - ["Last commit", "1 line"]
+    note: "Predict the next command's output: git diff shows the new line, but git diff --staged is empty."
+    kind: accent
+```
+
 ## Inspect changes and history
 
 ```bash

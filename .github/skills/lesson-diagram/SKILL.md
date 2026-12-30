@@ -24,6 +24,7 @@ teaches. Do not introduce new material in a diagram.
 |---|---|---|---|---|
 | Transform | Data changes shape at each step | Data fields (`ip`, `status`, `count`) | The command that ran | `phase0/lessons/text-manipulation.md` |
 | Exchange | Actors trade messages in order | `who`, `message` | The question this stage answers | `phase0/lessons/what-is-ssh.md` |
+| State comparison | Some values change while others stay fixed | `location`, `value` or stable identifiers and fields | The command or action that changed the state | `phase0/lessons/git-fundamentals.md` |
 
 Read the reference lesson's fence before writing a new one. If neither
 pattern fits, stop and propose a new pattern to the user before building
@@ -42,6 +43,8 @@ it.
 - Exchange: write each `message` as a self-explanatory verb phrase
   ("sends its host key"). Make the first `label` set the scene and the
   last one state the outcome.
+- State comparison: keep the same rows in view so learners can see what
+  changed and what stayed fixed. Name the difference in the `note`.
 
 ## Build
 

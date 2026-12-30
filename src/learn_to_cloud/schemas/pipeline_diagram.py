@@ -31,6 +31,10 @@ CHIP_COLUMNS: tuple[str, ...] = (
     "count",
     "who",
     "message",
+    "location",
+    "value",
+    "mode",
+    "pid",
 )
 
 _BLOCK_KEYS = frozenset({"label", "text", "code", "note", "kind", "columns", "lines"})
