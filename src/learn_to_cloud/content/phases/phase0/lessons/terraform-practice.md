@@ -198,37 +198,37 @@ blocks:
     columns: [location, value]
     lines:
       - ["main.tf", "Hello from Terraform"]
-      - ["Terraform state", "No entry"]
-      - ["hello.txt", "Missing"]
-    note: The plan says + create, but it does not create the file.
-  - label: terraform apply
+      - ["Terraform state", "(empty)"]
+      - ["hello.txt", "(does not exist)"]
+    note: The plan shows + create, but plan never changes anything.
+  - label: terraform apply, then yes
     columns: [location, value]
     lines:
       - ["main.tf", "Hello from Terraform"]
-      - ["Terraform state", "Tracks local_file.hello"]
+      - ["Terraform state", "local_file.hello, ID 1"]
       - ["hello.txt", "Hello from Terraform"]
-    note: After you confirm, Terraform creates the file and records it in state.
+    note: Terraform creates the file and records it in state.
   - label: Edit main.tf
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "Tracks local_file.hello"]
+      - ["Terraform state", "local_file.hello, ID 1"]
       - ["hello.txt", "Hello from Terraform"]
-    note: The new content is only in the configuration. The actual file still has the old line.
-  - label: terraform apply
+    note: Only the configuration changed. The file and state still hold the old version.
+  - label: terraform apply, plan shows -/+
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "Tracks local_file.hello"]
-      - ["hello.txt", "Hello again from Terraform"]
-    note: "The plan shows -/+. After you confirm, Terraform replaces the file and records the replacement at the same address."
-  - label: terraform apply again
+      - ["Terraform state", "local_file.hello, ID 2"]
+      - ["hello.txt", "Hello again from Terraform (new file)"]
+    note: Terraform deletes the old file, writes a new one, and records the new ID.
+  - label: terraform apply with no edits
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "Tracks local_file.hello"]
-      - ["hello.txt", "Hello again from Terraform"]
-    note: No changes. The actual file already matches the configuration.
+      - ["Terraform state", "local_file.hello, ID 2"]
+      - ["hello.txt", "Hello again from Terraform (untouched)"]
+    note: No changes. All three already agree, so there is nothing to do.
     kind: accent
 ```
 

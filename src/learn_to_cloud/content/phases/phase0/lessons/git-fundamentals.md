@@ -135,40 +135,6 @@ git commit -m "Add practice notes"
 staged snapshot. A later edit is not part of that snapshot until you stage
 and commit it.
 
-```pipeline
-caption: Where the contents of notes.txt live
-blocks:
-  - label: Create notes.txt
-    columns: [location, value]
-    lines:
-      - ["Working tree", "1 line"]
-      - ["Staging area", "No snapshot"]
-      - ["Last commit", "No commit yet"]
-    note: The file exists on disk, but Git reports it as untracked.
-  - label: git add notes.txt
-    columns: [location, value]
-    lines:
-      - ["Working tree", "1 line"]
-      - ["Staging area", "1 line"]
-      - ["Last commit", "No commit yet"]
-    note: Git copies the current contents into the staging area.
-  - label: git commit -m "Add practice notes"
-    columns: [location, value]
-    lines:
-      - ["Working tree", "1 line"]
-      - ["Staging area", "1 line"]
-      - ["Last commit", "1 line"]
-    note: All three copies match. There are no changes waiting to commit.
-  - label: Add a second line to notes.txt
-    columns: [location, value]
-    lines:
-      - ["Working tree", "2 lines"]
-      - ["Staging area", "1 line"]
-      - ["Last commit", "1 line"]
-    note: "Predict the next command's output: git diff shows the new line, but git diff --staged is empty."
-    kind: accent
-```
-
 ## Inspect changes and history
 
 ```bash
@@ -184,6 +150,47 @@ git status
 `git diff` shows unstaged changes. `git diff --staged` shows what the next
 commit will contain. The log shows your commits, newest first. After the
 commit, status should report a clean working tree.
+
+```pipeline
+caption: Where each version of notes.txt lives
+blocks:
+  - label: echo "My Git practice" > notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "My Git practice"]
+      - ["Staging area", "(empty)"]
+      - ["Last commit", "(none yet)"]
+    note: The file is on disk only. git status calls it untracked.
+  - label: git add notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "My Git practice"]
+      - ["Staging area", "My Git practice"]
+      - ["Last commit", "(none yet)"]
+    note: Git copies the file as it is right now into the staging area.
+  - label: git commit -m "Add practice notes"
+    columns: [location, value]
+    lines:
+      - ["Working tree", "My Git practice"]
+      - ["Staging area", "My Git practice"]
+      - ["Last commit", "My Git practice"]
+    note: All three match, so git status reports a clean working tree.
+  - label: echo "I am learning to use Git." >> notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "My Git practice / I am learning to use Git."]
+      - ["Staging area", "My Git practice"]
+      - ["Last commit", "My Git practice"]
+    note: "Only the working tree changed. git diff shows the new line, git diff --staged shows nothing."
+  - label: git add notes.txt
+    columns: [location, value]
+    lines:
+      - ["Working tree", "My Git practice / I am learning to use Git."]
+      - ["Staging area", "My Git practice / I am learning to use Git."]
+      - ["Last commit", "My Git practice"]
+    note: "Now git diff shows nothing and git diff --staged shows the new line. git commit records it."
+    kind: accent
+```
 
 ## Work on a branch
 

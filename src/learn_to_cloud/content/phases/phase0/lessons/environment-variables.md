@@ -40,30 +40,32 @@ nothing. After `export`, it prints `hello`. You can do both at once with
 `export GREETING=hello`.
 
 ```pipeline
-caption: What does a new child shell inherit?
+caption: Which shells can see GREETING?
 blocks:
-  - label: Where is GREETING set?
-    columns: [who, message]
+  - label: GREETING=hello
+    columns: [location, value]
     lines:
-      - ["parent shell", "sets GREETING=hello"]
-    note: The parent can expand $GREETING, but has not exported it.
-  - label: What does the first child see?
-    columns: [who, message]
+      - ["Parent shell", "GREETING=hello, not exported"]
+    note: Only this shell has the variable. echo "$GREETING" prints hello.
+  - label: First bash -c
+    columns: [location, value]
     lines:
-      - ["parent shell", "starts bash -c"]
-      - ["child shell", "prints child sees:"]
-    note: The first child gets no GREETING value, prints an empty value, and exits.
-  - label: What changes when you export?
-    columns: [who, message]
+      - ["Parent shell", "GREETING=hello, not exported"]
+      - ["First child", "child sees: (nothing)"]
+    note: The child starts without GREETING, so the value is empty.
+  - label: export GREETING
+    columns: [location, value]
     lines:
-      - ["parent shell", "runs export GREETING"]
-    note: The parent's value is still hello. Now it can pass that value to new programs.
-  - label: The next child inherits GREETING
-    columns: [who, message]
+      - ["Parent shell", "GREETING=hello, exported"]
+      - ["First child", "child sees: (nothing)"]
+    note: The value is unchanged. The first child has already exited, so export does not reach it.
+  - label: Second bash -c
+    columns: [location, value]
     lines:
-      - ["parent shell", "starts bash -c"]
-      - ["child shell", "prints child sees: hello"]
-    note: This is a new child. It receives GREETING=hello when it starts.
+      - ["Parent shell", "GREETING=hello, exported"]
+      - ["First child", "child sees: (nothing)"]
+      - ["Second child", "child sees: hello"]
+    note: A child started after export gets a copy of GREETING.
     kind: accent
 ```
 

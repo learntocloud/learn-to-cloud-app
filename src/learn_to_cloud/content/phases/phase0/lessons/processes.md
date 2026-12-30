@@ -49,32 +49,6 @@ The shell prints a job number and a PID. `fg` brings the job back to the
 front. Now press Ctrl+Z. The job pauses. Run `bg %1` and it continues in
 the background.
 
-```pipeline
-caption: One sleep process, the same PID at every step
-blocks:
-  - label: sleep 300 &
-    columns: [pid, status, message]
-    lines:
-      - ["PID 12345", "Running", "Prompt available"]
-    note: The shell starts job %1 in the background. Your actual PID will differ.
-  - label: fg %1
-    columns: [pid, status, message]
-    lines:
-      - ["PID 12345", "Running", "Shell waits"]
-    note: The same process moves to the foreground without restarting.
-  - label: Ctrl+Z
-    columns: [pid, status, message]
-    lines:
-      - ["PID 12345", "Paused", "Prompt available"]
-    note: The process stops running but does not exit.
-  - label: bg %1
-    columns: [pid, status, message]
-    lines:
-      - ["PID 12345", "Running", "Prompt available"]
-    note: The same job resumes in the background, so you can keep typing commands.
-    kind: accent
-```
-
 | Keys or command | What it does |
 | --- | --- |
 | Ctrl+C | Asks the foreground process to stop |

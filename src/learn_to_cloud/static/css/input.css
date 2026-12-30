@@ -281,14 +281,6 @@
         @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
     }
 
-    .lesson-content .chip-mode {
-        @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
-    }
-
-    .lesson-content .chip-pid {
-        @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
-    }
-
     /* Workbench player: single canvas that morphs stage data in place
        (pipeline-player.js). The card grid hides while the tour runs. */
     .lesson-content .pipeline-workbench {
