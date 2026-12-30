@@ -42,9 +42,10 @@ chip block also gets a player from `static/js/pipeline-player.js`: one
 panel replaces the card grid and morphs the data between stages (rows
 slide, dropped chips fade, added chips pop, merged rows collapse). The
 panel header shows the stage label and a subtitle for what changed.
-Step and Reset drive it, and Reset returns to the raw input. The panel
-height stays constant across stages (the canvas is pinned to the tallest
-stage and re-measured when the width changes). It is progressive
+Step and Reset drive it, and Reset returns to the raw input. Step is
+disabled on the last stage. The panel height stays constant across stages
+(the header and canvas are pinned to the tallest stage and re-measured when
+the width changes). It is progressive
 enhancement: without JavaScript the card grid stays fully visible.
 
 Content validation rejects invalid payloads, more than five stages, more

@@ -207,7 +207,13 @@
     /* Connector arrow: below the step on mobile, right of it on desktop. */
     .lesson-content .pipeline-step:not(:last-child)::after {
         content: "↓";
-        @apply absolute top-full left-1/2 -translate-x-1/2 font-mono text-gray-400 dark:text-gray-500 sm:top-1/2 sm:left-full sm:translate-x-0 sm:-translate-y-1/2 sm:pl-1.5;
+        @apply absolute top-full left-1/2 -translate-x-1/2 font-mono text-gray-400 sm:top-1/2 sm:left-full sm:translate-x-0 sm:-translate-y-1/2 sm:pl-1.5;
+    }
+
+    /* The dark: variant cannot follow a pseudo-element, so dark rules for
+       ::before/::after put the dark match on the host element instead. */
+    .lesson-content .pipeline-step:not(:last-child):where(.dark, .dark *)::after {
+        @apply text-gray-500;
     }
 
     @media (min-width: 40rem) {
@@ -217,7 +223,7 @@
     }
 
     .lesson-content .pipeline-label {
-        @apply m-0 font-mono text-xs font-medium tracking-[0.08em] text-gray-950 uppercase dark:text-gray-50;
+        @apply m-0 font-mono text-xs font-medium text-gray-950 dark:text-gray-50;
     }
 
     .lesson-content .pipeline-text {
@@ -242,7 +248,7 @@
     }
 
     .lesson-content .pipeline-chip {
-        @apply inline-block rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-5 whitespace-nowrap;
+        @apply inline-block max-w-full rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-5 break-words;
     }
 
     .lesson-content .chip-ip {
@@ -288,7 +294,13 @@
     }
 
     .lesson-content .pipeline-head {
-        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+        @apply mb-4 flex flex-wrap items-start justify-between gap-3;
+    }
+
+    /* A fixed flex basis makes the dots wrap by panel width, not by how
+       long the current stage's text is. */
+    .lesson-content .pipeline-head-text {
+        @apply min-w-0 flex-1 basis-64;
     }
 
     .lesson-content .pipeline-stage-command {
@@ -309,11 +321,19 @@
 
     .lesson-content .pipeline-dot::before {
         content: "";
-        @apply block h-2 w-2 rounded-full border border-gray-900/40 dark:border-gray-100/40;
+        @apply block h-2 w-2 rounded-full border border-gray-900/40;
+    }
+
+    .lesson-content .pipeline-dot:where(.dark, .dark *)::before {
+        @apply border-gray-100/40;
     }
 
     .lesson-content .pipeline-dot.is-current::before {
-        @apply border-gray-950 bg-gray-950 dark:border-gray-50 dark:bg-gray-50;
+        @apply border-gray-950 bg-gray-950;
+    }
+
+    .lesson-content .pipeline-dot.is-current:where(.dark, .dark *)::before {
+        @apply border-gray-50 bg-gray-50;
     }
 
     .lesson-content .pipeline-canvas {
@@ -505,8 +525,12 @@
 
     .verification-orbit::before {
         content: "";
-        @apply absolute inset-0 rounded-full border-2 border-blue-200 border-t-blue-600 dark:border-blue-800 dark:border-t-blue-300;
+        @apply absolute inset-0 rounded-full border-2 border-blue-200 border-t-blue-600;
         animation: verification-orbit 2.4s linear infinite;
+    }
+
+    .verification-orbit:where(.dark, .dark *)::before {
+        @apply border-blue-800 border-t-blue-300;
     }
 
     .verification-passed {

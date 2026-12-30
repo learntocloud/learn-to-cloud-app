@@ -138,6 +138,7 @@
         const head = document.createElement("div");
         head.className = "pipeline-head";
         const headText = document.createElement("div");
+        headText.className = "pipeline-head-text";
         const commandEl = document.createElement("p");
         commandEl.className = "pipeline-stage-command";
         const subtitleEl = document.createElement("p");
@@ -187,6 +188,9 @@
             subtitleEl.textContent = stage.note;
             subtitleEl.hidden = !stage.note;
             progress.textContent = `Stage ${current + 1} of ${stages.length}`;
+            const atEnd = current >= stages.length - 1;
+            if (atEnd && document.activeElement === stepButton) resetButton.focus();
+            stepButton.disabled = atEnd;
             dotButtons.forEach((dot, index) => {
                 dot.classList.toggle("is-current", index === current);
             });
@@ -202,17 +206,24 @@
         }
 
         // Keep the panel height constant across stages by pinning the
-        // canvas to the tallest stage's measured height. Re-measured when
-        // the width changes (chip wrapping differs per screen size).
+        // header and canvas to the tallest stage's measured heights.
+        // Re-measured when the width changes (wrapping differs per screen).
         function syncPanelHeight() {
             canvas.style.minHeight = "";
+            headText.style.minHeight = "";
             let tallest = 0;
+            let tallestHead = 0;
             for (const stage of stages) {
                 canvas.textContent = "";
                 for (const row of stage.rows) canvas.appendChild(buildRow(row));
                 tallest = Math.max(tallest, canvas.scrollHeight);
+                commandEl.textContent = stage.label;
+                subtitleEl.textContent = stage.note;
+                subtitleEl.hidden = !stage.note;
+                tallestHead = Math.max(tallestHead, headText.offsetHeight);
             }
             canvas.style.minHeight = `${tallest}px`;
+            headText.style.minHeight = `${tallestHead}px`;
             renderInstant(Math.max(current, 0));
         }
 
