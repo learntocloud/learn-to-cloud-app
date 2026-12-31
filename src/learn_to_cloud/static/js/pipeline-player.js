@@ -39,27 +39,29 @@
     }
 
     /**
-     * Greedily pair old-stage rows with new-stage rows by shared-column
-     * value matches (best score wins, ties keep source order). Returns the
-     * pair list (oldIndex -1 = animate in) and collapsed old-row indexes.
+     * Pair old-stage rows with new-stage rows by shared-column value matches.
+     * Highest-scoring pairs claim rows first across the whole stage, so an
+     * inserted row cannot steal an unchanged row's exact match; ties keep
+     * source order. Returns the pair list (oldIndex -1 = animate in) and
+     * collapsed old-row indexes.
      */
     function pairRows(oldRows, newRowRows) {
-        const used = new Set();
-        const pairs = [];
+        const candidates = [];
         for (let i = 0; i < newRowRows.length; i += 1) {
-            let best = -1;
-            let bestScore = 0;
             for (let j = 0; j < oldRows.length; j += 1) {
-                if (used.has(j)) continue;
                 const score = pairScore(oldRows[j], newRowRows[i]);
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = j;
-                }
+                if (score > 0) candidates.push({ score, i, j });
             }
-            if (best >= 0) used.add(best);
-            pairs.push({ oldIndex: best, newIndex: i });
         }
+        candidates.sort((a, b) => b.score - a.score || a.i - b.i || a.j - b.j);
+        const oldFor = new Array(newRowRows.length).fill(-1);
+        const used = new Set();
+        for (const { i, j } of candidates) {
+            if (oldFor[i] !== -1 || used.has(j)) continue;
+            oldFor[i] = j;
+            used.add(j);
+        }
+        const pairs = oldFor.map((oldIndex, newIndex) => ({ oldIndex, newIndex }));
         const collapsed = [];
         for (let j = 0; j < oldRows.length; j += 1) {
             if (!used.has(j)) collapsed.push(j);
@@ -67,14 +69,44 @@
         return { pairs, collapsed };
     }
 
+    /** Index of the new row a collapsed row merges into, or -1 if none shares a value. */
+    function mergeTarget(oldRow, newRows) {
+        const oldMap = rowMap(oldRow);
+        let best = -1;
+        let bestScore = 0;
+        newRows.forEach((row, i) => {
+            if (!row.some((cell) => oldMap[cell.col] === cell.value)) return;
+            const score = pairScore(oldRow, row);
+            if (score > bestScore) {
+                best = i;
+                bestScore = score;
+            }
+        });
+        return best;
+    }
+
+    /**
+     * Lines a file cell gains when its new value only appends to the old
+     * one, or null when the change is anything else (edit, delete).
+     */
+    function appendedLines(oldValue, newValue) {
+        const oldLines = oldValue.split("\n");
+        const newLines = newValue.split("\n");
+        if (newLines.length <= oldLines.length) return null;
+        if (!oldLines.every((line, k) => line === newLines[k])) return null;
+        return newLines.slice(oldLines.length);
+    }
+
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { pairRows, pairScore };
+        module.exports = { pairRows, pairScore, appendedLines, mergeTarget };
         return;
     }
 
     /* ---------- DOM player ---------- */
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Columns whose cells hold several lines (split on "\n").
+    const MULTILINE = new Set(["file", "terminal"]);
 
     function chipSlug(column) {
         return (
@@ -85,12 +117,31 @@
         );
     }
 
+    function buildFileLine(text) {
+        const line = document.createElement("span");
+        line.className = "pipeline-file-line";
+        line.textContent = text;
+        return line;
+    }
+
     function buildChip(column, value) {
         const chip = document.createElement("span");
         chip.className = `pipeline-chip chip-${chipSlug(column)}`;
         chip.dataset.col = column;
-        chip.textContent = value;
+        if (MULTILINE.has(column)) {
+            for (const text of value.split("\n")) chip.appendChild(buildFileLine(text));
+        } else {
+            chip.textContent = value;
+        }
         return chip;
+    }
+
+    function chipValue(chip) {
+        if (!MULTILINE.has(chip.dataset.col)) return chip.textContent;
+        return Array.from(
+            chip.querySelectorAll(".pipeline-file-line"),
+            (line) => line.textContent,
+        ).join("\n");
     }
 
     function buildRow(row) {
@@ -103,17 +154,17 @@
     function rowFromElement(rowEl) {
         return Array.from(rowEl.querySelectorAll(".pipeline-chip")).map((chip) => ({
             col: chip.dataset.col,
-            value: chip.textContent,
+            value: chipValue(chip),
         }));
     }
 
     function readStages(figure) {
         return Array.from(figure.querySelectorAll(".pipeline-step")).map((step) => {
+            const titleEl = step.querySelector(".pipeline-title");
             const labelEl = step.querySelector(".pipeline-label");
-            const noteEl = step.querySelector(".pipeline-note");
             return {
-                label: labelEl ? labelEl.textContent : "",
-                note: noteEl ? noteEl.textContent : "",
+                title: titleEl ? titleEl.textContent : "",
+                command: labelEl ? labelEl.textContent : "",
                 rows: Array.from(step.querySelectorAll(".pipeline-row")).map(
                     rowFromElement,
                 ),
@@ -136,11 +187,12 @@
         const head = document.createElement("div");
         head.className = "pipeline-head";
         const headText = document.createElement("div");
+        headText.className = "pipeline-head-text";
+        const titleEl = document.createElement("p");
+        titleEl.className = "pipeline-stage-title";
         const commandEl = document.createElement("p");
         commandEl.className = "pipeline-stage-command";
-        const subtitleEl = document.createElement("p");
-        subtitleEl.className = "pipeline-stage-subtitle";
-        headText.append(commandEl, subtitleEl);
+        headText.append(titleEl, commandEl);
         const dots = document.createElement("div");
         dots.className = "pipeline-dots";
         head.append(headText, dots);
@@ -171,7 +223,7 @@
             const dot = document.createElement("button");
             dot.type = "button";
             dot.className = "pipeline-dot";
-            dot.setAttribute("aria-label", `Stage ${index + 1}: ${stage.label}`);
+            dot.setAttribute("aria-label", `Stage ${index + 1}: ${stage.title}`);
             dot.addEventListener("click", () => {
                 goTo(index, true);
             });
@@ -179,12 +231,18 @@
             return dot;
         });
 
+        function showHeading(stage) {
+            titleEl.textContent = stage.title;
+            commandEl.textContent = stage.command;
+            commandEl.hidden = !stage.command;
+        }
+
         function updateHead() {
-            const stage = stages[current];
-            commandEl.textContent = stage.label;
-            subtitleEl.textContent = stage.note;
-            subtitleEl.hidden = !stage.note;
+            showHeading(stages[current]);
             progress.textContent = `Stage ${current + 1} of ${stages.length}`;
+            const atEnd = current >= stages.length - 1;
+            if (atEnd && document.activeElement === stepButton) resetButton.focus();
+            stepButton.disabled = atEnd;
             dotButtons.forEach((dot, index) => {
                 dot.classList.toggle("is-current", index === current);
             });
@@ -200,17 +258,37 @@
         }
 
         // Keep the panel height constant across stages by pinning the
-        // canvas to the tallest stage's measured height. Re-measured when
-        // the width changes (chip wrapping differs per screen size).
+        // header and canvas to the tallest stage's measured heights.
+        // Re-measured when the width changes (wrapping differs per screen).
         function syncPanelHeight() {
             canvas.style.minHeight = "";
+            canvas.style.removeProperty("--pipeline-key-w");
+            headText.style.minHeight = "";
             let tallest = 0;
+            let tallestHead = 0;
+            let widestKey = 0;
             for (const stage of stages) {
                 canvas.textContent = "";
                 for (const row of stage.rows) canvas.appendChild(buildRow(row));
+                for (const key of canvas.querySelectorAll(".chip-location, .chip-who")) {
+                    widestKey = Math.max(widestKey, key.getBoundingClientRect().width);
+                }
                 tallest = Math.max(tallest, canvas.scrollHeight);
+                showHeading(stage);
+                tallestHead = Math.max(tallestHead, headText.offsetHeight);
+            }
+            // Re-measure height with the aligned label width applied.
+            if (widestKey > 0) {
+                canvas.style.setProperty("--pipeline-key-w", `${Math.ceil(widestKey)}px`);
+                tallest = 0;
+                for (const stage of stages) {
+                    canvas.textContent = "";
+                    for (const row of stage.rows) canvas.appendChild(buildRow(row));
+                    tallest = Math.max(tallest, canvas.scrollHeight);
+                }
             }
             canvas.style.minHeight = `${tallest}px`;
+            headText.style.minHeight = `${tallestHead}px`;
             renderInstant(Math.max(current, 0));
         }
 
@@ -240,15 +318,16 @@
             canvas.appendChild(element);
         }
 
-        function fadeOut(element) {
+        function fadeOut(element, dx = 0, dy = 0, origin = "") {
+            element.style.transformOrigin = origin;
             element.style.transition = `opacity ${MORPH_MS}ms ease, transform ${MORPH_MS}ms ease`;
             void element.offsetWidth;
             element.style.opacity = "0";
-            element.style.transform = "scale(0.9)";
+            element.style.transform = `translate(${dx}px, ${dy}px) scale(0.9)`;
         }
 
         function morphTo(target) {
-            // Show the incoming command and its subtitle while the data
+            // Show the incoming title and command while the data
             // morphs, so the header describes the transition in progress.
             current = target;
             updateHead();
@@ -262,13 +341,18 @@
             const oldChips = oldRowEls.map((rowEl) =>
                 Array.from(rowEl.querySelectorAll(".pipeline-chip")),
             );
+            const oldChipRects = new Map(
+                oldChips.flat().map((chip) => [chip, chip.getBoundingClientRect()]),
+            );
             // Chips carried over from an earlier morph may still wear the
             // pop-in animation classes; its filled end state pins opacity
             // and would defeat fadeOut(), so clear them first.
             for (const chips of oldChips) {
                 for (const chip of chips) {
-                    chip.classList.remove("is-added");
-                    chip.style.animationDelay = "";
+                    for (const el of [chip, ...chip.querySelectorAll(".is-added")]) {
+                        el.classList.remove("is-added", "is-confirmed");
+                        el.style.animationDelay = "";
+                    }
                 }
             }
 
@@ -276,6 +360,7 @@
             const collapsing = collapsed.map((j) => ({
                 el: oldRowEls[j],
                 rect: oldRowRects[j],
+                target: mergeTarget(oldRows[j], next),
             }));
             for (const { el, rect } of collapsing) detach(el, rect, "is-leaving");
 
@@ -291,12 +376,28 @@
                 }
                 const added = [];
                 for (const chip of Array.from(rowEl.querySelectorAll(".pipeline-chip"))) {
+                    const value = chipValue(chip);
                     let reused = false;
                     for (const oldChip of oldChips[oldIndex]) {
-                        if (
-                            oldChip.dataset.col === chip.dataset.col &&
-                            oldChip.textContent === chip.textContent
-                        ) {
+                        if (oldChip.dataset.col !== chip.dataset.col) continue;
+                        if (chipValue(oldChip) === value) {
+                            chip.replaceWith(oldChip);
+                            reused = true;
+                            break;
+                        }
+                        // A file that only gained lines keeps its box; just
+                        // the new lines pop in.
+                        const extra =
+                            MULTILINE.has(chip.dataset.col)
+                                ? appendedLines(chipValue(oldChip), value)
+                                : null;
+                        if (extra) {
+                            for (const text of extra) {
+                                const line = buildFileLine(text);
+                                line.classList.add("is-added");
+                                oldChip.appendChild(line);
+                                added.push(line);
+                            }
                             chip.replaceWith(oldChip);
                             reused = true;
                             break;
@@ -332,7 +433,7 @@
                     chip.style.animationDelay = delay;
                 }
             });
-            for (const chip of dropping) detach(chip, chip.getBoundingClientRect(), "is-leaving");
+            for (const chip of dropping) detach(chip, oldChipRects.get(chip), "is-leaving");
 
             for (const rowEl of newRowEls) canvas.appendChild(rowEl);
             for (const pair of pairs) {
@@ -344,6 +445,42 @@
                 for (const chip of dropping) chip.remove();
                 return;
             }
+
+            // A stage identical to the last one (an idempotent step) would
+            // look like a dead button, so its chips pulse once instead.
+            const unchanged =
+                next.length === oldRows.length &&
+                pairs.every((pair) => pair.oldIndex === pair.newIndex) &&
+                addedByNew.size === 0 &&
+                dropping.length === 0 &&
+                collapsing.length === 0;
+            if (unchanged) {
+                canvas.querySelectorAll(".pipeline-chip").forEach((chip, k) => {
+                    chip.classList.remove("is-confirmed");
+                    void chip.offsetWidth;
+                    chip.style.animationDelay = `${k * ROW_STAGGER_MS}ms`;
+                    chip.classList.add("is-confirmed");
+                });
+            }
+
+            // Merging rows slide onto the shared chip in the row they
+            // merge into, so a collapse reads as "these became one".
+            const merges = collapsing.map(({ el, rect, target }) => {
+                if (target < 0) return { el, dx: 0, dy: 0 };
+                for (const oldChip of el.querySelectorAll(".pipeline-chip")) {
+                    const value = chipValue(oldChip);
+                    const match = Array.from(
+                        newRowEls[target].querySelectorAll(".pipeline-chip"),
+                    ).find((c) => c.dataset.col === oldChip.dataset.col && chipValue(c) === value);
+                    if (!match) continue;
+                    const from = oldChipRects.get(oldChip);
+                    const to = match.getBoundingClientRect();
+                    // Shrink around the shared chip so it lands on its match.
+                    const origin = `${from.left - rect.left + from.width / 2}px ${from.top - rect.top + from.height / 2}px`;
+                    return { el, dx: to.left - from.left, dy: to.top - from.top, origin };
+                }
+                return { el, dx: 0, dy: 0 };
+            });
 
             // FLIP paired rows from their old positions, then play to identity.
             const flips = [];
@@ -364,7 +501,7 @@
                 el.style.transition = `transform ${MORPH_MS}ms ease`;
                 el.style.transitionDelay = `${delay}ms`;
             }
-            for (const { el } of collapsing) fadeOut(el);
+            for (const { el, dx, dy, origin } of merges) fadeOut(el, dx, dy, origin);
             for (const chip of dropping) fadeOut(chip);
 
             requestAnimationFrame(() => {

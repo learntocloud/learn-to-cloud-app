@@ -89,7 +89,8 @@ ls -l notes.txt
 ```
 
 After the first `chown`, `root` owns the file and the mode is still `600`.
-`cat` fails with `Permission denied`, because you now fall into "others".
+Your `cat` fails with `Permission denied`: you are not the owner, and
+neither the group nor others have read permission.
 The next commands give the file back and reset its group.
 
 New files get their mode from the umask, the bits to turn off. Run `umask`.

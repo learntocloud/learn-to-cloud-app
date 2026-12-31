@@ -59,6 +59,9 @@ purpose.
 
 The `resource` block asks the `local` provider for one file. `path.module` is
 the directory that holds `main.tf`, so `hello.txt` ends up next to it.
+In this lesson, `hello.txt` is your infrastructure. In the cloud, the same
+kind of block creates a virtual machine or a storage bucket, and Terraform
+tracks it the same way.
 
 ## Run terraform init
 
@@ -163,7 +166,7 @@ terraform show
 `hello.txt` now holds your text. There is also a new file, `terraform.tfstate`.
 `terraform state list` prints the one address Terraform tracks,
 `local_file.hello`. `terraform show` prints everything it knows about that
-resource, including the file path and content hashes.
+resource, including the file path, its content, and content hashes.
 
 ## Change it, then apply again
 
@@ -190,6 +193,47 @@ terraform apply
 Terraform reports `No changes. Your infrastructure matches the configuration.`
 and does not ask you to confirm. That is idempotence. The files describe what
 should exist, it already does, so there is nothing to do.
+
+```pipeline
+caption: What you want, what Terraform recorded, and what actually exists
+blocks:
+  - label: terraform plan
+    columns: [location, file, value]
+    lines:
+      - ["Configuration", "", "Hello from Terraform"]
+      - ["State", "", "(empty)"]
+      - ["Real resource", "", "(does not exist)"]
+    note: Nothing exists yet; the plan only previews
+  - label: terraform apply
+    columns: [location, file, value]
+    lines:
+      - ["Configuration", "", "Hello from Terraform"]
+      - ["State", "", "Hello from Terraform"]
+      - ["Real resource", "Hello from Terraform", ""]
+    note: hello.txt exists, and state records it
+  - label: Edit main.tf
+    columns: [location, file, value]
+    lines:
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello from Terraform"]
+      - ["Real resource", "Hello from Terraform", ""]
+    note: main.tf changed; state and hello.txt did not
+  - label: terraform apply
+    columns: [location, file, value]
+    lines:
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello again from Terraform"]
+      - ["Real resource", "Hello again from Terraform", ""]
+    note: hello.txt is replaced to match main.tf
+  - label: terraform apply
+    columns: [location, file, value]
+    lines:
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello again from Terraform"]
+      - ["Real resource", "Hello again from Terraform", ""]
+    note: Everything matches, so nothing changes
+    kind: accent
+```
 
 ## Destroy
 

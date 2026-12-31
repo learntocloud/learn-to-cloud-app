@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 global.document = { querySelectorAll: () => [] };
 global.window = { matchMedia: () => ({ matches: false }) };
 
-const { pairRows, pairScore } = require(process.argv[2]);
+const { pairRows, pairScore, appendedLines, mergeTarget } = require(process.argv[2]);
 
 const cell = (col, value) => ({ col, value });
 
@@ -59,6 +59,37 @@ const cell = (col, value) => ({ col, value });
     assert.deepEqual(pairs, [{ oldIndex: -1, newIndex: 0 }]);
     assert.deepEqual(collapsed, [0]);
 }
+
+// Inserted row: unchanged rows keep their exact match, the new row enters.
+{
+    const row = (location, value) => [cell('location', location), cell('value', value)];
+    const oldRows = [row('Working tree', 'a'), row('Staging area', 'a'), row('Last commit', 'a')];
+    const newRows = [
+        row('Working tree', 'a'),
+        row('Working tree', 'b'),
+        row('Staging area', 'a'),
+        row('Last commit', 'a'),
+    ];
+    const { pairs, collapsed } = pairRows(oldRows, newRows);
+    assert.deepEqual(pairs.map((p) => p.oldIndex), [0, -1, 1, 2]);
+    assert.deepEqual(collapsed, []);
+}
+
+// File cells: only a pure append keeps the box and adds lines.
+// A collapsed row merges into the new row that shares its value.
+{
+    const newRows = [
+        [cell('count', '2'), cell('ip', '5')],
+        [cell('count', '1'), cell('ip', '9')],
+    ];
+    assert.equal(mergeTarget([cell('ip', '9')], newRows), 1);
+    assert.equal(mergeTarget([cell('ip', '7')], newRows), -1);
+}
+
+assert.deepEqual(appendedLines('a', 'a\nb'), ['b']);
+assert.equal(appendedLines('a\nb', 'a\nb'), null);
+assert.equal(appendedLines('a', 'x\nb'), null);
+assert.equal(appendedLines('a\nb', 'a'), null);
 
 // pairScore weights value matches over plain column overlap.
 assert.equal(pairScore([cell('ip', '5')], [cell('ip', '5')]), 3);

@@ -166,8 +166,18 @@
        regardless of output order. */
     @container (min-width: 40rem) {
         .lesson-content ol.pipeline-n4,
-        .lesson-content ol.pipeline-n5 {
+        .lesson-content ol.pipeline-n5,
+        .lesson-content ol.pipeline-n6,
+        .lesson-content ol.pipeline-n7 {
             @apply grid grid-cols-2 gap-4;
+        }
+
+        /* The last card in a grid row has nothing to its right to point at. */
+        .lesson-content ol.pipeline-n4 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(2n)::after {
+            content: none;
         }
     }
 
@@ -176,18 +186,35 @@
             @apply grid-cols-4;
         }
 
-        .lesson-content ol.pipeline-n5 {
+        .lesson-content ol.pipeline-n5,
+        .lesson-content ol.pipeline-n6,
+        .lesson-content ol.pipeline-n7 {
             @apply grid-cols-3;
+        }
+
+        .lesson-content ol.pipeline-n4 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(2n):not(:last-child)::after {
+            content: "→";
+        }
+
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(3n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(3n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(3n):not(:last-child)::after {
+            content: none;
         }
     }
 
     .lesson-content ol.pipeline-n4 .pipeline-step,
-    .lesson-content ol.pipeline-n5 .pipeline-step {
+    .lesson-content ol.pipeline-n5 .pipeline-step,
+    .lesson-content ol.pipeline-n6 .pipeline-step,
+    .lesson-content ol.pipeline-n7 .pipeline-step {
         @apply min-w-0;
     }
 
     .lesson-content .pipeline-caption {
-        @apply mb-3 font-mono text-xs uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400;
+        @apply mb-3 text-sm text-gray-500 dark:text-gray-400;
     }
 
     .lesson-content .pipeline {
@@ -207,7 +234,13 @@
     /* Connector arrow: below the step on mobile, right of it on desktop. */
     .lesson-content .pipeline-step:not(:last-child)::after {
         content: "↓";
-        @apply absolute top-full left-1/2 -translate-x-1/2 font-mono text-gray-400 dark:text-gray-500 sm:top-1/2 sm:left-full sm:translate-x-0 sm:-translate-y-1/2 sm:pl-1.5;
+        @apply absolute top-full left-1/2 -translate-x-1/2 font-mono text-gray-400 sm:top-1/2 sm:left-full sm:translate-x-0 sm:-translate-y-1/2 sm:pl-1.5;
+    }
+
+    /* The dark: variant cannot follow a pseudo-element, so dark rules for
+       ::before/::after put the dark match on the host element instead. */
+    .lesson-content .pipeline-step:not(:last-child):where(.dark, .dark *)::after {
+        @apply text-gray-500;
     }
 
     @media (min-width: 40rem) {
@@ -216,8 +249,12 @@
         }
     }
 
+    .lesson-content .pipeline-title {
+        @apply m-0 text-sm leading-5 font-medium text-gray-950 dark:text-gray-50;
+    }
+
     .lesson-content .pipeline-label {
-        @apply m-0 font-mono text-xs font-medium tracking-[0.08em] text-gray-950 uppercase dark:text-gray-50;
+        @apply m-0 font-mono text-xs text-gray-600 dark:text-gray-400;
     }
 
     .lesson-content .pipeline-text {
@@ -226,10 +263,6 @@
 
     .lesson-content .pipeline-code {
         @apply m-0 overflow-x-auto bg-transparent p-0 font-mono text-[0.8125rem] leading-6 whitespace-pre text-gray-700 dark:bg-transparent dark:text-gray-300;
-    }
-
-    .lesson-content .pipeline-note {
-        @apply m-0 mt-auto text-xs leading-5 text-gray-500 italic dark:text-gray-400;
     }
 
     /* Chip rows: structured data rendered as color-coded field chips. */
@@ -241,8 +274,30 @@
         @apply flex flex-wrap items-center gap-1.5;
     }
 
+    /* In the player, rows with a label chip read as a two-column table:
+       the label keeps its width and the value wraps inside its own chip
+       beside it. Narrow no-JavaScript cards keep normal wrapping. */
+    .lesson-content .pipeline-canvas .pipeline-row:has(.chip-location, .chip-who) {
+        @apply flex-nowrap items-start;
+    }
+
+    .lesson-content
+        .pipeline-canvas
+        .pipeline-row:has(.chip-location, .chip-who)
+        > .pipeline-chip:not(.chip-location, .chip-who) {
+        @apply min-w-0;
+    }
+
+    /* Label chips share the widest label's width (measured by the player)
+       so the values beside them line up in a column. */
+    .lesson-content .pipeline-canvas .chip-location,
+    .lesson-content .pipeline-canvas .chip-who {
+        @apply shrink-0;
+        min-width: var(--pipeline-key-w, 0);
+    }
+
     .lesson-content .pipeline-chip {
-        @apply inline-block rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-5 whitespace-nowrap;
+        @apply inline-block max-w-full rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-5 break-words;
     }
 
     .lesson-content .chip-ip {
@@ -265,12 +320,51 @@
         @apply border-[#f5c4a3] bg-[#fdeee3] text-[#c2410c] dark:border-[#fd7e14]/40 dark:bg-[#fd7e14]/15 dark:text-[#ffa94d];
     }
 
-    /* SSH handshake diagram: who sends each message, and the message itself. */
     .lesson-content .chip-who {
         @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
     }
 
     .lesson-content .chip-message {
+        @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
+    }
+
+    .lesson-content .chip-location {
+        @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
+    }
+
+    /* A file's contents: one line per row with a line-number gutter.
+       Long lines wrap inside the box, indented past the gutter. */
+    .lesson-content .chip-file {
+        @apply inline-flex flex-col border-gray-900/15 bg-white py-1 text-gray-700 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-300;
+        counter-reset: file-line;
+    }
+
+    .lesson-content .pipeline-file-line {
+        @apply block rounded-sm pr-1 pl-5 -indent-5;
+        counter-increment: file-line;
+    }
+
+    .lesson-content .chip-file .pipeline-file-line::before {
+        content: counter(file-line);
+        @apply mr-2 inline-block w-3 indent-0 text-right opacity-50 select-none;
+    }
+
+    /* Where a value applies, such as "exported". Outlined so it reads as
+       a tag on the value beside it, not as a second value. */
+    .lesson-content .chip-scope {
+        @apply border-dashed border-gray-900/30 bg-transparent text-gray-600 dark:border-gray-100/30 dark:text-gray-400;
+    }
+
+    /* Terminal output: like a file box, without line numbers. */
+    .lesson-content .chip-terminal {
+        @apply inline-flex flex-col border-gray-900/15 bg-gray-900 py-1 text-gray-100 dark:border-gray-100/15 dark:bg-black/40 dark:text-gray-200;
+    }
+
+    .lesson-content .chip-terminal .pipeline-file-line {
+        @apply pl-0 indent-0;
+    }
+
+    .lesson-content .chip-value {
         @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
     }
 
@@ -281,15 +375,21 @@
     }
 
     .lesson-content .pipeline-head {
-        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+        @apply mb-4 flex flex-wrap items-start justify-between gap-3;
+    }
+
+    /* A fixed flex basis makes the dots wrap by panel width, not by how
+       long the current stage's text is. */
+    .lesson-content .pipeline-head-text {
+        @apply min-w-0 flex-1 basis-64;
+    }
+
+    .lesson-content .pipeline-stage-title {
+        @apply m-0 text-base leading-6 font-medium text-gray-950 dark:text-gray-50;
     }
 
     .lesson-content .pipeline-stage-command {
-        @apply m-0 font-mono text-sm font-medium text-gray-950 dark:text-gray-50;
-    }
-
-    .lesson-content .pipeline-stage-subtitle {
-        @apply m-0 mt-0.5 text-sm leading-6 text-gray-600 dark:text-gray-400;
+        @apply m-0 mt-1 font-mono text-xs leading-5 text-gray-600 dark:text-gray-400;
     }
 
     .lesson-content .pipeline-dots {
@@ -302,11 +402,19 @@
 
     .lesson-content .pipeline-dot::before {
         content: "";
-        @apply block h-2 w-2 rounded-full border border-gray-900/40 dark:border-gray-100/40;
+        @apply block h-2 w-2 rounded-full border border-gray-900/40;
+    }
+
+    .lesson-content .pipeline-dot:where(.dark, .dark *)::before {
+        @apply border-gray-100/40;
     }
 
     .lesson-content .pipeline-dot.is-current::before {
-        @apply border-gray-950 bg-gray-950 dark:border-gray-50 dark:bg-gray-50;
+        @apply border-gray-950 bg-gray-950;
+    }
+
+    .lesson-content .pipeline-dot.is-current:where(.dark, .dark *)::before {
+        @apply border-gray-50 bg-gray-50;
     }
 
     .lesson-content .pipeline-canvas {
@@ -361,8 +469,50 @@
 
     @media (prefers-reduced-motion: reduce) {
         .lesson-content .pipeline-row.is-entering,
-        .lesson-content .pipeline-chip.is-added {
+        .lesson-content .pipeline-chip.is-added,
+        .lesson-content .pipeline-chip.is-confirmed,
+        .lesson-content .pipeline-file-line.is-added {
             animation: none;
+        }
+    }
+
+    /* An unchanged stage: each chip shows a brief neutral ring, meaning
+       "checked, nothing to do" (not green, which means "added"). The ring
+       color must be a fixed value: a currentColor mix does not animate. */
+    .lesson-content .pipeline-chip.is-confirmed {
+        animation: pipeline-chip-confirm 0.7s ease-out both;
+    }
+
+    @keyframes pipeline-chip-confirm {
+        0% {
+            box-shadow: 0 0 0 0 rgb(128 128 128 / 0.5);
+        }
+        35% {
+            box-shadow: 0 0 0 2px rgb(128 128 128 / 0.5);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgb(128 128 128 / 0.5);
+        }
+    }
+
+    /* A line added to a file box slides in, then its highlight fades. */
+    .lesson-content .pipeline-file-line.is-added {
+        animation: pipeline-line-add 1.4s ease-out 0.15s both;
+    }
+
+    @keyframes pipeline-line-add {
+        0% {
+            opacity: 0;
+            transform: translateY(-4px);
+            background-color: rgb(64 192 87 / 0.3);
+        }
+        25% {
+            opacity: 1;
+            transform: translateY(0);
+            background-color: rgb(64 192 87 / 0.3);
+        }
+        100% {
+            background-color: transparent;
         }
     }
 
@@ -498,8 +648,12 @@
 
     .verification-orbit::before {
         content: "";
-        @apply absolute inset-0 rounded-full border-2 border-blue-200 border-t-blue-600 dark:border-blue-800 dark:border-t-blue-300;
+        @apply absolute inset-0 rounded-full border-2 border-blue-200 border-t-blue-600;
         animation: verification-orbit 2.4s linear infinite;
+    }
+
+    .verification-orbit:where(.dark, .dark *)::before {
+        @apply border-blue-800 border-t-blue-300;
     }
 
     .verification-passed {

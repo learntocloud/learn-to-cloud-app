@@ -8,37 +8,18 @@ so you are ready to connect to a real VM in the next step.
 SSH has two sides. The client runs on your computer; that is the `ssh`
 command. The server runs on the remote machine and listens on TCP port 22 by
 default. Everything between them is encrypted, including your commands and
-their output.
+their output. At the start of each connection, both sides build a shared
+secret called a session key. Each side makes a temporary secret half, which it
+keeps, and a matching public half, which it sends. These halves exist only for
+this connection; they are not the key pair you create later in this lesson.
+Each side combines the other's public half with its own secret half, and both
+get the same session key. The secret halves never cross the network, and the
+session key encrypts everything after that.
 
 The connection has to answer two questions:
 
 - **Is this the right server?** The server proves it with a host key.
 - **Are you allowed in?** You prove it, usually with a key pair.
-
-```pipeline
-caption: One handshake, four steps
-blocks:
-  - label: Nothing is encrypted yet, this is a plain TCP connection
-    columns: [who, message]
-    lines:
-      - ["you", "open a connection to the server on port 22"]
-  - label: Question 1, is this the right server?
-    columns: [who, message]
-    lines:
-      - ["server", "sends its host key"]
-      - ["you", "compare the fingerprint with known_hosts, first time, accept"]
-  - label: Question 2, are you allowed in?
-    columns: [who, message]
-    lines:
-      - ["server", "sends a random challenge"]
-      - ["you", "sign it with your private key, it never leaves your machine"]
-  - label: Verified, the shell is encrypted from here on
-    columns: [who, message]
-    lines:
-      - ["server", "check the signature against authorized_keys"]
-      - ["you and the server", "exchange commands, all encrypted"]
-    kind: accent
-```
 
 Check that the client is installed:
 
@@ -68,9 +49,12 @@ not rebuild yourself.
 ## Create a key pair
 
 A key pair is two files that belong together. The private key stays on your
-computer. The public key goes on every server you want to log in to. The
-server uses the public key to check that you hold the matching private key.
-The private key itself never leaves your machine.
+computer. The public key goes on every server you want to log in to, in a file
+called `~/.ssh/authorized_keys`. The server uses the public key to check that
+you hold the matching private key. Your client proves it by signing data
+unique to the connection with the private key, and only the matching public
+key can check that signature. The private key itself never leaves your
+machine.
 
 ```bash
 mkdir -p ~/.ssh
@@ -110,6 +94,48 @@ provider shows both. Replace the example values below with yours:
 
 ```bash
 ssh -i ~/.ssh/ltc_ed25519 USERNAME@203.0.113.10
+```
+
+That one command answers both questions from the start of this lesson:
+
+```pipeline
+caption: What happens when you run ssh
+blocks:
+  - label: Connect to port 22
+    columns: [who, message]
+    lines:
+      - ["client", "opens a TCP connection to port 22"]
+  - label: Is this the right server?
+    columns: [who, message]
+    lines:
+      - ["server", "sends its host key"]
+      - ["client", "checks it against known_hosts"]
+  - label: Swap temporary key halves
+    columns: [who, message]
+    lines:
+      - ["client", "sends a one-time public half to the server"]
+      - ["server", "sends a one-time public half to the client"]
+  - label: Both get the same key, and encryption starts
+    columns: [who, message]
+    lines:
+      - ["client", "combines the server's half with its secret half"]
+      - ["server", "combines the client's half with its secret half"]
+  - label: "Are you allowed in? Is your key listed?"
+    columns: [who, message]
+    lines:
+      - ["client", "offers your public key"]
+      - ["server", "finds it in authorized_keys"]
+  - label: "Are you allowed in? Prove you hold the key"
+    columns: [who, message]
+    lines:
+      - ["client", "signs data unique to this connection with your private key"]
+      - ["server", "checks the signature with your public key"]
+  - label: You are in
+    columns: [who, message]
+    lines:
+      - ["server", "starts your shell"]
+      - ["client", "sends your commands, encrypted"]
+    kind: accent
 ```
 
 Typing that every time gets old. Open `~/.ssh/config` in your editor, or

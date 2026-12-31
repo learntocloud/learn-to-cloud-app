@@ -88,59 +88,69 @@ cut -d ' ' -f 3 access.log | tr 'a-z' 'A-Z'
 `cut -d ' ' -f 1` keeps the first space-separated field, the IP. `uniq -c`
 counts repeated lines, but only when they are next to each
 other. That is why you sort first. `sort -rn` puts the biggest numbers on
-top, so `10.0.0.5` leads with 4 requests. `tr` swaps characters. Here it
+top. `tr` swaps characters. Here it
 prints each path in upper case.
 
 ```pipeline
-caption: An excerpt of access.log through the full pipeline
+caption: Six of the ten lines in access.log through the full pipeline
 blocks:
   - label: access.log
     columns: [ip, method, path, status]
     lines:
       - ["10.0.0.5", "GET", "/index.html", "200"]
       - ["10.0.0.7", "GET", "/login", "200"]
-      - ["10.0.0.5", "POST", "/login", "401"]
       - ["10.0.0.9", "GET", "/admin", "403"]
       - ["10.0.0.5", "POST", "/login", "401"]
-    note: raw lines, one request each
+      - ["10.0.0.9", "GET", "/admin", "403"]
+      - ["10.0.0.9", "GET", "/ADMIN", "403"]
+    note: Six requests, one per line
   - label: cut -d ' ' -f 1
     columns: [ip]
     lines:
       - ["10.0.0.5"]
       - ["10.0.0.7"]
-      - ["10.0.0.5"]
       - ["10.0.0.9"]
       - ["10.0.0.5"]
-    note: keeps the first field, the IP
+      - ["10.0.0.9"]
+      - ["10.0.0.9"]
+    note: Keeps only the first field, the IP
   - label: sort
     columns: [ip]
     lines:
       - ["10.0.0.5"]
       - ["10.0.0.5"]
-      - ["10.0.0.5"]
       - ["10.0.0.7"]
       - ["10.0.0.9"]
-    note: groups equal lines together
+      - ["10.0.0.9"]
+      - ["10.0.0.9"]
+    note: Puts identical IPs next to each other
   - label: uniq -c
     columns: [count, ip]
     lines:
-      - ["3", "10.0.0.5"]
+      - ["2", "10.0.0.5"]
       - ["1", "10.0.0.7"]
-      - ["1", "10.0.0.9"]
-    note: counts runs of identical lines
+      - ["3", "10.0.0.9"]
+    note: Counts each run of identical lines
   - label: sort -rn
     columns: [count, ip]
     lines:
-      - ["3", "10.0.0.5"]
+      - ["3", "10.0.0.9"]
+      - ["2", "10.0.0.5"]
       - ["1", "10.0.0.7"]
-      - ["1", "10.0.0.9"]
     kind: accent
-    note: biggest counts on top
+    note: Puts the biggest count on top
 ```
 
 Each stage only sees what the stage before it passed through the pipe.
-Run the full pipeline on `access.log` yourself and compare with the
-diagram.
+Run the full pipeline on `access.log` yourself. With all ten lines, the counts
+are bigger, but each step does the same thing:
+
+```text
+      4 10.0.0.5
+      3 10.0.0.9
+      2 10.0.0.7
+      1 10.0.0.8
+```
 
 ## Replace text with sed
 

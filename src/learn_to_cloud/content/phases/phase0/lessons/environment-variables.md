@@ -39,6 +39,45 @@ No spaces around `=`. The first `bash -c` starts a child shell, and it sees
 nothing. After `export`, it prints `hello`. You can do both at once with
 `export GREETING=hello`.
 
+```pipeline
+caption: Which shells can see GREETING?
+blocks:
+  - label: GREETING=hello
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Output", "", "", "(nothing)"]
+    note: GREETING exists in your shell only
+  - label: echo "$GREETING"
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Output", "", "", "hello"]
+    note: "echo prints its value: hello"
+  - label: "bash -c 'echo \"child sees: $GREETING\"'"
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Child", "GREETING not set", "", ""]
+      - ["Output", "", "", "child sees:"]
+    note: The child shell does not get it
+  - label: export GREETING
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "exported", ""]
+      - ["Child", "(exited)", "", ""]
+      - ["Output", "", "", "(nothing)"]
+    note: New children now get GREETING
+  - label: "bash -c 'echo \"child sees: $GREETING\"'"
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "exported", ""]
+      - ["New child", "GREETING=hello", "", ""]
+      - ["Output", "", "", "child sees: hello"]
+    note: A new child shell gets a copy
+    kind: accent
+```
+
 If a program cannot see a variable you set, check whether you exported it.
 That is the fix more often than not.
 

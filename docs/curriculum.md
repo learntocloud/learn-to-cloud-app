@@ -37,17 +37,26 @@ Blocks that carry tabular data use chip mode: give the block `columns`
 with the same column name render with the same color across stages, so
 learners can watch a field survive or disappear as data moves. Column
 names must be in `CHIP_COLUMNS` in `schemas/pipeline_diagram.py`, and each
-needs a `.chip-<name>` rule in `static/css/input.css`. A diagram with any
+needs a `.chip-<name>` rule in `static/css/input.css`. An empty cell
+renders no chip. A `file` column renders its cell as a small file, one
+line per `\n` with line numbers; when a stage only appends lines, the
+player keeps the box and animates just the new lines. A `terminal` column
+works the same way without line numbers, for command output. A diagram with any
 chip block also gets a player from `static/js/pipeline-player.js`: one
 panel replaces the card grid and morphs the data between stages (rows
 slide, dropped chips fade, added chips pop, merged rows collapse). The
-panel header shows the stage label and a subtitle for what changed.
-Step and Reset drive it, and Reset returns to the raw input. The panel
-height stays constant across stages (the canvas is pinned to the tallest
-stage and re-measured when the width changes). It is progressive
+panel header shows the stage title (the `note`, or the `label` when there
+is no note) with the `label` below it, usually the command that ran. The
+no-JavaScript cards use the same order.
+Step and Reset drive it, and Reset returns to the raw input. Step is
+disabled on the last stage. When a stage's data is identical to the stage
+before it, such as an idempotent apply, its chips pulse once so the step
+does not look broken. The panel height stays constant across stages
+(the header and canvas are pinned to the tallest stage and re-measured when
+the width changes). It is progressive
 enhancement: without JavaScript the card grid stays fully visible.
 
-Content validation rejects invalid payloads, more than five stages, more
+Content validation rejects invalid payloads, more than seven stages, more
 than six rows in a chip block, and chip columns without a color. Diagrams
 render to plain HTML and CSS on the server, and the payload stays readable
 in the raw lesson markdown that AI assistants read. Do not put HTML or
