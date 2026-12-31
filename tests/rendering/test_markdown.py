@@ -81,6 +81,27 @@ class TestRenderMd:
         assert "Groups equal lines &lt; together." in result
         assert "language-pipeline" not in result
 
+    def test_pipeline_note_leads_as_title_before_label(self):
+        md = (
+            "```pipeline\n"
+            "blocks:\n"
+            "  - label: cut -f 1\n"
+            "    text: x\n"
+            "    note: Keeps the first field\n"
+            "  - label: Is this the right server?\n"
+            "    text: y\n"
+            "```\n"
+        )
+        result = render_md(md)
+        assert (
+            '<p class="pipeline-title">Keeps the first field</p>'
+            '<p class="pipeline-label">cut -f 1</p>'
+        ) in result
+        assert (
+            '<p class="pipeline-title">Is this the right server?</p>'
+            '<p class="pipeline-text">'
+        ) in result
+
     def test_pipeline_chip_block_renders_colored_chips(self):
         md = (
             "```pipeline\n"
@@ -103,6 +124,27 @@ class TestRenderMd:
             '<span class="pipeline-chip chip-status" data-col="status">200</span>'
             in result
         )
+
+    def test_pipeline_file_cell_renders_lines_and_empty_cell_no_chip(self):
+        md = (
+            "```pipeline\n"
+            "blocks:\n"
+            "  - label: x\n"
+            "    columns: [location, file, value]\n"
+            "    lines:\n"
+            '      - ["Staging area", "", "(empty)"]\n'
+            '      - ["Working tree", "one\\ntwo", ""]\n'
+            "```\n"
+        )
+        result = render_md(md)
+        assert 'data-col="value">(empty)</span>' in result
+        assert (
+            '<span class="pipeline-chip chip-file" data-col="file">'
+            '<span class="pipeline-file-line">one</span>'
+            '<span class="pipeline-file-line">two</span></span>'
+        ) in result
+        assert result.count('data-col="file"') == 1
+        assert result.count('data-col="value"') == 1
 
     def test_pipeline_code_block_has_no_player(self):
         result = render_md("```pipeline\nblocks:\n  - label: sort\n    code: x\n```\n")

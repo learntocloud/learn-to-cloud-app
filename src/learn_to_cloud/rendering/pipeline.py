@@ -39,7 +39,13 @@ def render_pipeline_fence(payload: str) -> str:
     parts.append(f'<ol class="{steps_class}" role="list">')
     for block in blocks:
         parts.append(f'<li class="pipeline-step pipeline-step-{block.kind}">')
-        parts.append(f'<p class="pipeline-label">{escape(block.label)}</p>')
+        # The note says what happened in plain words, so it leads as the
+        # title and the label (usually the command) follows it. A block
+        # without a note uses its label as the title.
+        title = block.note or block.label
+        parts.append(f'<p class="pipeline-title">{escape(title)}</p>')
+        if block.note:
+            parts.append(f'<p class="pipeline-label">{escape(block.label)}</p>')
         if block.code:
             parts.append(
                 f'<pre class="pipeline-code"><code>{escape(block.code)}</code></pre>'
@@ -48,8 +54,6 @@ def render_pipeline_fence(payload: str) -> str:
             parts.append(_render_chips(block.columns, block.lines))
         if block.text:
             parts.append(f'<p class="pipeline-text">{escape(block.text)}</p>')
-        if block.note:
-            parts.append(f'<p class="pipeline-note">{escape(block.note)}</p>')
         parts.append("</li>")
     parts.append("</ol>")
     parts.append("</figure>")
@@ -66,9 +70,19 @@ def _render_chips(columns: list[str], lines: list[list[str]]) -> str:
     for row in lines:
         parts.append('<div class="pipeline-row" role="listitem">')
         for column, cell in zip(columns, row):
+            # An empty cell means "not applicable here", so it gets no chip.
+            if not cell:
+                continue
+            if column == "file":
+                inner = "".join(
+                    f'<span class="pipeline-file-line">{escape(line)}</span>'
+                    for line in cell.split("\n")
+                )
+            else:
+                inner = escape(cell)
             parts.append(
                 f'<span class="pipeline-chip {_chip_class(column)}" '
-                f'data-col="{escape(column)}">{escape(cell)}</span>'
+                f'data-col="{escape(column)}">{inner}</span>'
             )
         parts.append("</div>")
     parts.append("</div>")

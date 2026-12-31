@@ -200,35 +200,35 @@ blocks:
       - ["main.tf", "Hello from Terraform"]
       - ["Terraform state", "(empty)"]
       - ["hello.txt", "(does not exist)"]
-    note: The plan shows + create, but plan never changes anything.
+    note: The plan previews a create and changes nothing
   - label: terraform apply
     columns: [location, value]
     lines:
       - ["main.tf", "Hello from Terraform"]
       - ["Terraform state", "local_file.hello, first ID"]
       - ["hello.txt", "Hello from Terraform"]
-    note: After you type yes, Terraform creates the file and records it in state.
+    note: Apply creates the file and records it in state
   - label: Edit main.tf
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
       - ["Terraform state", "local_file.hello, first ID"]
       - ["hello.txt", "Hello from Terraform"]
-    note: Only the configuration changed. The file and state still hold the old version.
+    note: Only the configuration changed
   - label: terraform apply
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
       - ["Terraform state", "local_file.hello, new ID"]
       - ["hello.txt", "Hello again from Terraform"]
-    note: The plan shows -/+. Terraform deletes the file, writes a new one, and records its new ID.
+    note: Apply replaces the file and records its new ID
   - label: terraform apply, no edits
     columns: [location, value]
     lines:
       - ["main.tf", "Hello again from Terraform"]
       - ["Terraform state", "local_file.hello, new ID"]
       - ["hello.txt", "Hello again from Terraform"]
-    note: No changes. All three already agree, so nothing moves and Terraform does not ask for yes.
+    note: Everything matches, so nothing changes
     kind: accent
 ```
 

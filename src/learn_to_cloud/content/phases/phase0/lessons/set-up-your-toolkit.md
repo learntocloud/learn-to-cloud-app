@@ -89,6 +89,10 @@ A path that starts with `/`, such as `/var/log`, is absolute. It works from
 anywhere. Any other path is relative to your working directory. When a command
 says "No such file or directory", check `pwd` first.
 
+`~` is short for your home directory, so `~/terminal-practice` means
+`/home/yourname/terminal-practice`. It works from anywhere, which is why these
+lessons put practice folders there.
+
 ## Work with files
 
 Make a throwaway directory, then create, copy, move, and remove files in it:

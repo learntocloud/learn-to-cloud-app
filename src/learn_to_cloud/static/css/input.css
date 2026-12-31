@@ -187,7 +187,7 @@
     }
 
     .lesson-content .pipeline-caption {
-        @apply mb-3 font-mono text-xs uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400;
+        @apply mb-3 text-sm text-gray-500 dark:text-gray-400;
     }
 
     .lesson-content .pipeline {
@@ -222,8 +222,12 @@
         }
     }
 
+    .lesson-content .pipeline-title {
+        @apply m-0 text-sm leading-5 font-medium text-gray-950 dark:text-gray-50;
+    }
+
     .lesson-content .pipeline-label {
-        @apply m-0 font-mono text-xs font-medium text-gray-950 dark:text-gray-50;
+        @apply m-0 font-mono text-xs text-gray-600 dark:text-gray-400;
     }
 
     .lesson-content .pipeline-text {
@@ -234,10 +238,6 @@
         @apply m-0 overflow-x-auto bg-transparent p-0 font-mono text-[0.8125rem] leading-6 whitespace-pre text-gray-700 dark:bg-transparent dark:text-gray-300;
     }
 
-    .lesson-content .pipeline-note {
-        @apply m-0 mt-auto text-xs leading-5 text-gray-500 italic dark:text-gray-400;
-    }
-
     /* Chip rows: structured data rendered as color-coded field chips. */
     .lesson-content .pipeline-rows {
         @apply flex flex-col gap-1.5;
@@ -245,6 +245,28 @@
 
     .lesson-content .pipeline-row {
         @apply flex flex-wrap items-center gap-1.5;
+    }
+
+    /* In the player, rows with a label chip read as a two-column table:
+       the label keeps its width and the value wraps inside its own chip
+       beside it. Narrow no-JavaScript cards keep normal wrapping. */
+    .lesson-content .pipeline-canvas .pipeline-row:has(.chip-location, .chip-who) {
+        @apply flex-nowrap items-start;
+    }
+
+    .lesson-content
+        .pipeline-canvas
+        .pipeline-row:has(.chip-location, .chip-who)
+        > .pipeline-chip:not(.chip-location, .chip-who) {
+        @apply min-w-0;
+    }
+
+    /* Label chips share the widest label's width (measured by the player)
+       so the values beside them line up in a column. */
+    .lesson-content .pipeline-canvas .chip-location,
+    .lesson-content .pipeline-canvas .chip-who {
+        @apply shrink-0;
+        min-width: var(--pipeline-key-w, 0);
     }
 
     .lesson-content .pipeline-chip {
@@ -283,6 +305,23 @@
         @apply border-[#b8c4f0] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5]/40 dark:bg-[#4c6ef5]/20 dark:text-[#a5b4fc];
     }
 
+    /* A file's contents: one line per row with a line-number gutter.
+       Long lines wrap inside the box, indented past the gutter. */
+    .lesson-content .chip-file {
+        @apply inline-flex flex-col border-gray-900/15 bg-white py-1 text-gray-700 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-300;
+        counter-reset: file-line;
+    }
+
+    .lesson-content .pipeline-file-line {
+        @apply block rounded-sm pr-1 pl-5 -indent-5;
+        counter-increment: file-line;
+    }
+
+    .lesson-content .pipeline-file-line::before {
+        content: counter(file-line);
+        @apply mr-2 inline-block w-3 indent-0 text-right opacity-50 select-none;
+    }
+
     .lesson-content .chip-value {
         @apply border-gray-900/15 bg-gray-900/[0.04] text-gray-600 dark:border-gray-100/15 dark:bg-white/[0.05] dark:text-gray-400;
     }
@@ -303,12 +342,12 @@
         @apply min-w-0 flex-1 basis-64;
     }
 
-    .lesson-content .pipeline-stage-command {
-        @apply m-0 font-mono text-sm font-medium text-gray-950 dark:text-gray-50;
+    .lesson-content .pipeline-stage-title {
+        @apply m-0 text-base leading-6 font-medium text-gray-950 dark:text-gray-50;
     }
 
-    .lesson-content .pipeline-stage-subtitle {
-        @apply m-0 mt-0.5 text-sm leading-6 text-gray-600 dark:text-gray-400;
+    .lesson-content .pipeline-stage-command {
+        @apply m-0 mt-1 font-mono text-xs leading-5 text-gray-600 dark:text-gray-400;
     }
 
     .lesson-content .pipeline-dots {
@@ -388,8 +427,30 @@
 
     @media (prefers-reduced-motion: reduce) {
         .lesson-content .pipeline-row.is-entering,
-        .lesson-content .pipeline-chip.is-added {
+        .lesson-content .pipeline-chip.is-added,
+        .lesson-content .pipeline-file-line.is-added {
             animation: none;
+        }
+    }
+
+    /* A line added to a file box slides in, then its highlight fades. */
+    .lesson-content .pipeline-file-line.is-added {
+        animation: pipeline-line-add 1.4s ease-out 0.15s both;
+    }
+
+    @keyframes pipeline-line-add {
+        0% {
+            opacity: 0;
+            transform: translateY(-4px);
+            background-color: rgb(64 192 87 / 0.3);
+        }
+        25% {
+            opacity: 1;
+            transform: translateY(0);
+            background-color: rgb(64 192 87 / 0.3);
+        }
+        100% {
+            background-color: transparent;
         }
     }
 

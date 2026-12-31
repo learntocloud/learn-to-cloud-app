@@ -69,8 +69,20 @@
         return { pairs, collapsed };
     }
 
+    /**
+     * Lines a file cell gains when its new value only appends to the old
+     * one, or null when the change is anything else (edit, delete).
+     */
+    function appendedLines(oldValue, newValue) {
+        const oldLines = oldValue.split("\n");
+        const newLines = newValue.split("\n");
+        if (newLines.length <= oldLines.length) return null;
+        if (!oldLines.every((line, k) => line === newLines[k])) return null;
+        return newLines.slice(oldLines.length);
+    }
+
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { pairRows, pairScore };
+        module.exports = { pairRows, pairScore, appendedLines };
         return;
     }
 
@@ -87,12 +99,31 @@
         );
     }
 
+    function buildFileLine(text) {
+        const line = document.createElement("span");
+        line.className = "pipeline-file-line";
+        line.textContent = text;
+        return line;
+    }
+
     function buildChip(column, value) {
         const chip = document.createElement("span");
         chip.className = `pipeline-chip chip-${chipSlug(column)}`;
         chip.dataset.col = column;
-        chip.textContent = value;
+        if (column === "file") {
+            for (const text of value.split("\n")) chip.appendChild(buildFileLine(text));
+        } else {
+            chip.textContent = value;
+        }
         return chip;
+    }
+
+    function chipValue(chip) {
+        if (chip.dataset.col !== "file") return chip.textContent;
+        return Array.from(
+            chip.querySelectorAll(".pipeline-file-line"),
+            (line) => line.textContent,
+        ).join("\n");
     }
 
     function buildRow(row) {
@@ -105,17 +136,17 @@
     function rowFromElement(rowEl) {
         return Array.from(rowEl.querySelectorAll(".pipeline-chip")).map((chip) => ({
             col: chip.dataset.col,
-            value: chip.textContent,
+            value: chipValue(chip),
         }));
     }
 
     function readStages(figure) {
         return Array.from(figure.querySelectorAll(".pipeline-step")).map((step) => {
+            const titleEl = step.querySelector(".pipeline-title");
             const labelEl = step.querySelector(".pipeline-label");
-            const noteEl = step.querySelector(".pipeline-note");
             return {
-                label: labelEl ? labelEl.textContent : "",
-                note: noteEl ? noteEl.textContent : "",
+                title: titleEl ? titleEl.textContent : "",
+                command: labelEl ? labelEl.textContent : "",
                 rows: Array.from(step.querySelectorAll(".pipeline-row")).map(
                     rowFromElement,
                 ),
@@ -139,11 +170,11 @@
         head.className = "pipeline-head";
         const headText = document.createElement("div");
         headText.className = "pipeline-head-text";
+        const titleEl = document.createElement("p");
+        titleEl.className = "pipeline-stage-title";
         const commandEl = document.createElement("p");
         commandEl.className = "pipeline-stage-command";
-        const subtitleEl = document.createElement("p");
-        subtitleEl.className = "pipeline-stage-subtitle";
-        headText.append(commandEl, subtitleEl);
+        headText.append(titleEl, commandEl);
         const dots = document.createElement("div");
         dots.className = "pipeline-dots";
         head.append(headText, dots);
@@ -174,7 +205,7 @@
             const dot = document.createElement("button");
             dot.type = "button";
             dot.className = "pipeline-dot";
-            dot.setAttribute("aria-label", `Stage ${index + 1}: ${stage.label}`);
+            dot.setAttribute("aria-label", `Stage ${index + 1}: ${stage.title}`);
             dot.addEventListener("click", () => {
                 goTo(index, true);
             });
@@ -182,11 +213,14 @@
             return dot;
         });
 
+        function showHeading(stage) {
+            titleEl.textContent = stage.title;
+            commandEl.textContent = stage.command;
+            commandEl.hidden = !stage.command;
+        }
+
         function updateHead() {
-            const stage = stages[current];
-            commandEl.textContent = stage.label;
-            subtitleEl.textContent = stage.note;
-            subtitleEl.hidden = !stage.note;
+            showHeading(stages[current]);
             progress.textContent = `Stage ${current + 1} of ${stages.length}`;
             const atEnd = current >= stages.length - 1;
             if (atEnd && document.activeElement === stepButton) resetButton.focus();
@@ -210,17 +244,30 @@
         // Re-measured when the width changes (wrapping differs per screen).
         function syncPanelHeight() {
             canvas.style.minHeight = "";
+            canvas.style.removeProperty("--pipeline-key-w");
             headText.style.minHeight = "";
             let tallest = 0;
             let tallestHead = 0;
+            let widestKey = 0;
             for (const stage of stages) {
                 canvas.textContent = "";
                 for (const row of stage.rows) canvas.appendChild(buildRow(row));
+                for (const key of canvas.querySelectorAll(".chip-location, .chip-who")) {
+                    widestKey = Math.max(widestKey, key.getBoundingClientRect().width);
+                }
                 tallest = Math.max(tallest, canvas.scrollHeight);
-                commandEl.textContent = stage.label;
-                subtitleEl.textContent = stage.note;
-                subtitleEl.hidden = !stage.note;
+                showHeading(stage);
                 tallestHead = Math.max(tallestHead, headText.offsetHeight);
+            }
+            // Re-measure height with the aligned label width applied.
+            if (widestKey > 0) {
+                canvas.style.setProperty("--pipeline-key-w", `${Math.ceil(widestKey)}px`);
+                tallest = 0;
+                for (const stage of stages) {
+                    canvas.textContent = "";
+                    for (const row of stage.rows) canvas.appendChild(buildRow(row));
+                    tallest = Math.max(tallest, canvas.scrollHeight);
+                }
             }
             canvas.style.minHeight = `${tallest}px`;
             headText.style.minHeight = `${tallestHead}px`;
@@ -261,7 +308,7 @@
         }
 
         function morphTo(target) {
-            // Show the incoming command and its subtitle while the data
+            // Show the incoming title and command while the data
             // morphs, so the header describes the transition in progress.
             current = target;
             updateHead();
@@ -280,8 +327,10 @@
             // and would defeat fadeOut(), so clear them first.
             for (const chips of oldChips) {
                 for (const chip of chips) {
-                    chip.classList.remove("is-added");
-                    chip.style.animationDelay = "";
+                    for (const el of [chip, ...chip.querySelectorAll(".is-added")]) {
+                        el.classList.remove("is-added");
+                        el.style.animationDelay = "";
+                    }
                 }
             }
 
@@ -304,12 +353,28 @@
                 }
                 const added = [];
                 for (const chip of Array.from(rowEl.querySelectorAll(".pipeline-chip"))) {
+                    const value = chipValue(chip);
                     let reused = false;
                     for (const oldChip of oldChips[oldIndex]) {
-                        if (
-                            oldChip.dataset.col === chip.dataset.col &&
-                            oldChip.textContent === chip.textContent
-                        ) {
+                        if (oldChip.dataset.col !== chip.dataset.col) continue;
+                        if (chipValue(oldChip) === value) {
+                            chip.replaceWith(oldChip);
+                            reused = true;
+                            break;
+                        }
+                        // A file that only gained lines keeps its box; just
+                        // the new lines pop in.
+                        const extra =
+                            chip.dataset.col === "file"
+                                ? appendedLines(chipValue(oldChip), value)
+                                : null;
+                        if (extra) {
+                            for (const text of extra) {
+                                const line = buildFileLine(text);
+                                line.classList.add("is-added");
+                                oldChip.appendChild(line);
+                                added.push(line);
+                            }
                             chip.replaceWith(oldChip);
                             reused = true;
                             break;

@@ -102,7 +102,7 @@ blocks:
       - ["10.0.0.5", "POST", "/login", "401"]
       - ["10.0.0.9", "GET", "/admin", "403"]
       - ["10.0.0.5", "POST", "/login", "401"]
-    note: raw lines, one request each
+    note: Raw log lines, one request each
   - label: cut -d ' ' -f 1
     columns: [ip]
     lines:
@@ -111,7 +111,7 @@ blocks:
       - ["10.0.0.5"]
       - ["10.0.0.9"]
       - ["10.0.0.5"]
-    note: keeps the first field, the IP
+    note: Keeps only the first field, the IP
   - label: sort
     columns: [ip]
     lines:
@@ -120,14 +120,14 @@ blocks:
       - ["10.0.0.5"]
       - ["10.0.0.7"]
       - ["10.0.0.9"]
-    note: groups equal lines together
+    note: Puts identical IPs next to each other
   - label: uniq -c
     columns: [count, ip]
     lines:
       - ["3", "10.0.0.5"]
       - ["1", "10.0.0.7"]
       - ["1", "10.0.0.9"]
-    note: counts runs of identical lines
+    note: Counts each run of identical lines
   - label: sort -rn
     columns: [count, ip]
     lines:
@@ -135,7 +135,7 @@ blocks:
       - ["1", "10.0.0.7"]
       - ["1", "10.0.0.9"]
     kind: accent
-    note: biggest counts on top
+    note: Puts the biggest count on top
 ```
 
 Each stage only sees what the stage before it passed through the pipe.

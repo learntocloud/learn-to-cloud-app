@@ -130,10 +130,14 @@ git status
 git commit -m "Add practice notes"
 ```
 
-`git status` shows which changes are untracked, staged, or unstaged.
-`git add` stages the current contents of a file. `git commit` records the
-staged snapshot. A later edit is not part of that snapshot until you stage
-and commit it.
+Git keeps your work in three places. The working tree is your project
+folder, the files you see and edit. The staging area holds what goes into
+the next commit. `git add` copies a file there exactly as it is right now.
+`git commit` saves everything in the staging area as a new snapshot in
+history. `git status` compares the three: a new file Git has never seen is
+untracked, an edit only in the working tree is unstaged, and an edit you
+have added is staged. A later edit is not part of that snapshot until you
+stage and commit it.
 
 ## Inspect changes and history
 
@@ -147,51 +151,49 @@ git log --oneline
 git status
 ```
 
-`git diff` shows unstaged changes. `git diff --staged` shows what the next
-commit will contain. The log shows your commits, newest first. After the
-commit, status should report a clean working tree.
+`git diff` compares the working tree with the staging area.
+`git diff --staged` compares the staging area with the last commit. The
+log shows your commits, newest first. After the commit, status should
+report a clean working tree.
 
 ```pipeline
 caption: Where each version of notes.txt lives
 blocks:
   - label: echo "My Git practice" > notes.txt
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["Working tree", "My Git practice"]
-      - ["Staging area", "(empty)"]
-      - ["Last commit", "(none yet)"]
-    note: The file is on disk only. git status calls it untracked.
+      - ["Working tree", "My Git practice", ""]
+      - ["Staging area", "", "(empty)"]
+      - ["Last commit", "", "(none yet)"]
+    note: The new file is only in the working tree
   - label: git add notes.txt
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["Working tree", "My Git practice"]
-      - ["Staging area", "My Git practice"]
-      - ["Last commit", "(none yet)"]
-    note: Git copies the file as it is right now into the staging area.
+      - ["Working tree", "My Git practice", ""]
+      - ["Staging area", "My Git practice", ""]
+      - ["Last commit", "", "(none yet)"]
+    note: The staging area gets a copy of the file
   - label: git commit -m "Add practice notes"
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["Working tree", "My Git practice"]
-      - ["Staging area", "My Git practice"]
-      - ["Last commit", "My Git practice"]
-    note: All three match, so git status reports a clean working tree.
+      - ["Working tree", "My Git practice", ""]
+      - ["Staging area", "My Git practice", ""]
+      - ["Last commit", "My Git practice", ""]
+    note: The commit saves it, and all three places match
   - label: echo "I am learning to use Git." >> notes.txt
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["Working tree", "My Git practice"]
-      - ["Working tree", "I am learning to use Git."]
-      - ["Staging area", "My Git practice"]
-      - ["Last commit", "My Git practice"]
-    note: "Only the working tree has the new line. git diff shows it, git diff --staged shows nothing."
+      - ["Working tree", "My Git practice\nI am learning to use Git.", ""]
+      - ["Staging area", "My Git practice", ""]
+      - ["Last commit", "My Git practice", ""]
+    note: The new line is only in the working tree
   - label: git add notes.txt
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["Working tree", "My Git practice"]
-      - ["Working tree", "I am learning to use Git."]
-      - ["Staging area", "My Git practice"]
-      - ["Staging area", "I am learning to use Git."]
-      - ["Last commit", "My Git practice"]
-    note: "Now git diff shows nothing, git diff --staged shows the new line, and the next commit will include it."
+      - ["Working tree", "My Git practice\nI am learning to use Git.", ""]
+      - ["Staging area", "My Git practice\nI am learning to use Git.", ""]
+      - ["Last commit", "My Git practice", ""]
+    note: The new line is staged for the next commit
     kind: accent
 ```
 

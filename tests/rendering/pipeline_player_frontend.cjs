@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 global.document = { querySelectorAll: () => [] };
 global.window = { matchMedia: () => ({ matches: false }) };
 
-const { pairRows, pairScore } = require(process.argv[2]);
+const { pairRows, pairScore, appendedLines } = require(process.argv[2]);
 
 const cell = (col, value) => ({ col, value });
 
@@ -74,6 +74,12 @@ const cell = (col, value) => ({ col, value });
     assert.deepEqual(pairs.map((p) => p.oldIndex), [0, -1, 1, 2]);
     assert.deepEqual(collapsed, []);
 }
+
+// File cells: only a pure append keeps the box and adds lines.
+assert.deepEqual(appendedLines('a', 'a\nb'), ['b']);
+assert.equal(appendedLines('a\nb', 'a\nb'), null);
+assert.equal(appendedLines('a', 'x\nb'), null);
+assert.equal(appendedLines('a\nb', 'a'), null);
 
 // pairScore weights value matches over plain column overlap.
 assert.equal(pairScore([cell('ip', '5')], [cell('ip', '5')]), 3);
