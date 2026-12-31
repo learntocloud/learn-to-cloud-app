@@ -77,6 +77,9 @@ screen, without the lesson prose.
 - To show a file's contents, use a `file` column. Write lines with `\n`.
   It renders as a small file with line numbers, and when a stage only
   appends lines, the player keeps the box and animates just the new line.
+- To show what a command prints, use a `terminal` row with only that
+  stage's output, or "(nothing)". A running history hides which command
+  printed which line.
 - Keep labels in `location` and `who` columns short, about 14 characters
   or fewer. The player widens every label to the widest one so values
   line up, so one long label squeezes every value on narrow screens.

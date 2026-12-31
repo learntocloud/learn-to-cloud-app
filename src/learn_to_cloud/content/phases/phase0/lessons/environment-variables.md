@@ -43,29 +43,38 @@ nothing. After `export`, it prints `hello`. You can do both at once with
 caption: Which shells can see GREETING?
 blocks:
   - label: GREETING=hello
-    columns: [location, value]
+    columns: [location, value, scope, terminal]
     lines:
-      - ["Parent shell", "GREETING=hello, not exported"]
-    note: Only the parent shell has GREETING
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Output", "", "", "(nothing)"]
+    note: GREETING exists in your shell only
+  - label: echo "$GREETING"
+    columns: [location, value, scope, terminal]
+    lines:
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Output", "", "", "hello"]
+    note: "echo prints its value: hello"
   - label: "bash -c 'echo \"child sees: $GREETING\"'"
-    columns: [location, value]
+    columns: [location, value, scope, terminal]
     lines:
-      - ["Parent shell", "GREETING=hello, not exported"]
-      - ["First child", "GREETING not set"]
-    note: A new child shell does not see it
+      - ["Your shell", "GREETING=hello", "shell only", ""]
+      - ["Child", "GREETING not set", "", ""]
+      - ["Output", "", "", "child sees:"]
+    note: The child shell does not get it
   - label: export GREETING
-    columns: [location, value]
+    columns: [location, value, scope, terminal]
     lines:
-      - ["Parent shell", "GREETING=hello, exported"]
-      - ["First child (exited)", "GREETING not set"]
-    note: export marks GREETING for future children
+      - ["Your shell", "GREETING=hello", "exported", ""]
+      - ["Child", "(exited)", "", ""]
+      - ["Output", "", "", "(nothing)"]
+    note: New children now get GREETING
   - label: "bash -c 'echo \"child sees: $GREETING\"'"
-    columns: [location, value]
+    columns: [location, value, scope, terminal]
     lines:
-      - ["Parent shell", "GREETING=hello, exported"]
-      - ["First child (exited)", "GREETING not set"]
-      - ["Second child", "GREETING=hello"]
-    note: A child started after export gets a copy
+      - ["Your shell", "GREETING=hello", "exported", ""]
+      - ["New child", "GREETING=hello", "", ""]
+      - ["Output", "", "", "child sees: hello"]
+    note: A new child shell gets a copy
     kind: accent
 ```
 

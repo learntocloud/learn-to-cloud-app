@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 global.document = { querySelectorAll: () => [] };
 global.window = { matchMedia: () => ({ matches: false }) };
 
-const { pairRows, pairScore, appendedLines } = require(process.argv[2]);
+const { pairRows, pairScore, appendedLines, mergeTarget } = require(process.argv[2]);
 
 const cell = (col, value) => ({ col, value });
 
@@ -76,6 +76,16 @@ const cell = (col, value) => ({ col, value });
 }
 
 // File cells: only a pure append keeps the box and adds lines.
+// A collapsed row merges into the new row that shares its value.
+{
+    const newRows = [
+        [cell('count', '2'), cell('ip', '5')],
+        [cell('count', '1'), cell('ip', '9')],
+    ];
+    assert.equal(mergeTarget([cell('ip', '9')], newRows), 1);
+    assert.equal(mergeTarget([cell('ip', '7')], newRows), -1);
+}
+
 assert.deepEqual(appendedLines('a', 'a\nb'), ['b']);
 assert.equal(appendedLines('a\nb', 'a\nb'), null);
 assert.equal(appendedLines('a', 'x\nb'), null);

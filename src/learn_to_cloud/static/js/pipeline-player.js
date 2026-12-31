@@ -69,6 +69,22 @@
         return { pairs, collapsed };
     }
 
+    /** Index of the new row a collapsed row merges into, or -1 if none shares a value. */
+    function mergeTarget(oldRow, newRows) {
+        const oldMap = rowMap(oldRow);
+        let best = -1;
+        let bestScore = 0;
+        newRows.forEach((row, i) => {
+            if (!row.some((cell) => oldMap[cell.col] === cell.value)) return;
+            const score = pairScore(oldRow, row);
+            if (score > bestScore) {
+                best = i;
+                bestScore = score;
+            }
+        });
+        return best;
+    }
+
     /**
      * Lines a file cell gains when its new value only appends to the old
      * one, or null when the change is anything else (edit, delete).
@@ -82,13 +98,15 @@
     }
 
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { pairRows, pairScore, appendedLines };
+        module.exports = { pairRows, pairScore, appendedLines, mergeTarget };
         return;
     }
 
     /* ---------- DOM player ---------- */
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Columns whose cells hold several lines (split on "\n").
+    const MULTILINE = new Set(["file", "terminal"]);
 
     function chipSlug(column) {
         return (
@@ -110,7 +128,7 @@
         const chip = document.createElement("span");
         chip.className = `pipeline-chip chip-${chipSlug(column)}`;
         chip.dataset.col = column;
-        if (column === "file") {
+        if (MULTILINE.has(column)) {
             for (const text of value.split("\n")) chip.appendChild(buildFileLine(text));
         } else {
             chip.textContent = value;
@@ -119,7 +137,7 @@
     }
 
     function chipValue(chip) {
-        if (chip.dataset.col !== "file") return chip.textContent;
+        if (!MULTILINE.has(chip.dataset.col)) return chip.textContent;
         return Array.from(
             chip.querySelectorAll(".pipeline-file-line"),
             (line) => line.textContent,
@@ -300,11 +318,12 @@
             canvas.appendChild(element);
         }
 
-        function fadeOut(element) {
+        function fadeOut(element, dx = 0, dy = 0, origin = "") {
+            element.style.transformOrigin = origin;
             element.style.transition = `opacity ${MORPH_MS}ms ease, transform ${MORPH_MS}ms ease`;
             void element.offsetWidth;
             element.style.opacity = "0";
-            element.style.transform = "scale(0.9)";
+            element.style.transform = `translate(${dx}px, ${dy}px) scale(0.9)`;
         }
 
         function morphTo(target) {
@@ -341,6 +360,7 @@
             const collapsing = collapsed.map((j) => ({
                 el: oldRowEls[j],
                 rect: oldRowRects[j],
+                target: mergeTarget(oldRows[j], next),
             }));
             for (const { el, rect } of collapsing) detach(el, rect, "is-leaving");
 
@@ -368,7 +388,7 @@
                         // A file that only gained lines keeps its box; just
                         // the new lines pop in.
                         const extra =
-                            chip.dataset.col === "file"
+                            MULTILINE.has(chip.dataset.col)
                                 ? appendedLines(chipValue(oldChip), value)
                                 : null;
                         if (extra) {
@@ -443,6 +463,25 @@
                 });
             }
 
+            // Merging rows slide onto the shared chip in the row they
+            // merge into, so a collapse reads as "these became one".
+            const merges = collapsing.map(({ el, rect, target }) => {
+                if (target < 0) return { el, dx: 0, dy: 0 };
+                for (const oldChip of el.querySelectorAll(".pipeline-chip")) {
+                    const value = chipValue(oldChip);
+                    const match = Array.from(
+                        newRowEls[target].querySelectorAll(".pipeline-chip"),
+                    ).find((c) => c.dataset.col === oldChip.dataset.col && chipValue(c) === value);
+                    if (!match) continue;
+                    const from = oldChipRects.get(oldChip);
+                    const to = match.getBoundingClientRect();
+                    // Shrink around the shared chip so it lands on its match.
+                    const origin = `${from.left - rect.left + from.width / 2}px ${from.top - rect.top + from.height / 2}px`;
+                    return { el, dx: to.left - from.left, dy: to.top - from.top, origin };
+                }
+                return { el, dx: 0, dy: 0 };
+            });
+
             // FLIP paired rows from their old positions, then play to identity.
             const flips = [];
             pairs.forEach((pair, order) => {
@@ -462,7 +501,7 @@
                 el.style.transition = `transform ${MORPH_MS}ms ease`;
                 el.style.transitionDelay = `${delay}ms`;
             }
-            for (const { el } of collapsing) fadeOut(el);
+            for (const { el, dx, dy, origin } of merges) fadeOut(el, dx, dy, origin);
             for (const chip of dropping) fadeOut(chip);
 
             requestAnimationFrame(() => {

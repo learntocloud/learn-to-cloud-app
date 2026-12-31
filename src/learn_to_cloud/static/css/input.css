@@ -344,9 +344,24 @@
         counter-increment: file-line;
     }
 
-    .lesson-content .pipeline-file-line::before {
+    .lesson-content .chip-file .pipeline-file-line::before {
         content: counter(file-line);
         @apply mr-2 inline-block w-3 indent-0 text-right opacity-50 select-none;
+    }
+
+    /* Where a value applies, such as "exported". Outlined so it reads as
+       a tag on the value beside it, not as a second value. */
+    .lesson-content .chip-scope {
+        @apply border-dashed border-gray-900/30 bg-transparent text-gray-600 dark:border-gray-100/30 dark:text-gray-400;
+    }
+
+    /* Terminal output: like a file box, without line numbers. */
+    .lesson-content .chip-terminal {
+        @apply inline-flex flex-col border-gray-900/15 bg-gray-900 py-1 text-gray-100 dark:border-gray-100/15 dark:bg-black/40 dark:text-gray-200;
+    }
+
+    .lesson-content .chip-terminal .pipeline-file-line {
+        @apply pl-0 indent-0;
     }
 
     .lesson-content .chip-value {

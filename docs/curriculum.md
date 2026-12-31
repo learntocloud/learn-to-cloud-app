@@ -40,7 +40,8 @@ names must be in `CHIP_COLUMNS` in `schemas/pipeline_diagram.py`, and each
 needs a `.chip-<name>` rule in `static/css/input.css`. An empty cell
 renders no chip. A `file` column renders its cell as a small file, one
 line per `\n` with line numbers; when a stage only appends lines, the
-player keeps the box and animates just the new lines. A diagram with any
+player keeps the box and animates just the new lines. A `terminal` column
+works the same way without line numbers, for command output. A diagram with any
 chip block also gets a player from `static/js/pipeline-player.js`: one
 panel replaces the card grid and morphs the data between stages (rows
 slide, dropped chips fade, added chips pop, merged rows collapse). The

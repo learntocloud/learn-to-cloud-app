@@ -73,7 +73,7 @@ def _render_chips(columns: list[str], lines: list[list[str]]) -> str:
             # An empty cell means "not applicable here", so it gets no chip.
             if not cell:
                 continue
-            if column == "file":
+            if column in ("file", "terminal"):
                 inner = "".join(
                     f'<span class="pipeline-file-line">{escape(line)}</span>'
                     for line in cell.split("\n")

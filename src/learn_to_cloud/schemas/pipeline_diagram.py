@@ -33,6 +33,8 @@ CHIP_COLUMNS: tuple[str, ...] = (
     "message",
     "location",
     "file",
+    "terminal",
+    "scope",
     "value",
 )
 

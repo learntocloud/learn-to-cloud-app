@@ -146,6 +146,22 @@ class TestRenderMd:
         assert result.count('data-col="file"') == 1
         assert result.count('data-col="value"') == 1
 
+    def test_pipeline_terminal_cell_renders_lines(self):
+        md = (
+            "```pipeline\n"
+            "blocks:\n"
+            "  - label: x\n"
+            "    columns: [location, terminal]\n"
+            "    lines:\n"
+            '      - ["Terminal", "hello\\nchild sees:"]\n'
+            "```\n"
+        )
+        assert (
+            '<span class="pipeline-chip chip-terminal" data-col="terminal">'
+            '<span class="pipeline-file-line">hello</span>'
+            '<span class="pipeline-file-line">child sees:</span></span>'
+        ) in render_md(md)
+
     def test_pipeline_code_block_has_no_player(self):
         result = render_md("```pipeline\nblocks:\n  - label: sort\n    code: x\n```\n")
         assert "data-player" not in result
