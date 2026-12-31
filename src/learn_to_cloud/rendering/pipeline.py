@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from html import escape, unescape
 
-from learn_to_cloud.schemas.pipeline_diagram import parse_pipeline
+from learn_to_cloud.schemas.pipeline_diagram import PipelineNode, parse_pipeline
 
 # Matches the HTML python-markdown emits for a ```pipeline fence.
 _HTML_FENCE_RE = re.compile(
@@ -25,20 +25,31 @@ def render_pipeline_fence(payload: str) -> str:
     Raises :class:`~learn_to_cloud.schemas.pipeline_diagram.PipelineDiagramError`
     when the payload is invalid.
     """
-    caption, blocks = parse_pipeline(payload)
+    diagram = parse_pipeline(payload)
+    blocks = diagram.blocks
     figure_attrs = ' data-player="chips"' if any(b.lines for b in blocks) else ""
     parts = [f'<figure class="pipeline-figure"{figure_attrs}>']
-    if caption:
+    if diagram.caption:
         parts.append(
-            f'<figcaption class="pipeline-caption">{escape(caption)}</figcaption>'
+            '<figcaption class="pipeline-caption">'
+            f"{escape(diagram.caption)}</figcaption>"
         )
+    if diagram.nodes:
+        parts.append(_render_map(diagram.nodes))
     # Four or more stages switch from a stretched flex row to a count-based
     # grid so cards keep room for their content (see input.css).
     count = min(len(blocks), 7)
     steps_class = f"pipeline pipeline-n{count}" if len(blocks) >= 4 else "pipeline"
     parts.append(f'<ol class="{steps_class}" role="list">')
     for block in blocks:
-        parts.append(f'<li class="pipeline-step pipeline-step-{block.kind}">')
+        hops_attr = (
+            ' data-hops="' + " ".join(f"{a}>{b}" for a, b in block.hops) + '"'
+            if block.hops
+            else ""
+        )
+        parts.append(
+            f'<li class="pipeline-step pipeline-step-{block.kind}"{hops_attr}>'
+        )
         # The note says what happened in plain words, so it leads as the
         # title and the label (usually the command) follows it. A block
         # without a note uses its label as the title.
@@ -57,6 +68,19 @@ def render_pipeline_fence(payload: str) -> str:
         parts.append("</li>")
     parts.append("</ol>")
     parts.append("</figure>")
+    return "".join(parts)
+
+
+def _render_map(nodes: list[PipelineNode]) -> str:
+    cols = max(node.col for node in nodes)
+    rows = max(node.row for node in nodes)
+    parts = [f'<div class="pipeline-map" data-cols="{cols}" data-rows="{rows}">']
+    for node in nodes:
+        parts.append(
+            f'<div class="pipeline-node" data-node="{node.id}" '
+            f'data-x="{node.col}" data-y="{node.row}">{escape(node.label)}</div>'
+        )
+    parts.append("</div>")
     return "".join(parts)
 
 

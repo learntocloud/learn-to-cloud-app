@@ -163,6 +163,10 @@
             const titleEl = step.querySelector(".pipeline-title");
             const labelEl = step.querySelector(".pipeline-label");
             return {
+                hops: (step.dataset.hops || "")
+                    .split(" ")
+                    .filter(Boolean)
+                    .map((hop) => hop.split(">")),
                 title: titleEl ? titleEl.textContent : "",
                 command: labelEl ? labelEl.textContent : "",
                 rows: Array.from(step.querySelectorAll(".pipeline-row")).map(
@@ -170,6 +174,169 @@
                 ),
             };
         });
+    }
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const HOP_MS = 600;
+    const HOP_GAP_MS = 150;
+    // Request and reply on the same link sit on either side of it.
+    const HOP_OFFSET = 6;
+    const NODE_GAP = 4;
+
+    function svgEl(name, attrs) {
+        const el = document.createElementNS(SVG_NS, name);
+        for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+        return el;
+    }
+
+    /** Point where the ray from a box's center toward (tx, ty) leaves the box. */
+    function edgePoint(box, tx, ty) {
+        const dx = tx - box.cx;
+        const dy = ty - box.cy;
+        const scale = Math.min(
+            dx === 0 ? Infinity : (box.w / 2 + NODE_GAP) / Math.abs(dx),
+            dy === 0 ? Infinity : (box.h / 2 + NODE_GAP) / Math.abs(dy),
+        );
+        return { x: box.cx + dx * scale, y: box.cy + dy * scale };
+    }
+
+    /** Fraction of (dx, dy) a ray from (px, py) travels to leave the padded box. */
+    function exitDistance(box, px, py, dx, dy) {
+        const edgeX = box.cx + Math.sign(dx) * (box.w / 2 + NODE_GAP);
+        const edgeY = box.cy + Math.sign(dy) * (box.h / 2 + NODE_GAP);
+        return Math.min(
+            dx === 0 ? Infinity : (edgeX - px) / dx,
+            dy === 0 ? Infinity : (edgeY - py) / dy,
+        );
+    }
+
+    /**
+     * Map of nodes for diagrams with hops: links between nodes, with each
+     * stage's hops drawn as arrows and a packet travelling along them.
+     */
+    function createMap(map, stages) {
+        const nodes = new Map(
+            Array.from(map.querySelectorAll(".pipeline-node"), (el) => [el.dataset.node, el]),
+        );
+        const svg = svgEl("svg", { class: "pipeline-map-links", "aria-hidden": "true" });
+        map.prepend(svg);
+        const packet = document.createElement("span");
+        packet.className = "pipeline-packet";
+        packet.setAttribute("aria-hidden", "true");
+        map.appendChild(packet);
+
+        const linkKey = ([a, b]) => [a, b].sort().join("|");
+        const links = new Map();
+        for (const stage of stages) {
+            for (const hop of stage.hops) links.set(linkKey(hop), hop);
+        }
+
+        function boxes() {
+            const origin = map.getBoundingClientRect();
+            const result = new Map();
+            for (const [id, el] of nodes) {
+                const r = el.getBoundingClientRect();
+                result.set(id, {
+                    cx: r.left - origin.left + r.width / 2,
+                    cy: r.top - origin.top + r.height / 2,
+                    w: r.width,
+                    h: r.height,
+                });
+            }
+            return result;
+        }
+
+        function hopGeometry(box, [from, to]) {
+            const a = box.get(from);
+            const b = box.get(to);
+            const dx = b.cx - a.cx;
+            const dy = b.cy - a.cy;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = (-dy / len) * HOP_OFFSET;
+            const ny = (dx / len) * HOP_OFFSET;
+            // Clip the offset line against the real node boxes so the
+            // arrow never starts or ends inside a node.
+            const ta = exitDistance(a, a.cx + nx, a.cy + ny, dx, dy);
+            const tb = exitDistance(b, b.cx + nx, b.cy + ny, -dx, -dy);
+            return {
+                start: { x: a.cx + nx + dx * ta, y: a.cy + ny + dy * ta },
+                end: { x: b.cx + nx - dx * tb, y: b.cy + ny - dy * tb },
+            };
+        }
+
+        function arrowHead(start, end) {
+            const angle = Math.atan2(end.y - start.y, end.x - start.x);
+            const size = 7;
+            const points = [0, 2.6, -2.6].map((spread, k) => {
+                if (k === 0) return `${end.x},${end.y}`;
+                const back = angle + Math.PI + spread * 0.17;
+                return `${end.x + Math.cos(back) * size},${end.y + Math.sin(back) * size}`;
+            });
+            return svgEl("polygon", { class: "pipeline-hop-head", points: points.join(" ") });
+        }
+
+        function show(index, animate) {
+            for (const anim of packet.getAnimations()) anim.cancel();
+            svg.textContent = "";
+            svg.setAttribute("width", map.clientWidth);
+            svg.setAttribute("height", map.clientHeight);
+            const box = boxes();
+            const visited = new Set();
+            for (let k = 0; k <= index; k += 1) {
+                for (const hop of stages[k].hops) visited.add(linkKey(hop));
+            }
+            for (const [key, [a, b]] of links) {
+                const start = edgePoint(box.get(a), box.get(b).cx, box.get(b).cy);
+                const end = edgePoint(box.get(b), box.get(a).cx, box.get(a).cy);
+                svg.appendChild(
+                    svgEl("line", {
+                        class: visited.has(key) ? "pipeline-link is-visited" : "pipeline-link",
+                        x1: start.x,
+                        y1: start.y,
+                        x2: end.x,
+                        y2: end.y,
+                    }),
+                );
+            }
+            const hops = stages[index].hops;
+            const active = new Set(hops.flat());
+            for (const [id, el] of nodes) el.classList.toggle("is-active", active.has(id));
+
+            hops.forEach((hop, k) => {
+                const { start, end } = hopGeometry(box, hop);
+                const line = svgEl("line", {
+                    class: "pipeline-hop",
+                    x1: start.x,
+                    y1: start.y,
+                    x2: end.x,
+                    y2: end.y,
+                });
+                const head = arrowHead(start, end);
+                svg.append(line, head);
+                if (!animate) return;
+                const delay = k * (HOP_MS + HOP_GAP_MS);
+                const length = Math.hypot(end.x - start.x, end.y - start.y);
+                line.style.strokeDasharray = `${length}`;
+                line.animate(
+                    [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+                    { duration: HOP_MS, delay, easing: "ease-in-out", fill: "both" },
+                );
+                head.animate([{ opacity: 0 }, { opacity: 1 }], {
+                    duration: 120,
+                    delay: delay + HOP_MS - 60,
+                    fill: "both",
+                });
+                packet.animate(
+                    [
+                        { transform: `translate(${start.x}px, ${start.y}px)`, opacity: 1 },
+                        { transform: `translate(${end.x}px, ${end.y}px)`, opacity: 1 },
+                    ],
+                    { duration: HOP_MS, delay, easing: "ease-in-out" },
+                );
+            });
+        }
+
+        return { show };
     }
 
     function initFigure(figure) {
@@ -217,6 +384,15 @@
         grid.before(workbench);
         grid.classList.add("is-hidden");
 
+        // A map moves into the panel above the chips; without JavaScript it
+        // stays above the card grid as a legend of who is involved.
+        const mapEl = figure.querySelector(".pipeline-map");
+        const map =
+            mapEl && stages.some((stage) => stage.hops.length > 0)
+                ? createMap(mapEl, stages)
+                : null;
+        if (mapEl) workbench.insertBefore(mapEl, canvas);
+
         let current = -1;
 
         const dotButtons = stages.map((stage, index) => {
@@ -255,6 +431,7 @@
             }
             current = index;
             updateHead();
+            if (map) map.show(index, false);
         }
 
         // Keep the panel height constant across stages by pinning the
@@ -331,6 +508,7 @@
             // morphs, so the header describes the transition in progress.
             current = target;
             updateHead();
+            if (map) map.show(target, true);
             const oldRowEls = Array.from(canvas.querySelectorAll(".pipeline-row"));
             const oldRows = oldRowEls.map(rowFromElement);
             const next = stages[target].rows;

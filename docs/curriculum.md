@@ -56,6 +56,14 @@ does not look broken. The panel height stays constant across stages
 the width changes). It is progressive
 enhancement: without JavaScript the card grid stays fully visible.
 
+To show parties exchanging messages across a network, add a top-level
+`nodes` list. Each node has an `id` (lowercase letters, digits, hyphens),
+a `label`, and a `col` and `row` from 1 to 4 on a small grid. Blocks then
+list `hops`, ordered `[from, to]` pairs of node ids. The player draws the
+links between nodes, draws each stage's hops as arrows, and moves a packet
+along them in order. Links used so far turn solid and the stage's nodes
+highlight. Without JavaScript the map stays above the cards as a legend.
+
 Content validation rejects invalid payloads, more than seven stages, more
 than six rows in a chip block, and chip columns without a color. Diagrams
 render to plain HTML and CSS on the server, and the payload stays readable

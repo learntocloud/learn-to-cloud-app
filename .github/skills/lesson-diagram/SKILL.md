@@ -34,6 +34,7 @@ works as a recap of what they just saw in their terminal.
 | Transform | Data changes shape at each step | Data fields (`ip`, `status`, `count`) | The command that ran | `phase0/lessons/text-manipulation.md` |
 | Exchange | Actors trade messages in order | `who`, `message` | The question this stage answers | `phase0/lessons/what-is-ssh.md` |
 | State comparison | Some values change while others stay fixed | `location` plus `file` or `value` | The command or action that changed the state | `phase0/lessons/git-fundamentals.md` |
+| Map | A message travels between several parties and the route matters | `who`, `message`, plus `nodes` and per-stage `hops` | What happens in this stage, in order, with no `note` | `phase1/lessons/dns.md` |
 
 Read the reference lesson's fence before writing a new one. If neither
 pattern fits, stop and propose a new pattern to the user before building
@@ -50,6 +51,14 @@ screen, without the lesson prose.
   ("The staging area gets a copy of the file"). Do not restate the
   command: the `label` already shows it. A stage without a `note` uses
   its `label` as the title.
+- Read the stage top to bottom: title, then label, then chips must tell
+  one story in order. Use a `note` only when the `label` names the command
+  or message the title describes (`git add notes.txt`, `SYN`). When the
+  label would be an action or question that comes before the title's
+  outcome ("Ask the root" under "The root refers it to .com"), drop the
+  `note` and write the whole stage, in order, as the `label`.
+- Make chips agree with the title. In an exchange, show what each party
+  actually says, worded as the lesson's own trace or output.
 - Use the real command as the `label`, exactly as the lesson runs it.
   Quote the YAML string when it contains `: `.
 - Use the real data the lesson creates ("My Git practice"), not summaries
