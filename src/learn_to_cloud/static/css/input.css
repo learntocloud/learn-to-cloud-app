@@ -417,6 +417,71 @@
         @apply border-gray-50 bg-gray-50;
     }
 
+    /* Map of parties for diagrams with hops. Nodes sit on a small grid;
+       pipeline-player.js draws links and hop arrows in an SVG behind them
+       and moves a packet along each hop. */
+    .lesson-content .pipeline-map {
+        @apply relative mb-5 grid items-center gap-x-8 gap-y-4 sm:gap-x-12 sm:gap-y-5;
+    }
+
+    .lesson-content .pipeline-map[data-cols="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lesson-content .pipeline-map[data-cols="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lesson-content .pipeline-map[data-cols="4"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .lesson-content .pipeline-node[data-x="1"] { grid-column: 1; }
+    .lesson-content .pipeline-node[data-x="2"] { grid-column: 2; }
+    .lesson-content .pipeline-node[data-x="3"] { grid-column: 3; }
+    .lesson-content .pipeline-node[data-x="4"] { grid-column: 4; }
+    .lesson-content .pipeline-node[data-y="1"] { grid-row: 1; }
+    .lesson-content .pipeline-node[data-y="2"] { grid-row: 2; }
+    .lesson-content .pipeline-node[data-y="3"] { grid-row: 3; }
+    .lesson-content .pipeline-node[data-y="4"] { grid-row: 4; }
+
+    .lesson-content .pipeline-node {
+        @apply relative z-10 w-full max-w-36 justify-self-center rounded-md border border-gray-900/20 bg-white px-2 py-2 text-center font-mono text-xs leading-4 break-words text-gray-700 transition-colors duration-300 dark:border-gray-100/20 dark:bg-gray-900 dark:text-gray-300;
+    }
+
+    .lesson-content .pipeline-node.is-active {
+        @apply border-[#4c6ef5] bg-[#eef1fc] text-[#364fc7] dark:border-[#4c6ef5] dark:bg-[#1c2240] dark:text-[#a5b4fc];
+    }
+
+    .lesson-content .pipeline-map-links {
+        @apply pointer-events-none absolute top-0 left-0 overflow-visible;
+    }
+
+    .lesson-content .pipeline-link {
+        @apply stroke-gray-900/15 dark:stroke-gray-100/15;
+        stroke-width: 1.5;
+        stroke-dasharray: 3 4;
+    }
+
+    .lesson-content .pipeline-link.is-visited {
+        @apply stroke-gray-900/35 dark:stroke-gray-100/35;
+        stroke-dasharray: none;
+    }
+
+    .lesson-content .pipeline-hop {
+        @apply stroke-[#4c6ef5];
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    .lesson-content .pipeline-hop-head {
+        @apply fill-[#4c6ef5];
+    }
+
+    .lesson-content .pipeline-packet {
+        @apply pointer-events-none absolute top-0 left-0 z-20 -mt-1.5 -ml-1.5 h-3 w-3 rounded-full bg-[#4c6ef5] opacity-0 shadow-[0_0_0_3px_rgba(76,110,245,0.25)];
+    }
+
     .lesson-content .pipeline-canvas {
         @apply relative flex flex-col gap-1.5;
     }

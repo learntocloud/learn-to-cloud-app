@@ -2,7 +2,10 @@
 
 A pipeline fence holds a small YAML payload: an optional ``caption`` and a
 required ``blocks`` list. Each block needs a ``label`` plus ``text`` or
-``code`` (or both) and may add a ``note`` and a ``kind``. Parsing and
+``code`` (or both) and may add a ``note`` and a ``kind``. An optional
+top-level ``nodes`` list places parties on a small grid map; blocks then
+list ``hops`` (``[from, to]`` node ids) that the player animates as a packet
+moving between them. Parsing and
 validation live here so both ``curriculum`` (content validation) and
 ``rendering`` (HTML output) can use them without crossing import layers.
 """
@@ -22,6 +25,9 @@ MAX_STAGES = 7
 
 MAX_ROWS = 6
 
+# Map grids stay small so nodes keep readable widths on a phone.
+MAX_MAP_SIZE = 4
+
 # Column names with a .chip-<name> color rule in static/css/input.css.
 CHIP_COLUMNS: tuple[str, ...] = (
     "ip",
@@ -38,7 +44,11 @@ CHIP_COLUMNS: tuple[str, ...] = (
     "value",
 )
 
-_BLOCK_KEYS = frozenset({"label", "text", "code", "note", "kind", "columns", "lines"})
+_BLOCK_KEYS = frozenset(
+    {"label", "text", "code", "note", "kind", "columns", "lines", "hops"}
+)
+_NODE_KEYS = frozenset({"id", "label", "col", "row"})
+_NODE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 # Matches a ```pipeline fence in raw lesson markdown.
 RAW_FENCE_RE = re.compile(
@@ -62,6 +72,26 @@ class PipelineBlock:
     note: str | None = None
     columns: list[str] = field(default_factory=list)
     lines: list[list[str]] = field(default_factory=list)
+    hops: list[tuple[str, str]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class PipelineNode:
+    """One party placed on a diagram's map grid."""
+
+    id: str
+    label: str
+    col: int
+    row: int
+
+
+@dataclass(frozen=True)
+class PipelineDiagram:
+    """A validated pipeline fence payload."""
+
+    caption: str | None
+    blocks: list[PipelineBlock]
+    nodes: list[PipelineNode] = field(default_factory=list)
 
 
 def _as_str(value: object, field: str) -> str:
@@ -70,7 +100,74 @@ def _as_str(value: object, field: str) -> str:
     return value
 
 
-def _parse_block(block: object, index: int) -> PipelineBlock:
+def _parse_node(node: object, index: int) -> PipelineNode:
+    where = f"node {index + 1}"
+    if not isinstance(node, dict):
+        raise PipelineDiagramError(f"{where} must be a mapping")
+    unknown = set(node) - _NODE_KEYS
+    if unknown:
+        raise PipelineDiagramError(
+            f"{where} has unknown key(s): {', '.join(sorted(unknown))}. "
+            f"Allowed keys: {', '.join(sorted(_NODE_KEYS))}"
+        )
+    node_id = _as_str(node.get("id"), f"{where} 'id'")
+    if not _NODE_ID_RE.match(node_id):
+        raise PipelineDiagramError(
+            f"{where} 'id' must use lowercase letters, digits, and hyphens"
+        )
+    label = _as_str(node.get("label"), f"{where} 'label'")
+    position: list[int] = []
+    for axis in ("col", "row"):
+        value = node.get(axis)
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise PipelineDiagramError(f"{where} '{axis}' must be an integer")
+        if not 1 <= value <= MAX_MAP_SIZE:
+            raise PipelineDiagramError(
+                f"{where} '{axis}' must be between 1 and {MAX_MAP_SIZE}"
+            )
+        position.append(value)
+    return PipelineNode(id=node_id, label=label, col=position[0], row=position[1])
+
+
+def _parse_nodes(raw: object) -> list[PipelineNode]:
+    if not isinstance(raw, list) or len(raw) < 2:
+        raise PipelineDiagramError("'nodes' must be a list of at least two nodes")
+    nodes = [_parse_node(node, i) for i, node in enumerate(raw)]
+    if len({node.id for node in nodes}) != len(nodes):
+        raise PipelineDiagramError("'nodes' must not repeat an id")
+    if len({(node.col, node.row) for node in nodes}) != len(nodes):
+        raise PipelineDiagramError("'nodes' must not share a col and row")
+    return nodes
+
+
+def _parse_hops(raw: object, where: str, node_ids: set[str]) -> list[tuple[str, str]]:
+    if not node_ids:
+        raise PipelineDiagramError(f"{where} 'hops' needs a top-level 'nodes' list")
+    if not isinstance(raw, list) or not raw:
+        raise PipelineDiagramError(f"{where} 'hops' must be a non-empty list")
+    hops: list[tuple[str, str]] = []
+    for hop in raw:
+        if (
+            not isinstance(hop, list)
+            or len(hop) != 2
+            or not all(isinstance(end, str) for end in hop)
+        ):
+            raise PipelineDiagramError(
+                f"{where} each hop must be a [from, to] pair of node ids"
+            )
+        source, target = hop
+        missing = [end for end in hop if end not in node_ids]
+        if missing:
+            raise PipelineDiagramError(
+                f"{where} hop names unknown node(s): {', '.join(missing)}"
+            )
+        if source == target:
+            raise PipelineDiagramError(f"{where} hop must join two different nodes")
+        hops.append((source, target))
+    return hops
+
+
+def _parse_block(block: object, index: int, node_ids: set[str]) -> PipelineBlock:
     where = f"block {index + 1}"
     if not isinstance(block, dict):
         raise PipelineDiagramError(f"{where} must be a mapping")
@@ -131,6 +228,8 @@ def _parse_block(block: object, index: int) -> PipelineBlock:
                         f"{where} line {row_index + 1} has a non-string cell"
                     )
         parsed_lines = [[str(cell) for cell in row] for row in lines]
+    raw_hops = block.get("hops")
+    hops = _parse_hops(raw_hops, where, node_ids) if raw_hops is not None else []
     return PipelineBlock(
         label=label,
         kind=kind,
@@ -139,14 +238,15 @@ def _parse_block(block: object, index: int) -> PipelineBlock:
         note=note,
         columns=columns,
         lines=parsed_lines,
+        hops=hops,
     )
 
 
-def parse_pipeline(payload: str) -> tuple[str | None, list[PipelineBlock]]:
+def parse_pipeline(payload: str) -> PipelineDiagram:
     """Parse and validate one pipeline fence payload.
 
-    Returns ``(caption, blocks)``. Raises :class:`PipelineDiagramError`
-    with a message naming the offending key when the payload is invalid.
+    Raises :class:`PipelineDiagramError` with a message naming the offending
+    key when the payload is invalid.
     """
     try:
         data = yaml.safe_load(payload)
@@ -154,11 +254,11 @@ def parse_pipeline(payload: str) -> tuple[str | None, list[PipelineBlock]]:
         raise PipelineDiagramError(f"payload is not valid YAML: {exc}") from exc
     if not isinstance(data, dict):
         raise PipelineDiagramError("payload must be a mapping with 'blocks'")
-    unknown = set(data) - {"caption", "blocks"}
+    unknown = set(data) - {"caption", "blocks", "nodes"}
     if unknown:
         raise PipelineDiagramError(
             f"unknown top-level key(s): {', '.join(sorted(unknown))}. "
-            "Allowed keys: blocks, caption"
+            "Allowed keys: blocks, caption, nodes"
         )
     blocks = data.get("blocks")
     if not isinstance(blocks, list) or not blocks:
@@ -170,7 +270,13 @@ def parse_pipeline(payload: str) -> tuple[str | None, list[PipelineBlock]]:
     caption = data.get("caption")
     if caption is not None:
         caption = _as_str(caption, "'caption'")
-    return caption, [_parse_block(block, i) for i, block in enumerate(blocks)]
+    raw_nodes = data.get("nodes")
+    nodes = _parse_nodes(raw_nodes) if raw_nodes is not None else []
+    node_ids = {node.id for node in nodes}
+    parsed = [_parse_block(block, i, node_ids) for i, block in enumerate(blocks)]
+    if nodes and not any(block.hops for block in parsed):
+        raise PipelineDiagramError("'nodes' needs at least one block with 'hops'")
+    return PipelineDiagram(caption=caption, blocks=parsed, nodes=nodes)
 
 
 def pipeline_fence_errors(markdown: str | None) -> list[str]:

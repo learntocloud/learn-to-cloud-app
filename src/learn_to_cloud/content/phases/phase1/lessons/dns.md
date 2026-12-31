@@ -47,6 +47,7 @@ resolver -> laptop  : 203.0.113.10
 Notice that the root and TLD servers never give the final address. They only
 send the resolver one level down the tree. That is called a referral.
 
+
 ## Caching and TTL
 
 If every lookup walked the whole tree, DNS would be slow and the root servers
@@ -60,6 +61,73 @@ browser can cache too.
 This has a real cost when you make changes. If you point a name at a new
 server, clients may keep using the old address until the old TTL runs out.
 That is not DNS being broken. That is DNS doing exactly what you told it.
+
+```pipeline
+caption: Looking up www.example.com, then looking it up again
+nodes:
+  - id: laptop
+    label: Laptop
+    col: 1
+    row: 2
+  - id: resolver
+    label: Resolver
+    col: 2
+    row: 2
+  - id: root
+    label: Root server
+    col: 3
+    row: 1
+  - id: com
+    label: .com server
+    col: 3
+    row: 2
+  - id: ns1
+    label: ns1 server
+    col: 3
+    row: 3
+blocks:
+  - label: The laptop asks its resolver for www.example.com
+    hops: [[laptop, resolver]]
+    columns: [who, message, file]
+    lines:
+      - ["Laptop", "A record for www.example.com?", ""]
+      - ["Cache", "(empty)", ""]
+  - label: The resolver asks the root, which points it to .com
+    hops: [[resolver, root], [root, resolver]]
+    columns: [who, message, file]
+    lines:
+      - ["Resolver", "www.example.com?", ""]
+      - ["Root", "I don't know. Ask the .com servers.", ""]
+      - ["Cache", "", ".com → the .com servers"]
+  - label: The resolver asks .com, which points it to ns1
+    hops: [[resolver, com], [com, resolver]]
+    columns: [who, message, file]
+    lines:
+      - ["Resolver", "www.example.com?", ""]
+      - [".com", "I don't know. Ask ns1.example-dns.net.", ""]
+      - ["Cache", "", ".com → the .com servers\nexample.com → ns1.example-dns.net"]
+  - label: The resolver asks ns1, which has the answer
+    hops: [[resolver, ns1], [ns1, resolver]]
+    columns: [who, message, file]
+    lines:
+      - ["Resolver", "www.example.com?", ""]
+      - ["ns1", "www.example.com A 203.0.113.10, TTL 300", ""]
+      - ["Cache", "", ".com → the .com servers\nexample.com → ns1.example-dns.net\nwww.example.com → 203.0.113.10"]
+  - label: The resolver hands the address back to the laptop
+    hops: [[resolver, laptop]]
+    columns: [who, message, file]
+    lines:
+      - ["Resolver", "203.0.113.10", ""]
+      - ["Cache", "", ".com → the .com servers\nexample.com → ns1.example-dns.net\nwww.example.com → 203.0.113.10"]
+  - label: Asked again within 300 seconds, the resolver answers from its cache
+    hops: [[laptop, resolver], [resolver, laptop]]
+    columns: [who, message, file]
+    lines:
+      - ["Laptop", "A record for www.example.com?", ""]
+      - ["Resolver", "203.0.113.10", ""]
+      - ["Cache", "", ".com → the .com servers\nexample.com → ns1.example-dns.net\nwww.example.com → 203.0.113.10"]
+    kind: accent
+```
 
 > [!TIP]
 > Before a planned migration, I lower the TTL on the record a day ahead, for

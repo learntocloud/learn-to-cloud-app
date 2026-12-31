@@ -6,6 +6,7 @@ Covers:
 - ``render_md`` is memoized so repeated calls hit the cache
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -234,6 +235,52 @@ class TestRenderMd:
     def test_pipeline_rejects_column_without_chip_color(self):
         payload = 'blocks:\n  - label: x\n    columns: [host]\n    lines: [["a"]]\n'
         with pytest.raises(PipelineDiagramError, match="without a chip color: host"):
+            render_pipeline_fence(payload)
+
+    _MAP_NODES = (
+        "nodes:\n"
+        "  - {id: laptop, label: Laptop, col: 1, row: 1}\n"
+        "  - {id: resolver, label: Resolver, col: 2, row: 1}\n"
+    )
+
+    def test_pipeline_map_renders_nodes_and_stage_hops(self):
+        result = render_pipeline_fence(
+            self._MAP_NODES + "blocks:\n  - label: ask\n    text: t\n"
+            "    hops: [[laptop, resolver], [resolver, laptop]]\n"
+        )
+        assert '<div class="pipeline-map" data-cols="2" data-rows="1">' in result
+        assert (
+            '<div class="pipeline-node" data-node="laptop" data-x="1" data-y="1">'
+            "Laptop</div>"
+        ) in result
+        assert 'data-hops="laptop>resolver resolver>laptop"' in result
+
+    @pytest.mark.parametrize(
+        ("payload", "expected"),
+        [
+            (
+                "blocks:\n  - label: x\n    text: t\n    hops: [[a, b]]\n",
+                "needs a top-level 'nodes'",
+            ),
+            (
+                _MAP_NODES + "blocks:\n  - label: x\n    text: t\n"
+                "    hops: [[laptop, dns]]\n",
+                "unknown node(s): dns",
+            ),
+            (
+                _MAP_NODES + "blocks:\n  - label: x\n    text: t\n",
+                "at least one block with 'hops'",
+            ),
+            (
+                "nodes:\n  - {id: a, label: A, col: 1, row: 1}\n"
+                "  - {id: b, label: B, col: 1, row: 1}\n"
+                "blocks:\n  - label: x\n    text: t\n    hops: [[a, b]]\n",
+                "must not share a col and row",
+            ),
+        ],
+    )
+    def test_pipeline_map_rejects_invalid_hops_and_nodes(self, payload, expected):
+        with pytest.raises(PipelineDiagramError, match=re.escape(expected)):
             render_pipeline_fence(payload)
 
     def test_every_chip_column_has_a_css_color(self):
