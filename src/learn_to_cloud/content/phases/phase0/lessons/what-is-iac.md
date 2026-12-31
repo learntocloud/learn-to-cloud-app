@@ -142,9 +142,12 @@ Azure and Google Cloud look the same, just with their own resource types.
 
 Terraform has to remember which real objects belong to your configuration. It
 writes that down in a state file, `terraform.tfstate` by default. The state
-maps each address, like `aws_s3_bucket.notes`, to the ID of a real object. On
-every run, Terraform compares your files, the state, and the real world. The
-difference tells it what to create, change, or delete.
+maps each address, like `aws_s3_bucket.notes`, to the ID of a real object,
+along with the settings Terraform last applied to it. On every run, Terraform
+compares your files, the state, and the real world. The difference tells it
+what to create, change, or delete. A change made in the console bypasses
+Terraform, so state does not record it. On the next run, the real resource no
+longer matches state, and Terraform reports that drift.
 
 State can hold secrets in plain text, so it never goes into Git. Teams usually
 keep it in a protected remote backend, such as a storage bucket with access

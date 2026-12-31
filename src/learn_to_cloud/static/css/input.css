@@ -166,8 +166,18 @@
        regardless of output order. */
     @container (min-width: 40rem) {
         .lesson-content ol.pipeline-n4,
-        .lesson-content ol.pipeline-n5 {
+        .lesson-content ol.pipeline-n5,
+        .lesson-content ol.pipeline-n6,
+        .lesson-content ol.pipeline-n7 {
             @apply grid grid-cols-2 gap-4;
+        }
+
+        /* The last card in a grid row has nothing to its right to point at. */
+        .lesson-content ol.pipeline-n4 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(2n)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(2n)::after {
+            content: none;
         }
     }
 
@@ -176,13 +186,30 @@
             @apply grid-cols-4;
         }
 
-        .lesson-content ol.pipeline-n5 {
+        .lesson-content ol.pipeline-n5,
+        .lesson-content ol.pipeline-n6,
+        .lesson-content ol.pipeline-n7 {
             @apply grid-cols-3;
+        }
+
+        .lesson-content ol.pipeline-n4 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(2n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(2n):not(:last-child)::after {
+            content: "→";
+        }
+
+        .lesson-content ol.pipeline-n5 > .pipeline-step:nth-child(3n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n6 > .pipeline-step:nth-child(3n):not(:last-child)::after,
+        .lesson-content ol.pipeline-n7 > .pipeline-step:nth-child(3n):not(:last-child)::after {
+            content: none;
         }
     }
 
     .lesson-content ol.pipeline-n4 .pipeline-step,
-    .lesson-content ol.pipeline-n5 .pipeline-step {
+    .lesson-content ol.pipeline-n5 .pipeline-step,
+    .lesson-content ol.pipeline-n6 .pipeline-step,
+    .lesson-content ol.pipeline-n7 .pipeline-step {
         @apply min-w-0;
     }
 
@@ -428,8 +455,28 @@
     @media (prefers-reduced-motion: reduce) {
         .lesson-content .pipeline-row.is-entering,
         .lesson-content .pipeline-chip.is-added,
+        .lesson-content .pipeline-chip.is-confirmed,
         .lesson-content .pipeline-file-line.is-added {
             animation: none;
+        }
+    }
+
+    /* An unchanged stage: each chip shows a brief neutral ring, meaning
+       "checked, nothing to do" (not green, which means "added"). The ring
+       color must be a fixed value: a currentColor mix does not animate. */
+    .lesson-content .pipeline-chip.is-confirmed {
+        animation: pipeline-chip-confirm 0.7s ease-out both;
+    }
+
+    @keyframes pipeline-chip-confirm {
+        0% {
+            box-shadow: 0 0 0 0 rgb(128 128 128 / 0.5);
+        }
+        35% {
+            box-shadow: 0 0 0 2px rgb(128 128 128 / 0.5);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgb(128 128 128 / 0.5);
         }
     }
 

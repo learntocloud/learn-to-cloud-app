@@ -65,11 +65,12 @@ screen, without the lesson prose.
 - Never end on an open question. If a stage asks learners to predict
   something, a later stage must show the answer.
 - Two identical consecutive stages are fine only when "nothing changed"
-  is the point, as with an idempotent apply. Say so in the title.
+  is the point, as with an idempotent apply. Say so in the title. The
+  player pulses the chips once on that step so it does not look broken.
 
 ## Shape
 
-- Use 3 to 5 stages. Put `kind: accent` on the final stage.
+- Use 3 to 7 stages. Put `kind: accent` on the final stage.
 - Keep at most 6 rows per stage.
 - Give each tracked thing exactly one row. Repeating a label, such as two
   "Working tree" rows, reads as two separate things.

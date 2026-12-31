@@ -48,12 +48,14 @@ panel header shows the stage title (the `note`, or the `label` when there
 is no note) with the `label` below it, usually the command that ran. The
 no-JavaScript cards use the same order.
 Step and Reset drive it, and Reset returns to the raw input. Step is
-disabled on the last stage. The panel height stays constant across stages
+disabled on the last stage. When a stage's data is identical to the stage
+before it, such as an idempotent apply, its chips pulse once so the step
+does not look broken. The panel height stays constant across stages
 (the header and canvas are pinned to the tallest stage and re-measured when
 the width changes). It is progressive
 enhancement: without JavaScript the card grid stays fully visible.
 
-Content validation rejects invalid payloads, more than five stages, more
+Content validation rejects invalid payloads, more than seven stages, more
 than six rows in a chip block, and chip columns without a color. Diagrams
 render to plain HTML and CSS on the server, and the payload stays readable
 in the raw lesson markdown that AI assistants read. Do not put HTML or

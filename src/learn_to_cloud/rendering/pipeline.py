@@ -34,7 +34,7 @@ def render_pipeline_fence(payload: str) -> str:
         )
     # Four or more stages switch from a stretched flex row to a count-based
     # grid so cards keep room for their content (see input.css).
-    count = min(len(blocks), 5)
+    count = min(len(blocks), 7)
     steps_class = f"pipeline pipeline-n{count}" if len(blocks) >= 4 else "pipeline"
     parts.append(f'<ol class="{steps_class}" role="list">')
     for block in blocks:

@@ -17,8 +17,8 @@ import yaml
 # Visual weight of a block. "data" is the neutral default.
 BLOCK_KINDS: tuple[str, ...] = ("data", "action", "accent", "warn")
 
-# Stage layout CSS (ol.pipeline-n4/n5 in input.css) supports at most five.
-MAX_STAGES = 5
+# Stage layout CSS (ol.pipeline-n4 to n7 in input.css) supports at most seven.
+MAX_STAGES = 7
 
 MAX_ROWS = 6
 

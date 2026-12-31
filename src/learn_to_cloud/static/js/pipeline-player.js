@@ -322,13 +322,16 @@
             const oldChips = oldRowEls.map((rowEl) =>
                 Array.from(rowEl.querySelectorAll(".pipeline-chip")),
             );
+            const oldChipRects = new Map(
+                oldChips.flat().map((chip) => [chip, chip.getBoundingClientRect()]),
+            );
             // Chips carried over from an earlier morph may still wear the
             // pop-in animation classes; its filled end state pins opacity
             // and would defeat fadeOut(), so clear them first.
             for (const chips of oldChips) {
                 for (const chip of chips) {
                     for (const el of [chip, ...chip.querySelectorAll(".is-added")]) {
-                        el.classList.remove("is-added");
+                        el.classList.remove("is-added", "is-confirmed");
                         el.style.animationDelay = "";
                     }
                 }
@@ -410,7 +413,7 @@
                     chip.style.animationDelay = delay;
                 }
             });
-            for (const chip of dropping) detach(chip, chip.getBoundingClientRect(), "is-leaving");
+            for (const chip of dropping) detach(chip, oldChipRects.get(chip), "is-leaving");
 
             for (const rowEl of newRowEls) canvas.appendChild(rowEl);
             for (const pair of pairs) {
@@ -421,6 +424,23 @@
                 for (const { el } of collapsing) el.remove();
                 for (const chip of dropping) chip.remove();
                 return;
+            }
+
+            // A stage identical to the last one (an idempotent step) would
+            // look like a dead button, so its chips pulse once instead.
+            const unchanged =
+                next.length === oldRows.length &&
+                pairs.every((pair) => pair.oldIndex === pair.newIndex) &&
+                addedByNew.size === 0 &&
+                dropping.length === 0 &&
+                collapsing.length === 0;
+            if (unchanged) {
+                canvas.querySelectorAll(".pipeline-chip").forEach((chip, k) => {
+                    chip.classList.remove("is-confirmed");
+                    void chip.offsetWidth;
+                    chip.style.animationDelay = `${k * ROW_STAGGER_MS}ms`;
+                    chip.classList.add("is-confirmed");
+                });
             }
 
             // FLIP paired rows from their old positions, then play to identity.

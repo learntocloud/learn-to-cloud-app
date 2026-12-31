@@ -59,6 +59,9 @@ purpose.
 
 The `resource` block asks the `local` provider for one file. `path.module` is
 the directory that holds `main.tf`, so `hello.txt` ends up next to it.
+In this lesson, `hello.txt` is your infrastructure. In the cloud, the same
+kind of block creates a virtual machine or a storage bucket, and Terraform
+tracks it the same way.
 
 ## Run terraform init
 
@@ -163,7 +166,7 @@ terraform show
 `hello.txt` now holds your text. There is also a new file, `terraform.tfstate`.
 `terraform state list` prints the one address Terraform tracks,
 `local_file.hello`. `terraform show` prints everything it knows about that
-resource, including the file path and content hashes.
+resource, including the file path, its content, and content hashes.
 
 ## Change it, then apply again
 
@@ -192,42 +195,42 @@ and does not ask you to confirm. That is idempotence. The files describe what
 should exist, it already does, so there is nothing to do.
 
 ```pipeline
-caption: Configuration, recorded state, and the actual file
+caption: What you want, what Terraform recorded, and what actually exists
 blocks:
   - label: terraform plan
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["main.tf", "Hello from Terraform"]
-      - ["Terraform state", "(empty)"]
-      - ["hello.txt", "(does not exist)"]
-    note: The plan previews a create and changes nothing
+      - ["Configuration", "", "Hello from Terraform"]
+      - ["State", "", "(empty)"]
+      - ["Real resource", "", "(does not exist)"]
+    note: Nothing exists yet; the plan only previews
   - label: terraform apply
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["main.tf", "Hello from Terraform"]
-      - ["Terraform state", "local_file.hello, first ID"]
-      - ["hello.txt", "Hello from Terraform"]
-    note: Apply creates the file and records it in state
+      - ["Configuration", "", "Hello from Terraform"]
+      - ["State", "", "Hello from Terraform"]
+      - ["Real resource", "Hello from Terraform", ""]
+    note: hello.txt exists, and state records it
   - label: Edit main.tf
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "local_file.hello, first ID"]
-      - ["hello.txt", "Hello from Terraform"]
-    note: Only the configuration changed
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello from Terraform"]
+      - ["Real resource", "Hello from Terraform", ""]
+    note: main.tf changed; state and hello.txt did not
   - label: terraform apply
-    columns: [location, value]
+    columns: [location, file, value]
     lines:
-      - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "local_file.hello, new ID"]
-      - ["hello.txt", "Hello again from Terraform"]
-    note: Apply replaces the file and records its new ID
-  - label: terraform apply, no edits
-    columns: [location, value]
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello again from Terraform"]
+      - ["Real resource", "Hello again from Terraform", ""]
+    note: hello.txt is replaced to match main.tf
+  - label: terraform apply
+    columns: [location, file, value]
     lines:
-      - ["main.tf", "Hello again from Terraform"]
-      - ["Terraform state", "local_file.hello, new ID"]
-      - ["hello.txt", "Hello again from Terraform"]
+      - ["Configuration", "", "Hello again from Terraform"]
+      - ["State", "", "Hello again from Terraform"]
+      - ["Real resource", "Hello again from Terraform", ""]
     note: Everything matches, so nothing changes
     kind: accent
 ```

@@ -151,6 +151,13 @@ class TestRenderMd:
         assert "data-player" not in result
         assert "pipeline-rows" not in result
 
+    def test_pipeline_with_seven_stages_emits_count_class(self):
+        blocks = "\n".join(
+            f"  - label: step{i}\n    text: content {i}" for i in range(1, 8)
+        )
+        result = render_md(f"```pipeline\nblocks:\n{blocks}\n```\n")
+        assert '<ol class="pipeline pipeline-n7" role="list">' in result
+
     def test_pipeline_with_five_stages_emits_count_class(self):
         blocks = "\n".join(
             f"  - label: step{i}\n    text: content {i}" for i in range(1, 6)
